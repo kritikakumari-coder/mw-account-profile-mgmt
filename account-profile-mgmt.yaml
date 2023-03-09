@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: account-profile-mgmt
+  namespace: dev-middleware
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: account-profile-mgmt
+  template:
+    metadata:
+      labels:
+        app: account-profile-mgmt
+    spec:
+      #nodeSelector:
+       # kubernetes.io/hostname: aks-middleware-29237052-vmss000000
+      containers:
+      - name: account-profile-mgmt
+        image: acripaydev.azurecr.io/ipay:45
+        ports:
+        - containerPort: 8020
+        volumeMounts:
+        - name: account-profile-mgmt
+          mountPath: /data
+      volumes:
+      - name: account-profile-mgmt
+        persistentVolumeClaim:
+          claimName: pvc
