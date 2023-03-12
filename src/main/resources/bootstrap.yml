@@ -1,0 +1,10 @@
+spring:
+ application:
+  name: account-profile-mgmt
+ 
+ cloud:
+  config:
+   uri: http://10.18.0.74:9009/config-service
+   profile: development,global
+   label: 1
+   name: account-profile-mgmt

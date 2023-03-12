@@ -1,0 +1,52 @@
+package com.finnomo.mw.constants;
+
+/**
+ * 
+ * @author biswa.sahoo
+ *
+ */
+public final class APIConstants {
+
+	private APIConstants() {
+		// no-op
+	}
+
+	public static final String API_VERSIONING = "/v1";
+	public static final String ACCOUNT = "/account";
+	public static final String CLAIM_QUESTIONS = "/claim-questions";
+	public static final String CLAIM_ANSWERS = "/claim-answers";
+	public static final String CLAIM_ACCOUNT = "/claim";
+	public static final String SEARCH = "/search";
+	public static final String UPDATE = "/update";
+	public static final String CUSTOMER = "/customer";
+	public static final String ORGANIZATION = "/organization";
+	public static final String STORE = "/store";
+	public static final String PROFILE = "/profile";
+	public static final String KYC = "/kyc";
+	public static final String ADDRESS = "/address";
+	public static final String RFI = "/rfi";
+	public static final String LOCK = "/lock";
+	public static final String ORG_DETAIL = "/org-detail";
+	public static final String SUB_KYC = "/sub-kyc";
+	public static final String SIGNATORY = "/signatory";
+
+	public static final String PATH_VARIABLE_KEY = "/{key}";
+
+	public static final String UPDATE_MOBILE_EMAIL = "/update-mobile-email";
+
+	public static final String FETCH_ORGANIZATION_DETAILS = "/fetchOrganizationDetails";
+
+	public static final String PROFILE_UPDATE = "/profile-update";
+
+	public static final String LANGUAGE = "/language";
+	public static final String NOTIFICATION_ENABLED = "/notification-enabled";
+	public static final String SOURCE_OF_FUNDS = "/source-of-funds";
+	public static final String PROFESSION = "/profession";
+	public static final String AGENT_CODE = "/agent-code";
+	public static final String ADDITIONAL_NAME = "/additional-name";
+	public static final String UPDATE_KYC = "/update-kyc";
+
+	public static final String DELINK_CUSTOMER_ACCOUNT = "/delink-customer-account";
+	public static final String AGENT = "/agent";
+
+}

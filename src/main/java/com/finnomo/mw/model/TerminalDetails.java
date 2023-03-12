@@ -1,0 +1,46 @@
+package com.finnomo.mw.model;
+
+import java.io.Serializable;
+import java.sql.Timestamp;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Builder(toBuilder = true)
+@AllArgsConstructor
+@NoArgsConstructor
+public class TerminalDetails implements Serializable {
+
+	private static final long serialVersionUID = 4308939260227908367L;
+
+	public enum Status {
+		ACTIVE, INACTIVE
+	}
+
+	public enum TerminalCategory {
+		POS, NORMAL
+	}
+
+	private Long terminalId;
+	private String terminalName;
+	private Long parentOrganizationId;
+	private Long storeId;
+	private Status status;
+	private String ssmLatitude;
+	private String ssmLongitude;
+	private String ssmAddress;
+	private String ssmCoordinates;
+	private Timestamp lastUpdatedDate;
+	private Timestamp createdDate;
+	private String createdAgentId;
+	private String createdAgentName;
+	private TerminalCategory terminalCategory;
+	private String userName;
+	private Boolean notificationEnabled = true;
+
+}

@@ -1,0 +1,25 @@
+package com.finnomo.mw.dto;
+
+import java.io.Serializable;
+import java.util.List;
+
+import com.finnomo.mw.enums.UserSubType;
+import com.finnomo.mw.enums.UserType;
+
+import lombok.Data;
+
+@Data
+public class SearchDto implements Serializable {
+
+	private static final long serialVersionUID = 3903240515889955739L;
+
+//	request from frontend
+	private String mobile;
+	private String email;
+	private List<Long> customerIds;
+	private List<UserSubType> userSubTypes;
+
+//	my own benefit
+	private UserType userType;
+
+}

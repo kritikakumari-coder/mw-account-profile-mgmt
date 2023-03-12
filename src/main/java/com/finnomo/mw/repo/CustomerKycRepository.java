@@ -1,0 +1,57 @@
+package com.finnomo.mw.repo;
+
+import java.util.Arrays;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort.Direction;
+import org.springframework.stereotype.Component;
+
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.CoreAPIConstants;
+import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.model.CustomerKyc;
+import com.finnomo.mw.util.SearchCriteria;
+import com.finnomo.mw.util.SearchCriteria.SearchOperation;
+import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.WebClientUtility;
+
+/**
+ * 
+ * @author biswa.sahoo
+ *
+ */
+@Component
+public class CustomerKycRepository {
+
+	@Autowired
+	private WebClientUtility webClient;
+
+	private static final String CREATION_DATE_TIME = "creationDateTime";
+	private static final String IS_DELETED = "isDeleted";
+	public static final String KYC_TICKET_ID = "kycTicketId";
+	public static final String TICKET_TYPE = "ticketType";
+	public static final String IS_ENABLED = "isEnabled";
+
+	public CustomerKyc findFirstByCustomerIdOrderByCreationDateTimeDesc(Long customerId) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
+				Utility.getSortParam(CREATION_DATE_TIME, Direction.DESC));
+
+		return webClient.getFirstInstance(responseDto, CustomerKyc.class);
+
+	}
+
+	public List<CustomerKyc> findAllByCustomerIdOrderByCreationDateTimeDesc(Long customerId) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias, null);
+
+		return webClient.getInstances(responseDto, CustomerKyc.class);
+	}
+}

@@ -1,7 +1,6 @@
-
 FROM adoptopenjdk/openjdk8
 WORKDIR /
 ENV TZ="Asia/Kolkata"
-#COPY jar/*.jar ipaydev.jar
+COPY jar/*.jar account-profile-mgmt-1.0.jar
 
-ENTRYPOINT ["java","-jar","ipaydev.jar"]
+ENTRYPOINT ["java","-jar","account-profile-mgmt-1.0.jar"]
