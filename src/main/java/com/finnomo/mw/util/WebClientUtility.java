@@ -68,7 +68,7 @@ public class WebClientUtility {
 
 	public ResponseDTO saveCore(String url, Object data) {
 		try {
-			URI uri = new DefaultUriBuilderFactory().builder().path(coreOnboardBaseUrl.concat(url)).build();
+			URI uri = new DefaultUriBuilderFactory(coreOnboardBaseUrl).builder().path(url).build();
 			log.info("saveCore(), uri: {}", uri);
 
 			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
@@ -83,7 +83,7 @@ public class WebClientUtility {
 
 	public <T> T saveCore(String url, Object data, Class<T> elementClass) {
 		try {
-			URI uri = new DefaultUriBuilderFactory().builder().path(coreOnboardBaseUrl.concat(url)).build();
+			URI uri = new DefaultUriBuilderFactory(coreOnboardBaseUrl).builder().path(url).build();
 			log.info("saveCore(), uri: {}", uri);
 
 			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
@@ -159,7 +159,7 @@ public class WebClientUtility {
 
 	@SuppressWarnings("rawtypes")
 	private URI buildCoreUrl(String url, Map<String, Object> queryParams) {
-		UriBuilder uriBuilder = new DefaultUriBuilderFactory().builder().path(coreProfileBaseUrl.concat(url));
+		UriBuilder uriBuilder = new DefaultUriBuilderFactory(coreProfileBaseUrl).builder().path(url);
 		if (queryParams == null)
 			return uriBuilder.build();
 		for (Entry<String, Object> queryParam : queryParams.entrySet()) {
