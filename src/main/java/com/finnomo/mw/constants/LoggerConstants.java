@@ -12,4 +12,5 @@ public class LoggerConstants {
 	public static final String ERROR_OCCURED = ", error occured: {}";
 	public static final String ENTRY_INTO = "Entry into : ";
 	public static final String EXIT_FROM = "Exit from : ";
+	public static final String ERORR_FETCHING_AGENTS_BY_ORGCODE = "error while Fetching All Agent By OrgCode :{} ";
 }

@@ -53,7 +53,7 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 	@Value("${mw.notification.base.url}")
 	private String notificationURI;
 
-	@Value("${core.profile.base.url}")
+	@Value("${core.profile.url}")
 	private String profileURI;
 
 	@Autowired

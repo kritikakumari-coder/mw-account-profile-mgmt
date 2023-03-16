@@ -2,6 +2,7 @@ package com.finnomo.mw.util;
 
 import java.net.InetAddress;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -207,5 +208,17 @@ public class Utility {
 
 	public static String getDeviceType(HttpServletRequest request) {
 		return request.getHeader(ApplicationConstants.DEVICE_TYPE);
+	}
+	public static byte[] getByteArrFromBase64EncodedStr(String encodedStr) {
+
+		try {
+			if (StringUtils.isBlank(encodedStr))
+				return null;
+			return Base64.getDecoder().decode(encodedStr);
+		} catch (Exception e) {
+			log.info("error converting encodedStr : {}", e);
+			return null;
+		}
+
 	}
 }

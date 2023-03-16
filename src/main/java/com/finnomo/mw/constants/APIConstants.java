@@ -48,5 +48,14 @@ public final class APIConstants {
 
 	public static final String DELINK_CUSTOMER_ACCOUNT = "/delink-customer-account";
 	public static final String AGENT = "/agent";
+	
+	public static final String AGENT_LIST = "/agent-list";
+	public static final String UPDATED_ORG_DETAILS = "/updated-org-details";
+	public static final String UPDATED_ORG_BANK_DETAILS = "/updated-org-bank-details";
+	public static final String BALANCE = "/balance";
+	public static final String AML_RFI = "/aml-rfi";
+	public static final String ACCESS_ROLES = "/access-roles";
+	public static final String ORG_ACCESS_FUNC = "/org-access-func";
+	public static final String FETCH = "/fetch";
 
 }

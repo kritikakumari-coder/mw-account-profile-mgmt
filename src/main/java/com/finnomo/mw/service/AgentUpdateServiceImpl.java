@@ -69,7 +69,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 					log.error("store id for agent {} is not available.",profile.getStoreId());
 					return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 				}
-				profile.setStoreId(agentUpdateDto.getStoreId());
+				profile.setStoreId(Long.parseLong(agentUpdateDto.getStoreId()));
 			}
 		}
 		//if (agentUpdateDto.getOrganizationCode() != null) {

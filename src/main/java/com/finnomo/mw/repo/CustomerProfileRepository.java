@@ -30,7 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 public class CustomerProfileRepository {
 
-	@Value("${core.profile.base.url}")
+	@Value("${core.profile.url}")
 	private String profileURI;
 	@Autowired
 	private WebClientUtility webClient;

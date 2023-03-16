@@ -1,0 +1,109 @@
+/**
+ * 
+ */
+package com.finnomo.mw.service;
+
+import java.util.List;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.apache.commons.lang3.ObjectUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.LoggerConstants;
+import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.constants.ResponseConstant;
+import com.finnomo.mw.constants.SwaggerConstants;
+import com.finnomo.mw.dto.ListAgentDTO;
+import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.model.AgentDetail;
+import com.finnomo.mw.model.OrganizationDetails;
+import com.finnomo.mw.repo.ListAgentRepository;
+import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.util.Utility;
+
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * @author shiv1.pandey
+ *
+ */
+@Slf4j
+@Service
+public class ListAgentServiceImpl implements ListAgentService<ListAgentDTO, ResponseDTO> {
+
+	@Autowired
+	OrganizationDetailsRepository organizationDetailsRepository;
+
+	@Autowired
+	private ListAgentRepository listAgentRepository;
+
+	@Override
+	public ResponseDTO listAgents(Pageable pageable, ListAgentDTO listAgentDTO, HttpServletRequest request) {
+
+		Long requestId = Utility.getRequestId(request);
+		Channel channel = Utility.getChannel(request);
+		ResponseDTO response = getAgents(pageable, listAgentDTO);
+		log.info(APIConstants.AGENT_LIST, requestId, channel, response);
+		return response;
+
+	}
+
+	public ResponseDTO getAgents(Pageable pageable, ListAgentDTO listAgentDTO) {
+		ResponseDTO response = new ResponseDTO();
+		List<AgentDetail> agentList = null;
+		try {
+			OrganizationDetails organizationDetailsDto = ObjectUtils.isNotEmpty(listAgentDTO.getOrgCode())
+					? organizationDetailsRepository.findByOrgId(Long.valueOf(listAgentDTO.getOrgCode()))
+					: null;
+			if (ObjectUtils.isNotEmpty(listAgentDTO.getOrgCode()) && organizationDetailsDto == null) {
+				return ResponseDTO.builder().data(agentList).message(ApplicationConstants.NO_DATA_FOUND)
+						.status(ResponseConstant.SUCCESS).statusCode(ResponseCodeConstant.SUCCESS_CODE).build();
+
+			}
+			if (ObjectUtils.isNotEmpty(listAgentDTO.getOrgCode()) && ObjectUtils.isEmpty(pageable.getPageSize())
+					&& ObjectUtils.isEmpty(pageable.getPageNumber())) {
+				agentList = listAgentRepository.getAgentsByOrganization(organizationDetailsDto);
+				response.setData(agentList);
+			} else if (organizationDetailsDto != null) {
+				response = listAgentRepository.getAgentsPageListByOrganization(listAgentDTO, pageable);
+
+			} else if (ObjectUtils.isNotEmpty(listAgentDTO.getStartDate())
+					&& ObjectUtils.isNotEmpty(listAgentDTO.getEndDate())) {
+				response = listAgentRepository.getAgentsFromStartAndEndDate(listAgentDTO, pageable);
+
+			} else if (ObjectUtils.isNotEmpty(listAgentDTO.getOrgType())) {
+				agentList = listAgentRepository.getAgentOrgType(listAgentDTO.getOrgType().toUpperCase());
+				if (agentList == null) {
+					return ResponseDTO.builder().data(agentList).message(ApplicationConstants.NO_DATA_FOUND)
+							.status(ResponseConstant.SUCCESS).statusCode(ResponseCodeConstant.SUCCESS_CODE).build();
+				}
+				response = listAgentRepository.getAgentsPageListByOrganization(listAgentDTO, pageable);
+			} else if (ObjectUtils.isNotEmpty(pageable.getPageSize())
+					&& ObjectUtils.isNotEmpty(pageable.getPageNumber())) {
+				response = listAgentRepository.getAgentsList(pageable);
+			} else {
+				agentList = listAgentRepository.getAgentsList();
+				if (agentList == null) {
+					return ResponseDTO.builder().data(agentList).message(ApplicationConstants.NO_DATA_FOUND)
+							.status(ResponseConstant.SUCCESS).statusCode(ResponseCodeConstant.SUCCESS_CODE).build();
+				}
+				response.setData(agentList);
+			}
+		} catch (Exception e) {
+			log.info(LoggerConstants.ERORR_FETCHING_AGENTS_BY_ORGCODE, e.getMessage());
+			response = ResponseDTO.builder().data(null).message(SwaggerConstants.FETCHED_AGENT_LIST_FAILURE)
+					.status(ResponseConstant.FAILURE).statusCode(ResponseCodeConstant.FAILURE_CODE).build();
+			return response;
+		}
+		return ResponseDTO.builder().data(response.getData()).pageData(response.getPageData())
+				.message(SwaggerConstants.FETCHED_AGENT_LIST_SUCCESSFULLY).status(ResponseConstant.SUCCESS)
+				.statusCode(ResponseCodeConstant.SUCCESS_CODE).build();
+	}
+
+}

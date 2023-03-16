@@ -11,7 +11,6 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.SearchCriteria;
@@ -29,33 +28,29 @@ public class AgentDetailRepository {
 	
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
+	private static final String MOBILE = "mobile";
+	private static final String EMAIL = "email";
+	private static final String CUSTOMER_ID = "customerId";
 
-	public AgentDetail findByCustomerIdAndUserType(Long customerId, UserType userType) {
-
+	public AgentDetail findFirstByCustomerId(Long customerId) {
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
-				new SearchCriteria(false, "userType", userType, SearchOperation.MATCH));
+				new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL));
 
-//		ResponseDTO responseDto = coreApiProxy.getAgentDetailssByCriteria(criterias);
-//
-//		return CoreAPIProxy.getDataFromCoreResponse(responseDto, AgentDetail.class);
-		return null;
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
+
+		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
-
-	public AgentDetail findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long customerId, String mobile, Long custId,
-			String email) {
-
+	
+	public AgentDetail findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long customerId1,String mobile,Long customerId2,String email) {
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
-				new SearchCriteria(false, "mobile", mobile, SearchOperation.MATCH),
-				new SearchCriteria(true, "customerId", custId, SearchOperation.EQUAL),
-				new SearchCriteria(false, "email", email, SearchOperation.MATCH));
+				new SearchCriteria(CUSTOMER_ID, customerId1, SearchOperation.EQUAL),
+				new SearchCriteria(false,MOBILE, mobile, SearchOperation.MATCH),
+				new SearchCriteria(true,CUSTOMER_ID, customerId2, SearchOperation.EQUAL),
+				new SearchCriteria(false,EMAIL, email, SearchOperation.MATCH));
 
-//		ResponseDTO responseDto = webClient.getAgentDetailssByCriteria(criterias);
-//
-//		return CoreAPIProxy.getDataFromCoreResponse(responseDto, AgentDetail.class);
-		return null;
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
+		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
 	
 	public AgentDetail findByCustomerId(Long customerId) {

@@ -55,5 +55,7 @@ public class CoreAPIConstants {
 	public static final String CUSTOMER_DELINK = "/customer/delink";
 	public static final String DEREGISTER_QCB = "/qcb/deregister";
 	public static final String AGENT_DETAIL = "/agent-detail";
+	
+	public static final String ORGANISATION_BANK = "/organisation-bank/";
 
 }

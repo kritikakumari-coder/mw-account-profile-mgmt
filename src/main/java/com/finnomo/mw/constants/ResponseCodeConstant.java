@@ -90,4 +90,9 @@ public final class ResponseCodeConstant {
 	
 	public static final int AGENT_ID_NOT_PRESENT = 11111;
 	public static final int AGENT_UPDATE_SUCCESS = 40000;
+	public static final int NO_CUSTOMER_FOUND_CODE = 902;
+	public static final int ADDRESS_NOT_FOUND = 1014;
+	public static final int INVALID_ORG_SUB_ACC_TYPE = 4009;
+	public static final int INVALID_AGENT_CODE = 19105;
+	public static final int INVALID_AGENT_DETAILS = 8004;
 }

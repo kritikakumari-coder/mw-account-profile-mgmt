@@ -25,7 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 public class CustomerAuthRepository {
 
-	@Value("${core.onboard.base.url}")
+	@Value("${core.onboard.url}")
 	private String onboardURI;
 
 	@Autowired

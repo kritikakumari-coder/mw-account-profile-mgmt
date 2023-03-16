@@ -16,7 +16,15 @@ import lombok.ToString;
 public class ListAgentDTO {
 
 	@NotBlank
-	private String organizationCode;
 	private String orgCode;
 
+	private String emailId;
+
+	private String mobile;
+
+	private Long startDate;
+
+	private Long endDate;
+
+	private String orgType;
 }

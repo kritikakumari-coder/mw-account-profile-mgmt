@@ -10,12 +10,12 @@ import java.util.List;
 
 public enum SearchUserEnum {
 
-	PROFILE, KYC, ADDRESS, RFI, LOCK, ORGANIZATION_DETAIL, SUB_KYC, SIGNATORY;
+	PROFILE, KYC, ADDRESS, RFI, LOCK, ORGANIZATION_DETAIL, SUB_KYC, SIGNATORY,UPDATED_ORG_DTLS,UPDATED_ORG_BANK_DTLS,BALANCE,AML_RFI,ACCESS_ROLES,ORG_ACCESS_FUNC;
 
-	private static List<SearchUserEnum> customerSearches = Arrays.asList(PROFILE, KYC, ADDRESS, RFI, LOCK);
+	private static List<SearchUserEnum> customerSearches = Arrays.asList(PROFILE, KYC, ADDRESS, RFI, LOCK,BALANCE,AML_RFI);
 
 	private static List<SearchUserEnum> organizationSearches = Arrays.asList(ORGANIZATION_DETAIL, KYC, ADDRESS, RFI,
-			LOCK, SUB_KYC, SIGNATORY);
+			LOCK, SUB_KYC, SIGNATORY,UPDATED_ORG_DTLS,UPDATED_ORG_BANK_DTLS,BALANCE,AML_RFI,ACCESS_ROLES,ORG_ACCESS_FUNC);
 
 	public static List<SearchUserEnum> getSearches(UserType userType) {
 		List<SearchUserEnum> searches = new ArrayList<>();

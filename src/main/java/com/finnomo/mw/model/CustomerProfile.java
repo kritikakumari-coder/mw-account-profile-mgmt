@@ -100,6 +100,7 @@ public class CustomerProfile implements Serializable {
 	private String commercialRegistrationNumber;
 	private Boolean isDeleted;
 	private UserSubType userSubType;
+	private String agentCode;
 
 	@JsonIgnore
 	private Timestamp createdTimestamp;

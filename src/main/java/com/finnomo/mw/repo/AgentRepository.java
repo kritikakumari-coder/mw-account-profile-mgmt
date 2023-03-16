@@ -49,5 +49,13 @@ public class AgentRepository {
 
 		return webClient.getFirstInstance(responseDto, Agent.class);
 	}
+	public List<Agent> findAllByOrganisationId(Long organisationId) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ORGANIZATION_ID, organisationId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT, criterias, null);
+
+		return webClient.getInstances(responseDto, Agent.class);
+	}
 
 }

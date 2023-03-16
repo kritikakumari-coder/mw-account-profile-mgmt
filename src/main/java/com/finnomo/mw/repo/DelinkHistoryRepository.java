@@ -27,7 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 public class DelinkHistoryRepository {
 
-	@Value("${core.onboard.base.url}")
+	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
 
 	@Autowired

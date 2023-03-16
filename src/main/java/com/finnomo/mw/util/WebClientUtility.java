@@ -39,10 +39,10 @@ public class WebClientUtility {
 	@Autowired
 	private ObjectMapper objectMapper;
 
-	@Value("${core.profile.base.url}")
+	@Value("${core.profile.url}")
 	private String coreProfileBaseUrl;
 
-	@Value("${core.onboard.base.url}")
+	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
 
 	public static final String PAGE = "page";

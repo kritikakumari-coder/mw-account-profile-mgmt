@@ -46,4 +46,8 @@ public class SwaggerConstants {
 
 	public static final String DELINK_CUSTOMER_SUCCESS_DESCRIPTION = "Customer account delink successful";
 	public static final String DELINK_CUSTOMER_FAILURE_DESCRIPTION = "Customer account delink failure";
+	
+	public static final String GET_AGENT_LIST_OPEN_API = "This API is used to fetch agents";
+	public static final String FETCHED_AGENT_LIST_SUCCESSFULLY = "SuccessFully Fetched  Agent!";
+	public static final String FETCHED_AGENT_LIST_FAILURE = "error while Fetching All Agent By OrgCode";
 }
