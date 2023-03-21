@@ -12,6 +12,7 @@ import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -36,13 +37,16 @@ public class AgentCodeConfig implements Serializable {
 	private static final long serialVersionUID = 8713043516341108503L;
 
 	@Id
-	@Column(name = "merchant_agent_code_id", nullable = false, unique = true)
+	@Column(name = "agent_id", nullable = false, unique = true)
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
 	@SequenceGenerator(name = "id_Sequence", sequenceName = "ID_SEQ")
 	private Long agentId;
 
 	@Column(name = "agent_code", nullable = false)
 	private String agentCode;
+	
+	@Column(name = "agent_type", nullable = false)
+	private String agentType;
 
 	@Column(name = "partner_name")
 	private String partnerName;
@@ -50,13 +54,22 @@ public class AgentCodeConfig implements Serializable {
 	@Column(name = "mobile_num")
 	private String mobileNumber;
 
-	@Column(name = "channel")
+	@Column(name = "agent_channel")
 	private String channel;
+	
+	@Column(name = "distributor")
+	private String distributor;
 
 	@JsonIgnore
 	@CreationTimestamp
 	@Column(name = "created_timestamp", nullable = false)
 	@Getter(AccessLevel.NONE)
 	private Timestamp createdTimestamp;
+	
+	@JsonIgnore
+	@UpdateTimestamp
+	@Column(name = "updated_timestamp", nullable = false)
+	@Getter(AccessLevel.NONE)
+	private Timestamp updatedTimestamp;
 
 }
