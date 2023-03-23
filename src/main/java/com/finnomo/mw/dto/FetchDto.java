@@ -17,5 +17,6 @@ public class FetchDto implements Serializable {
 	private String nationality;
 	private UserSubType userSubType;
 	private UserType userType;
+	private String mobile;
 
 }

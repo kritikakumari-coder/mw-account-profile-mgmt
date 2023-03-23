@@ -53,9 +53,9 @@ public class AgentDetailRepository {
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
 	
-	public AgentDetail findByCustomerId(Long customerId) {
+	public AgentDetail findByCustomerId(Long agentId) {
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+				new SearchCriteria(ApplicationConstants.AGENT_CODE, agentId, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL.concat(ApplicationConstants.Delimiters.FORWARD_SLASH), criterias, null);
 

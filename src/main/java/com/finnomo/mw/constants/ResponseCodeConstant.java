@@ -87,12 +87,26 @@ public final class ResponseCodeConstant {
 	public static final int RESUBMIT_SUCCESS_CODE = 21040;
 	public static final int RJECTED_KYC_RESUBMIT_SUCCESS_CODE = 21041;
 	public static final int KYC_EXTENSION_SUCCESS_CODE = 21042;
-	
+
 	public static final int AGENT_ID_NOT_PRESENT = 11111;
 	public static final int AGENT_UPDATE_SUCCESS = 40000;
+	public static final int EMPTY_USER_LIST = 4012;
+	public static final int TICKET_UPDATE_FAILURE = 4011;
+	public static final int AGENT_BULK_UPDATE_SUCCESS = 20500;
 	public static final int NO_CUSTOMER_FOUND_CODE = 902;
 	public static final int ADDRESS_NOT_FOUND = 1014;
 	public static final int INVALID_ORG_SUB_ACC_TYPE = 4009;
 	public static final int INVALID_AGENT_CODE = 19105;
 	public static final int INVALID_AGENT_DETAILS = 8004;
+	public static final Integer SOAP_ERR_ID_NOT_FOUND_CODE = 6904;
+	public static final Integer SOAP_ERR_GENERIC_CODE = 6901;
+	public static final Integer SOAP_ERR_ECR_WEB_SRVC_CODE = 6902;
+	public static final Integer SOAP_ERR_INTERNAL_ERR_CODE = 6903;
+	public static final Integer SOAP_ERR_ID_HOLDER_DECEASED_CODE = 6905;
+	public static final Integer SOAP_ERR_ID_INVALID_CODE = 6906;
+	public static final Integer SOAP_ERR_DOCUMENT_INVALID_CODE = 6907;
+	public static final Integer SOAP_ERR_MSISDN_NOT_FOUND_CODE = 6908;
+	public static final Integer SOAP_ERR_INVALID_INPUT_CODE = 6909;
+	public static final Integer SOAP_ERR_MSISDN_NOT_ACTIVE = 6910;
+	public static final int SOAP_ERROR_CODE = 5100;
 }

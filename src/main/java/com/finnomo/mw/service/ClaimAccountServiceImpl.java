@@ -6,9 +6,7 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.LoggerConstants;
@@ -16,7 +14,6 @@ import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.ClaimAccountDTO;
 import com.finnomo.mw.dto.DelinkHistoryDTO;
-import com.finnomo.mw.dto.RegulatoryRequestDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.UserDetailDTO;
 import com.finnomo.mw.enums.ActionType;
@@ -25,6 +22,7 @@ import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.ModuleName;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.RegulatoryRequest;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
@@ -39,10 +37,10 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 public class ClaimAccountServiceImpl implements ClaimAccountService {
-	@Value("${mw.onboard.url}")
-	private String uri;
+
 	@Autowired
-	WebClient.Builder webClientBuilder;
+	private MOIValidationService moiValidationService;
+
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
 	@Autowired
@@ -58,7 +56,7 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 	@Autowired
 	private CustomerProfileService customerProfileService;
 	@Autowired
-	private RegulatoryService regulatoryService;
+	private QCBService qcbService;
 
 	@Autowired
 	private LockingService lockingService;
@@ -113,9 +111,9 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 			claimAccountDTO.setAgentLevelDataId(agentLevelData.getAgentLevelId());
 
 			// VerifyQIDAndMobile at PPQ
-			responseDTO = webClientBuilder.build().post().uri(uri, claimAccountDTO.getRid()).bodyValue(agentLevelData)
-					.retrieve().bodyToMono(ResponseDTO.class).block();
 
+			responseDTO = moiValidationService.getQidDetailsFromSoapAPI(request, requestId, claimAccountDTO.getRid(),
+					api);
 			if (responseDTO == null || (responseDTO.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE))
 				return responseDTO;
 
@@ -138,10 +136,10 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 			customerAuthRepository.update(authMap, auth);
 			userDetailRepository.update(userDetailMap, userDetailData);
 
-			RegulatoryRequestDTO qcbRequest = regulatoryService.recordQcbRequestDetails(requestId,
+			RegulatoryRequest qcbRequest = qcbService.recordQcbRequestDetails(requestId,
 					ModuleName.CLAIM_ACCOUNT.name(), ActionType.REGISTRATION, profile.getCustomerId(), null,
 					claimAccountDTO);
-			regulatoryService.processQCBRegistrationRequest(requestId, Channel.WEB, qcbRequest);
+			qcbService.processQCBRegistrationRequest(requestId, Channel.WEB, qcbRequest, profile);
 
 			return responseDTOBuilder.build(ResponseCodeConstant.CLAIM_SUCCESS_CODE);
 		} catch (Exception e) {

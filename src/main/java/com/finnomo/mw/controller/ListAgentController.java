@@ -3,6 +3,10 @@
  */
 package com.finnomo.mw.controller;
 
+import static com.finnomo.mw.constants.SwaggerConstants.FAILURE_CODE;
+import static com.finnomo.mw.constants.SwaggerConstants.SUCCESS_CODE;
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
@@ -19,16 +23,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.constants.ResponseConstant;
 import com.finnomo.mw.constants.SwaggerConstants;
 import com.finnomo.mw.dto.ListAgentDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.ListAgentService;
 
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -45,12 +49,11 @@ public class ListAgentController {
 	
 	
 	@PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-	@ApiOperation(value = SwaggerConstants.GET_AGENT_LIST_OPEN_API, consumes = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary =  SwaggerConstants.GET_AGENT_LIST_OPEN_API)
 	@ApiResponses(value = {
-			@ApiResponse(code = ResponseCodeConstant.EXCEPTION_CODE, message = ResponseConstant.ERROR_MSG, response = ResponseDTO.class),
-			@ApiResponse(code = ResponseCodeConstant.SUCCESS_CODE, message = ResponseConstant.SUCCESS_STATUS, response = ResponseDTO.class),
-			@ApiResponse(code = ResponseCodeConstant.FAILURE_CODE, message = ResponseConstant.FAILURE_STATUS, response = ResponseDTO.class)
-	})
+			@ApiResponse(responseCode = SUCCESS_CODE, description = SUCCESS_CODE, content = {
+					@Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(implementation = ResponseDTO.class)) }),
+			@ApiResponse(responseCode = FAILURE_CODE, description = FAILURE_CODE, content = @Content) })
 	public ResponseEntity<Object> getAgents(@Valid @RequestBody ListAgentDTO listAgentDTO, HttpServletRequest request,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {

@@ -2,6 +2,7 @@ package com.finnomo.mw.repo;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort.Direction;
@@ -9,20 +10,28 @@ import org.springframework.stereotype.Component;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
+import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerKyc;
+import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
+
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 
  * @author biswa.sahoo
  *
  */
+@Slf4j
 @Component
 public class CustomerKycRepository {
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Autowired
 	private WebClientUtility webClient;
@@ -53,5 +62,34 @@ public class CustomerKycRepository {
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias, null);
 
 		return webClient.getInstances(responseDto, CustomerKyc.class);
+	}
+
+	public List<CustomerKyc> findAllByUserType(UserType userType) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias, null);
+
+		return webClient.getInstances(responseDto, CustomerKyc.class);
+
+	}
+
+	public List<CustomerKyc> findAll() {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias, null);
+
+		return webClient.getInstances(responseDto, CustomerKyc.class);
+	}
+
+	public ResponseDTO update(Map<String, Object> map, CustomerKyc customerKyc) {
+
+		if (map.isEmpty()) {
+			log.info("No Customer Kyc Update");
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+		}
+		return webClient.updateCore(CoreAPIConstants.CUSTOMER_KYC + customerKyc.getKycDetailsId(), map);
+
 	}
 }

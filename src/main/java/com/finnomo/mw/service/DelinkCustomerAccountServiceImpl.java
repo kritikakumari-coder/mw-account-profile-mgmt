@@ -112,7 +112,7 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 
 			CustomerProfile profile = customerProfileRepo.findByMobile(delinkRequestDTO.getMobile());
 			if (profile == null)
-				return responseDTO;
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_CUSTOMER_FOUND_CODE);
 
 			log.info("RequestId:{} , Profile ID: {} ", requestId, profile.getCustomerId());
 
@@ -176,11 +176,11 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 
 			userDetail.setMobile(dlinkHistoryModel.getNewMobile());
 			coreResponse = webClientUtility.updateCore(CoreAPIConstants.CUSTOMER_PROFILE
-					.concat(ApplicationConstants.Delimiters.FORWARD_SLASH).concat(profile.getCustomerId().toString()),
+					.concat(profile.getCustomerProfileId().toString()),
 					updateParams);
 			validateCoreDataSave(coreResponse);
 			coreResponse = webClientUtility
-					.updateCore(CoreAPIConstants.USER_DETAIL.concat(ApplicationConstants.Delimiters.FORWARD_SLASH)
+					.updateCore(CoreAPIConstants.USER_DETAIL
 							.concat(userDetail.getUserDetailId().toString()), updateParams);
 			validateCoreDataSave(coreResponse);
 			eventLockSevice.lockByEvent(requestId, profile.getCustomerId(), LockEventType.DELINKED);

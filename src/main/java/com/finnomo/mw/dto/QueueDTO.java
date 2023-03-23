@@ -6,7 +6,6 @@ import com.finnomo.mw.enums.NotificationChannels;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -33,4 +32,7 @@ public class QueueDTO {
 	private NotificationChannels notificationChannel;
 
 	private Map<String, Object> additionalFields;
+
+	private byte[] emailAttachment;
+
 }

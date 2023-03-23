@@ -221,4 +221,14 @@ public class Utility {
 		}
 
 	}
+
+
+	public static String getAgentType(HttpServletRequest request) {
+		try {
+			return String.valueOf(request.getAttribute(ApplicationConstants.BO_AGENT_TYPE));
+		} catch (Exception e) {
+			log.error("Error while retreiving agentType from Request  attribute {}", e.getMessage());
+		}
+		return null;
+	}
 }
