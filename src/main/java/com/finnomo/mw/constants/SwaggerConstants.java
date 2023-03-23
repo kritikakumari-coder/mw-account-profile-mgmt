@@ -50,4 +50,7 @@ public class SwaggerConstants {
 	public static final String GET_AGENT_LIST_OPEN_API = "This API is used to fetch agents";
 	public static final String FETCHED_AGENT_LIST_SUCCESSFULLY = "SuccessFully Fetched  Agent!";
 	public static final String FETCHED_AGENT_LIST_FAILURE = "error while Fetching All Agent By OrgCode";
+	
+	public static final String BULK_ACTIVATE_AGENT_SUCCESS_DESCRIPTION = "Bulk agent activation success";
+	public static final String BULK_DEACTIVATE_AGENT_SUCCESS_DESCRIPTION = "Bulk agent deactivation success";
 }

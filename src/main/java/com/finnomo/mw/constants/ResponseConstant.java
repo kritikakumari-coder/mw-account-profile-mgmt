@@ -15,4 +15,6 @@ public class ResponseConstant {
 	public static final String DATA = "data";
 	public static final String FAILURE = "FAILURE";
 	public static final String SUCCESS = "SUCCESS";
+	public static final String TICKET_CATEGORY_REGISTRATION = "REGISTRATION";
+	public static final String TICKET_CATEGORY_REGISTRATION_BO = "REGISTRATION BO";
 }

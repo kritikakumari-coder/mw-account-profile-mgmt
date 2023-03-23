@@ -1,5 +1,6 @@
 package com.finnomo.mw.model;
 
+import java.io.Serializable;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -15,9 +16,11 @@ import javax.persistence.OneToMany;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
+import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.Type;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.RegulatoryRequestType;
 import com.finnomo.mw.enums.ThirdPartyStatus;
@@ -31,20 +34,22 @@ import lombok.ToString;
 
 @Getter
 @Setter
-@ToString
-@Builder(toBuilder = true)
-@NoArgsConstructor
+@Builder
 @AllArgsConstructor
+@NoArgsConstructor
+@ToString
 @Entity
 @Table(name = "mw_regulatory_request")
-public class RegulatoryRequest {
+public class RegulatoryRequest implements Serializable {
+
+	private static final long serialVersionUID = 6296355849952269040L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_seq")
 	@SequenceGenerator(name = "id_seq", sequenceName = "id_seq")
 	@Column(name = "id")
 	private Long id;
-
+	
 	@Column(name = "MODULE_NAME")
 	private String moduleName;
 
@@ -64,9 +69,9 @@ public class RegulatoryRequest {
 
 	@OneToMany(mappedBy = "mwRegulatoryRequest", cascade = CascadeType.ALL)
 	private List<AmlSubStatusRecords> amlSubStatusRecords;
-
+	
 	@OneToMany(mappedBy = "mwRegulatoryRequest", cascade = CascadeType.ALL)
-	private List<RegulatoryRequestSteps> mWRegulatoryRequestStep;
+	private List<RegulatoryRequestSteps> regulatoryRequestStep;
 
 	@Column(name = "message_id")
 	private String messageId;
@@ -76,38 +81,42 @@ public class RegulatoryRequest {
 
 	@Column(name = "retry_cntr")
 	private Integer retryCounter;
-
+	
 	@Column(name = "is_rfi_resubmit", columnDefinition = "NUMBER(1, 0) DEFAULT 0", length = 1)
 	@Type(type = "org.hibernate.type.NumericBooleanType")
 	private Boolean isRfiResubmit;
-
+	
 	@Column(name = "rfi_flag", columnDefinition = "NUMBER(1, 0) DEFAULT 0", length = 1)
 	@Type(type = "org.hibernate.type.NumericBooleanType")
 	private Boolean rfiFlag;
-
+	
 	@Column(name = "DTO_TYPE")
 	private String dtoType;
 
 	@Column(name = "DTO_DATA")
 	private String dtoData;
-
+	
 	@Column(name = "rejection_reason")
 	private String rejectionReason;
-
+	
 	@Column(name = "TRANSACTION_ID")
 	private String transactionId;
-
+	
 	@Column(name = "reference_Id")
 	private String referenceId;
-
+	
 	@Enumerated(EnumType.STRING)
 	@Column(name = "regulatory_request_type")
 	private RegulatoryRequestType regulatoryRequestType;
 
+	@JsonIgnore
+	@CreationTimestamp
 	@Column(name = "creation_timestamp", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
 	private Timestamp creationTimestamp;
 
+	@JsonIgnore
 	@UpdateTimestamp
 	@Column(name = "update_timestamp", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
 	private Timestamp updateTimestamp;
+	
 }

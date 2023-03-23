@@ -33,8 +33,6 @@ public class MakerCheckerService {
 
 	public AgentLevelDataDTO createMakerAgent(AgentInfoDTO agentInfoDTO, AgentLevelDataDTO agentLevelData) {
 
-		agentLevelData.setCreationDateTime(new Timestamp(System.currentTimeMillis()));
-
 		agentLevelData.setModule(agentInfoDTO.getRequestType());
 		agentLevelData.setL1AgentId(agentInfoDTO.getAgentId());
 		agentLevelData.setL1AgentName(agentInfoDTO.getAgentName());

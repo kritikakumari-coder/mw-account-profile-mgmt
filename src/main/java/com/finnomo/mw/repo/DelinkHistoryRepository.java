@@ -60,7 +60,6 @@ public class DelinkHistoryRepository {
 	}
 
 	public ResponseDTO save(DelinkHistoryDTO delinkHistory) {
-
 		return webClientBuilder.build().post().uri(coreOnboardBaseUrl.concat(CoreAPIConstants.CUSTOMER_DELINK))
 				.bodyValue(delinkHistory).retrieve().bodyToMono(ResponseDTO.class).block();
 

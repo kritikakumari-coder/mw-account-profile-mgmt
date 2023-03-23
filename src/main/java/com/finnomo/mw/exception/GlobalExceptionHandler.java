@@ -12,7 +12,6 @@ import com.finnomo.mw.util.ResponseDTOBuilder;
 
 import lombok.extern.slf4j.Slf4j;
 
-
 /**
  * @author sagar.kalra
  */
@@ -21,26 +20,33 @@ import lombok.extern.slf4j.Slf4j;
 public class GlobalExceptionHandler {
 
 	@Autowired
-	private ResponseDTOBuilder responseDtoBuilder;
+	private ResponseDTOBuilder responseDTOBuilder;
 
 	@ExceptionHandler(value = ValidationException.class)
 	public ResponseEntity<ResponseDTO> handleProfileException(ValidationException e) {
 		log.info("Onboard Exception: {}", e.getCode());
-		ResponseDTO responseDTO = responseDtoBuilder.build(e.getCode(), e.getData(), e.getArgs());
+		ResponseDTO responseDTO = responseDTOBuilder.build(e.getCode(), e.getData(), e.getArgs());
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
 	@ExceptionHandler(value = BaseException.class)
 	public ResponseEntity<ResponseDTO> handleWebClientException(BaseException e) {
 		log.info("WebClientException: {}", e.getMessage());
-		ResponseDTO responseDTO = responseDtoBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
 	@ExceptionHandler(value = Exception.class)
 	public ResponseEntity<ResponseDTO> handleProfileException(Exception e) {
 		log.info("Exception: {}", e.getMessage());
-		ResponseDTO responseDTO = responseDtoBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+	}
+
+	@ExceptionHandler(value = OnboardException.class)
+	public ResponseEntity<ResponseDTO> handleProfileException(OnboardException e) {
+		log.info("Onboard Exception: {}", e.getCode());
+		ResponseDTO responseDTO = responseDTOBuilder.build(e.getCode(), e.getData(), e.getArgs());
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 }

@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository;
 
 import com.finnomo.mw.model.LockGridHistory;
 
+@Repository
 public interface LockingGridHistoryRepository extends JpaRepository<LockGridHistory, Long> {
 
 }

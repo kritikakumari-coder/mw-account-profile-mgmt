@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.sql.Date;
 import java.sql.Timestamp;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.enums.AmlDisplayStatus;
 import com.finnomo.mw.enums.ResidentIdType;
@@ -37,6 +39,12 @@ public class CustomerProfile implements Serializable {
 		INPROCESS, REJECT, HOLD, CLEAN, PENDING, TIMEOUT, AML_EXCEPTION, FAILED, DATA_NOT_FOUND, PERIODIC_REJECT
 	}
 
+	private Double faceMatchScore;
+
+	private Double livelinessScore;
+
+	private Double ocrValue;
+	private Boolean isAutoApproved;
 	private Long customerProfileId;
 	private Long customerId;
 	private Long parentCustomerId;
@@ -61,6 +69,8 @@ public class CustomerProfile implements Serializable {
 	private String kinIdType;
 	private String kinNationality;
 	private String kinRelation;
+	private String serviceNumber;
+	private OrganisationWalletType orgWalletType;
 	private AmlResponseStatus amlResponseStatus;
 	private AmlDisplayStatus amlDisplayStatus;
 	private Timestamp amlCheckDateTime;
@@ -101,6 +111,11 @@ public class CustomerProfile implements Serializable {
 	private Boolean isDeleted;
 	private UserSubType userSubType;
 	private String agentCode;
+
+	public String getFullName() {
+		return this.firstName + (!StringUtils.isBlank(this.middelName) ? " " + this.middelName : "")
+				+ (!StringUtils.isBlank(this.lastName) ? " " + this.lastName : "");
+	}
 
 	@JsonIgnore
 	private Timestamp createdTimestamp;

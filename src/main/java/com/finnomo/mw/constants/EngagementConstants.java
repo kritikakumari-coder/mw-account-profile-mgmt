@@ -19,8 +19,20 @@ public class EngagementConstants {
 	public static final String KYC_EXTENSION_SUCCESS_SMS = "551";
 	public static final String KYC_RESUBMIT_SUCCESS_SMS = "816";
 	public static final String SUCCESS_AGENT_UPDATE = "15010";
-	
+	public static final String PENDING_CUSTOMER_DELETE = "11008";
+	public static final String REJECTED_CUSTOMER_DELETION = "11009";
+	public static final String DEREGISTER_SUCCESS = "411";
+	public static final String PENDING_STORE_DELETION = "11006";
+	public static final String SUCCESS_STORE_DELETION = "11004";
+	public static final String REJECTED_STORE_DELETION = "11003";
+	public static final String SUCCESS_STORE_CREATION = "11000";
+	public static final String ORG_SUCCESS_AML_CODE = "322";
+	public static final String PENDING_STORE_CREATION = "11001";
+	public static final String REJECTED_STORE_CREATION = "11002";
+	public static final String SUCCESS_ORGANIZATION_CREATION = "11044";
+	public static final String MOI_VALIDATION_FAIL_CODE = "6904";
+
 	private EngagementConstants() {
-		
+
 	}
 }

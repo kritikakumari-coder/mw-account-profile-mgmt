@@ -11,13 +11,11 @@ import javax.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.LoggerConstants;
-import com.finnomo.mw.constants.MWAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.DelinkHistoryDTO;
@@ -50,14 +48,8 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountService {
 
-	@Value("${mw.notification.base.url}")
-	private String notificationURI;
-
 	@Value("${core.profile.url}")
 	private String profileURI;
-
-	@Autowired
-	private WebClient.Builder webClientBuilder;
 
 	@Autowired
 	private WebClientUtility webClientUtility;
@@ -94,6 +86,9 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 
 	@Autowired
 	private DelinkHistoryRepository delinkHistoryRepository;
+	
+	@Autowired
+	private Producer producer;
 
 	@Override
 	public ResponseDTO delinkCustomerAccount(HttpServletRequest request, DelinkRequestDTO delinkRequestDTO,
@@ -112,7 +107,7 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 
 			CustomerProfile profile = customerProfileRepo.findByMobile(delinkRequestDTO.getMobile());
 			if (profile == null)
-				return responseDTO;
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_CUSTOMER_FOUND_CODE);
 
 			log.info("RequestId:{} , Profile ID: {} ", requestId, profile.getCustomerId());
 
@@ -176,11 +171,11 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 
 			userDetail.setMobile(dlinkHistoryModel.getNewMobile());
 			coreResponse = webClientUtility.updateCore(CoreAPIConstants.CUSTOMER_PROFILE
-					.concat(ApplicationConstants.Delimiters.FORWARD_SLASH).concat(profile.getCustomerId().toString()),
+					.concat(profile.getCustomerProfileId().toString()),
 					updateParams);
 			validateCoreDataSave(coreResponse);
 			coreResponse = webClientUtility
-					.updateCore(CoreAPIConstants.USER_DETAIL.concat(ApplicationConstants.Delimiters.FORWARD_SLASH)
+					.updateCore(CoreAPIConstants.USER_DETAIL
 							.concat(userDetail.getUserDetailId().toString()), updateParams);
 			validateCoreDataSave(coreResponse);
 			eventLockSevice.lockByEvent(requestId, profile.getCustomerId(), LockEventType.DELINKED);
@@ -230,11 +225,8 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 		queueDTOReq.setNotificationChannel(NotificationChannels.INAPP);
 		queueDTOReq.setLang(lang);
 		queueDTOReq.setCodeConstant(EngagementConstants.NOTIFICATION_LINK_VERIFICATION_BODY);
-
+		producer.sendMsgToTopic(queueDTOReq);
 		log.info(ApplicationConstants.NOTIFICATION_WRAPPER_LOG_PREFIX, requestId, notifictionObj);
-		webClientBuilder.build().post().uri(notificationURI.concat(ApplicationConstants.Delimiters.FORWARD_SLASH)
-				.concat(MWAPIConstants.SEND_NOTIFICATION)).bodyValue(queueDTOReq);
-
 	}
 
 }

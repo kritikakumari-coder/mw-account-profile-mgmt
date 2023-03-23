@@ -5,7 +5,7 @@ import java.sql.Timestamp;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.finnomo.mw.model.ApiConfig.ApiType;
+import com.finnomo.mw.enums.ActionType;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,7 +32,7 @@ public class AmlRequestDetails implements Serializable {
 
 	private Long id;
 	private Long customerId;
-	private ApiType amlAction;
+	private ActionType amlAction;
 	private String amlCode;
 	private AmlResponseStatus amlStatus;
 	private String amlMessage;

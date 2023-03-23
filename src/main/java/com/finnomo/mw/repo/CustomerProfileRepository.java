@@ -1,7 +1,6 @@
 package com.finnomo.mw.repo;
 
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -13,12 +12,10 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
-import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
 import com.finnomo.mw.util.Utility;
@@ -34,8 +31,6 @@ public class CustomerProfileRepository {
 	private String profileURI;
 	@Autowired
 	private WebClientUtility webClient;
-	@Autowired
-	private ResponseDTOBuilder responseDtoBuilder;
 	@Autowired
 	WebClient.Builder webClientBuilder;
 
@@ -66,6 +61,9 @@ public class CustomerProfileRepository {
 	public static final String RESIDENT_ID_TYPE = "residentIdType";
 	public static final String PASSPORT_EXPIRY_DATE = "passPortExpiryDate";
 	public static final String QATAR_VISA_NUMBER = "qatarVisaNumber";
+	public static final String QCB_STATUS = "qcbStatus";
+	public static final String QCB_CHECK_DATE_TIME = "qcbCheckDateTime";
+	public static final String QCB_ACC_REG_ID = "qcbAccountRegistrationId";
 
 	public CustomerProfile findFirstByReferenceIdAndUserType(String referenceId, UserType userType) {
 		List<SearchCriteria> criterias = Arrays.asList(
@@ -159,13 +157,14 @@ public class CustomerProfileRepository {
 
 	}
 
-	public ResponseDTO update(Map<String, Object> map, CustomerProfile profile) {
+	public CustomerProfile update(Map<String, Object> map, CustomerProfile profile) {
 
 		if (map.isEmpty()) {
 			log.info("No Profile Update");
-			return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+			return profile;
 		}
-		return webClient.updateCore(CoreAPIConstants.CUSTOMER_PROFILE + profile.getCustomerProfileId(), map);
+		return webClient.updateCore(CoreAPIConstants.CUSTOMER_PROFILE + profile.getCustomerProfileId(), map,
+				CustomerProfile.class);
 
 	}
 
@@ -190,6 +189,5 @@ public class CustomerProfileRepository {
 
 		return webClient.getFirstInstance(responseDto, CustomerProfile.class);
 	}
-
 
 }

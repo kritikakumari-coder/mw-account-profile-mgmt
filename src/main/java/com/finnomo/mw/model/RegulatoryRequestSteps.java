@@ -32,7 +32,7 @@ import lombok.ToString;
 @AllArgsConstructor
 @Entity
 @Table(name = "mw_regulatory_request_steps")
-public class RegulatoryRequestSteps implements Serializable{
+public class RegulatoryRequestSteps implements Serializable {
 
 	private static final long serialVersionUID = 308097611482395343L;
 
@@ -41,22 +41,22 @@ public class RegulatoryRequestSteps implements Serializable{
 	@SequenceGenerator(name = "id_seq", sequenceName = "id_seq")
 	@Column(name = "id")
 	private Long id;
-	
-    @Column(name="mw_regulatory_request_id")
-    private Long mwRegulatoryRequest;
-	
+
+	@Column(name = "mw_regulatory_request_id")
+	private Long mwRegulatoryRequest;
+
 	@Column(name = "request_Details_Id")
 	private Long requestDetailsId;
-	
+
 	@Column(name = "request_Type")
 	private RequestType requestType;
 
 	@Column(name = "status")
 	private ThirdPartyStatus status;
-	
+
 	@Column(name = "message")
 	private String message;
-	
+
 	@JsonIgnore
 	@Column(name = "creation_timestamp", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
 	Timestamp creationTimestamp;

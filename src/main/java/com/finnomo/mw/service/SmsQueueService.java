@@ -3,7 +3,6 @@ package com.finnomo.mw.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LanguagesEnum;

@@ -123,7 +123,7 @@ public class ApplicationConstants {
 	public static final String NOTIFICATION_WRAPPER_LOG_PREFIX = "Request Id : {} , notification wrapper :{}";
 	public static final String SMS_ADDED_QUEUE_LOG_PREFIX = "RequestId:{} , SMS Code: {}, SMS Text:{}, SMS Added to Queue ";
 	public static final String ENGAGEMENT_ERROR_LOG_PREFIX = "RequestId:{}, fetchEngagementText Error : {}";
-	
+
 	public static final Integer PASSPORT_EXPIRY_DAY_COUNT = 90;
 	public static final String RESUBMIT_KYC = "RESUBMIT";
 	public static final String ORGANISATION_ID = "organizationId";
@@ -131,11 +131,16 @@ public class ApplicationConstants {
 	public static final String TOTAL_COUNT = "totalCount";
 	public static final String NO_DATA_FOUND = "No Data Found";
 	public static final String START_DATE = "created_on";
-
+	public static final String APPROVED_STATUS = "APPROVED";
 	public static final String ORGANIZATION_ID = "organizationId";
 	public static final String ORG_TYPE = "orgType";
-
-
-
+	public static final String BO_AGENT_TYPE = "agentType";
+	public static final String IS_ACTIVE = "isActive";
+	public static final String MERCHANT_SUB_TYPE = "merchantSubType";
+	public static final String ORG_SUB_TYPE = "orgSubType";
+	public static final String AUTO_APPROVED = "SYSTEM APPROVED";
+	public static final String AGENT_CODE = "agentCode";
+	public static final String IMAGE_TEXT = "image";
+	public static final String SLAB3 = "SLAB3";
 
 }

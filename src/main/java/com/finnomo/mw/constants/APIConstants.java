@@ -34,8 +34,6 @@ public final class APIConstants {
 
 	public static final String UPDATE_MOBILE_EMAIL = "/update-mobile-email";
 
-	public static final String FETCH_ORGANIZATION_DETAILS = "/fetchOrganizationDetails";
-
 	public static final String PROFILE_UPDATE = "/profile-update";
 
 	public static final String LANGUAGE = "/language";
@@ -48,7 +46,9 @@ public final class APIConstants {
 
 	public static final String DELINK_CUSTOMER_ACCOUNT = "/delink-customer-account";
 	public static final String AGENT = "/agent";
-	
+	public static final String BULK_ACTIVATE = "bulk-activate";
+	public static final String BULK_DEACTIVATE = "bulk-deactivate";
+
 	public static final String AGENT_LIST = "/agent-list";
 	public static final String UPDATED_ORG_DETAILS = "/updated-org-details";
 	public static final String UPDATED_ORG_BANK_DETAILS = "/updated-org-bank-details";
@@ -57,5 +57,6 @@ public final class APIConstants {
 	public static final String ACCESS_ROLES = "/access-roles";
 	public static final String ORG_ACCESS_FUNC = "/org-access-func";
 	public static final String FETCH = "/fetch";
+	public static final String USER_SIGNUP = "/signUp";
 
 }

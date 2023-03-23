@@ -17,12 +17,36 @@ public class FetchUserFactory {
 	@Autowired
 	private FetchUpdatedOrgDtls fetchUpdatedOrgDtls;
 	
+	@Autowired
+	private FetchUserBalance fetchUserBalance;
+	
+	@Autowired
+	private FetchUserAmlRfi fetchUserAmlRfi;
+	
+	@Autowired
+	private FetchOrgAccessRoles fetchOrgAccessRoles;
+	
+	@Autowired
+	private FetchOrgAccessFunctionalities fetchOrgAccessFunctionalities;
+	
 	public FetchUserService getInstance(SearchUserEnum searchUserEnum) {
 		FetchUserService userService = null;
 		log.info("getInstance(), searchUserEnum: {}", searchUserEnum);
 		switch (searchUserEnum) {
 		case UPDATED_ORG_DTLS:
 			userService = fetchUpdatedOrgDtls;
+			break;
+		case BALANCE:
+			userService = fetchUserBalance;
+			break;
+		case AML_RFI:
+			userService = fetchUserAmlRfi;
+			break;
+		case ACCESS_ROLES:
+			userService = fetchOrgAccessRoles;
+			break;
+		case ORG_ACCESS_FUNC:
+			userService = fetchOrgAccessFunctionalities;
 			break;
 		default:
 			break;

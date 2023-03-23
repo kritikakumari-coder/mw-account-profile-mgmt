@@ -15,6 +15,4 @@ public interface ListAgentService<T,R> {
 
 	R listAgents(Pageable pageable, T t, HttpServletRequest request);
 
-	R getAllAgents(Pageable pageable);
-
 }

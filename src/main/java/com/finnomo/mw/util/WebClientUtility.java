@@ -19,6 +19,7 @@ import org.springframework.web.util.UriBuilder;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.exception.BaseException;
@@ -76,7 +77,7 @@ public class WebClientUtility {
 			checkCoreException(responseDTO);
 			return responseDTO;
 		} catch (Exception e) {
-			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
+			log.info(LoggerConstants.WEBCLIENT_EXCEPTION, e.getMessage());
 			throw new BaseException(e.getMessage());
 		}
 	}
@@ -98,7 +99,7 @@ public class WebClientUtility {
 			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
 			return getAnInstance(map, elementClass);
 		} catch (Exception e) {
-			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
+			log.info(LoggerConstants.WEBCLIENT_EXCEPTION, e.getMessage());
 			throw new BaseException(e.getMessage());
 		}
 	}
@@ -137,7 +138,7 @@ public class WebClientUtility {
 			return getAnInstance(map, elementClass);
 
 		} catch (Exception e) {
-			log.info("Exception cought in updateCore(), exception: {}", e.getMessage());
+			log.info("Exception caught in updateCore(), exception: {}", e.getMessage());
 			throw new BaseException(e.getMessage());
 		}
 	}

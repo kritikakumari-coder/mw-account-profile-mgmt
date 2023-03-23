@@ -33,6 +33,6 @@ public class Producer {
 		sendMsgToTopic(queueRecord);
 
 		queueRecord.setNotificationChannel(NotificationChannels.MESSAGE);
-		sendEmailAndSmsToTopic(queueRecord);
+		sendMsgToTopic(queueRecord);
 	}
 }

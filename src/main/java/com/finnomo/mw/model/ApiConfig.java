@@ -13,10 +13,14 @@ import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Type;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.springframework.core.annotation.Order;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.finnomo.mw.enums.ActionType;
+import com.finnomo.mw.enums.BankVendorName;
+import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.enums.TransactionType;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,44 +28,92 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Entity
-@Table(name = "mw_api_config")
 @Getter
 @Setter
-@Builder(toBuilder = true)
-@AllArgsConstructor
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "mw_api_config")
 public class ApiConfig {
-
-	public enum ApiType {
-		AUTHENTICATE, CUSTOMERONBOARD, ORGANISATIONONBOARD, AGENTONBOARD, BENEFICIARYONBOARD, TRANSACTIONONBOARD,
-		GETSCREENINGSTATUS
-	}
 
 	@JsonIgnore
 	@Id
-	@Column(name = "config_id", nullable = false, unique = true)
+	@Column(name = "ID", nullable = false, unique = true)
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "config_id_Sequence")
 	@SequenceGenerator(name = "config_id_Sequence", sequenceName = "ID_SEQ_CONFIG")
-	private Long configId;
+	private Long id;
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "api_type", nullable = false, unique = true)
-	private ApiType apiType;
+	@Column(name = "channel")
+	private Channel channel;
 
-	@Column(name = "api_uri", nullable = false)
-	private String apiURI;
+	@Column(name = "url")
+	private String url;
 
-	@Order(value = 20)
+	@Enumerated(EnumType.STRING)
+	@Column(name = "type")
+	private ActionType type;
+
+	@Column(name = "module")
+	private String module;
+
+	@Column(name = "is_active", columnDefinition = "NUMBER(2,0) default 1", length = 1)
+	@Type(type = "org.hibernate.type.NumericBooleanType")
+	private Boolean isActive;
+
+	@Column(name = "ROUTE_KEY")
+	private String routeKey;
+
+	@Column(name = "SOURCE_SYSTEM")
+	private String sourceSystem;
+
+	@Column(name = "CAMPAIGN_NAME")
+	private String campaignName;
+
+	@Column(name = "CLIENT_ID")
+	private String clientId;
+
+	@Column(name = "PASSWORD")
+	private String password;
+
+	@Column(name = "USERNAME")
+	private String username;
+
+	@Column(name = "escrow_account", nullable = true)
+	private String escrowAccount;
+
+	@Column(name = "commision_account", nullable = true)
+	private String commisionAccount;
+
+	@Column(name = "prefunded_account", nullable = true)
+	private String prefundedAccount;
+
+	@Column(name = "imt_account", nullable = true)
+	private String imtAccount;
+
+	@Column(name = "corporate_code")
+	private String corporateCode;
+
+	@Column(name = "service_vendor")
+	@Enumerated(EnumType.STRING)
+	private BankVendorName serviceVendor;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "transaction_type")
+	private TransactionType transactionType;
+
 	@JsonIgnore
 	@CreationTimestamp
-	@Column(name = "creation_date_time", nullable = false)
-	Timestamp creationDateTime;
+	@Column(name = "creation_Date_Time")
+	private Timestamp creationDateTime;
 
-	@Order(value = 21)
 	@JsonIgnore
 	@UpdateTimestamp
-	@Column(name = "update_timestamp", nullable = false)
-	Timestamp updateTimestamp;
+	@Column(name = "update_Timestamp")
+	private Timestamp updateTimestamp;
+
+	@Column(name = "is_encrypted")
+	private boolean isEncrypted;
 
 }
