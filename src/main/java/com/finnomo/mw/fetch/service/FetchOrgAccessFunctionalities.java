@@ -3,14 +3,24 @@
  */
 package com.finnomo.mw.fetch.service;
 
+import java.util.Optional;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
+import com.finnomo.mw.dto.OrgAccessFunctionalities;
+import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
+import com.finnomo.mw.model.OrgAccessFunctionalityConfig;
+import com.finnomo.mw.model.OrganizationDetails;
+import com.finnomo.mw.model.TicketDetailsModel;
+import com.finnomo.mw.repo.OrgAccessFunctionalityConfigRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.repo.TicketDetailsRepository;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -25,12 +35,73 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 	@Autowired
 	private OrganizationDetailsRepository organizationDetailsRepo;
 
+	@Autowired
+	OrgAccessFunctionalityConfigRepository functionalityConfigRepository;
+
+	@Autowired
+	private TicketDetailsRepository ticketDetailsRepository;
+
 	@Override
 	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
-		// THIS METHOD TO BE IMPLEMENTED AFTER RESRUCTURING OF TABLES AND TICKET_SERVICE
-		// WILL CALL CORE API
-		return;
+		Long orgCode = Long.valueOf(fetchDto.getOrganizationCode());
+		Long ticketNumber = Long.valueOf(fetchDto.getTicketNumber());
+		try {
+			OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
+					.getOrganizationMasterDataObject(masterData);
 
+			OrganizationDetails orgDetails = organizationDetailsRepo.findByOrgId(orgCode);
+			Optional<OrgAccessFunctionalityConfig> orgAccessFunctionalities = null;
+			OrgAccessFunctionalityConfig responseData = null;
+			if (orgDetails != null) {
+				
+				//Ticket end point is not implemented in core
+//				if (fetchDto.getTicketNumber() != null) {
+//					TicketDetailsModel ticketDetail = fetchTicketDetailsByCustomerIdAndTicketId(orgCode, ticketNumber);
+//					if (ticketDetail == null)
+//						return;
+//					orgAccessFunctionalities = functionalityConfigRepository
+//							.findFirstByOrganizationCodeAndTicketId(orgCode, ticketNumber);
+//				} else {
+					orgAccessFunctionalities = functionalityConfigRepository
+							.findFirstByOrganizationCodeAndIsActive(orgCode, true);
+//				}
+				if (orgAccessFunctionalities.isPresent()) {
+					responseData = orgAccessFunctionalities.get();
+				} else
+					return;
+			} else {
+				log.info("Organisation is not registered  {}", orgCode);
+				orgMasterDataObject.setOrgAccessFunctionalities(null);
+				return;
+			}
+			orgMasterDataObject.setOrgAccessFunctionalities(OrgAccessFunctionalities.builder()
+					.cashIn(responseData.getCashIn()).cashOut(responseData.getCashOut())
+					.digitalCapabilities(responseData.getDigitalCapabilities())
+					.organizationRegistration(responseData.getOrganizationRegistration())
+					.customerRegistration(responseData.getCustomerRegistration())
+					.ticketStatus(responseData.getTicketStatus()).build());
+
+		} catch (Exception e) {
+			log.info(
+					"Error encountered in fetchOrganisationAccessFunctionalities for organisationCode {} , exception :{} ",
+					orgCode, e.getMessage());
+		}
+	}
+
+	private TicketDetailsModel fetchTicketDetailsByCustomerIdAndTicketId(Long customerId, Long ticketNumber) {
+		try {
+			TicketDetailsModel ticketDetails = ticketDetailsRepository.findByCustomerIdAndTicketNumber(customerId,
+					ticketNumber);
+			log.info("fetchTicketDetailsByTicketIdAndCustomerId request,customerId {} ticketNo :{}", customerId,
+					ticketNumber);
+			return ticketDetails;
+		} catch (Exception e) {
+			log.error(
+					ApplicationConstants.LOG_PREFIX
+							+ ",  There was some error in fetchTicketDetailsByTicketIdAndCustomerId, error:{}",
+					null, null, null, e.getMessage());
+			return null;
+		}
 	}
 
 }
