@@ -11,6 +11,7 @@ import java.util.Map.Entry;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.reactive.function.client.WebClient.Builder;
@@ -22,6 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
 
@@ -45,6 +47,8 @@ public class WebClientUtility {
 
 	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
+
+	private String coreTicketBaseUrl = "http://localhost:8083/TicketingService";
 
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
@@ -224,6 +228,22 @@ public class WebClientUtility {
 		if (responseDTO.getStatusCode() != null && responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE) {
 			log.info("Exception in CORE: {}", responseDTO.getMessage());
 			throw new BaseException(responseDTO.getMessage());
+		}
+	}
+
+	public ResponseDTO searchTicketDetailsFromCore(String url, SearchUserTicketDTO searchUserTicketDTO, Object object) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
+			log.info("searchTicketDetailsFromCore(), uri: {}", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().method(HttpMethod.GET).uri(uri)
+					.bodyValue(searchUserTicketDTO).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+					
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caught in getDataFromCoreAsList(), exception: {}", e.getMessage());
+			throw new BaseException(e.getMessage());
 		}
 	}
 

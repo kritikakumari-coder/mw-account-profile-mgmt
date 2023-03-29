@@ -1,9 +1,6 @@
 package com.finnomo.mw.model;
 
-import java.sql.Timestamp;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.finnomo.mw.enums.TicketStatus;
+import java.sql.Date;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,46 +15,79 @@ import lombok.ToString;
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
-//@Entity
-//@Table(name = "ticket_details")
 public class TicketDetailsModel {
 
-//	@Id
-//	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Ticket_Sequence")
-//	@SequenceGenerator(name = "id_Ticket_Sequence", sequenceName = "ID_SEQ")
-//	@Column(name = "id")
-	private Long id;
+	private Long ticketId;
 
-//	@Column(name = "customer_id")
-	private Long customerId;
+	/** The ticket status. */
+	private String ticketStatus;
 
-//	@Column(name = "ticket_number")
-	private Long ticketNumber;
+	/** The l 1 status. */
+	private String l1Status;
 
-//	@Column(name = "ticket_category")
-	private String ticketCategory;
+	/** The l 2 status. */
+	private String l2Status;
 
-//	@Enumerated(EnumType.STRING)
-//	@Column(name = "ticket_status")
-	private TicketStatus ticketStatus;
+	/** The requester user type. */
+	private String requesterUserType;
 
-//	@Column(name = "agent_level_data_id")
-	private Long agentLevelDataId;
-
-//	@Column(name = "module_name")
-	private String moduleName;
-
-//	@Column(name = "reference_name")
-	private String referenceName;
-
-//	@Column(name = "reference_id")
-	private Long referenceId;
+	private String customerId;
 	
-//	@Column(name ="ticket_data")
+	private String techuserId;
+	
+	private String organisationDetailsId;
+
+	/** The request subject. */
+	private String requestSubject;
+
+	/** The request description. */
+	private String requestDescription;
+
+	private String ticketCategory;
+	
+	private Long ticketCategoryId;
+
+	private String openedby;
+
+	private String initiatedBy;
+
+	private String modifiedBy;
+
+	private Long assignTo;
+
+	private String comment;
+	
+	private Boolean showCommentToCustomer;
+
+	private String reason;
+
+	private Date requestDate;
+
+	private Date updateDate;
+
+	private Date closedDate;
+
+	private Date dueByDate;
+
+	private String ticketPriority;
+
+	private Boolean isEscalated;
+
+	private String orderId;
+
+	private Boolean isAttachment;
+
+	private String nationality;
+
+	private String language;
+
+	private String param;
+
+	//added to avoid error not a column from core-ticket
+	private String moduleName;
 	private String ticketData;
 
-	@JsonIgnore
-//	@UpdateTimestamp
-//	@Column(name = "update_timestamp", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
-	Timestamp updateTimestamp;
+
+	
 }
+	

@@ -43,8 +43,8 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 
 	@Override
 	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
-		Long orgCode = Long.valueOf(fetchDto.getOrganizationCode());
-		Long ticketNumber = Long.valueOf(fetchDto.getTicketNumber());
+		Long orgCode = fetchDto.getOrganizationCode() ==null ? null :Long.valueOf(fetchDto.getOrganizationCode());
+		Long ticketNumber = fetchDto.getTicketNumber()==null ? null :Long.valueOf(fetchDto.getTicketNumber());
 		try {
 			OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
 					.getOrganizationMasterDataObject(masterData);
@@ -54,17 +54,16 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 			OrgAccessFunctionalityConfig responseData = null;
 			if (orgDetails != null) {
 				
-				//Ticket end point is not implemented in core
-//				if (fetchDto.getTicketNumber() != null) {
-//					TicketDetailsModel ticketDetail = fetchTicketDetailsByCustomerIdAndTicketId(orgCode, ticketNumber);
-//					if (ticketDetail == null)
-//						return;
-//					orgAccessFunctionalities = functionalityConfigRepository
-//							.findFirstByOrganizationCodeAndTicketId(orgCode, ticketNumber);
-//				} else {
+				if (fetchDto.getTicketNumber() != null) {
+					TicketDetailsModel ticketDetail = fetchTicketDetailsByCustomerIdAndTicketId(orgCode, ticketNumber);
+					if (ticketDetail == null)
+						return;
+					orgAccessFunctionalities = functionalityConfigRepository
+							.findFirstByOrganizationCodeAndTicketId(orgCode, ticketNumber);
+				} else {
 					orgAccessFunctionalities = functionalityConfigRepository
 							.findFirstByOrganizationCodeAndIsActive(orgCode, true);
-//				}
+				}
 				if (orgAccessFunctionalities.isPresent()) {
 					responseData = orgAccessFunctionalities.get();
 				} else
