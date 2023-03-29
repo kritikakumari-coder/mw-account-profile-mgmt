@@ -1,11 +1,8 @@
 package com.finnomo.mw.model;
 
-import java.io.Serializable;
 import java.sql.Timestamp;
 
-import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.TicketStatus;
-import com.finnomo.mw.enums.UserType;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,23 +10,18 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * @author sagar.kalra
+ */
 @Getter
 @Setter
-@Builder(toBuilder = true)
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class RolesAccessMapping implements Serializable {
-
-	private static final long serialVersionUID = 4424117344447224345L;
+public class RolesAccessMapping {
 
 	private Long id;
-	private UserType userType;
-	private Channel channel;
-	private Boolean isAppLoginEnabled;
-	private String orgSubType;
-	private String merchantSubType;
-	private String roles;
-	private Boolean isAllowed;
+	private Long organizationCode;
 	private Boolean isActive;
 	private Long agentId;
 	private Long ticketId;
@@ -38,8 +30,7 @@ public class RolesAccessMapping implements Serializable {
 	private Boolean cashOut;
 	private Boolean organizationRegistration;
 	private Boolean customerRegistration;
+	private Boolean digitalCapabilities;
 	private Timestamp creationDateTime;
 	private Timestamp updatedDateTime;
-	private Long organisationCode;
-
 }

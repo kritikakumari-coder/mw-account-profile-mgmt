@@ -58,5 +58,10 @@ public final class APIConstants {
 	public static final String ORG_ACCESS_FUNC = "/org-access-func";
 	public static final String FETCH = "/fetch";
 	public static final String USER_SIGNUP = "/signUp";
+	
+	public static final String ORG_DETAIL_UPDATE = "/detail";
+	public static final String ORG_BANK_UPDATE = "/bank";
+	public static final String ORG_FUNCTIONALITY_UPDATE = "/functionality";
+
 
 }

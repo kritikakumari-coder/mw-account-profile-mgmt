@@ -142,5 +142,10 @@ public class ApplicationConstants {
 	public static final String AGENT_CODE = "agentCode";
 	public static final String IMAGE_TEXT = "image";
 	public static final String SLAB3 = "SLAB3";
+	
+	public static final String AGENT_ID = "agentId";
+
+	public static final String AUTO_REJECTED = "SYSTEM REJECTED";
+	public static final String SUCCESS = "SUCCESS";
 
 }

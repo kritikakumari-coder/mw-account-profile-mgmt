@@ -1,5 +1,6 @@
 package com.finnomo.mw.util;
 
+import java.io.IOException;
 import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -23,6 +24,10 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.OrgBankUpdateDTO;
+import com.finnomo.mw.dto.OrgDetailUpdateDTO;
+import com.finnomo.mw.dto.OrgFunctionalityUpdateDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserSubType;
@@ -33,6 +38,11 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Component
 public class Utility {
+
+	private Utility() {
+	}
+
+	private static ObjectMapper objectMapper = new ObjectMapper();
 
 	public static Channel getChannel(HttpServletRequest request) {
 		try {
@@ -178,7 +188,7 @@ public class Utility {
 		}
 		return locale;
 	}
-		
+
 	public static Map<String, Object> getSortParam(String columnName, Sort.Direction direction) {
 		Map<String, Object> params = new HashMap<>();
 		params.put(WebClientUtility.SORT, columnName + "," + direction);
@@ -209,6 +219,7 @@ public class Utility {
 	public static String getDeviceType(HttpServletRequest request) {
 		return request.getHeader(ApplicationConstants.DEVICE_TYPE);
 	}
+
 	public static byte[] getByteArrFromBase64EncodedStr(String encodedStr) {
 
 		try {
@@ -222,7 +233,6 @@ public class Utility {
 
 	}
 
-
 	public static String getAgentType(HttpServletRequest request) {
 		try {
 			return String.valueOf(request.getAttribute(ApplicationConstants.BO_AGENT_TYPE));
@@ -231,4 +241,64 @@ public class Utility {
 		}
 		return null;
 	}
+
+	public static Long getAgentId(HttpServletRequest request) {
+		String agentId = null;
+		try {
+			agentId = (String) Optional.ofNullable(request.getAttribute(ApplicationConstants.AGENT_ID)).orElse(null);
+			if (agentId == null) {
+				agentId = request.getHeader(ApplicationConstants.AGENT_ID);
+			}
+		} catch (Exception e) {
+			log.error("Error while retreiving customerId from Request  attribute {}", e.getMessage());
+		}
+		return agentId == null ? null : Long.valueOf(agentId);
+	}
+
+	public static boolean isAllNull(final Object... values) {
+		if (values == null)
+			return true;
+		if (values.length == 0)
+			return true;
+
+		for (final Object val : values) {
+			if (val != null) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	public static OrgBankUpdateDTO getOrgBankUpdateDTO(AgentActionDto agentActionDto) {
+		return (OrgBankUpdateDTO) agentActionDto;
+	}
+
+	public static OrgDetailUpdateDTO getOrgDetailUpdateDTO(AgentActionDto agentActionDto) {
+		return (OrgDetailUpdateDTO) agentActionDto;
+	}
+
+	public static OrgFunctionalityUpdateDTO getOrgFunctionalityUpdateDTO(AgentActionDto agentActionDto) {
+		return (OrgFunctionalityUpdateDTO) agentActionDto;
+	}
+
+	public static String createTicketData(Object o) {
+		try {
+			return Base64.getEncoder().encodeToString(objectMapper.writeValueAsBytes(o));
+		} catch (JsonProcessingException e) {
+			log.info("error while converting object to String, reason: {}", e.getMessage());
+		}
+		return null;
+	}
+
+	public static <T> T getObjectFromTicketData(String data, Class<T> elementClass) {
+		try {
+			byte[] decordedData = Base64.getDecoder().decode(data);
+			return objectMapper.readValue(decordedData, elementClass);
+		} catch (IOException e) {
+			log.info("error while converting String to Object, reason: {}", e.getMessage());
+		}
+		return null;
+	}
+
 }

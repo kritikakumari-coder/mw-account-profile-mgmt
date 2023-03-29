@@ -10,7 +10,7 @@ import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.enums.ThirdPartyStatus;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.CustomerProfile.OrganisationWalletType;
+import com.finnomo.mw.model.CustomerProfile.OrganizationWalletType;
 import com.finnomo.mw.model.RegulatoryRequestSteps;
 
 @Service
@@ -22,7 +22,7 @@ public class QcbUtility {
 		if (profile.getUserType().equals(UserType.ORGANIZATION)) {
 			if (profile.getReferenceId().equals("1")) {
 				return QCBParameter.CustomerType.TELLER.getValue();
-			} else if (profile.getOrgWalletType().equals(OrganisationWalletType.BUSINESS)) {
+			} else if (profile.getOrgWalletType().equals(OrganizationWalletType.BUSINESS)) {
 				return QCBParameter.CustomerType.BUSINESS.getValue();
 			} else {
 				return QCBParameter.CustomerType.MERCHANT.getValue();

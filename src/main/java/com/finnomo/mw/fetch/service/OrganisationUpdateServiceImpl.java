@@ -257,14 +257,14 @@ public class OrganisationUpdateServiceImpl implements OrganisationUpdateService 
 
 			if (orgBankAccount.getOrganisationSubAccountType() != null
 					&& !orgBankAccount.getOrganisationSubAccountType().name()
-							.equalsIgnoreCase(orgBeneficiaryBank.getOrganisationSubAccountType().name()))
+							.equalsIgnoreCase(orgBeneficiaryBank.getOrganizationSubAccountType().name()))
 				orgUpdateDataList
 						.add(addModifiedData(className.getDeclaredField("organisationSubAccountType").getName(),
-								orgBeneficiaryBank.getOrganisationSubAccountType().name(),
+								orgBeneficiaryBank.getOrganizationSubAccountType().name(),
 								orgBankAccount.getOrganisationSubAccountType().name()));
 
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE,
-					createResponseObject(requestId, orgBeneficiaryBank.getOrganisationCode(), orgUpdateDataList, null, null, null));
+					createResponseObject(requestId, orgBeneficiaryBank.getOrganizationCode(), orgUpdateDataList, null, null, null));
 
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + " checkOrganisationBankDetail encountered errors: {}", api,
