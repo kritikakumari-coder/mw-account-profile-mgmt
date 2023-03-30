@@ -26,10 +26,19 @@ public class TicketDetailsRepository {
 
 		ResponseDTO responseDto = webClient.searchTicketDetailsFromCore(
 				CoreAPIConstants.TICKET + CoreAPIConstants.SEARCH_TICKET, SearchUserTicketDTO.builder()
-						.customerId(customerId).ticketIdOrMsisdn(String.valueOf(ticketNumber)).build(),
-				null);
+						.customerId(customerId).ticketIdOrMsisdn(String.valueOf(ticketNumber)).build());
 
 		return webClient.getFirstInstance(responseDto, TicketDetailsModel.class);
 
+	}
+
+	public TicketDetailsModel fetchTicketDetails(String ticketNumber, Long customerId, String ticketStatus) {
+		ResponseDTO responseDto = webClient.searchTicketDetailsFromCore(
+				CoreAPIConstants.TICKET + CoreAPIConstants.SEARCH_TICKET, SearchUserTicketDTO.builder()
+						.customerId(customerId).ticketIdOrMsisdn(String.valueOf(ticketNumber))
+						.ticketStatus(ticketStatus).build());
+
+		return webClient.getFirstInstance(responseDto, TicketDetailsModel.class);
+		
 	}
 }

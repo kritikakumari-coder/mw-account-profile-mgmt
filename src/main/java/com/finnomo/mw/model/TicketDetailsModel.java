@@ -83,8 +83,8 @@ public class TicketDetailsModel {
 
 	private String param;
 
-	//added to avoid error not a column from core-ticket
 	private String moduleName;
+	
 	private String ticketData;
 
 

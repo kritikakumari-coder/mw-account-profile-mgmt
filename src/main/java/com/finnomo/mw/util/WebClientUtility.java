@@ -47,9 +47,11 @@ public class WebClientUtility {
 
 	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
-
-	private String coreTicketBaseUrl = "http://localhost:8083/TicketingService";
-
+	
+	@Value("${core.ticket.url}")
+	private String coreTicketBaseUrl;
+	
+	
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
 	public static final String SORT = "sort";
@@ -231,7 +233,7 @@ public class WebClientUtility {
 		}
 	}
 
-	public ResponseDTO searchTicketDetailsFromCore(String url, SearchUserTicketDTO searchUserTicketDTO, Object object) {
+	public ResponseDTO searchTicketDetailsFromCore(String url, SearchUserTicketDTO searchUserTicketDTO) {
 		try {
 			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
 			log.info("searchTicketDetailsFromCore(), uri: {}", uri);
