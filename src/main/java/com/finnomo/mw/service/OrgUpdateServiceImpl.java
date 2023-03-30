@@ -20,6 +20,7 @@ import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.ValidatorUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -62,22 +63,15 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			return boRequest.performAction(request, agentActionDto);
 		} else {
 //			ticket flow
-			if (agentId == null) {
-				log.info("agentId is null");
-				throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
-			}
+			ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_REQUEST_CODE);
+			
 			AgentDetail agentDetail = agentDetailRepository.findByAgentId(agentId);
-			if (agentDetail == null) {
-				log.info("Invalid agent Details id: {}", agentId);
-				throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
-			}
+			ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstant.INVALID_REQUEST_CODE);
+			
 			agentActionDto.setAgentDetail(agentDetail);
 
 			AgentType agentType = agentTypeFactory.getInstance(agentDetail.getAgentLevel());
-			if (agentType == null) {
-				log.info("No implementation found for agentLevel: {}", agentDetail.getAgentLevel());
-				throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
-			}
+			ValidatorUtility.isNotNull(agentType, ResponseCodeConstant.INVALID_REQUEST_CODE);
 
 //			maker checker flow
 			AgentLevelDataDTO agentLevelData = agentType.validateAgentLevelData(agentActionDto);
