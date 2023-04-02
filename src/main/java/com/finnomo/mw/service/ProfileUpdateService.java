@@ -16,6 +16,7 @@ import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ProfileUpdateDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.repo.CustomerProfileRepository;
@@ -48,7 +49,10 @@ public class ProfileUpdateService {
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
 
-		Long customerId = Utility.getCustomerId(request);
+		Long customerId = profileUpdateDTO.getCustomerId();
+		if(Channel.APP.equals(Utility.getChannel(request)))
+			customerId= Utility.getCustomerId(request);
+		
 		CustomerProfile profile = validateProfile(customerId);
 
 		ResponseDTO responseDto = updateProfile(request, profileUpdateDTO, profile);
