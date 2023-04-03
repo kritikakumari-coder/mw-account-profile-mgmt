@@ -2,8 +2,6 @@ package com.finnomo.mw.model;
 
 import java.sql.Timestamp;
 
-import com.finnomo.mw.model.OrgBank.OrganisationSubAccountType;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -20,8 +18,12 @@ import lombok.Setter;
 @NoArgsConstructor
 public class OrganisationBeneficiaryBank {
 
+	public enum OrganizationSubAccountType {
+		PREPAID, POSTPAID, GENERAL, UTILITY_KARAWA
+	}
+
 	private Long organisationBeneficiaryId;
-	private Long organisationCode;
+	private Long organizationCode;
 	private String iBan;
 	private String beneficiaryName;
 	private String addressLine1;
@@ -33,10 +35,10 @@ public class OrganisationBeneficiaryBank {
 	private String branchName;
 	private String branchAddress;
 	private Boolean isActive;
-	private OrganisationSubAccountType organisationSubAccountType;
 	private Timestamp updatedTimestamp;
 	private Timestamp creationTimestamp;
 	private Timestamp deletionTimestamp;
 	private Boolean isAccountVerified;
+	private OrganizationSubAccountType organizationSubAccountType;
 
 }

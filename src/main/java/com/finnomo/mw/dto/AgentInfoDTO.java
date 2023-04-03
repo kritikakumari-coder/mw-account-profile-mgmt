@@ -7,6 +7,7 @@ import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.BOUserType;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
+
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;

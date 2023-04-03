@@ -30,9 +30,6 @@ public class CoreAPIConstants {
 	public static final String COUNTRY_PAYMENT_MODE = "/country-payment-mode/";
 	public static final String COUNTRY_VENDOR_MASTER = "/country-vendor-master/";
 	public static final String ORGANIZATION_DETAILS = "/organization-details/";
-	public static final String ORG_SECTOR = "/organisation-sector/";
-	public static final String ORG_BANK = "/organisation-bank/";
-	public static final String ORG_SERVICES_CONFIG = "/organisation-service-config/";
 	public static final String REPORTS = "/reports/";
 	public static final String REPORTS_QUERY = "/reports-query/";
 
@@ -62,5 +59,11 @@ public class CoreAPIConstants {
 
 	public static final String ORGANISATION_BANK = "/organisation-bank/";
 	public static final String SAVE_CUSTOMER = "/customer/signup/";
+	
+
+	public static final String ORG_SECTOR = "/organization-sector/";
+	public static final String ORG_BANK = "/organization-bank/";
+	public static final String ORG_SERVICES_CONFIG = "/organization-service-config/";
+	public static final String ORGANIZATION_BANK = "/organization-bank/";
 
 }

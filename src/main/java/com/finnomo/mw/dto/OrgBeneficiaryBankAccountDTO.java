@@ -6,7 +6,7 @@ import javax.validation.constraints.NotNull;
 
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
-import com.finnomo.mw.model.OrgBank.OrganisationSubAccountType;
+import com.finnomo.mw.model.OrganisationBeneficiaryBank.OrganizationSubAccountType;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -62,7 +62,7 @@ public class OrgBeneficiaryBankAccountDTO extends AgentInfoDTO {
 	@NotBlank
 	private String branchAddress;
 
-	private OrganisationSubAccountType organisationSubAccountType;
+	private OrganizationSubAccountType organisationSubAccountType;
 
 	private UserType orgUserType;
 

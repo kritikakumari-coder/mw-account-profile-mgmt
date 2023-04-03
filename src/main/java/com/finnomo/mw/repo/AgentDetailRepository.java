@@ -25,39 +25,60 @@ public class AgentDetailRepository {
 
 	@Autowired
 	private WebClientUtility webClient;
-	
+
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 	private static final String MOBILE = "mobile";
 	private static final String EMAIL = "email";
 	private static final String CUSTOMER_ID = "customerId";
+	private static final String AGENT_DETAIL_ID = "agentDetailId";
+
+	public AgentDetail findByAgentId(Long agentDetailId) {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(AGENT_DETAIL_ID, agentDetailId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
+
+		return webClient.getFirstInstance(responseDto, AgentDetail.class);
+	}
+
+	public List<AgentDetail> findAllByCustomerId(Long customerId) {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
+
+		return webClient.getInstances(responseDto, AgentDetail.class);
+	}
 
 	public AgentDetail findFirstByCustomerId(Long customerId) {
-		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
-	
-	public AgentDetail findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long customerId1,String mobile,Long customerId2,String email) {
+
+	public AgentDetail findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long customerId1, String mobile,
+			Long customerId2, String email) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(CUSTOMER_ID, customerId1, SearchOperation.EQUAL),
-				new SearchCriteria(false,MOBILE, mobile, SearchOperation.MATCH),
-				new SearchCriteria(true,CUSTOMER_ID, customerId2, SearchOperation.EQUAL),
-				new SearchCriteria(false,EMAIL, email, SearchOperation.MATCH));
+				new SearchCriteria(false, MOBILE, mobile, SearchOperation.MATCH),
+				new SearchCriteria(true, CUSTOMER_ID, customerId2, SearchOperation.EQUAL),
+				new SearchCriteria(false, EMAIL, email, SearchOperation.MATCH));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
-	
-	public AgentDetail findByCustomerId(Long agentId) {
-		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ApplicationConstants.AGENT_CODE, agentId, SearchOperation.EQUAL));
 
-		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL.concat(ApplicationConstants.Delimiters.FORWARD_SLASH), criterias, null);
+	public AgentDetail findByCustomerId(Long agentId) {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(ApplicationConstants.AGENT_CODE, agentId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(
+				CoreAPIConstants.AGENT_DETAIL.concat(ApplicationConstants.Delimiters.FORWARD_SLASH), criterias, null);
 
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 
@@ -68,7 +89,9 @@ public class AgentDetailRepository {
 			log.info("No Profile Update");
 			return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 		}
-		return webClient.updateCore(CoreAPIConstants.AGENT_DETAIL.concat(ApplicationConstants.Delimiters.FORWARD_SLASH).concat(agentCode), updateParamMap);
+		return webClient.updateCore(
+				CoreAPIConstants.AGENT_DETAIL.concat(ApplicationConstants.Delimiters.FORWARD_SLASH).concat(agentCode),
+				updateParamMap);
 	}
 
 }

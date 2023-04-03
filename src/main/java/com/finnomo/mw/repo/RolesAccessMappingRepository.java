@@ -3,6 +3,8 @@
  */
 package com.finnomo.mw.repo;
 
+import static com.finnomo.mw.util.SearchCriteria.SearchOperation.EQUAL;
+
 import java.util.Arrays;
 import java.util.List;
 
@@ -12,8 +14,9 @@ import org.springframework.stereotype.Component;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.TicketStatus;
+import com.finnomo.mw.model.RolesAccessMapping;
 import com.finnomo.mw.util.SearchCriteria;
-import com.finnomo.mw.util.SearchCriteria.SearchOperation;
 import com.finnomo.mw.util.WebClientUtility;
 
 /**
@@ -26,15 +29,33 @@ public class RolesAccessMappingRepository {
 
 	@Autowired
 	private WebClientUtility webClient;
+	private static final String URL = CoreAPIConstants.ROLE_ACCESS_MAPPING;
+	private static final Class<RolesAccessMapping> CLASS = RolesAccessMapping.class;
+
+	public static final String ORGANIZATION_CODE = "organizationCode";
+	public static final String TICKET_STATUS = "ticketStatus";
 
 	public List<String> findAllByMerchantSubTypeAndOrgSubType(String agentType, String userSubType) {
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ApplicationConstants.MERCHANT_SUB_TYPE, agentType, SearchOperation.EQUAL),
-				new SearchCriteria(ApplicationConstants.ORG_SUB_TYPE, userSubType, SearchOperation.EQUAL),
-				new SearchCriteria(ApplicationConstants.IS_ACTIVE, true, SearchOperation.EQUAL));
+				new SearchCriteria(ApplicationConstants.MERCHANT_SUB_TYPE, agentType, EQUAL),
+				new SearchCriteria(ApplicationConstants.ORG_SUB_TYPE, userSubType, EQUAL),
+				new SearchCriteria(ApplicationConstants.IS_ACTIVE, true, EQUAL));
 
-		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.ROLE_ACCESS_MAPPING, criterias, null);
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
 
 		return webClient.getInstances(responseDto, String.class);
 	}
+
+	public RolesAccessMapping findByOrganizationCodeAndTicketStatus(Long organizationCode, TicketStatus ticketStatus) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(ORGANIZATION_CODE, organizationCode, EQUAL),
+				new SearchCriteria(TICKET_STATUS, ticketStatus, EQUAL));
+
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
+		return webClient.getFirstInstance(responseDTO, CLASS);
+	}
+
+	public RolesAccessMapping save(RolesAccessMapping rolesAccessMapping) {
+		return webClient.saveCore(URL, rolesAccessMapping, CLASS);
+	}
+
 }
