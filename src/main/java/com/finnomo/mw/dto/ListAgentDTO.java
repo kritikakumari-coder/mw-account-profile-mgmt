@@ -1,7 +1,5 @@
 package com.finnomo.mw.dto;
 
-import javax.validation.constraints.NotBlank;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,7 +13,6 @@ import lombok.ToString;
 @ToString
 public class ListAgentDTO {
 
-	@NotBlank
 	private String orgCode;
 
 	private String emailId;
