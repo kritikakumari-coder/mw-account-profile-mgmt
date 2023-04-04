@@ -22,6 +22,7 @@ public class ImageRepository {
 	private static final String CUSTOMER_ID = "customerProfile.customerId";
 	private static final String IS_ENABLED = "isEnabled";
 	private static final String IS_DELETED = "isDeleted";
+	private static final String IMAGE_ID = "imageId";
 
 	public List<ImageDTO> findAllByCustomerIdAndActive(Long customerId, boolean isActive) {
 		List<SearchCriteria> criterias = Arrays.asList(
@@ -32,5 +33,13 @@ public class ImageRepository {
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.IMAGES, criterias, null);
 
 		return webClient.getInstances(responseDTO, ImageDTO.class);
+	}
+
+	public ImageDTO findByImageId(Long imageId) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(IMAGE_ID, imageId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.IMAGES, criterias, null);
+
+		return webClient.getFirstInstance(responseDTO, ImageDTO.class);
 	}
 }

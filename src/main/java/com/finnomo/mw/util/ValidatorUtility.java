@@ -1,8 +1,10 @@
 package com.finnomo.mw.util;
 
+import java.util.Collection;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.exception.ValidationException;
 
@@ -68,6 +70,14 @@ public class ValidatorUtility {
 		if (object == null) {
 			log.info("object is null: {}");
 			throw new ValidationException(statusCode, args);
+		}
+
+		if (object instanceof Collection) {
+			Collection<?> collection = (Collection) object;
+			if (CollectionUtils.isEmpty(collection)) {
+				log.info("collection is Empty: {}");
+				throw new ValidationException(statusCode, args);
+			}
 		}
 	}
 

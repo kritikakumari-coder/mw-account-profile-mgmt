@@ -17,7 +17,6 @@ import com.finnomo.mw.model.OrganisationBeneficiaryBank;
 import com.finnomo.mw.model.OrganisationBeneficiaryBank.OrganizationSubAccountType;
 import com.finnomo.mw.repo.OrganisationBankRepository;
 import com.finnomo.mw.util.NonNullBeanUtil;
-import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -34,7 +33,7 @@ public class UpdateOrgBankRequestService extends BORequest {
 	@Override
 	public void validateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto) {
 
-		OrgBankUpdateDTO orgBankUpdateDTO = Utility.getOrgBankUpdateDTO(agentActionDto);
+		OrgBankUpdateDTO orgBankUpdateDTO = getDTO(agentActionDto);
 		if (orgBankUpdateDTO.getUpdateBank() == null) {
 			log.info("bank fields are null");
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
@@ -67,12 +66,27 @@ public class UpdateOrgBankRequestService extends BORequest {
 	@Override
 	public ResponseDTO performAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 
-		OrgBankUpdateDTO orgBankUpdateDTO = Utility.getOrgBankUpdateDTO(agentActionDto);
+		OrgBankUpdateDTO orgBankUpdateDTO = getDTO(agentActionDto);
 		OrganisationBeneficiaryBank orgBank = orgBankUpdateDTO.getOrgBank();
 		NonNullBeanUtil.copyProperties(orgBankUpdateDTO.getUpdateBank(), orgBank);
 		organisationBankRepository.save(orgBank);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+	}
+
+	@Override
+	public boolean isTicketMandatory() {
+		return false;
+	}
+
+	@Override
+	public ResponseDTO initiateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto) {
+
+		return null;
+	}
+
+	private OrgBankUpdateDTO getDTO(AgentActionDto agentActionDto) {
+		return (OrgBankUpdateDTO) agentActionDto;
 	}
 
 }

@@ -41,10 +41,27 @@ public class CustomerKycRepository {
 	public static final String KYC_TICKET_ID = "kycTicketId";
 	public static final String TICKET_TYPE = "ticketType";
 	public static final String IS_ENABLED = "isEnabled";
+	public static final String KYC_STATUS = "kycStatus";
+	public static final String RESIDENT_ID = "residentId";
+	public static final String RID_EXPIRY_DATE = "ridExpiryDate";
 
 	public CustomerKyc findFirstByCustomerIdOrderByCreationDateTimeDesc(Long customerId) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
+				Utility.getSortParam(CREATION_DATE_TIME, Direction.DESC));
+
+		return webClient.getFirstInstance(responseDto, CustomerKyc.class);
+
+	}
+
+	public CustomerKyc findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(Long customerId,
+			boolean isEnabled) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_ENABLED, isEnabled, SearchOperation.EQUAL),
 				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
@@ -91,5 +108,14 @@ public class CustomerKycRepository {
 		}
 		return webClient.updateCore(CoreAPIConstants.CUSTOMER_KYC + customerKyc.getKycDetailsId(), map);
 
+	}
+
+	public CustomerKyc update(CustomerKyc customerKyc, Map<String, Object> kycUpdates) {
+		if (kycUpdates == null || kycUpdates.isEmpty()) {
+			log.info("No Kyc Updates");
+			return customerKyc;
+		}
+		return webClient.updateCore(CoreAPIConstants.CUSTOMER_KYC + customerKyc.getKycDetailsId(), kycUpdates,
+				CustomerKyc.class);
 	}
 }
