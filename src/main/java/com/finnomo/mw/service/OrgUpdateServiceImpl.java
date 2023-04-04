@@ -14,7 +14,6 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.ApprovalStatus;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.TicketStatus;
-import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.repo.AgentDetailRepository;
@@ -50,24 +49,29 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		if (Channel.APP.equals(channel))
 			agentActionDto.setCustomerId(Utility.getCustomerId(request));
 
+		log.info("customerId for orgUpdate: {}", agentActionDto.getCustomerId());
 		BORequest boRequest = boRequestServiceFactory.getInstance(agentActionDto.getRequestType());
 		agentActionDto = boRequest.buildRequest(agentActionDto);
 
 		boRequest.validateBoRequest(request, agentActionDto);
+		log.info("boRequest validated, requestType: {}", agentActionDto.getRequestType());
 
 		Long agentId = Utility.getAgentId(request);
 		agentActionDto.setAgentId(agentId);
 
-		if (isSelfAgent(agentId, channel, agentActionDto.getCustomerId())) {
+		if (!boRequest.isTicketMandatory() && isSelfAgent(agentId, channel, agentActionDto.getCustomerId())) {
 //			direct perfom action
 			return boRequest.performAction(request, agentActionDto);
+		} else if (boRequest.isTicketMandatory() && Channel.APP.equals(channel)) {
+			return boRequest.initiateBoRequest(request, agentActionDto);
 		} else {
 //			ticket flow
+			log.info("agentId: {}", agentId);
 			ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_REQUEST_CODE);
-			
+
 			AgentDetail agentDetail = agentDetailRepository.findByAgentId(agentId);
 			ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstant.INVALID_REQUEST_CODE);
-			
+
 			agentActionDto.setAgentDetail(agentDetail);
 
 			AgentType agentType = agentTypeFactory.getInstance(agentDetail.getAgentLevel());
@@ -76,31 +80,23 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 //			maker checker flow
 			AgentLevelDataDTO agentLevelData = agentType.validateAgentLevelData(agentActionDto);
 
-			TicketDetailsModel ticketDetailsModel = null;
-			if (agentActionDto.getTicketId() == null) {
-//				TODO: check for any pending ticket for customer and requestType and createTicket
-				Long ticketNumber = 1234l;
-				agentActionDto.setTicketId(ticketNumber);
-				ticketDetailsModel = TicketDetailsModel.builder().ticketNumber(ticketNumber)
-						.customerId(agentActionDto.getCustomerId())
-						.ticketCategory(agentActionDto.getRequestType().name()).ticketStatus(TicketStatus.PENDING)
-						.ticketData(Utility.createTicketData(agentActionDto)).build();
-				log.info(ticketDetailsModel.getTicketData());
-			} else {
-//				TODO: Ticket Service Call
-				ticketDetailsModel = TicketDetailsModel.builder().ticketNumber(agentActionDto.getTicketId()).build();
+			if (agentActionDto.getTicketDetailsModel() == null) {
+				ResponseDTO responseDTO = boRequest.initiateBoRequest(request, agentActionDto);
+				if (responseDTO.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE)
+					return responseDTO;
 			}
 
 			agentLevelData = agentType.updateAgentLevelData(agentActionDto, agentLevelData);
 
-			return takeAction(request, agentActionDto, boRequest, agentType, agentLevelData, ticketDetailsModel);
+			return takeAction(request, agentActionDto, boRequest, agentType, agentLevelData);
 		}
 	}
 
 	private ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto, BORequest boRequest,
-			AgentType agentType, AgentLevelDataDTO agentLevelData, TicketDetailsModel ticketDetailsModel) {
+			AgentType agentType, AgentLevelDataDTO agentLevelData) {
 		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstant.PENDING_CODE,
 				agentActionDto.getTicketId());
+		TicketDetailsModel ticketDetailsModel = agentActionDto.getTicketDetailsModel();
 		if (ticketDetailsModel != null && agentType.isRequestCompleted(agentActionDto)) {
 			ticketDetailsModel.setAgentLevelDataId(agentLevelData.getAgentLevelId());
 			if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {

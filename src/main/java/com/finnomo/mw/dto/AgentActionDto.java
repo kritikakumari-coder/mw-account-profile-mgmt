@@ -5,6 +5,7 @@ import com.finnomo.mw.enums.ApprovalStatus;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.TicketDetailsModel;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -33,5 +34,8 @@ public class AgentActionDto {
 	private Long agentId;
 	@JsonIgnore
 	private AgentDetail agentDetail;
+	
+	@JsonIgnore
+	private TicketDetailsModel ticketDetailsModel;
 
 }

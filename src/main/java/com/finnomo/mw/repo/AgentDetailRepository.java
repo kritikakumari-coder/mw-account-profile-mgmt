@@ -89,9 +89,7 @@ public class AgentDetailRepository {
 			log.info("No Profile Update");
 			return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 		}
-		return webClient.updateCore(
-				CoreAPIConstants.AGENT_DETAIL.concat(ApplicationConstants.Delimiters.FORWARD_SLASH).concat(agentCode),
-				updateParamMap);
+		return webClient.updateCore(CoreAPIConstants.AGENT_DETAIL.concat(agentCode), updateParamMap);
 	}
 
 }

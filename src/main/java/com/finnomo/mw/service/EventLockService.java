@@ -2,6 +2,7 @@ package com.finnomo.mw.service;
 
 import java.util.List;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -55,7 +56,7 @@ public class EventLockService {
 					LockEventType.getLockEventFromUnockEvent(unlockType));
 			log.info("unlockGrid, lockGrid:{}", lockGrids);
 
-			if (!lockGrids.isEmpty()) {
+			if (!CollectionUtils.isEmpty(lockGrids)) {
 				lockGrids.forEach(this::archiveLockingEvent);
 				lockGridRepository.deleteAll(lockGrids);
 			}

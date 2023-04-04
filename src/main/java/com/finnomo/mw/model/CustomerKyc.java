@@ -2,6 +2,7 @@ package com.finnomo.mw.model;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
+import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.enums.KycStatus;
@@ -31,10 +32,10 @@ public class CustomerKyc implements Serializable {
 	private String kycTicketId;
 	private String referanceId;
 	private Boolean isEnabled;
-	@JsonIgnore
 	private Timestamp creationDateTime;
-	@JsonIgnore
 	private Timestamp updateTimestamp;
 	private String ticketType;
-
+	private String residentId;
+	private Date ridExpiryDate;
+	private boolean isDeleted;
 }

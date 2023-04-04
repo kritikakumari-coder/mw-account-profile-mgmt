@@ -36,7 +36,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 	@Override
 	public void validateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto) {
 
-		OrgDetailUpdateDTO orgDetailUpdateDTO = Utility.getOrgDetailUpdateDTO(agentActionDto);
+		OrgDetailUpdateDTO orgDetailUpdateDTO = getDTO(agentActionDto);
 		if (Utility.isAllNull(orgDetailUpdateDTO.getUpdateDetails(), orgDetailUpdateDTO.getAddressOfEst(),
 				orgDetailUpdateDTO.getAddressOfHq())) {
 			log.info("all fields are null");
@@ -50,7 +50,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 	@Override
 	public ResponseDTO performAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 
-		OrgDetailUpdateDTO orgDetailUpdateDTO = Utility.getOrgDetailUpdateDTO(agentActionDto);
+		OrgDetailUpdateDTO orgDetailUpdateDTO = getDTO(agentActionDto);
 		OrgUpdateRequestDto updateDetails = orgDetailUpdateDTO.getUpdateDetails();
 		OrganizationDetails orgDetails = orgDetailUpdateDTO.getOrgDetails();
 
@@ -86,5 +86,20 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		organizationDetailsRepository.save(orgDetails);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+	}
+
+	@Override
+	public boolean isTicketMandatory() {
+		return false;
+	}
+
+	@Override
+	public ResponseDTO initiateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto) {
+
+		return null;
+	}
+
+	private OrgDetailUpdateDTO getDTO(AgentActionDto agentActionDto) {
+		return (OrgDetailUpdateDTO) agentActionDto;
 	}
 }

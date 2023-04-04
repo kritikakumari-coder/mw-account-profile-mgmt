@@ -19,6 +19,8 @@ import com.finnomo.mw.dto.OrgBankUpdateDTO;
 import com.finnomo.mw.dto.OrgDetailUpdateDTO;
 import com.finnomo.mw.dto.OrgFunctionalityUpdateDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.ResubmitOrgKycDTO;
+import com.finnomo.mw.dto.UpdateOrgKycExpiryDTO;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.service.OrgUpdateService;
 
@@ -64,6 +66,26 @@ public class OrgUpdateController {
 		orgFunctionalityUpdateDTO.setRequestType(BORequestType.MERCHANT_FUNCTIONALITY);
 		ResponseDTO responseDto = orgUpdateService.orgUpdate(request, orgFunctionalityUpdateDTO);
 		log.info("orgFunctionalityUpdate() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
+		return new ResponseEntity<>(responseDto, OK);
+	}
+
+	@PostMapping(value = APIConstants.ORG_KYC_EXPIRY)
+	public ResponseEntity<Object> orgKycExpiryUpdate(HttpServletRequest request,
+			@Valid @RequestBody UpdateOrgKycExpiryDTO updateOrgKycExpiryDTO) {
+		log.info("orgKycExpiryUpdate() started at: {} with request: {}", LocalDateTime.now(), updateOrgKycExpiryDTO);
+		updateOrgKycExpiryDTO.setRequestType(BORequestType.UPDATE_ORG_KYC);
+		ResponseDTO responseDto = orgUpdateService.orgUpdate(request, updateOrgKycExpiryDTO);
+		log.info("orgKycExpiryUpdate() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
+		return new ResponseEntity<>(responseDto, OK);
+	}
+
+	@PostMapping(value = APIConstants.ORG_KYC_RESUBMIT)
+	public ResponseEntity<Object> orgKycResubmitUpdate(HttpServletRequest request,
+			@Valid @RequestBody ResubmitOrgKycDTO resubmitOrgKycDTO) {
+		log.info("orgKycResubmitUpdate() started at: {} with request: {}", LocalDateTime.now(), resubmitOrgKycDTO);
+		resubmitOrgKycDTO.setRequestType(BORequestType.RESUBMIT_ORG_KYC);
+		ResponseDTO responseDto = orgUpdateService.orgUpdate(request, resubmitOrgKycDTO);
+		log.info("orgKycResubmitUpdate() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
 	}
 

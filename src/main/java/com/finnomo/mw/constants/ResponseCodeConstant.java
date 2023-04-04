@@ -113,4 +113,7 @@ public final class ResponseCodeConstant {
 	public static final int L1_L2_MISMATCH_CODE = 8003;
 	public static final int REJECTION_CODE = 81460;
 	public static final int INVALID_TICKET_NUMBER = 1235;
+	public static final int INVALID_CRN_DATE_CODE = 4403;
+	public static final int KYC_PENDING_CODE = 4027;
+	
 }
