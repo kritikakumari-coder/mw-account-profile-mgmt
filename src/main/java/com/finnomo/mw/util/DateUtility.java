@@ -629,6 +629,28 @@ public class DateUtility {
 		}
 		return dateString;
 	}
+	
+	public static boolean isOlderDate(Long time) {
+		try {
+			Calendar cal = Calendar.getInstance();
+			cal.setTime(new Date());
+			cal.set(Calendar.HOUR_OF_DAY, 00);
+			cal.set(Calendar.MINUTE, 00);
+			cal.set(Calendar.SECOND, 00);
+			cal.set(Calendar.MILLISECOND, 00);
+			Long todayStartTime = cal.getTime().getTime();
+
+			if (time < todayStartTime)
+				return true;
+
+			return false;
+		} catch (Exception ex) {
+			log.info("isOlderDate error :{}", ex.getMessage());
+		}
+		return false;
+	}
+	
+	
 	/*
 	 * public static Long getLongFromSQLDate(java.sql.Date sqlDate) {
 	 * 

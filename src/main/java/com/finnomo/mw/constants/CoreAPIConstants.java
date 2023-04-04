@@ -51,7 +51,7 @@ public class CoreAPIConstants {
 
 	public static final String CUSTOMER_DELINK = "/customer/delink";
 	public static final String DEREGISTER_QCB = "/qcb/deregister";
-	public static final String AGENT_DETAIL = "/agent-detail";
+	public static final String AGENT_DETAIL = "/agent-detail/";
 
 	public static final String DEREGISTER_CUSTOMER = "/deregister/customer/";
 	public static final String DEREGISTER_ORGANIZATION = "/deregister/organization/";
@@ -59,7 +59,7 @@ public class CoreAPIConstants {
 
 	public static final String ORGANISATION_BANK = "/organisation-bank/";
 	public static final String SAVE_CUSTOMER = "/customer/signup/";
-	
+	public static final String SAVE_MERCHANT = "/merchant-signup/";
 
 	public static final String ORG_SECTOR = "/organization-sector/";
 	public static final String ORG_BANK = "/organization-bank/";

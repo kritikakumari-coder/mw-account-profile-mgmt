@@ -17,7 +17,6 @@ import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.RolesAccessMapping;
 import com.finnomo.mw.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.util.NonNullBeanUtil;
-import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -34,7 +33,7 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 	@Override
 	public void validateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto) {
 
-		OrgFunctionalityUpdateDTO orgFunctionalityUpdateDTO = Utility.getOrgFunctionalityUpdateDTO(agentActionDto);
+		OrgFunctionalityUpdateDTO orgFunctionalityUpdateDTO = getDTO(agentActionDto);
 		if (orgFunctionalityUpdateDTO.getFunctionality() == null) {
 			log.info("functionality fields are null");
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
@@ -54,7 +53,7 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 	@Override
 	public ResponseDTO performAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 
-		OrgFunctionalityUpdateDTO orgFunctionalityUpdateDTO = Utility.getOrgFunctionalityUpdateDTO(agentActionDto);
+		OrgFunctionalityUpdateDTO orgFunctionalityUpdateDTO = getDTO(agentActionDto);
 		MerchantFunctionalityDTO functionality = orgFunctionalityUpdateDTO.getFunctionality();
 		RolesAccessMapping rolesAccessMapping = orgFunctionalityUpdateDTO.getRolesAccessMapping();
 		NonNullBeanUtil.copyProperties(functionality, rolesAccessMapping);
@@ -67,6 +66,21 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		}
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+	}
+
+	@Override
+	public boolean isTicketMandatory() {
+		return false;
+	}
+
+	@Override
+	public ResponseDTO initiateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto) {
+
+		return null;
+	}
+
+	private OrgFunctionalityUpdateDTO getDTO(AgentActionDto agentActionDto) {
+		return (OrgFunctionalityUpdateDTO) agentActionDto;
 	}
 
 }

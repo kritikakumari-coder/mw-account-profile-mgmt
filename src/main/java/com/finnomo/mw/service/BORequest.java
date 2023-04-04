@@ -7,13 +7,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.ImageDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.TicketDetailsModel;
+import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.ImageRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -35,10 +39,19 @@ public abstract class BORequest {
 	protected OrganizationDetailsRepository organizationDetailsRepository;
 
 	@Autowired
+	protected CustomerKycRepository customerKycRepository;
+
+	@Autowired
 	protected ObjectMapper objectMapper;
 
 	@Autowired
 	protected ResponseDTOBuilder responseDTOBuilder;
+
+	@Autowired
+	protected ImageRepository imageRepository;
+
+	@Autowired
+	protected EventLockService eventLockService;
 
 	protected void validateCustomerProfile(AgentActionDto agentActionDto, UserType userType) {
 		validateId(agentActionDto.getCustomerId());
@@ -58,9 +71,29 @@ public abstract class BORequest {
 		OrganizationDetails orgDetails = organizationDetailsRepository.findByOrgId(customerId);
 		if (orgDetails == null) {
 			log.info("Org Details not present for : {}", customerId);
-			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			throw new ValidationException(ResponseCodeConstant.INVALID_ORGANIZATION_CODE);
 		}
 		return orgDetails;
+	}
+
+	protected CustomerKyc validateCustomerKyc(Long customerId) {
+		validateId(customerId);
+		CustomerKyc customerKyc = customerKycRepository
+				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
+		if (customerKyc == null) {
+			log.info("Kyc details not present for : {}", customerId);
+			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		}
+		return customerKyc;
+	}
+
+	protected void validateImage(Long imageId) {
+		validateId(imageId);
+		ImageDTO image = imageRepository.findByImageId(imageId);
+		if (image == null) {
+			log.info("image not present for : {}", imageId);
+			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		}
 	}
 
 	protected void validateId(Long id) {
@@ -75,8 +108,6 @@ public abstract class BORequest {
 		return TicketDetailsModel.builder().ticketNumber(ticketId).build();
 	}
 
-//	public abstract void createTicket(HttpServletRequest request, AgentActionDto agentActionDto);
-
 	public AgentActionDto buildRequest(AgentActionDto agentActionDto) {
 
 		if (agentActionDto.getTicketId() == null)
@@ -88,6 +119,8 @@ public abstract class BORequest {
 			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
 
+		agentActionDto.setTicketDetailsModel(ticketDetails);
+
 		AgentActionDto agentActionDto2 = Utility.getObjectFromTicketData(ticketDetails.getTicketData(),
 				agentActionDto.getClass());
 		NonNullBeanUtil.copyProperties(agentActionDto, agentActionDto2);
@@ -98,7 +131,24 @@ public abstract class BORequest {
 
 	}
 
+	public abstract boolean isTicketMandatory();
+
 	public abstract void validateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto);
+
+//	check for any pending ticket for customer and requestType and createTicket
+//	Long ticketNumber = 1234l;
+//	agentActionDto.setTicketId(ticketNumber);
+//	ticketDetailsModel = TicketDetailsModel.builder().ticketNumber(ticketNumber)
+//			.customerId(agentActionDto.getCustomerId())
+//			.ticketCategory(agentActionDto.getRequestType().name()).ticketStatus(TicketStatus.PENDING)
+//			.ticketData(Utility.createTicketData(agentActionDto)).build();
+//	log.info(ticketDetailsModel.getTicketData());
+
+//	Tasks of this method:
+//	1: check any pending ticket: if present then return error response
+//	2: create ticket 
+//	3: create TicketDetailsModel
+	public abstract ResponseDTO initiateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto);
 
 	public abstract ResponseDTO performAction(HttpServletRequest request, AgentActionDto agentActionDto);
 
