@@ -29,6 +29,14 @@ public class ResponseDTOBuilder {
 		return resp;
 	}
 
+	public ResponseDTO build(int statusCode, String message) {
+		ResponseDTO resp = new ResponseDTO();
+		resp.setStatusCode(statusCode);
+		resp.setMessage(message);
+		resp.setStatus(getResponseStatus(statusCode));
+		return resp;
+	}
+
 	public ResponseDTO build(int statusCode, Object data) {
 		ResponseDTO resp = new ResponseDTO();
 		resp.setStatusCode(statusCode);

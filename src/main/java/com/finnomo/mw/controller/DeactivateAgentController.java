@@ -1,9 +1,9 @@
 package com.finnomo.mw.controller;
 
+import static com.finnomo.mw.constants.SwaggerConstants.BULK_DEACTIVATE_AGENT_SUCCESS_DESCRIPTION;
 import static com.finnomo.mw.constants.SwaggerConstants.DELINK_CUSTOMER_FAILURE_DESCRIPTION;
 import static com.finnomo.mw.constants.SwaggerConstants.FAILURE_CODE;
 import static com.finnomo.mw.constants.SwaggerConstants.SUCCESS_CODE;
-import static com.finnomo.mw.constants.SwaggerConstants.BULK_DEACTIVATE_AGENT_SUCCESS_DESCRIPTION;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 import javax.servlet.http.HttpServletRequest;

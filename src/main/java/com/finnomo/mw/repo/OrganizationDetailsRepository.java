@@ -31,4 +31,9 @@ public class OrganizationDetailsRepository {
 
 	}
 
+	public OrganizationDetails save(OrganizationDetails organizationDetails) {
+		return webClient.saveCore(CoreAPIConstants.ORGANIZATION_DETAILS, organizationDetails,
+				OrganizationDetails.class);
+	}
+
 }

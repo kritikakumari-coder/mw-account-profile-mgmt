@@ -23,7 +23,7 @@ public class CoreUtil {
 			return messageSource.getMessage(code, data, locale);
 		} catch (Exception e) {
 			log.error("NoSuchMessageException - {}", e.getMessage());
-			throw e;
 		}
+		return String.valueOf(statusCode);
 	}
 }

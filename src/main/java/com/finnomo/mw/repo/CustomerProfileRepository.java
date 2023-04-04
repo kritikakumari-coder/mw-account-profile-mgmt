@@ -190,4 +190,20 @@ public class CustomerProfileRepository {
 		return webClient.getFirstInstance(responseDto, CustomerProfile.class);
 	}
 
+	public CustomerProfile findByCustomerIdAndUserType(Long customerId, UserType userType) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				null);
+
+		return webClient.getFirstInstance(responseDto, CustomerProfile.class);
+	}
+
+	public CustomerProfile save(CustomerProfile customerProfile) {
+		return webClient.saveCore(CoreAPIConstants.CUSTOMER_PROFILE, customerProfile, CustomerProfile.class);
+	}
+
 }

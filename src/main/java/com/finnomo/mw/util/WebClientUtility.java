@@ -20,7 +20,6 @@ import org.springframework.web.util.UriBuilder;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
@@ -83,11 +82,12 @@ public class WebClientUtility {
 			checkCoreException(responseDTO);
 			return responseDTO;
 		} catch (Exception e) {
-			log.info(LoggerConstants.WEBCLIENT_EXCEPTION, e.getMessage());
+			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
 			throw new BaseException(e.getMessage());
 		}
 	}
 
+	@SuppressWarnings("unchecked")
 	public <T> T saveCore(String url, Object data, Class<T> elementClass) {
 		try {
 			URI uri = new DefaultUriBuilderFactory(coreOnboardBaseUrl).builder().path(url).build();
@@ -96,16 +96,11 @@ public class WebClientUtility {
 			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
 					.bodyToMono(ResponseDTO.class).block();
 			checkCoreException(responseDTO);
-			if (responseDTO == null)
-				throw new BaseException("CORE SERVICE is not working, uri: " + uri);
-			if (responseDTO.getStatusCode() != ResponseCodeConstant.UPDATE_SUCCESS_CODE
-					|| responseDTO.getData() == null)
-				return null;
 
 			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
 			return getAnInstance(map, elementClass);
 		} catch (Exception e) {
-			log.info(LoggerConstants.WEBCLIENT_EXCEPTION, e.getMessage());
+			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
 			throw new BaseException(e.getMessage());
 		}
 	}
@@ -144,7 +139,7 @@ public class WebClientUtility {
 			return getAnInstance(map, elementClass);
 
 		} catch (Exception e) {
-			log.info("Exception caught in updateCore(), exception: {}", e.getMessage());
+			log.info("Exception cought in updateCore(), exception: {}", e.getMessage());
 			throw new BaseException(e.getMessage());
 		}
 	}
@@ -198,12 +193,12 @@ public class WebClientUtility {
 					return null;
 				return getAnInstance(list.get(0), elementClass);
 			}
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
 		} catch (Exception e) {
 			log.info("Exception caught in getInstance(), exception: {}", e.getMessage());
 			throw new BaseException(e.getMessage());
 		}
-		log.info("CORE response is not in List");
-		throw new ValidationException(ResponseCodeConstant.EXCEPTION_CODE);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -227,7 +222,8 @@ public class WebClientUtility {
 	}
 
 	private void checkCoreException(ResponseDTO responseDTO) {
-		if (responseDTO.getStatusCode() != null && responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE) {
+		if (responseDTO != null && responseDTO.getStatusCode() != null
+				&& responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE) {
 			log.info("Exception in CORE: {}", responseDTO.getMessage());
 			throw new BaseException(responseDTO.getMessage());
 		}

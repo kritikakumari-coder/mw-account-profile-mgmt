@@ -23,6 +23,7 @@ import lombok.ToString;
 @ToString
 public class ProfileUpdateDTO {
 
+	private Long customerId;
 	private Language language;
 	private Boolean isNotificationEnabled;
 	private String sourceOfFunds;

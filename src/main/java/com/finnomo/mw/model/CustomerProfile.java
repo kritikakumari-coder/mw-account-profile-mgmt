@@ -6,9 +6,9 @@ import java.sql.Timestamp;
 
 import org.apache.commons.lang3.StringUtils;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.enums.AmlDisplayStatus;
 import com.finnomo.mw.enums.ResidentIdType;
+import com.finnomo.mw.enums.ThirdPartyStatus;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 
@@ -31,20 +31,14 @@ public class CustomerProfile implements Serializable {
 		VODAFONE, NON_VODAFONE;
 	}
 
-	public enum OrganisationWalletType {
+	public enum OrganizationWalletType {
 		BUSINESS, CUSTOMER;
 	}
 
-	public enum AmlResponseStatus {
-		INPROCESS, REJECT, HOLD, CLEAN, PENDING, TIMEOUT, AML_EXCEPTION, FAILED, DATA_NOT_FOUND, PERIODIC_REJECT
+	public enum MerchantType {
+		LFR, DIGITAL_PARTNER
 	}
 
-	private Double faceMatchScore;
-
-	private Double livelinessScore;
-
-	private Double ocrValue;
-	private Boolean isAutoApproved;
 	private Long customerProfileId;
 	private Long customerId;
 	private Long parentCustomerId;
@@ -62,16 +56,10 @@ public class CustomerProfile implements Serializable {
 	private String customerTrustedDeviceid;
 	private String customerTrustedDeviceType;
 	private UserType userType;
+	private OrganizationWalletType orgWalletType;
 	private String taxAccountNumber;
 	private Boolean isEnabled;
-	private String kinName;
-	private String kinId;
-	private String kinIdType;
-	private String kinNationality;
-	private String kinRelation;
-	private String serviceNumber;
-	private OrganisationWalletType orgWalletType;
-	private AmlResponseStatus amlResponseStatus;
+	private ThirdPartyStatus amlResponseStatus;
 	private AmlDisplayStatus amlDisplayStatus;
 	private Timestamp amlCheckDateTime;
 	private Boolean isAmlresubmitReqd;
@@ -79,7 +67,7 @@ public class CustomerProfile implements Serializable {
 	private Boolean isEmailVerified;
 	private Timestamp emailVerificationDate;
 	private String customerHomePhone;
-
+	private Timestamp updateTimestamp;
 	private Boolean isNotificationEnabled;
 	private String fatherName;
 	private String passPortNum;
@@ -88,6 +76,7 @@ public class CustomerProfile implements Serializable {
 	private String sourceOfFunds;
 	private String sourceOfFundCode;
 	private Date passPortExpiryDate;
+	private Date qatarVisaExpiryDate;
 	private CustomerType customerType;
 	private Integer passcodeChangeCounter;
 	private Integer deviceChangeCounter;
@@ -98,6 +87,7 @@ public class CustomerProfile implements Serializable {
 	private Integer kycUpdateCounter;
 	private String appLanguage;
 	private String qatarVisaNumber;
+	private String serviceNumber;
 	private String longitude;
 	private String latitude;
 	private String ipAddress;
@@ -105,20 +95,24 @@ public class CustomerProfile implements Serializable {
 	private Timestamp qcbCheckDateTime;
 	private boolean isActive;
 	private String mobileNumber;
-	private String customerDeviceId;
+	private Timestamp createdTimestamp;
 	private String creatorMerchantCode;
 	private String commercialRegistrationNumber;
-	private Boolean isDeleted;
+	private boolean isDeleted;
 	private UserSubType userSubType;
 	private String agentCode;
+	private Boolean isPep;
+	private Double faceMatchScore;
+	private Double livelinessScore;
+	private Double ocrValue;
+	private Boolean isAutoApproved;
+	private String countryOfStudy;
+	private String profession;
+	private MerchantType merchantType;
 
 	public String getFullName() {
 		return this.firstName + (!StringUtils.isBlank(this.middelName) ? " " + this.middelName : "")
 				+ (!StringUtils.isBlank(this.lastName) ? " " + this.lastName : "");
 	}
 
-	@JsonIgnore
-	private Timestamp createdTimestamp;
-	@JsonIgnore
-	private Timestamp updateTimestamp;
 }

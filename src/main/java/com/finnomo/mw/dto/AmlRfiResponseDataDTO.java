@@ -5,7 +5,7 @@ package com.finnomo.mw.dto;
 
 import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.KycType;
-import com.finnomo.mw.model.CustomerProfile.AmlResponseStatus;
+import com.finnomo.mw.enums.ThirdPartyStatus;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -27,7 +27,7 @@ public class AmlRfiResponseDataDTO {
 	private String lastName;
 	private String mobile;
 	private KycStatus kycStatus;
-	private AmlResponseStatus amlStatus;
+	private ThirdPartyStatus amlStatus;
 	private Boolean accountStatus;
 	private KycType kycType;
 }

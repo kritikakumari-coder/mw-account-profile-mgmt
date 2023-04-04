@@ -13,17 +13,24 @@ spec:
       labels:
         app: account-profile-mgmt
     spec:
-      #nodeSelector:
-       # kubernetes.io/hostname: aks-middleware-29237052-vmss000000
       containers:
       - name: account-profile-mgmt
-        image: acripaydev.azurecr.io/ipay:45
+        image: acripaydev.azurecr.io/account-profile-mgmt:latest
+       
         ports:
-        - containerPort: 8020
-        volumeMounts:
-        - name: account-profile-mgmt
-          mountPath: /data
-      volumes:
-      - name: account-profile-mgmt
-        persistentVolumeClaim:
-          claimName: pvc
+        - containerPort: 9001
+        env:
+       # - name: JDBC_URL
+        #  value: jdbc:properties:/etc/config/jdbc.properties
+        - name: DB_DRIVER
+          value: oracle.jdbc.driver.OracleDriver
+        
+        - name: JDBC_URL
+          value: jdbc:oracle:thin:@//10.0.4.73:1521/ServiceName=IPAYMWDB
+          #value: jdbc:oracle:thin:@//10.0.4.73:1521/IPAYMWDB
+        envFrom:
+        - secretRef:
+            name: middleware-config-server
+
+        
+     

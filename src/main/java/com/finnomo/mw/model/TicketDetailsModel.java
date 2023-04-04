@@ -1,6 +1,9 @@
 package com.finnomo.mw.model;
 
 import java.sql.Date;
+import java.sql.Timestamp;
+
+import com.finnomo.mw.enums.TicketStatus;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -12,15 +15,12 @@ import lombok.ToString;
 @Setter
 @Getter
 @ToString
-@Builder(toBuilder = true)
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class TicketDetailsModel {
 
 	private Long ticketId;
-
-	/** The ticket status. */
-	private String ticketStatus;
 
 	/** The l 1 status. */
 	private String l1Status;
@@ -30,8 +30,6 @@ public class TicketDetailsModel {
 
 	/** The requester user type. */
 	private String requesterUserType;
-
-	private String customerId;
 	
 	private String techuserId;
 	
@@ -42,8 +40,6 @@ public class TicketDetailsModel {
 
 	/** The request description. */
 	private String requestDescription;
-
-	private String ticketCategory;
 	
 	private Long ticketCategoryId;
 
@@ -83,11 +79,18 @@ public class TicketDetailsModel {
 
 	private String param;
 
+
+	
+	private Long id;
+	private Long customerId;
+	private Long ticketNumber;
+	private String ticketCategory;
+	private TicketStatus ticketStatus;
+	private Long agentLevelDataId;
 	private String moduleName;
-	
+	private String referenceName;
+	private Long referenceId;
 	private String ticketData;
-
-
-	
+	private Timestamp updateTimestamp;
 }
 	

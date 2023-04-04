@@ -63,4 +63,19 @@ public class AddressRepository {
 
 	}
 
+	public Address findByCustomerIdAndAddressType(Long customerId, AddressTypeEnum addressType) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(ApplicationConstants.ADDRESS_TYPE, addressType, SearchOperation.EQUAL));
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_ADDRESS, criterias,
+				null);
+
+		return webClient.getFirstInstance(responseDto, Address.class);
+
+	}
+
+	public Address save(Address address) {
+		return webClient.saveCore(CoreAPIConstants.CUSTOMER_ADDRESS, address, Address.class);
+	}
+
 }

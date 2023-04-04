@@ -1,35 +1,37 @@
 package com.finnomo.mw.repo;
 
-import java.lang.reflect.InvocationTargetException;
-import java.util.Map;
+import java.util.Arrays;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.util.SearchCriteria;
+import com.finnomo.mw.util.SearchCriteria.SearchOperation;
 import com.finnomo.mw.util.WebClientUtility;
 
 @Component
 public class AgentLevelDataRepository {
 
 	@Autowired
-	private WebClientUtility webClientUtility;
+	private WebClientUtility webClient;
+
+	private static final String URL = CoreAPIConstants.AGENT_LEVEL_DATA;
+	private static final Class<AgentLevelDataDTO> CLASS = AgentLevelDataDTO.class;
+	private static final String RECORD_ID = "recordId";
+
+	public AgentLevelDataDTO findByTicketId(String ticketId) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(RECORD_ID, ticketId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
+		return webClient.getFirstInstance(responseDto, CLASS);
+	}
 
 	public AgentLevelDataDTO save(AgentLevelDataDTO agentLevelDataDTO) {
-		try {
-			ResponseDTO responseDTO = webClientUtility.saveCore(CoreAPIConstants.AGENT_LEVEL_DATA, agentLevelDataDTO);
-			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
-
-			return webClientUtility.getAnInstance(map, AgentLevelDataDTO.class);
-		} catch (JsonMappingException | InstantiationException | IllegalAccessException | IllegalArgumentException
-				| InvocationTargetException | NoSuchMethodException | SecurityException e) {
-			e.printStackTrace();
-		}
-		return null;
-
+		return webClient.saveCore(URL, agentLevelDataDTO, CLASS);
 	}
 
 }
