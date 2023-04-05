@@ -147,5 +147,6 @@ public class ApplicationConstants {
 
 	public static final String AUTO_REJECTED = "SYSTEM REJECTED";
 	public static final String SUCCESS = "SUCCESS";
+	public static final String IS_ENABLED = "isEnabled";
 
 }

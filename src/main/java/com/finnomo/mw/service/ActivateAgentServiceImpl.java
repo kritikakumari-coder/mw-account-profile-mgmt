@@ -8,10 +8,10 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
-import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.BulkActivateAgents;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -45,21 +45,26 @@ public class ActivateAgentServiceImpl implements ActivateAgentService {
 				return responseDTOBuilder.build(ResponseCodeConstant.EMPTY_USER_LIST);
 			}
 			for (int id : model.getUserIds()) {
+				log.debug("Activating agent with agent Id : {}",id);
 				AgentDetail profile = agentDetailRepo.findByCustomerId((long) id);
 				if (profile != null) {
+					log.debug("Customer id for agent with agent is : {}",profile.getCustomerId());
 					CustomerAuth customerAuth = CustomerAuth.builder().customerId(profile.getCustomerId()).build();
 					Map<String, Object> updateParams = new HashMap<>();
-					updateParams.put("isEnabled", true);
+					updateParams.put(ApplicationConstants.IS_ENABLED, true);
 					if (profile.getTechUserId() != null) {
+						log.info("Updated auth table for customer id : {}",profile.getCustomerId());
 						customerAuthRepo.update(updateParams, customerAuth);
 					}
 					updateParams = new HashMap<>();
 					updateParams.put("updateTimestamp", currentTime);
+					log.info("Updating agent details record.");
 					agentDetailRepo.updateAgentProfile(profile.getAgentDetailId().toString(), updateParams);
 				}
 			}
 			return responseDTOBuilder.build(ResponseCodeConstant.AGENT_BULK_UPDATE_SUCCESS);
 		} catch (Exception e) {
+			log.error("Error occured while bulk activating agents : {}",e.getMessage());
 			return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 		}
 	}
