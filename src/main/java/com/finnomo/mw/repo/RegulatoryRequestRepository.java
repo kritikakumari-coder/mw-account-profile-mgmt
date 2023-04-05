@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.finnomo.mw.dto.RegulatoryRequestDTO;
 import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.model.RegulatoryRequest;
 
@@ -14,6 +13,6 @@ public interface RegulatoryRequestRepository extends JpaRepository<RegulatoryReq
 
 	RegulatoryRequest findFirstByCustomerIdAndAction(Long customerId, ActionType registration);
 
-	List<RegulatoryRequestDTO> findAllByRfiFlag(Boolean rfiFlag);
+	List<RegulatoryRequest> findAllByRfiFlag(Boolean rfiFlag);
 
 }

@@ -40,6 +40,7 @@ public interface FetchUserService {
 				amlRfi.setKycStatus(kyc.getKycStatus());
 				amlRfi.setKycType(kyc.getKycType());
 			}
+			amlRfiList.add(amlRfi);
 		}
 		return amlRfiList;
 	}

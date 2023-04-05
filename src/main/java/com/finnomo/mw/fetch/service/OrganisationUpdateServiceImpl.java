@@ -101,7 +101,7 @@ public class OrganisationUpdateServiceImpl implements OrganisationUpdateService 
 			Object output = SerializationUtils.deserialize(decodedOutput);
 			ObjectMapper ob = new ObjectMapper();
 
-			if (ModuleName.ORGANISATION_UPDATE.name().equals(ticketDetail.getModuleName())) {
+			if (ModuleName.ORGANIZATION_UPDATE.name().equals(ticketDetail.getModuleName())) {
 
 				Map<String, List<OrgUpdatedData>> signatories = new HashMap<>();
 				List<OrganisationServiceChargeDTO> oldCommissionDetails =new ArrayList<>(); 

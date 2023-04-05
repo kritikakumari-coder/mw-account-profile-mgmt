@@ -28,5 +28,6 @@ public class FetchDto implements Serializable {
 	private UserSubType userSubType;
 	private UserType userType;
 	private String mobile;
+	private String agentType;
 
 }

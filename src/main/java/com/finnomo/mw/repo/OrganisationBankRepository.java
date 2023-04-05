@@ -26,17 +26,17 @@ public class OrganisationBankRepository {
 
 	private static final String URL = CoreAPIConstants.ORGANIZATION_BANK;
 	private static final Class<OrganisationBeneficiaryBank> CLASS = OrganisationBeneficiaryBank.class;
-	public static final String ORGANISATION_CODE = "organisationCode";
+	public static final String ORGANIZATION_CODE = "organizationCode";
 	public static final String IS_ACTIVE = "isActive";
-	public static final String ORGANISATION_SUB_ACCOUNT_TYPE = "organisationSubAccountType";
+	public static final String ORGANIZATION_SUB_ACCOUNT_TYPE = "organizationSubAccountType";
 
 	public OrganisationBeneficiaryBank findFirstByOrganisationCodeAndIsActiveAndOrganisationSubAccountType(
 			Long customerId, boolean value, OrganizationSubAccountType organisationSubAccountType) {
 
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ORGANISATION_CODE, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(ORGANIZATION_CODE, customerId, SearchOperation.EQUAL),
 				new SearchCriteria(IS_ACTIVE, value, SearchOperation.EQUAL),
-				new SearchCriteria(ORGANISATION_SUB_ACCOUNT_TYPE, organisationSubAccountType, SearchOperation.EQUAL));
+				new SearchCriteria(ORGANIZATION_SUB_ACCOUNT_TYPE, organisationSubAccountType, SearchOperation.EQUAL));
 
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
 

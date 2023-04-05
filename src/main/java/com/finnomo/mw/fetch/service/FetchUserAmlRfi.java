@@ -17,13 +17,12 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.dto.AmlRfiResponseDTO;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
-import com.finnomo.mw.dto.RegulatoryRequestDTO;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.RegulatoryRequest;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.RegulatoryRequestRepository;
@@ -57,12 +56,12 @@ public class FetchUserAmlRfi implements FetchUserService {
 			log.info(ApplicationConstants.LOG_PREFIX + " getAmlRfiCases, DTO:{}", api, requestId, null, fetchDto);
 
 			List<CustomerProfile> profileList = new ArrayList<>();
-			List<RegulatoryRequestDTO> regulatoryRequest = regulatoryRequestRepo.findAllByRfiFlag(Boolean.TRUE);
+			List<RegulatoryRequest> regulatoryRequest = regulatoryRequestRepo.findAllByRfiFlag(Boolean.TRUE);
 			log.info(ApplicationConstants.LOG_PREFIX + " RequestId :{}, regulatoryRequest List size ", requestId,
 					regulatoryRequest.size());
 
 			if (!regulatoryRequest.isEmpty()) {
-				for (RegulatoryRequestDTO requestDetails : regulatoryRequest) {
+				for (RegulatoryRequest requestDetails : regulatoryRequest) {
 					CustomerProfile profile = Optional
 							.ofNullable(profileRepo.findByCustomerId(requestDetails.getCustomerId()))
 							.orElse(null);
@@ -80,7 +79,7 @@ public class FetchUserAmlRfi implements FetchUserService {
 			}
 
 			if (profileList.isEmpty()) {
-				masterData.setUserAmlRfiData((AmlRfiResponseDTO) profileList);
+				masterData.setAmlRfiResponseList(null);
 				return;
 			}
 
@@ -99,8 +98,8 @@ public class FetchUserAmlRfi implements FetchUserService {
 					.collect(Collectors.toMap(CustomerKyc::getCustomerId, customerKyc -> customerKyc, (x1, x2) -> x2));
 
 			log.info(ApplicationConstants.LOG_PREFIX + " getAmlRfiCases Completed, DTO:{}", api, requestId, null);
-			masterData.setUserAmlRfiData(
-					AmlRfiResponseDTO.builder().amlRfiResponseList(prepareAmlRfiResponse(profileList, kycMap)).build());
+			masterData.setAmlRfiResponseList(prepareAmlRfiResponse(profileList, kycMap)); 
+			
 
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + "Error getAmlRfiCases : {}", api, Utility.getRequestId(request),

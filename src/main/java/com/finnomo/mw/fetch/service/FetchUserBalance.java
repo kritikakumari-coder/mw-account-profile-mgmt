@@ -12,7 +12,6 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.BalanceResponseDTO;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -50,7 +49,7 @@ public class FetchUserBalance implements FetchUserService {
 					fetchDto.getMobile(), fetchDto.getUserType(), fetchDto.getUserSubType());
 			response = validateProfile(orgProfile);
 			if (response.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
-				masterData.setUserBalanceDTO((BalanceResponseDTO) response.getData());
+				masterData.setBalance(null);
 				return;
 			}
 
@@ -63,12 +62,12 @@ public class FetchUserBalance implements FetchUserService {
 				log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.MISMATCH_NATIONALITY_REQUEST_CUSTOMER,
 						APIConstants.BALANCE, requestId, null, fetchDto.getNationality(),
 						orgProfile.getCustomerNationality());
-				masterData.setUserBalanceDTO((BalanceResponseDTO) response.getData());
+				masterData.setBalance(null);
 				return;
 			}
 
 			CustomerWallet wallet = userWallet.findByCustomerId(orgProfile.getCustomerId());
-			masterData.setUserBalanceDTO(BalanceResponseDTO.builder().balance(wallet.getBalance()).build());
+			masterData.setBalance(wallet.getBalance());
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + LoggerConstants.FETCH_BALANCE_ENCOUNTERED_ERRORS,
 					APIConstants.BALANCE, requestId, null, e.getMessage());
