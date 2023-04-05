@@ -274,7 +274,7 @@ public class QCBServiceImpl implements QCBService {
 		qcbRequestSuccessLogic(qcbRequest, profile);
 		String ticket = null;
 		// TODO ticketing system call
-		registrationTicketService.createRegistrationTicket(qcbRequest.getRequestId(), channel, profile);
+//		registrationTicketService.createRegistrationTicket(qcbRequest.getRequestId(), channel, profile);
 		log.info("RequestId:{}, RegistrationTicket successfully created for customerId {} ", qcbRequest.getRequestId(),
 				profile.getCustomerId());
 		if (profile.getUserType().equals(UserType.CUSTOMER) || profile.getUserType().equals(UserType.STORE)
