@@ -1,6 +1,7 @@
 package com.finnomo.mw.service;
 
 import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,9 +27,6 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class ActivateAgentServiceImpl implements ActivateAgentService {
 
-	@CreationTimestamp
-	private Timestamp currentTime;
-
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 
@@ -41,6 +39,7 @@ public class ActivateAgentServiceImpl implements ActivateAgentService {
 	@Override
 	public ResponseDTO bulkActivateAgents(HttpServletRequest request, BulkActivateAgents model) {
 		try {
+			String currentTime = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS").format(new Timestamp(new Date().getTime()));
 			if (model.getUserIds() == null || model.getUserIds().length == 0) {
 				log.info("Request with input " + model + " have user  id list with 0 length -- Request rejected");
 				return responseDTOBuilder.build(ResponseCodeConstant.EMPTY_USER_LIST);
@@ -51,12 +50,11 @@ public class ActivateAgentServiceImpl implements ActivateAgentService {
 					CustomerAuth customerAuth = CustomerAuth.builder().customerId(profile.getCustomerId()).build();
 					Map<String, Object> updateParams = new HashMap<>();
 					updateParams.put("isEnabled", true);
-					profile.setUpdateTimestamp(new Timestamp(new Date().getTime()));
 					if (profile.getTechUserId() != null) {
 						customerAuthRepo.update(updateParams, customerAuth);
 					}
 					updateParams = new HashMap<>();
-					updateParams.put("updateTimestamp", profile.getUpdateTimestamp().toString());
+					updateParams.put("updateTimestamp", currentTime);
 					agentDetailRepo.updateAgentProfile(profile.getAgentDetailId().toString(), updateParams);
 				}
 			}
