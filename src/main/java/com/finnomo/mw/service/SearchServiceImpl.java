@@ -117,6 +117,21 @@ public class SearchServiceImpl implements SearchService {
 					.findAllByUserTypeAndUserSubTypeIn(searchDto.getUserType(), searchDto.getUserSubTypes(), pageable);
 			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
 			customerProfilePagingDTO.setPageData(responseDto.getPageData());
+		} else if (searchDto.getIdType() != null) {
+			ResponseDTO responseDto = null;
+			if (StringUtils.isNotBlank(searchDto.getIdNumber())) {
+				log.info("searching is based on idType: {} and idNumber: {}", searchDto.getIdType(),
+						searchDto.getIdNumber());
+				responseDto = customerProfileRepository.findAllByUserTypeAndResidentIdTypeAndResidentIdNumber(
+						searchDto.getUserType(), searchDto.getIdType(), searchDto.getIdNumber(), pageable);
+			} else {
+				log.info("searching is based on idType: {}", searchDto.getIdType());
+				responseDto = customerProfileRepository.findAllByUserTypeAndResidentIdType(searchDto.getUserType(),
+						searchDto.getIdType(), pageable);
+			}
+			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+			customerProfilePagingDTO.setPageData(responseDto.getPageData());
+
 		} else {
 			log.info("getProfiles(), Invalid SearchDto, all fields blank");
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);

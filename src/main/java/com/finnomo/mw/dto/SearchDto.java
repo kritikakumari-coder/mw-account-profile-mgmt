@@ -3,6 +3,7 @@ package com.finnomo.mw.dto;
 import java.io.Serializable;
 import java.util.List;
 
+import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 
@@ -18,6 +19,8 @@ public class SearchDto implements Serializable {
 	private String email;
 	private List<Long> customerIds;
 	private List<UserSubType> userSubTypes;
+	private ResidentIdType idType;
+	private String idNumber;
 
 //	my own benefit
 	private UserType userType;

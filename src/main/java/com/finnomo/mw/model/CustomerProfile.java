@@ -6,6 +6,7 @@ import java.sql.Timestamp;
 
 import org.apache.commons.lang3.StringUtils;
 
+import com.finnomo.mw.enums.AccountType;
 import com.finnomo.mw.enums.AmlDisplayStatus;
 import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.enums.ThirdPartyStatus;
@@ -76,7 +77,6 @@ public class CustomerProfile implements Serializable {
 	private String sourceOfFunds;
 	private String sourceOfFundCode;
 	private Date passPortExpiryDate;
-	private Date qatarVisaExpiryDate;
 	private CustomerType customerType;
 	private Integer passcodeChangeCounter;
 	private Integer deviceChangeCounter;
@@ -87,6 +87,7 @@ public class CustomerProfile implements Serializable {
 	private Integer kycUpdateCounter;
 	private String appLanguage;
 	private String qatarVisaNumber;
+	private Date qatarVisaExpiryDate;
 	private String serviceNumber;
 	private String longitude;
 	private String latitude;
@@ -95,6 +96,7 @@ public class CustomerProfile implements Serializable {
 	private Timestamp qcbCheckDateTime;
 	private boolean isActive;
 	private String mobileNumber;
+	private String customerDeviceId;
 	private Timestamp createdTimestamp;
 	private String creatorMerchantCode;
 	private String commercialRegistrationNumber;
@@ -109,6 +111,11 @@ public class CustomerProfile implements Serializable {
 	private String countryOfStudy;
 	private String profession;
 	private MerchantType merchantType;
+	private AccountType accountType;
+	private String createdBy;
+	private String sponsor;
+	private String countryOfResidence;
+	private String expectedIncome;
 
 	public String getFullName() {
 		return this.firstName + (!StringUtils.isBlank(this.middelName) ? " " + this.middelName : "")

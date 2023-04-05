@@ -13,6 +13,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerProfile;
@@ -204,6 +205,25 @@ public class CustomerProfileRepository {
 
 	public CustomerProfile save(CustomerProfile customerProfile) {
 		return webClient.saveCore(CoreAPIConstants.CUSTOMER_PROFILE, customerProfile, CustomerProfile.class);
+	}
+
+	public ResponseDTO findAllByUserTypeAndResidentIdType(UserType userType, ResidentIdType idType, Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(RESIDENT_ID_TYPE, idType, SearchOperation.EQUAL));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+
+	}
+
+	public ResponseDTO findAllByUserTypeAndResidentIdTypeAndResidentIdNumber(UserType userType, ResidentIdType idType,
+			String idNumber, Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(RESIDENT_ID_TYPE, idType, SearchOperation.EQUAL),
+				new SearchCriteria(RESIDENT_ID, idNumber, SearchOperation.EQUAL));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
 	}
 
 }
