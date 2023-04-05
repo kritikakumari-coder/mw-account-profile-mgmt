@@ -59,6 +59,9 @@ public class CoreAPIConstants {
 
 	public static final String ORGANISATION_BANK = "/organisation-bank/";
 	public static final String SAVE_CUSTOMER = "/customer/signup/";
+	public static final String TICKET = "/ticket";
+	public static final String SEARCH_TICKET = "/searchTicket";
+	
 	public static final String SAVE_MERCHANT = "/merchant-signup/";
 
 	public static final String ORG_SECTOR = "/organization-sector/";

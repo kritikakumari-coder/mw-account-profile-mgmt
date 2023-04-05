@@ -142,6 +142,7 @@ public class ApplicationConstants {
 	public static final String AGENT_CODE = "agentCode";
 	public static final String IMAGE_TEXT = "image";
 	public static final String SLAB3 = "SLAB3";
+	public static final String TICKET_ID = "ticketId";
 	
 	public static final String AGENT_ID = "agentId";
 

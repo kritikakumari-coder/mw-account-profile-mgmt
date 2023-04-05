@@ -29,6 +29,7 @@ import com.finnomo.mw.dto.SignatoryUpdateDTO;
 import com.finnomo.mw.dto.UpdateOrganisationDTO;
 import com.finnomo.mw.dto.UpdatedOrgDetailsResponseDTO;
 import com.finnomo.mw.enums.ModuleName;
+import com.finnomo.mw.enums.TicketStatus;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.Agent;
@@ -45,6 +46,7 @@ import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.OrgCommissionRepository;
 import com.finnomo.mw.repo.OrganisationBankRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.repo.TicketDetailsRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
@@ -71,18 +73,22 @@ public class OrganisationUpdateServiceImpl implements OrganisationUpdateService 
 	@Autowired
 	private OrgCommissionRepository orgCommissionRepository;
 	
+	@Autowired
+	private TicketDetailsRepository ticketDetailsRepository;
+	
 	@Override
 	public ResponseDTO viewOrgUpdatedDetails(HttpServletRequest request,FetchDto fetchDto, String api) {
 
 		ResponseDTO responseDto = null;
 		Long requestId = null;
+		Long orgCode = fetchDto.getOrganizationCode() ==null ? null :Long.valueOf(fetchDto.getOrganizationCode());
+		Long ticketNumber = fetchDto.getTicketNumber()==null ? null :Long.valueOf(fetchDto.getTicketNumber());
 		try {
 			requestId = Utility.getRequestId(request);
 
+			if(orgCode==null || ticketNumber==null) return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			// fetch ticket data
-			TicketDetailsModel ticketDetail = null;
-			//TODO core ticket system call
-			//ticketService.fetchTicketDetails(fetchDto.getTicketNumber(), customerId, TicketStatus.PENDING);
+			TicketDetailsModel ticketDetail = ticketDetailsRepository.fetchTicketDetails(fetchDto.getTicketNumber(), orgCode, TicketStatus.PENDING.name());
 
 			if (ticketDetail==null)
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
@@ -95,7 +101,7 @@ public class OrganisationUpdateServiceImpl implements OrganisationUpdateService 
 			Object output = SerializationUtils.deserialize(decodedOutput);
 			ObjectMapper ob = new ObjectMapper();
 
-			if (ModuleName.ORGANISATION_UPDATE.name().equals(ticketDetail.getModuleName())) {
+			if (ModuleName.ORGANIZATION_UPDATE.name().equals(ticketDetail.getModuleName())) {
 
 				Map<String, List<OrgUpdatedData>> signatories = new HashMap<>();
 				List<OrganisationServiceChargeDTO> oldCommissionDetails =new ArrayList<>(); 

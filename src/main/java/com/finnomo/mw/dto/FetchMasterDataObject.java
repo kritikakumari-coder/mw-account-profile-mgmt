@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import com.finnomo.mw.enums.UserType;
 
 import lombok.AllArgsConstructor;
@@ -16,8 +18,8 @@ import lombok.Setter;
 public class FetchMasterDataObject {
 	
 
-	private BalanceResponseDTO userBalanceDTO;
-	private AmlRfiResponseDTO userAmlRfiData;
+	private Double balance;
+	List<AmlRfiResponseDataDTO> amlRfiResponseList;
 	
 	public static FetchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		FetchMasterDataObject masterDataObject = null;

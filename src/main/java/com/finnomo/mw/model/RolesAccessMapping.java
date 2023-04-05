@@ -2,7 +2,9 @@ package com.finnomo.mw.model;
 
 import java.sql.Timestamp;
 
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.TicketStatus;
+import com.finnomo.mw.enums.UserType;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,4 +35,27 @@ public class RolesAccessMapping {
 	private Boolean digitalCapabilities;
 	private Timestamp creationDateTime;
 	private Timestamp updatedDateTime;
+	
+
+	private UserType userType;
+
+
+	private Channel channel;
+
+	
+	private Boolean isAppLoginEnabled;
+
+	
+	private String orgSubType;
+
+	private String merchantSubType;
+
+	private String roles;
+
+	
+	private Boolean isAllowed;
+
+	
+
+
 }

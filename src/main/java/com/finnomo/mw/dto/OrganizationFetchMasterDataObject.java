@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 
@@ -18,6 +20,6 @@ public class OrganizationFetchMasterDataObject extends FetchMasterDataObject {
 	private UpdatedOrgDetailsResponseDTO updatedOrgDetails;
 	
 	private OrgAccessFunctionalities orgAccessFunctionalities;
-	private OrgAccessRoles orgAccessRoles;
+	private List<String> roleList;
 
 }
