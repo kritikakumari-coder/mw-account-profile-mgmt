@@ -39,32 +39,28 @@ public class ActivateAgentServiceImpl implements ActivateAgentService {
 	@Override
 	public ResponseDTO bulkActivateAgents(HttpServletRequest request, BulkActivateAgents model) {
 		try {
-			String currentTime = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS").format(new Timestamp(new Date().getTime()));
 			if (model.getUserIds() == null || model.getUserIds().length == 0) {
 				log.info("Request with input " + model + " have user  id list with 0 length -- Request rejected");
 				return responseDTOBuilder.build(ResponseCodeConstant.EMPTY_USER_LIST);
 			}
 			for (int id : model.getUserIds()) {
-				log.debug("Activating agent with agent Id : {}",id);
+				log.debug("Activating agent with agent Id : {}", id);
 				AgentDetail profile = agentDetailRepo.findByCustomerId((long) id);
 				if (profile != null) {
-					log.debug("Customer id for agent with agent is : {}",profile.getCustomerId());
+					log.debug("Customer id for agent with agent is : {}", profile.getCustomerId());
 					CustomerAuth customerAuth = CustomerAuth.builder().customerId(profile.getCustomerId()).build();
 					Map<String, Object> updateParams = new HashMap<>();
 					updateParams.put(ApplicationConstants.IS_ENABLED, true);
 					if (profile.getTechUserId() != null) {
-						log.info("Updated auth table for customer id : {}",profile.getCustomerId());
+						log.info("Updated auth table for customer id : {}", profile.getCustomerId());
 						customerAuthRepo.update(updateParams, customerAuth);
-					}
-					updateParams = new HashMap<>();
-					updateParams.put("updateTimestamp", currentTime);
-					log.info("Updating agent details record.");
-					agentDetailRepo.updateAgentProfile(profile.getAgentDetailId().toString(), updateParams);
+					} else
+						log.info("Not updating auth details table for agentId : {} since tech user id is null", id);
 				}
 			}
 			return responseDTOBuilder.build(ResponseCodeConstant.AGENT_BULK_UPDATE_SUCCESS);
 		} catch (Exception e) {
-			log.error("Error occured while bulk activating agents : {}",e.getMessage());
+			log.error("Error occured while bulk activating agents : {}", e.getMessage());
 			return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 		}
 	}
