@@ -8,12 +8,19 @@ import org.springframework.web.reactive.function.client.WebClient;
 @SpringBootApplication
 public class ProfileOnboardApplication {
 
+	@Value("${auth.username}")
+	String username;
+
+	@Value("${auth.password}")
+	String password;
+
 	public static void main(String[] args) {
 		SpringApplication.run(ProfileOnboardApplication.class, args);
 	}
 
 	@Bean
 	public WebClient.Builder getWebClientBuilder() {
-		return WebClient.builder();
+		return WebClient.builder().defaultHeaders(header -> header.setBasicAuth(username, password));
+
 	}
 }
