@@ -143,15 +143,15 @@ public class OrganizationSearchController {
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 	@PostMapping(value = APIConstants.WALLET, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> searchCustomerWallet(HttpServletRequest request,
+	public ResponseEntity<Object> searchOrganizationWallet(HttpServletRequest request,
 			@Valid @RequestBody(required = true) SearchDto searchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
-		log.info("searchCustomerWallet started-> request: {}", searchDto);
+		log.info("searchOrganizationWallet started-> request: {}", searchDto);
 		setOrganizationUserType(searchDto);
 		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, pageable, SearchUserEnum.WALLET);
 
-		log.info("searchCustomerWallet completed-> request: {}", responseDto);
+		log.info("searchOrganizationWallet completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
