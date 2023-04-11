@@ -2,10 +2,13 @@ package com.finnomo.mw.dto;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerRFIFields;
+import com.finnomo.mw.model.CustomerWallet;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,6 +25,7 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonInclude(Include.NON_NULL)
 public class SearchMasterDataObject {
 
 	private CustomerKyc customerKyc;
@@ -31,6 +35,8 @@ public class SearchMasterDataObject {
 	private EventLockDataObject customerLockGrid;
 
 	private List<CustomerRFIFields> rfiFields;
+	
+	private CustomerWallet customerWallet;
 
 	public static SearchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		SearchMasterDataObject masterDataObject = null;

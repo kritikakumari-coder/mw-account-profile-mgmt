@@ -63,6 +63,8 @@ public final class APIConstants {
 	public static final String ORG_FUNCTIONALITY_UPDATE = "/functionality";
 	public static final String ORG_KYC_EXPIRY = "/kyc-expiry";
 	public static final String ORG_KYC_RESUBMIT = "/kyc-resubmit";
+	public static final String WALLET = "/wallet";
+
 
 
 }
