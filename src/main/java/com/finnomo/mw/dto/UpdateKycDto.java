@@ -1,9 +1,8 @@
 package com.finnomo.mw.dto;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-
+import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.ResidentIdType;
+import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.idtype.IdType;
 import com.finnomo.mw.model.CustomerOperationLogging.OperationType;
 
@@ -24,22 +23,23 @@ import lombok.ToString;
 @AllArgsConstructor
 @ToString
 @Builder
-public class UpdateKycDto {
+public class UpdateKycDto extends AgentActionDto {
 
-	@NotBlank(message = "rid Can not be blank")
+	private ResidentIdType residentIdType;
 	private String residentId;
 	private Long residentIdExpiryDate;
 	private Long visaExpiryDate;
 	private String visaNo;
 	private Long dob;
 	private String kycTicketType;
-	private String kycTicketId;
-	@NotNull
-	private ResidentIdType residentIdType;
 	private OperationType operationType;
 
-	private Long customerId;
+//	for updateKyc Data
+	private Long kycId;
+	private KycStatus kycStatusType;
+
 	private IdType idType;
 	private IdDetail idDetail;
+	private UserType userType;
 
 }
