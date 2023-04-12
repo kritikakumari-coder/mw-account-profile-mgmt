@@ -53,4 +53,5 @@ public class SwaggerConstants {
 	
 	public static final String BULK_ACTIVATE_AGENT_SUCCESS_DESCRIPTION = "Bulk agent activation success";
 	public static final String BULK_DEACTIVATE_AGENT_SUCCESS_DESCRIPTION = "Bulk agent deactivation success";
+	public static final String GET_CUSTOMER_AGENT_CODE_LIST = "This API is to get Customer Agents codes";
 }

@@ -65,5 +65,22 @@ public class ListAgentController {
 
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
+	
+	@PostMapping(value = APIConstants.GET_CUSTOMER_AGENT_CODE_LIST, produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary =  SwaggerConstants.GET_CUSTOMER_AGENT_CODE_LIST)
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = SUCCESS_CODE, description = SUCCESS_CODE, content = {
+					@Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(implementation = ResponseDTO.class)) }),
+			@ApiResponse(responseCode = FAILURE_CODE, description = FAILURE_CODE, content = @Content) })
+	public ResponseDTO getCustomerAgentList(HttpServletRequest request,
+			@PageableDefault(page = 0, size = 1, sort = { "agentCode" }) Pageable pageable) {
+		String api = APIConstants.GET_CUSTOMER_AGENT_CODE_LIST;
+		log.info(ApplicationConstants.LOG_PREFIX + ", GET_CUSTOMER_AGENT_CODE_LIST", api, null, null);
+		ResponseDTO responseDTO = listAgentService.listAgents(pageable, api, request);
+		log.info(ApplicationConstants.LOG_PREFIX + ApplicationConstants.COMPLETED_LOG_PREFIX, api, null, null,
+				responseDTO);
+		return responseDTO;
+	}
+	
 
 }
