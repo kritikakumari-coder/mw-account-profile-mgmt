@@ -42,7 +42,6 @@ public final class APIConstants {
 	public static final String PROFESSION = "/profession";
 	public static final String AGENT_CODE = "/agent-code";
 	public static final String ADDITIONAL_NAME = "/additional-name";
-	public static final String UPDATE_KYC = "/update-kyc";
 
 	public static final String DELINK_CUSTOMER_ACCOUNT = "/delink-customer-account";
 	public static final String AGENT = "/agent";

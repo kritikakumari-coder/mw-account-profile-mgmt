@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.UpdateKycDto;
+import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.service.KycService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +23,7 @@ import lombok.extern.slf4j.Slf4j;
  */
 
 @RestController
-@RequestMapping(APIConstants.API_VERSIONING + APIConstants.UPDATE_KYC)
+@RequestMapping(APIConstants.API_VERSIONING + APIConstants.UPDATE + APIConstants.KYC)
 @Slf4j
 public class UpdateKycController {
 
@@ -33,6 +34,7 @@ public class UpdateKycController {
 	public ResponseEntity<ResponseDTO> updateCustomerKyc(HttpServletRequest request,
 			@RequestBody UpdateKycDto updateKycDto) {
 		log.info("updateCustomerKyc() started with request: {}", updateKycDto);
+		updateKycDto.setUserType(UserType.CUSTOMER);
 		ResponseDTO responseDTO = kycService.updateKyc(request, updateKycDto);
 		log.info("updateCustomerKyc() completed with request: {}", responseDTO);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);

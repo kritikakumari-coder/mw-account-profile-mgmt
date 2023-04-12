@@ -115,6 +115,7 @@ public final class ResponseCodeConstant {
 	public static final int INVALID_TICKET_NUMBER = 1235;
 	public static final int INVALID_CRN_DATE_CODE = 4403;
 	public static final int KYC_PENDING_CODE = 4027;
+	public static final int KYC_ALREADY_APPROVED_CODE = 8002;
 	
 	public static final Integer JOURNEY_CODE_INVALID = 1098;
 	public static final Integer JOURNEY_CODE_NOT_ACTIVE = 1099;
