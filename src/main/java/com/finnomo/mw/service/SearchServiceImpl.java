@@ -25,6 +25,7 @@ import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.search.service.SearchUserFactory;
 import com.finnomo.mw.search.service.SearchUserService;
+import com.finnomo.mw.util.JourneyCodeUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.WebClientUtility;
 
@@ -45,6 +46,9 @@ public class SearchServiceImpl implements SearchService {
 
 	@Autowired
 	private WebClientUtility webClient;
+	
+	@Autowired
+	private JourneyCodeUtility journeyCodeUtility;
 
 	@Override
 	public ResponseDTO searchSpecificDetail(HttpServletRequest request, SearchDto searchDto, Pageable pageable,
@@ -64,6 +68,11 @@ public class SearchServiceImpl implements SearchService {
 
 	private ResponseDTO search(HttpServletRequest request, SearchDto searchDto, Pageable pageable,
 			List<SearchUserEnum> searches) {
+		if(!StringUtils.isBlank(searchDto.getJourneyCode())) {
+			Long customerId = journeyCodeUtility.getCustomerIdFromJourneyCode(searchDto.getJourneyCode());
+			if(customerId!=null)searchDto.addCustomerId(customerId);
+			else log.info("JourneyCode is invalid or not active");
+		}
 		UserType userType = searchDto.getUserType();
 		ResponseDTO responseDto = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		CustomerProfilePagingDTO customerProfilePagingDTO = getProfiles(searchDto, pageable);
