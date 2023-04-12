@@ -4,14 +4,17 @@
 package com.finnomo.mw.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -25,9 +28,13 @@ import com.finnomo.mw.dto.ListAgentDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.model.AgentDetail;
+import com.finnomo.mw.model.CustomerAgentCode;
 import com.finnomo.mw.model.OrganizationDetails;
+import com.finnomo.mw.repo.CustomerAgentCodeRepository;
 import com.finnomo.mw.repo.ListAgentRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.util.PageableUtils;
+import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
 
@@ -48,7 +55,16 @@ public class ListAgentServiceImpl implements ListAgentService<ListAgentDTO, Resp
 	private ListAgentRepository listAgentRepository;
 	
 	@Autowired
+	private CustomerAgentCodeRepository customerAgentCodeRepository;
+	
+	@Autowired
+	private PageableUtils pageableUtils;
+	
+	@Autowired
 	private WebClientUtility webclient;
+	
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Override
 	public ResponseDTO listAgents(Pageable pageable, ListAgentDTO listAgentDTO, HttpServletRequest request) {
@@ -121,6 +137,37 @@ public class ListAgentServiceImpl implements ListAgentService<ListAgentDTO, Resp
 		return ResponseDTO.builder().data(response.getData()).pageData(response.getPageData())
 				.message(SwaggerConstants.FETCHED_AGENT_LIST_SUCCESSFULLY).status(ResponseConstant.SUCCESS)
 				.statusCode(ResponseCodeConstant.SUCCESS_CODE).build();
+	}
+	
+	@Override
+	public ResponseDTO listAgents(Pageable pageable, String api, HttpServletRequest request) {
+		try {
+			log.info(ApplicationConstants.LOG_PREFIX + " getAllAgents", api, null);
+			Page<CustomerAgentCode> page = null;
+			List<CustomerAgentCode> customerAgentCodeList = null;
+
+			if (pageable.getPageSize() != 1) {
+				page = customerAgentCodeRepository.findAll(pageable);
+				customerAgentCodeList = page.getContent();
+			} else
+				customerAgentCodeList = customerAgentCodeRepository.findByOrderByAgentCode();
+			if (CollectionUtils.isEmpty(customerAgentCodeList))
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			else {
+				HashMap<String, List<CustomerAgentCode>> responseMap = new HashMap<>();
+				responseMap.put("agentCodeList", customerAgentCodeList);
+				log.info(ApplicationConstants.LOG_PREFIX + " getAllAgents Customer Agents List Size :{} ", api,
+						null, customerAgentCodeList.size());
+				if (page == null)
+					return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap);
+				return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap,
+						pageableUtils.createPaginationDataObj(page));
+			}
+		} catch (Exception e) {
+			log.error(ApplicationConstants.LOG_PREFIX_EXCEPTION + "getAllAgents: {}", api, null,
+					e.getMessage());
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
 	}
 
 }
