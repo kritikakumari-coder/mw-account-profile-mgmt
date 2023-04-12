@@ -3,6 +3,7 @@
  */
 package com.finnomo.mw.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -18,6 +19,8 @@ import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.constants.ResponseConstant;
 import com.finnomo.mw.constants.SwaggerConstants;
+import com.finnomo.mw.dto.AgentDetailListDTO;
+import com.finnomo.mw.dto.AgentListDTO;
 import com.finnomo.mw.dto.ListAgentDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.Channel;
@@ -26,6 +29,7 @@ import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.ListAgentRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,6 +46,9 @@ public class ListAgentServiceImpl implements ListAgentService<ListAgentDTO, Resp
 
 	@Autowired
 	private ListAgentRepository listAgentRepository;
+	
+	@Autowired
+	private WebClientUtility webclient;
 
 	@Override
 	public ResponseDTO listAgents(Pageable pageable, ListAgentDTO listAgentDTO, HttpServletRequest request) {
@@ -95,6 +102,16 @@ public class ListAgentServiceImpl implements ListAgentService<ListAgentDTO, Resp
 				}
 				response.setData(agentList);
 			}
+			agentList = webclient.getInstances(response, AgentDetail.class);
+			List<AgentListDTO> resultList = new ArrayList<>();
+			for(AgentDetail agent : agentList) {
+				AgentListDTO list = new AgentListDTO();
+				list.setAgentCode(agent.getAgentCode());
+				list.setAgentName(agent.getAgentName());
+				resultList.add(list);
+			}
+			AgentDetailListDTO result = AgentDetailListDTO.builder().agentlist(resultList).build();
+			response.setData(result);
 		} catch (Exception e) {
 			log.info(LoggerConstants.ERORR_FETCHING_AGENTS_BY_ORGCODE, e.getMessage());
 			response = ResponseDTO.builder().data(null).message(SwaggerConstants.FETCHED_AGENT_LIST_FAILURE)
