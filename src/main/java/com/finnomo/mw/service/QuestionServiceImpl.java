@@ -271,7 +271,7 @@ public class QuestionServiceImpl implements QuestionService {
 		AgentLevelDataDTO agentLevelData = AgentLevelDataDTO.builder()
 				.creationDateTime(new Timestamp(System.currentTimeMillis())).module(submitAnswersDTO.getRequestType())
 				.l1AgentId(submitAnswersDTO.getAgentId()).l1AgentName(submitAnswersDTO.getAgentName())
-				.l1ApproveComment(submitAnswersDTO.getAprroveComment())
+				.l1ApproveComment(submitAnswersDTO.getApproveComment())
 				.l1ApproveDateTime(new Timestamp(System.currentTimeMillis()))
 				.l1ApproveReason(submitAnswersDTO.getApproveReason())
 				.l1ApproveStatus(submitAnswersDTO.getApproveStatus().toString()).customerId(profile.getCustomerId())

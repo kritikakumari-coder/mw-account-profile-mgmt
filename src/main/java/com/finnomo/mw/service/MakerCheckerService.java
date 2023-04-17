@@ -36,10 +36,10 @@ public class MakerCheckerService {
 		agentLevelData.setModule(agentInfoDTO.getRequestType());
 		agentLevelData.setL1AgentId(agentInfoDTO.getAgentId());
 		agentLevelData.setL1AgentName(agentInfoDTO.getAgentName());
-		agentLevelData.setL1ApproveComment(agentInfoDTO.getAprroveComment());
+		agentLevelData.setL1ApproveComment(agentInfoDTO.getApproveComment());
 		agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
 		agentLevelData.setL1ApproveReason(agentInfoDTO.getApproveReason());
-		agentLevelData.setL1ApproveStatus(agentInfoDTO.getApproveStatus().toString());
+		agentLevelData.setL1ApproveStatus(agentInfoDTO.getApproveStatus().name());
 		return updateAgentLevelData(agentLevelData, agentInfoDTO.getMobile(), agentInfoDTO);
 
 	}
