@@ -2,6 +2,7 @@ package com.finnomo.mw.service;
 
 import static com.finnomo.mw.repo.CustomerProfileRepository.APP_LANGUAGE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.IS_NOTIFICATION_ENABLED;
+import static com.finnomo.mw.repo.CustomerProfileRepository.IS_TXN_EMAIL_NOTIFICATION_ENABLED;
 import static com.finnomo.mw.repo.CustomerProfileRepository.SOURCE_OF_FUNDS;
 
 import java.util.HashMap;
@@ -79,7 +80,7 @@ public class ProfileUpdateService {
 		if (profileUpdateDTO.getSourceOfFunds() != null)
 			map.put(SOURCE_OF_FUNDS, profileUpdateDTO.getSourceOfFunds());
 		if (profileUpdateDTO.getIsTxnEmailNotificationEnabled() != null) {
-			map.put(CustomerProfileRepository.IS_TXN_EMAIL_NOTIFICATION_ENABLED, profileUpdateDTO.getSourceOfFunds());
+			map.put(IS_TXN_EMAIL_NOTIFICATION_ENABLED, profileUpdateDTO.getIsTxnEmailNotificationEnabled());
 		}
 
 		if (map.isEmpty()) {
