@@ -1,6 +1,7 @@
 package com.finnomo.mw.dto;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.finnomo.mw.enums.ResidentIdType;
@@ -24,5 +25,13 @@ public class SearchDto implements Serializable {
 
 //	my own benefit
 	private UserType userType;
+	
+	private String journeyCode;
+	
+	public void addCustomerId(Long id) {
+		if(this.customerIds == null)
+			this.customerIds = new ArrayList<>();
+		this.customerIds.add(id);
+	}
 
 }
