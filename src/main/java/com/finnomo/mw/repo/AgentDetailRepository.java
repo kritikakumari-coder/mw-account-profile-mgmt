@@ -30,6 +30,7 @@ public class AgentDetailRepository {
 	private ResponseDTOBuilder responseDTOBuilder;
 	private static final String MOBILE = "mobile";
 	private static final String EMAIL = "email";
+	private static final String ORGANIZATION_ID = "organizationId";
 	private static final String CUSTOMER_ID = "customerId";
 	private static final String AGENT_DETAIL_ID = "agentDetailId";
 
@@ -90,6 +91,17 @@ public class AgentDetailRepository {
 			return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 		}
 		return webClient.updateCore(CoreAPIConstants.AGENT_DETAIL.concat(agentCode), updateParamMap);
+	}
+	
+	public AgentDetail findFirstByOrganisationIdAndEmailId(Long organizationId,
+			String email) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ORGANIZATION_ID, organizationId, SearchOperation.EQUAL),
+				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
+
+		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
 
 }
