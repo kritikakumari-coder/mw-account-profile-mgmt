@@ -2,7 +2,9 @@ package com.finnomo.mw.service;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -101,8 +103,9 @@ public class SearchServiceImpl implements SearchService {
 			}
 			masterDataList.add(masterData);
 		}
-
-		responseDto.setData(masterDataList);
+		Map<String,Object> hm=new HashMap<>();
+		hm.put("customerList", masterDataList);
+		responseDto.setData(hm);
 		return responseDto;
 	}
 

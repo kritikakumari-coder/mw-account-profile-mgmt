@@ -32,8 +32,6 @@ public class SearchMasterDataObject {
 	private EventLockDataObject customerLockGrid;
 
 	private List<CustomerRFIFields> rfiFields;
-	
-	private CustomerWallet customerWallet;
 
 	public static SearchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		SearchMasterDataObject masterDataObject = null;

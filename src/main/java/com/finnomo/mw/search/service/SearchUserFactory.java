@@ -31,8 +31,6 @@ public class SearchUserFactory {
 	private SearchUserSubKyc searchUserSubKyc;
 	@Autowired
 	private SearchUserSignatory searchUserSignatory;
-	@Autowired
-	private SearchUserWallet searchUserWallet;
 
 	public SearchUserService getInstance(SearchUserEnum searchUserEnum) {
 		SearchUserService userService = null;
@@ -61,9 +59,6 @@ public class SearchUserFactory {
 			break;
 		case SIGNATORY:
 			userService = searchUserSignatory;
-			break;
-		case WALLET:
-			userService = searchUserWallet;
 			break;
 		default:
 			break;
