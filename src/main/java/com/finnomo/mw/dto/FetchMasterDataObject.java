@@ -5,6 +5,7 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.model.AgentDetail;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,6 +24,7 @@ public class FetchMasterDataObject {
 
 	private Double balance;
 	List<AmlRfiResponseDataDTO> amlRfiResponseList;
+	private AgentDetail agentDetail;
 	
 	public static FetchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		FetchMasterDataObject masterDataObject = null;

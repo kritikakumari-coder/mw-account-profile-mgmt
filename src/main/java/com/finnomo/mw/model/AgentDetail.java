@@ -3,6 +3,7 @@ package com.finnomo.mw.model;
 import java.io.Serializable;
 import java.sql.Timestamp;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 
@@ -35,6 +36,8 @@ public class AgentDetail implements Serializable {
 	private UserType userType;
 	private UserSubType userSubType;
 	private String organizationId;
+	@JsonIgnore
 	private Timestamp createdOn;
+	@JsonIgnore
 	private Timestamp updateTimestamp;
 }

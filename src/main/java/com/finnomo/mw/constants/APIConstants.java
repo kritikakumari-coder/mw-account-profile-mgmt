@@ -30,8 +30,6 @@ public final class APIConstants {
 	public static final String SUB_KYC = "/sub-kyc";
 	public static final String SIGNATORY = "/signatory";
 
-	public static final String PATH_VARIABLE_KEY = "/{key}";
-
 	public static final String UPDATE_MOBILE_EMAIL = "/update-mobile-email";
 
 	public static final String PROFILE_UPDATE = "/profile-update";
@@ -65,6 +63,7 @@ public final class APIConstants {
 	public static final String ORG_KYC_RESUBMIT = "/kyc-resubmit";
 	public static final String GET_CUSTOMER_AGENT_CODE_LIST = "/agents";
 	public static final String WALLET = "/wallet";
+	public static final String AGENTS = "/agents";
 
 
 

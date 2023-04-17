@@ -114,5 +114,18 @@ public class OrganizationFetchController {
 	private void setOrganizationUserType(FetchDto fetchDto) {
 		fetchDto.setUserType(UserType.ORGANIZATION);
 	}
+	
+	@PostMapping(value = APIConstants.AGENTS, produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Object> viewOrgAgentDetail(HttpServletRequest request,
+			@Valid @RequestBody(required = true) FetchDto fetchDto,
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+		log.info("fetchOrgAgentDetail started-> request: {}", fetchDto);
+		setOrganizationUserType(fetchDto);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_AGENT);
+
+		log.info("viewOrgAccessRole completed-> request: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
 
 }

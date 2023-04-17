@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.enums.SearchUserEnum;
+import com.finnomo.mw.service.AgentFetchServiceImpl;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,6 +28,9 @@ public class FetchUserFactory {
 	private FetchOrgAccessRoles fetchOrgAccessRoles;
 	
 	@Autowired
+	private AgentFetchServiceImpl agentFetchService;
+	
+	@Autowired
 	private FetchOrgAccessFunctionalities fetchOrgAccessFunctionalities;
 	
 	public FetchUserService getInstance(SearchUserEnum searchUserEnum) {
@@ -47,6 +51,9 @@ public class FetchUserFactory {
 			break;
 		case ORG_ACCESS_FUNC:
 			userService = fetchOrgAccessFunctionalities;
+			break;
+		case ORG_AGENT:
+			userService = agentFetchService;
 			break;
 		default:
 			break;
