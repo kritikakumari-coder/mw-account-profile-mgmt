@@ -49,4 +49,13 @@ public class ApiMessageService implements MessageService {
 			return null;
 		}
 	}
+
+	public String getMessage(String code, Object[] args, Locale locale) {
+		try {
+			return callMessageSource(code, args, locale);
+		} catch (Exception e) {
+			log.error(ApplicationConstants.EXCEPTION_IN_GETTING_LOCALE_FROM_LOCALE_CONTEXT_HOLDER, e.getMessage());
+			return null;
+		}
+	}
 }

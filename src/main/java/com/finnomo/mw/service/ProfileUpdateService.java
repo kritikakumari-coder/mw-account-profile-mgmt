@@ -50,18 +50,18 @@ public class ProfileUpdateService {
 		}
 
 		Long customerId = profileUpdateDTO.getCustomerId();
-		if(Channel.APP.equals(Utility.getChannel(request)))
-			customerId= Utility.getCustomerId(request);
-		
+		if (Channel.APP.equals(Utility.getChannel(request)))
+			customerId = Utility.getCustomerId(request);
+
 		CustomerProfile profile = validateProfile(customerId);
 
-		ResponseDTO responseDto = updateProfile(request, profileUpdateDTO, profile);
+		ResponseDTO responseDto = updateProfile(profileUpdateDTO, profile);
 		if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 			log.info("Customer Profile Update Fails");
 			return responseDto;
 		}
 
-		responseDto = updateAddress(request, profileUpdateDTO.getAddress());
+		responseDto = updateAddress(profileUpdateDTO.getAddress());
 		if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 			log.info("Address Update Fails");
 			return responseDto;
@@ -70,8 +70,7 @@ public class ProfileUpdateService {
 		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 	}
 
-	private ResponseDTO updateProfile(HttpServletRequest request, ProfileUpdateDTO profileUpdateDTO,
-			CustomerProfile profile) {
+	private ResponseDTO updateProfile(ProfileUpdateDTO profileUpdateDTO, CustomerProfile profile) {
 		Map<String, Object> map = new HashMap<>();
 		if (profileUpdateDTO.getLanguage() != null)
 			map.put(APP_LANGUAGE, profileUpdateDTO.getLanguage());
@@ -79,6 +78,9 @@ public class ProfileUpdateService {
 			map.put(IS_NOTIFICATION_ENABLED, profileUpdateDTO.getIsNotificationEnabled());
 		if (profileUpdateDTO.getSourceOfFunds() != null)
 			map.put(SOURCE_OF_FUNDS, profileUpdateDTO.getSourceOfFunds());
+		if (profileUpdateDTO.getIsTxnEmailNotificationEnabled() != null) {
+			map.put(CustomerProfileRepository.IS_TXN_EMAIL_NOTIFICATION_ENABLED, profileUpdateDTO.getSourceOfFunds());
+		}
 
 		if (map.isEmpty()) {
 			log.info("No Profile Update");
@@ -88,7 +90,7 @@ public class ProfileUpdateService {
 
 	}
 
-	private ResponseDTO updateAddress(HttpServletRequest request, Map<String, Object> address) {
+	private ResponseDTO updateAddress(Map<String, Object> address) {
 		String addressId = "id";
 		if (address == null || address.get(addressId) == null) {
 			log.info("No Address update");
