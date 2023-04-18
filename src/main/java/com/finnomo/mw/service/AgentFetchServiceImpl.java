@@ -19,32 +19,30 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
-public class AgentFetchServiceImpl implements FetchUserService{
-	
+public class AgentFetchServiceImpl implements FetchUserService {
+
 	@Autowired
 	private OrganizationDetailsRepository organizationDetailsRepo;
-	
+
 	@Autowired
 	private AgentDetailRepository agentDetailsRepo;
-	
 
 	@Override
 	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
 		Long requestId = 0l;
 		try {
 			requestId = Utility.getRequestId(request);
-			log.info("Fetching agent details for requestId : {}, org id : {}, and email : {}", requestId,
-					fetchDto.getOrganizationCode(), fetchDto.getEmailId());
-			OrganizationDetails orgDetail = organizationDetailsRepo
-					.findByOrgId(Long.valueOf(fetchDto.getOrganizationCode()));
+			String orgId = fetchDto.getOrganizationId();
+			log.info("Fetching agent details for requestId : {}, org id : {}, and email : {}", requestId, orgId,
+					fetchDto.getEmailId());
+			OrganizationDetails orgDetail = organizationDetailsRepo.findByOrgId(Long.valueOf(orgId));
 			if (orgDetail == null) {
-				log.error("No organization found with org id : {}", fetchDto.getOrganizationCode());
+				log.error("No organization found with org id : {}", orgId);
 			}
-			AgentDetail agentDetail = agentDetailsRepo.findFirstByOrganisationIdAndEmailId(
-					Long.valueOf(fetchDto.getOrganizationCode()), fetchDto.getEmailId());
+			AgentDetail agentDetail = agentDetailsRepo.findFirstByOrganisationIdAndEmailId(Long.valueOf(orgId),
+					fetchDto.getEmailId());
 			if (agentDetail == null) {
-				log.info("No agent found with org id : {}, and emailId : {}", fetchDto.getOrganizationCode(),
-						fetchDto.getEmailId());
+				log.info("No agent found with org id : {}, and emailId : {}", orgId, fetchDto.getEmailId());
 			}
 			masterData.setAgentDetail(agentDetail);
 		} catch (Exception e) {

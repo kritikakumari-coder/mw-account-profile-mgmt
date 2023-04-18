@@ -44,7 +44,7 @@ public class FetchOrgAccessRoles implements FetchUserService {
 		try {
 			requestId = Utility.getRequestId(request);
 			String agentType = fetchDto.getAgentType();
-			customerId = fetchDto.getOrganizationCode();
+			customerId = fetchDto.getOrganizationId();
 			UserSubType userSubType = fetchDto.getUserSubType();
 			OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
 					.getOrganizationMasterDataObject(masterData);

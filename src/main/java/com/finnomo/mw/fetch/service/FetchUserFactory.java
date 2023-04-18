@@ -33,6 +33,9 @@ public class FetchUserFactory {
 	@Autowired
 	private FetchOrgAccessFunctionalities fetchOrgAccessFunctionalities;
 	
+	@Autowired
+	FetchOrgSignatory fetchOrgSignatory;
+	
 	public FetchUserService getInstance(SearchUserEnum searchUserEnum) {
 		FetchUserService userService = null;
 		log.info("getInstance(), searchUserEnum: {}", searchUserEnum);
@@ -54,6 +57,9 @@ public class FetchUserFactory {
 			break;
 		case ORG_AGENT:
 			userService = agentFetchService;
+			break;
+		case SIGNATORY:
+			userService = fetchOrgSignatory;
 			break;
 		default:
 			break;
