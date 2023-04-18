@@ -25,7 +25,7 @@ public class Agent {
 	}
 
 	private Long id;
-	private String organisationId;
+	private String organizationId;
 	private String name;
 	private ResidentIdType idType;
 	private String idNumber;
