@@ -38,6 +38,7 @@ public class CustomerProfileRepository {
 	public static final String APP_LANGUAGE = "appLanguage";
 	public static final String IS_NOTIFICATION_ENABLED = "isNotificationEnabled";
 	public static final String SOURCE_OF_FUNDS = "sourceOfFunds";
+	public static final String IS_TXN_EMAIL_NOTIFICATION_ENABLED = "isTxnEmailNotificationEnabled";
 	public static final String REFERENCE_ID = "referenceId";
 	public static final String CREATER_MERCHANT_CODE = "creatorMerchantCode";
 	public static final String USER_TYPE = "userType";

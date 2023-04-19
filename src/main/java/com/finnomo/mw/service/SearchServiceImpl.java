@@ -63,6 +63,10 @@ public class SearchServiceImpl implements SearchService {
 		return search(request, searchDto, pageable, Arrays.asList(searchUserEnum));
 	}
 
+	{
+
+	}
+
 	@Override
 	public ResponseDTO search(HttpServletRequest request, SearchDto searchDto, Pageable pageable) {
 		return search(request, searchDto, pageable, SearchUserEnum.getSearches(searchDto.getUserType()));

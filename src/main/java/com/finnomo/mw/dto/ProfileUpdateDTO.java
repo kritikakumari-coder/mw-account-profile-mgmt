@@ -28,5 +28,6 @@ public class ProfileUpdateDTO {
 	private Boolean isNotificationEnabled;
 	private String sourceOfFunds;
 	private Map<String, Object> address;
+	private Boolean isTxnEmailNotificationEnabled;
 
 }

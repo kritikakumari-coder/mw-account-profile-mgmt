@@ -109,14 +109,15 @@ public final class ResponseCodeConstant {
 	public static final Integer SOAP_ERR_INVALID_INPUT_CODE = 6909;
 	public static final Integer SOAP_ERR_MSISDN_NOT_ACTIVE = 6910;
 	public static final int SOAP_ERROR_CODE = 5100;
-	
+
 	public static final int L1_L2_MISMATCH_CODE = 8003;
 	public static final int REJECTION_CODE = 81460;
 	public static final int INVALID_TICKET_NUMBER = 1235;
 	public static final int INVALID_CRN_DATE_CODE = 4403;
 	public static final int KYC_PENDING_CODE = 4027;
 	public static final int KYC_ALREADY_APPROVED_CODE = 8002;
-	
+	public static final String RFI_MESSAGE = "5255";
+
 	public static final Integer JOURNEY_CODE_INVALID = 1098;
 	public static final Integer JOURNEY_CODE_NOT_ACTIVE = 1099;
 	
