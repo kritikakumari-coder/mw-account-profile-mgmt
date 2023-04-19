@@ -3,7 +3,11 @@
  */
 package com.finnomo.mw.fetch.service;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -60,11 +64,18 @@ public class FetchOrgSignatory implements FetchUserService {
 			log.info("RequestId :{} , customerId : {} ", requestId, customerId);
 			List<Agent> signatories = agentRepository.findAllByOrganisationIdAndSignatoryUserType(customerId,
 					SignatoryUserType.SIGNATORY);
-			orgMasterDataObject.setSignatories(signatories);
+
+			orgMasterDataObject.setSignatories(Optional.ofNullable(signatories).map(Collection::stream)
+					.orElse(Stream.empty()).map(x -> Agent.builder().id(x.getId()).name(x.getName()).build())
+					.collect(Collectors.toList()));
 
 			Agent powerOfAttorney = agentRepository.findFirstByOrganisationIdAndSignatoryUserType(customerId,
 					SignatoryUserType.POWER_OF_ATTORNEY);
-			orgMasterDataObject.setPowerOfAttorney(powerOfAttorney);
+
+			if (powerOfAttorney != null)
+				orgMasterDataObject.setPowerOfAttorney(
+						Agent.builder().id(powerOfAttorney.getId()).name(powerOfAttorney.getName()).build());
+
 			log.info("signatories fetched for customerId: :{} ", customerId);
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + ", Fetch signatory list encountered errors: {}", api, requestId,

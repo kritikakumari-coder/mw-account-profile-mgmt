@@ -2,6 +2,8 @@ package com.finnomo.mw.model;
 
 import java.sql.Timestamp;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.util.DateUtility;
 
@@ -18,6 +20,7 @@ import lombok.ToString;
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
+@JsonInclude(Include.NON_NULL)
 public class Agent {
 
 	public enum SignatoryUserType {
