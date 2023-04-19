@@ -1,7 +1,11 @@
 package com.finnomo.mw.service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -35,18 +39,26 @@ public class AgentFetchServiceImpl implements FetchUserService{
 			requestId = Utility.getRequestId(request);
 			log.info("Fetching agent details for requestId : {}, org id : {}, and email : {}", requestId,
 					fetchDto.getOrganizationCode(), fetchDto.getEmailId());
-			OrganizationDetails orgDetail = organizationDetailsRepo
-					.findByOrgId(Long.valueOf(fetchDto.getOrganizationCode()));
+			OrganizationDetails orgDetail = null;
+			if ((StringUtils.isEmpty(fetchDto.getOrganizationCode()) && !StringUtils.isEmpty(fetchDto.getEmailId()))) {
+				log.info("Fetching admin agent for org email : {}", fetchDto.getEmailId());
+				orgDetail = organizationDetailsRepo.findByEmailId(fetchDto.getEmailId());
+			}
+			else {
+				orgDetail = organizationDetailsRepo.findByOrgId(Long.valueOf(fetchDto.getOrganizationCode()));
+			}
 			if (orgDetail == null) {
 				log.error("No organization found with org id : {}", fetchDto.getOrganizationCode());
 			}
-			AgentDetail agentDetail = agentDetailsRepo.findFirstByOrganisationIdAndEmailId(
-					Long.valueOf(fetchDto.getOrganizationCode()), fetchDto.getEmailId());
-			if (agentDetail == null) {
-				log.info("No agent found with org id : {}, and emailId : {}", fetchDto.getOrganizationCode(),
-						fetchDto.getEmailId());
+			
+			List<AgentDetail> agentDetailList = new ArrayList<>();
+			if(orgDetail !=null && !fetchDto.getEmailId().equals(orgDetail.getNotificationEmail())) {
+				agentDetailList.add(agentDetailsRepo.findFirstByOrganisationIdAndEmailId(Long.valueOf(fetchDto.getOrganizationCode()), fetchDto.getEmailId()));
 			}
-			masterData.setAgentDetail(agentDetail);
+			else if (orgDetail != null){
+				agentDetailList.addAll(agentDetailsRepo.findAllByOrganizationId(String.valueOf(orgDetail.getOrgId())));
+			}
+			masterData.setAgentDetail(agentDetailList);
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
 		}
