@@ -64,6 +64,7 @@ public final class APIConstants {
 	public static final String GET_CUSTOMER_AGENT_CODE_LIST = "/agents";
 	public static final String WALLET = "/wallet";
 	public static final String AGENTS = "/agents";
+	public static final String DATA = "/data";
 
 
 

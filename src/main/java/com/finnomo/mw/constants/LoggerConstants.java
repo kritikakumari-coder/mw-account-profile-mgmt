@@ -24,4 +24,8 @@ public class LoggerConstants {
 	public static final String AGENT_LEVEL_DATA = "agentLevelData:{}";
 	public static final String TICKET_CLOSED = "Ticket  closed for this user : {}, data:{}";
 	public static final String SAVE_SOAP_REQUEST_RESPONSE = "saveSoapRequestResponse {}";
+
+	public static final String REQUEST_LOG_SAVED_FOR_MOBILE = ", Request log saved for mobile : {}";
+
+	public static final String UPDATING_KYC_DATA_ENCOUNTERED_ERRORS = ", updating Kyc Data encountered errors: {}";
 }

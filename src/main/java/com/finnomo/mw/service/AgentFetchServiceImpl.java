@@ -9,14 +9,23 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.LoggerConstants;
+import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.AgentLevelDataDTO;
+import com.finnomo.mw.dto.FetchAgentDTO;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
+import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.fetch.service.FetchUserService;
 import com.finnomo.mw.model.AgentDetail;
+import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AgentDetailRepository;
+import com.finnomo.mw.repo.AgentLevelDataRepository;
+import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
@@ -26,10 +35,19 @@ import lombok.extern.slf4j.Slf4j;
 public class AgentFetchServiceImpl implements FetchUserService{
 	
 	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
+	
+	@Autowired
 	private OrganizationDetailsRepository organizationDetailsRepo;
 	
 	@Autowired
 	private AgentDetailRepository agentDetailsRepo;
+	
+	@Autowired
+	private CustomerProfileRepository customerProfileRepo;
+	
+	@Autowired
+	private AgentLevelDataRepository agentLevelDataRepo;
 	
 
 	@Override
@@ -61,6 +79,37 @@ public class AgentFetchServiceImpl implements FetchUserService{
 			masterData.setAgentDetail(agentDetailList);
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
+		}
+	}
+	
+	public ResponseDTO getAgentData(HttpServletRequest request, FetchAgentDTO agentDTO, String api) {
+		Long requestId = Utility.getRequestId(request);
+		try {
+			requestId = Utility.getRequestId(request);
+			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.REQUEST_LOG_SAVED_FOR_MOBILE, api, requestId,
+					null, agentDTO.getMobile());
+
+			CustomerProfile profile = customerProfileRepo.findByMobile(agentDTO.getMobile());
+			if (profile == null)
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
+
+
+			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.REQUEST_LOG_SAVED_FOR_MOBILE, api, requestId,
+					profile.getCustomerProfileId());
+
+			List<AgentLevelDataDTO> agentLevelList = agentLevelDataRepo
+					.findAllByCustomerIdAndRecordIdAndModuleOrderByCreationDateTimeDesc(profile.getCustomerId(),
+							agentDTO.getRecordId().toString(), agentDTO.getRequestType());
+
+			if (agentLevelList.isEmpty())
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE,agentLevelList);
+
+		} catch (Exception e) {
+			log.error(ApplicationConstants.LOG_PREFIX + LoggerConstants.UPDATING_KYC_DATA_ENCOUNTERED_ERRORS, api,
+					requestId, null, e.getMessage());
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
 	}
 
