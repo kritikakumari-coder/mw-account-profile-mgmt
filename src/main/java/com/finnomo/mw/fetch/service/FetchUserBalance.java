@@ -82,4 +82,10 @@ public class FetchUserBalance implements FetchUserService {
 			return ResponseDTO.builder().statusCode(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE).build();
 	}
 
+	@Override
+	public Object fetch(HttpServletRequest request, CustomerProfile userProfile) {
+		return userWallet.findByCustomerId(userProfile.getCustomerId());
+		
+	}
+
 }

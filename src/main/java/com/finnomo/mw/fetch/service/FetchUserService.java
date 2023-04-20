@@ -11,6 +11,7 @@ import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.CustomerWallet;
 
 public interface FetchUserService {
 
@@ -43,6 +44,10 @@ public interface FetchUserService {
 			amlRfiList.add(amlRfi);
 		}
 		return amlRfiList;
+	}
+
+	default Object fetch(HttpServletRequest request, CustomerProfile customerProfile) {
+		return null;
 	}
 
 }

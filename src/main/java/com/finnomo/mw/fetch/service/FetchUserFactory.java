@@ -44,6 +44,7 @@ public class FetchUserFactory {
 			userService = fetchUpdatedOrgDtls;
 			break;
 		case BALANCE:
+		case WALLET:
 			userService = fetchUserBalance;
 			break;
 		case AML_RFI:
