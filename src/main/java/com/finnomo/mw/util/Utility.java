@@ -159,6 +159,10 @@ public class Utility {
 		}
 	}
 
+	public static HttpServletRequest getRequest() {
+		return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
+	}
+
 	public static List<String> getSorting(Sort sort) {
 		List<String> sorts = new ArrayList<>();
 		Iterator<Order> itr = sort.iterator();

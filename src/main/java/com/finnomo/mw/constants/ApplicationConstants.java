@@ -110,7 +110,7 @@ public class ApplicationConstants {
 	public static final String REQUESTID_CUSTOMER_PROFILE_LOG_PREFIX = "RequestId:{} , CustomerProfile :{} ";
 	public static final String EMAIL = "email";
 	public static final String IS_PASSWORD_TEMPORARY = "isPasswordTemporary";
-
+	public static final String AUTHORIZATION = "Authorization";
 	public static final String APPLICATION_NAME = "appName";
 	public static final String APP_VERSION = "appVersion";
 	public static final String LANGUAGE_NAME = "appLanguage";
@@ -118,6 +118,8 @@ public class ApplicationConstants {
 	public static final String DEVICE_TYPE = "deviceType";
 	public static final String DEVICE_LOCATION = "deviceLocation";
 	public static final String ID = "id";
+	public static final String BIO_ENABLE = "E";
+	public static final String BIO_DISABLE = "D";
 
 	public static final String EXCEPTION_IN_GETTING_LOCALE_FROM_LOCALE_CONTEXT_HOLDER = "Exception in getting locale from LocaleContextHolder {}";
 	public static final String NOTIFICATION_WRAPPER_LOG_PREFIX = "Request Id : {} , notification wrapper :{}";
@@ -143,9 +145,9 @@ public class ApplicationConstants {
 	public static final String IMAGE_TEXT = "image";
 	public static final String SLAB3 = "SLAB3";
 	public static final String TICKET_ID = "ticketId";
-	
-	public static final String AGENT_ID = "agentId";
 
+	public static final String AGENT_ID = "agentId";
+	public static final String IS_BIOMETRIC_ENABLED = "isBiometricEnabled";
 	public static final String AUTO_REJECTED = "SYSTEM REJECTED";
 	public static final String SUCCESS = "SUCCESS";
 	public static final String IS_ENABLED = "isEnabled";

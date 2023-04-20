@@ -109,7 +109,7 @@ public final class ResponseCodeConstant {
 	public static final Integer SOAP_ERR_INVALID_INPUT_CODE = 6909;
 	public static final Integer SOAP_ERR_MSISDN_NOT_ACTIVE = 6910;
 	public static final int SOAP_ERROR_CODE = 5100;
-
+	public static final int BIOMETRIC_DISABLE_SUCCESS_CODE = 20103;
 	public static final int L1_L2_MISMATCH_CODE = 8003;
 	public static final int REJECTION_CODE = 81460;
 	public static final int INVALID_TICKET_NUMBER = 1235;
@@ -120,5 +120,6 @@ public final class ResponseCodeConstant {
 
 	public static final Integer JOURNEY_CODE_INVALID = 1098;
 	public static final Integer JOURNEY_CODE_NOT_ACTIVE = 1099;
-	
+	public static final int BIOMETRIC_SUCCESS_CODE = 20101;
+
 }
