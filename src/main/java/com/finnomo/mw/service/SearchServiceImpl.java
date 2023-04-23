@@ -233,19 +233,21 @@ public class SearchServiceImpl implements SearchService {
 		
 		List<UserKycListData> userKycListData = new ArrayList<>();
 		for (CustomerKyc customerKyc : userKycList) {
-			CustomerProfile userProfile = null;
-			try {
-				userProfile = customerProfileRepository.findByCustomerId(customerKyc.getCustomerId());
-			} catch (BaseException e) {
-				log.info("Exception in CORE on fetching customer id : {}, message: {}", customerKyc.getCustomerId(),
-						e.getMessage());
+			if (customerKyc.getKycTicketId() != null) {
+				CustomerProfile userProfile = null;
+				try {
+					userProfile = customerProfileRepository.findByCustomerId(customerKyc.getCustomerId());
+				} catch (BaseException e) {
+					log.info("Exception in CORE on fetching customer id : {}, message: {}", customerKyc.getCustomerId(),
+							e.getMessage());
+				}
+				if (userProfile == null) {
+					// Skip this entry for no customer present on system
+					continue;
+				}
+				UserKycListData kycListData = new UserKycListData(customerKyc, userProfile);
+				userKycListData.add(kycListData);
 			}
-			if(userProfile == null) {
-				//Skip this entry
-				continue;
-			}
-			UserKycListData kycListData = new UserKycListData(customerKyc, userProfile);
-			userKycListData.add(kycListData);
 		}
 		userKycPagingDTO.setKycList(userKycListData);
 		userKycPagingDTO.setPageData(responseDto.getPageData());
