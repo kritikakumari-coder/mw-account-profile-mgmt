@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.util.Date;
+
 import lombok.Builder;
 import lombok.Data;
 
@@ -15,4 +17,12 @@ public class AdditionalFieldsDTO {
 	private Integer profileCompletionIndex;
 
 	private Boolean isBiometricEnabled;
+
+	private Date dateOfBirth;
+
+	private Integer ridExpiryStatus;
+
+	private Integer visaExpiryStatus;
+
+	private String expiryStatusMessage;
 }
