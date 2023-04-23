@@ -2,6 +2,7 @@ package com.finnomo.mw.dto;
 
 import java.util.Map;
 
+import com.finnomo.mw.enums.AccountType;
 import com.finnomo.mw.enums.Language;
 
 import lombok.AllArgsConstructor;
@@ -29,5 +30,6 @@ public class ProfileUpdateDTO {
 	private String sourceOfFunds;
 	private Map<String, Object> address;
 	private Boolean isTxnEmailNotificationEnabled;
-
+	private AccountType accountType;
+	
 }
