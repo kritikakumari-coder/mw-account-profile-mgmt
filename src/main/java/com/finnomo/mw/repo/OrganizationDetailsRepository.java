@@ -24,6 +24,7 @@ public class OrganizationDetailsRepository {
 	private WebClientUtility webClient;
 
 	private static final String ORG_ID = "orgId";
+	private static final String NOTIFICATION_EMAIL = "notificationEmail";
 	public static final String CR_NO="crNo";
 	public static final String CR_EXPIRY="crExpiry";
 
@@ -49,6 +50,15 @@ public class OrganizationDetailsRepository {
 		}
 		return webClient.updateCore(CoreAPIConstants.ORGANIZATION_DETAILS + organizationDetails.getId(),
 				orgDetailsUpdates, OrganizationDetails.class);
+	}
+
+	public OrganizationDetails findByEmailId(String emailId) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(NOTIFICATION_EMAIL, emailId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.ORGANIZATION_DETAILS,
+				criterias, null);
+
+		return webClient.getFirstInstance(responseDto, OrganizationDetails.class);
 	}
 
 }

@@ -103,5 +103,13 @@ public class AgentDetailRepository {
 
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
+	
+	public List<AgentDetail> findAllByOrganizationId(String orgId) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL));
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
+
+		return webClient.getInstances(responseDto, AgentDetail.class);
+	}
 
 }

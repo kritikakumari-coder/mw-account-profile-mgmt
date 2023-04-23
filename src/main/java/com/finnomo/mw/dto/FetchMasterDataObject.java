@@ -24,7 +24,7 @@ public class FetchMasterDataObject {
 
 	private Double balance;
 	List<AmlRfiResponseDataDTO> amlRfiResponseList;
-	private AgentDetail agentDetail;
+	private List<AgentDetail> agentDetail;
 	
 	public static FetchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		FetchMasterDataObject masterDataObject = null;
