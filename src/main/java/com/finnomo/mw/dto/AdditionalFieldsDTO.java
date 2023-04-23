@@ -19,4 +19,10 @@ public class AdditionalFieldsDTO {
 	private Boolean isBiometricEnabled;
 
 	private Date dateOfBirth;
+
+	private Integer ridExpiryStatus;
+
+	private Integer visaExpiryStatus;
+
+	private String expiryStatusMessage;
 }

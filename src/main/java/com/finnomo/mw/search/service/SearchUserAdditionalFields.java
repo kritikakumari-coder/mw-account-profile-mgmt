@@ -1,7 +1,8 @@
 package com.finnomo.mw.search.service;
 
 import java.lang.reflect.Field;
-import java.util.Date;
+import java.sql.Timestamp;
+import java.sql.Date;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -18,16 +19,20 @@ import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AdditionalFieldsDTO;
 import com.finnomo.mw.dto.CustomerProfileCompletionDTO;
 import com.finnomo.mw.dto.SearchMasterDataObject;
+import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.CustomerAuth;
+import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields;
 import com.finnomo.mw.model.WalletData;
 import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
+import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerRFIFieldsRepository;
 import com.finnomo.mw.repo.WalletDataRepository;
+import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.MessageService;
 import com.finnomo.mw.util.Utility;
 
@@ -45,12 +50,24 @@ public class SearchUserAdditionalFields implements SearchUserService {
 	private WalletDataRepository walletDataRepository;
 
 	@Autowired
+	CustomerKycRepository customerKycRepository;
+
+	@Autowired
 	private CustomerRFIFieldsRepository customerRFIFieldsRepository;
 	@Autowired
 	private MessageService messageService;
 	@Value("${brand.name}")
 	private String brandName;
 
+	@Value("${gccid.kyc.grace.period}")
+	private Integer gccidGracePeriod;
+	
+	@Value("${qid.kyc.grace.period}")
+	private Integer qidGracePeriod;
+	
+	@Value("${passport.kyc.grace.period}")
+	private Integer passportGracePeriod;
+	
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 		try {
@@ -62,7 +79,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 			Long customerId = profile.getCustomerId();
 			CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(customerId);
 			walletData = walletDataRepository.findByCustomerId(customerId);
-			String walletLimit = walletData.getWalletLimit();
+			String walletLimit = walletData!=null ? walletData.getWalletLimit() : null;
 			isBiometricEnabled = customerAuth.getIsBiometricEnabled();
 			List<Address> customerAddressLst = addressRepository.findAllByCustomerId(customerId);
 			List<CustomerRFIFields> rfiFields = customerRFIFieldsRepository
@@ -87,11 +104,68 @@ public class SearchUserAdditionalFields implements SearchUserService {
 					.profileCompletionIndex(getProfileCompletionDetails(request, APIConstants.ADDITIONAL_FIELDS,
 							profile, customerAddressLst))
 					.walletLimit(walletLimit).rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
-
+			setExpiryStatus(profile, additionalFieldsDTO);
 			masterData.setAdditionalFields(additionalFieldsDTO);
 		} catch (Exception e) {
 			log.error("Exception occured:{}", e);
 		}
+	}
+
+	private void setExpiryStatus(CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
+
+		Long customerId = profile.getCustomerId();
+		Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
+		CustomerKyc customerKyc = customerKycRepository
+				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
+		if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
+			if (!validateIdExpiry(profile.getQatarVisaExpiryDate(), 0)) {
+				additionalFieldsDTO.setVisaExpiryStatus(0);
+				additionalFieldsDTO.setExpiryStatusMessage(customerKyc.getKycStatus().name());
+			} else if (!validateIdExpiry(profile.getQatarVisaExpiryDate(), gracePeriod)) {
+				additionalFieldsDTO.setVisaExpiryStatus(1);
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.EXPIRING));
+
+			} else {
+				additionalFieldsDTO.setVisaExpiryStatus(1);
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.EXPIRED));
+			}
+		} else {
+			if (!validateIdExpiry(customerKyc.getRidExpiryDate(), 0)) {
+				additionalFieldsDTO.setRidExpiryStatus(0);
+				additionalFieldsDTO.setExpiryStatusMessage(customerKyc.getKycStatus().name());
+			} else if (!validateIdExpiry(customerKyc.getRidExpiryDate(), gracePeriod)) {
+				additionalFieldsDTO.setRidExpiryStatus(1);
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.EXPIRING));
+
+			} else {
+				additionalFieldsDTO.setRidExpiryStatus(1);
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.EXPIRED));
+			}
+		}
+
+	}
+
+	private Integer getGracePeriod(ResidentIdType residentIdType) {
+		switch (residentIdType) {
+		case QID:
+			return qidGracePeriod;
+		case PASSPORT:
+			return passportGracePeriod;
+		case GCCID:
+			return gccidGracePeriod;
+		default:
+			return 0;
+		}
+
+	}
+
+	protected boolean validateIdExpiry(Date expiryDate, Integer kycGracePeriod) {
+		// validateIDExpiry
+		Long expDate = DateUtility.getLongFromSQLDate(expiryDate);
+		Timestamp dayPast = DateUtility.getTimeStampFromDayCount(kycGracePeriod * -1);
+		Timestamp ridExpiryDate = new Timestamp(expDate);
+		return ridExpiryDate.before(dayPast);
+
 	}
 
 	private Integer getProfileCompletionDetails(HttpServletRequest request, String api, CustomerProfile profile,
