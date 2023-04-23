@@ -175,7 +175,7 @@ public class RegistrationTicketService {
 			String ticketCategory = "";
 			if (UserType.ORGANIZATION.equals(profile.getUserType())) {
 				ticketCategory = "ORG KYC";
-				requestSubject = "ORGANISATIONKYC";
+				requestSubject = "ORGANIZATIONKYC";
 			} else {
 				if (Channel.WEB.equals(channel))
 					ticketCategory = ResponseConstant.TICKET_CATEGORY_REGISTRATION_BO;

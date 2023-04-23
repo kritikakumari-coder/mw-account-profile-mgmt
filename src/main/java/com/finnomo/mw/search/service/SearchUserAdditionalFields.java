@@ -1,6 +1,7 @@
 package com.finnomo.mw.search.service;
 
 import java.lang.reflect.Field;
+import java.util.Date;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -66,7 +67,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 			List<Address> customerAddressLst = addressRepository.findAllByCustomerId(customerId);
 			List<CustomerRFIFields> rfiFields = customerRFIFieldsRepository
 					.findAllByCustomerIdAndIsActiveAndRfiFieldValueIsNull(customerId, true);
-
+			Date dateOfBirth = profile.getDateOfBirth();
 			StringBuilder sb = new StringBuilder();
 			for (CustomerRFIFields rfiField : rfiFields) {
 				sb.append(rfiField.getRfiFieldName());
@@ -85,7 +86,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 					.isRfiRequired(isRfiRequired)
 					.profileCompletionIndex(getProfileCompletionDetails(request, APIConstants.ADDITIONAL_FIELDS,
 							profile, customerAddressLst))
-					.walletLimit(walletLimit).rfiRequiredMessage(rfiMessage).build();
+					.walletLimit(walletLimit).rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
 
 			masterData.setAdditionalFields(additionalFieldsDTO);
 		} catch (Exception e) {
