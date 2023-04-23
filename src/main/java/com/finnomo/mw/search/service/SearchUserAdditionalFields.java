@@ -117,7 +117,9 @@ public class SearchUserAdditionalFields implements SearchUserService {
 		Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
 		CustomerKyc customerKyc = customerKycRepository
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
+		
 		if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
+			additionalFieldsDTO.setIdExpiry(profile.getQatarVisaExpiryDate());
 			if (!validateIdExpiry(profile.getQatarVisaExpiryDate(), 0)) {
 				additionalFieldsDTO.setVisaExpiryStatus(0);
 				additionalFieldsDTO.setExpiryStatusMessage(customerKyc.getKycStatus().name());
@@ -130,6 +132,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.EXPIRED));
 			}
 		} else {
+			additionalFieldsDTO.setIdExpiry(customerKyc.getRidExpiryDate());
 			if (!validateIdExpiry(customerKyc.getRidExpiryDate(), 0)) {
 				additionalFieldsDTO.setRidExpiryStatus(0);
 				additionalFieldsDTO.setExpiryStatusMessage(customerKyc.getKycStatus().name());
