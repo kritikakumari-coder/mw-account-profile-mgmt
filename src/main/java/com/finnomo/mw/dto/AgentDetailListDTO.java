@@ -1,0 +1,13 @@
+package com.finnomo.mw.dto;
+
+import java.util.List;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class AgentDetailListDTO {
+
+	private List<AgentListDTO> agentlist;
+}

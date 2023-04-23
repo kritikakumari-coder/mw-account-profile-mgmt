@@ -1,0 +1,154 @@
+package com.finnomo.mw.constants;
+
+import org.apache.commons.lang3.StringUtils;
+
+/**
+ * 
+ * @author biswa.sahoo
+ *
+ */
+public class ApplicationConstants {
+
+	private ApplicationConstants() {
+		// no-op
+	}
+
+	public static class Status {
+		private Status() {
+		}
+
+		public static final String ACTIVE = "ACTIVE";
+		public static final String INACTIVE = "INACTIVE";
+		public static final String CLOSED = "CLOSED";
+		public static final String APPROVED = "APPROVED";
+		public static final String NA = "NA";
+	}
+
+	public static class Delimiters {
+		private Delimiters() {
+		}
+
+		public static final String FORWARD_SLASH = "/";
+		public static final String UNDERSCORE = "_";
+		public static final String SEMI_COLON = ";";
+		public static final String BLANK = "";
+		public static final String PIPE = "|";
+		public static final String COMMA = ",";
+		public static final String NEW_LINE = "\n";
+		public static final String EQUALS_TO = "=";
+		public static final String SPACE = StringUtils.SPACE;
+		public static final String DOT = ".";
+		public static final String QUESTION = "?";
+		public static final String AND = "&";
+	}
+
+	public static final String CUSTOMER_PROFILE_SERVICE = "customerProfileService";
+	public static final String CUSTOMER_KYC_SERVICE = "customerKycService";
+	public static final String CUSTOMER_WALLET_SERVICE = "customerWalletService";
+	public static final String CUSTOMER_WALLET_SUB_TYPE_SERVICE = "customerWalletSubTypeService";
+	public static final String MODULE_DROP_DOWN_SERVICE = "moduleDropDownService";
+	public static final String NOTIFICATION_MSG_MASTER_SERVICE = "notificationMessageMasterService";
+	public static final String TEMPORARY_IMAGES_SERVICE = "temporaryImagesService";
+	public static final String ROLE_ACCESS_MAPPING_SERVICE = "roleAccessMappingService";
+	public static final String SESSION_MGMT_SERVICE = "sessionManagementService";
+	public static final String MOBILE = "mobile";
+	public static final String NEW_MOBILE = "newMobile";
+	public static final String IS_CLAIMED = "isClaimed";
+	public static final String ADDRESS_SERVICE = "AddressService";
+	public static final String AGENT_SERVICE = "AgentService";
+	public static final String ORG_BANK_SERVICE = "OrgBankService";
+	public static final String ORG_COMMISSION_SERVICE = "OrgCommissionService";
+	public static final String REPORTS_SERVICE = "ReportsService";
+	public static final String REPORTS_QUERY_SERVICE = "ReportsQueryService";
+	public static final String SUB_KYC_SERVICE = "SubKycService";
+	public static final String WALLET_HISTORY_SERVICE = "WalletHistoryService";
+	public static final String IMAGES_SERVICE = "ImagesService";
+	public static final String ORG_SERVICES_CONFIG_SERVICE = "OrgServicesConfigService";
+
+	public static final String PREFIX_API_CREATE_LOGGER = "API to create ";
+	public static final String PREFIX_API_ERROR_LOGGER = "Unable to save !!! cause :: {}";
+
+	public static final String LOG_PREFIX = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->>";
+	public static final String ORGANISATION_DETAILS_SERVICE = "OrganisationDetailsService";
+	public static final String PASSWORD_HISTORY_SERVICE = "PasswordHistoryService";
+
+	public static final String COUNTRY_NATIONALITY_SERVICE = "countryNationalityMappingService";
+	public static final String COUNTRY_MASTER_SERVICE = "countryMasterService";
+	public static final String COUNTRY_PAYMENT_MODE_SERVICE = "countryPaymentModeService";
+	public static final String COUNTRY_VENDOR_MASTER_SERVICE = "countryVendorMasterService";
+	public static final String CUSTOMER_BANK_DETAIL_SERVICE = "customerBankDetailService";
+	public static final String CUSTOMER_RFI_FIELD_SERVICE = "customerRFIFieldsService";
+	public static final String EMAIL_CONFIGURATION_SERVICE = "emailConfigurationService";
+	public static final String TERMINAL_DETAIL_SERVICE = "terminalDetailsService";
+	public static final String USER_DETAIL_SERVICE = "userDetailService";
+	public static final String ORG_UTILITY_MAP_SERVICE = "orgUtilityMapService";
+
+	public static final String CUSTOMER_AUTH_SERVICE = "customerAuthService";
+	public static final String ORG_SECTOR_SERVICE = "organisationSectorService";
+
+	public static final String MERCHANT_SIGNUP_SERVICE = "merchantSignUpService";
+
+	public static final String SAVE_SUCCESS_STATUS = "Succesully Saved";
+
+	public static final String CHANNEL = "channel";
+	public static final String CUSTOMER_ID = "customerId";
+	public static final String USER_TYPE = "userType";
+	public static final String USER_SUB_TYPE = "userSubType";
+	public static final String ADDRESS_TYPE = "addressType";
+	public static final String COMPLETED_LOG_PREFIX = ", completed : {}";
+	public static final String NON_QATARI = "NON-QATARI";
+	public static final String NULL_AS_STRING = "null";
+	public static final String USERNAME = "username";
+	public static final String P2P_COMMISSION_SETTLEMENT = "P2P Commission settlement";
+	public static final String CICO_COMMISSION_SETTLEMENT = "CICO Commission settlement";
+	public static final String GE_COMMISSION_SETTLEMENT = "GE Commission settlement";
+	public static final String ADD_MONEY_COMMISSION_SETTLEMENT = "ADD MONEY Commission settlement";
+	public static final String SERVICE_TYPE_REST = "REST";
+	public static final String REQUEST_ID = "requestId";
+	public static final int DEFAULT_PAGE_SIZE = 20;
+	public static final int DEFAULT_PAGE_NUMBER = 0;
+	public static final String REQUESTID_CUSTOMER_PROFILE_LOG_PREFIX = "RequestId:{} , CustomerProfile :{} ";
+	public static final String EMAIL = "email";
+	public static final String IS_PASSWORD_TEMPORARY = "isPasswordTemporary";
+
+	public static final String APPLICATION_NAME = "appName";
+	public static final String APP_VERSION = "appVersion";
+	public static final String LANGUAGE_NAME = "appLanguage";
+	public static final String DEVICE_ID = "deviceId";
+	public static final String DEVICE_TYPE = "deviceType";
+	public static final String DEVICE_LOCATION = "deviceLocation";
+	public static final String ID = "id";
+
+	public static final String EXCEPTION_IN_GETTING_LOCALE_FROM_LOCALE_CONTEXT_HOLDER = "Exception in getting locale from LocaleContextHolder {}";
+	public static final String NOTIFICATION_WRAPPER_LOG_PREFIX = "Request Id : {} , notification wrapper :{}";
+	public static final String SMS_ADDED_QUEUE_LOG_PREFIX = "RequestId:{} , SMS Code: {}, SMS Text:{}, SMS Added to Queue ";
+	public static final String ENGAGEMENT_ERROR_LOG_PREFIX = "RequestId:{}, fetchEngagementText Error : {}";
+
+	public static final Integer PASSPORT_EXPIRY_DAY_COUNT = 90;
+	public static final String RESUBMIT_KYC = "RESUBMIT";
+	public static final String ORGANISATION_ID = "organizationId";
+	public static final String AGENT_NAME = "agentName";
+	public static final String TOTAL_COUNT = "totalCount";
+	public static final String NO_DATA_FOUND = "No Data Found";
+	public static final String START_DATE = "created_on";
+	public static final String APPROVED_STATUS = "APPROVED";
+	public static final String ORGANIZATION_ID = "organizationId";
+	public static final String ORG_TYPE = "orgType";
+	public static final String BO_AGENT_TYPE = "agentType";
+	public static final String IS_ACTIVE = "isActive";
+	public static final String MERCHANT_SUB_TYPE = "merchantSubType";
+	public static final String ORG_SUB_TYPE = "orgSubType";
+	public static final String AUTO_APPROVED = "SYSTEM APPROVED";
+	public static final String AGENT_CODE = "agentCode";
+	public static final String IMAGE_TEXT = "image";
+	public static final String SLAB3 = "SLAB3";
+	public static final String TICKET_ID = "ticketId";
+	
+	public static final String AGENT_ID = "agentId";
+
+	public static final String AUTO_REJECTED = "SYSTEM REJECTED";
+	public static final String SUCCESS = "SUCCESS";
+	public static final String IS_ENABLED = "isEnabled";
+	public static final String LOG_PREFIX_EXCEPTION = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->> exception occured at ";
+
+}

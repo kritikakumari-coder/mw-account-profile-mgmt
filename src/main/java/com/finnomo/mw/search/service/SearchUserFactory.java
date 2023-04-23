@@ -1,0 +1,75 @@
+package com.finnomo.mw.search.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.finnomo.mw.enums.SearchUserEnum;
+
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * @author sagar.kalra
+ */
+
+@Service
+@Slf4j
+public class SearchUserFactory {
+
+	@Autowired
+	private SearchUserProfile searchUserProfile;
+	@Autowired
+	private SearchUserAddress searchUserAddress;
+	@Autowired
+	private SearchUserKyc searchUserKyc;
+	@Autowired
+	private SearchUserRFI searchUserRFI;
+	@Autowired
+	private SearchUserLock searchUserLock;
+	@Autowired
+	private SearchUserOrganizationDetails searchUserOrganizationDetails;
+	@Autowired
+	private SearchUserSubKyc searchUserSubKyc;
+	@Autowired
+	private SearchUserSignatory searchUserSignatory;
+	@Autowired
+	private SearchUserAdditionalFields searchUserAdditionalFields;
+
+	public SearchUserService getInstance(SearchUserEnum searchUserEnum) {
+		SearchUserService userService = null;
+		log.info("getInstance(), searchUserEnum: {}", searchUserEnum);
+		switch (searchUserEnum) {
+		case PROFILE:
+			userService = searchUserProfile;
+			break;
+		case ADDRESS:
+			userService = searchUserAddress;
+			break;
+		case KYC:
+			userService = searchUserKyc;
+			break;
+		case RFI:
+			userService = searchUserRFI;
+			break;
+		case LOCK:
+			userService = searchUserLock;
+			break;
+		case ORGANIZATION_DETAIL:
+			userService = searchUserOrganizationDetails;
+			break;
+		case SUB_KYC:
+			userService = searchUserSubKyc;
+			break;
+		case SIGNATORY:
+			userService = searchUserSignatory;
+			break;
+
+		case ADDITIONAL_FIELDS:
+			userService = searchUserAdditionalFields;
+			break;
+		default:
+			break;
+		}
+		return userService;
+	}
+
+}

@@ -1,0 +1,72 @@
+package com.finnomo.mw.constants;
+
+/**
+ * 
+ * @author biswa.sahoo
+ *
+ */
+public final class APIConstants {
+
+	private APIConstants() {
+		// no-op
+	}
+
+	public static final String API_VERSIONING = "/v1";
+	public static final String ACCOUNT = "/account";
+	public static final String CLAIM_QUESTIONS = "/claim-questions";
+	public static final String CLAIM_ANSWERS = "/claim-answers";
+	public static final String CLAIM_ACCOUNT = "/claim";
+	public static final String SEARCH = "/search";
+	public static final String UPDATE = "/update";
+	public static final String CUSTOMER = "/customer";
+	public static final String ORGANIZATION = "/organization";
+	public static final String STORE = "/store";
+	public static final String PROFILE = "/profile";
+	public static final String KYC = "/kyc";
+	public static final String ADDRESS = "/address";
+	public static final String RFI = "/rfi";
+	public static final String LOCK = "/lock";
+	public static final String ORG_DETAIL = "/org-detail";
+	public static final String SUB_KYC = "/sub-kyc";
+	public static final String SIGNATORY = "/signatory";
+
+	public static final String UPDATE_MOBILE_EMAIL = "/update-mobile-email";
+
+	public static final String PROFILE_UPDATE = "/profile-update";
+
+	public static final String LANGUAGE = "/language";
+	public static final String NOTIFICATION_ENABLED = "/notification-enabled";
+	public static final String SOURCE_OF_FUNDS = "/source-of-funds";
+	public static final String PROFESSION = "/profession";
+	public static final String AGENT_CODE = "/agent-code";
+	public static final String ADDITIONAL_NAME = "/additional-name";
+
+	public static final String DELINK_CUSTOMER_ACCOUNT = "/delink-customer-account";
+	public static final String AGENT = "/agent";
+	public static final String BULK_ACTIVATE = "bulk-activate";
+	public static final String BULK_DEACTIVATE = "bulk-deactivate";
+
+	public static final String AGENT_LIST = "/agent-list";
+	public static final String UPDATED_ORG_DETAILS = "/updated-org-details";
+	public static final String UPDATED_ORG_BANK_DETAILS = "/updated-org-bank-details";
+	public static final String BALANCE = "/balance";
+	public static final String AML_RFI = "/aml-rfi";
+	public static final String ACCESS_ROLES = "/access-roles";
+	public static final String ORG_ACCESS_FUNC = "/org-access-func";
+	public static final String FETCH = "/fetch";
+	public static final String USER_SIGNUP = "/signUp";
+
+	public static final String ORG_DETAIL_UPDATE = "/detail";
+	public static final String ORG_BANK_UPDATE = "/bank";
+	public static final String ORG_FUNCTIONALITY_UPDATE = "/functionality";
+	public static final String ORG_KYC_EXPIRY = "/kyc-expiry";
+	public static final String ORG_KYC_RESUBMIT = "/kyc-resubmit";
+	public static final String GET_CUSTOMER_AGENT_CODE_LIST = "/agents";
+	public static final String WALLET = "/wallet";
+	public static final String AGENTS = "/agents";
+	public static final String ADDITIONAL_FIELDS = "/additional-fields";
+	
+	public static final String WALLET_DETAILS = "/wallet-details";
+	public static final String KYC_LIST = "/kyc-list";
+
+}

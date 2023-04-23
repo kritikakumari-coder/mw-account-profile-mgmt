@@ -1,0 +1,43 @@
+package com.finnomo.mw.model;
+
+import java.io.Serializable;
+import java.sql.Timestamp;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.finnomo.mw.enums.UserSubType;
+import com.finnomo.mw.enums.UserType;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class AgentDetail implements Serializable {
+
+	public enum AgentLevel {
+		L1, L2, BOTH;
+	}
+
+	private static final long serialVersionUID = -7549265453831248834L;
+
+	private Long agentDetailId;
+	private Long customerId;
+	private Long storeId;
+	private String email;
+	private String mobile;
+	private String agentName;
+	private String agentCode;
+	private AgentLevel agentLevel;
+	private String techUserId;
+	private UserType userType;
+	private UserSubType userSubType;
+	private String organizationId;
+	@JsonIgnore
+	private Timestamp createdOn;
+	@JsonIgnore
+	private Timestamp updateTimestamp;
+}

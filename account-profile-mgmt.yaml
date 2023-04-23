@@ -13,17 +13,50 @@ spec:
       labels:
         app: account-profile-mgmt
     spec:
-      #nodeSelector:
-       # kubernetes.io/hostname: aks-middleware-29237052-vmss000000
       containers:
       - name: account-profile-mgmt
-        image: acripaydev.azurecr.io/ipay:45
+        image: acripaydev.azurecr.io/mw-account-profile-mgmt:latest
+        resources:
+          requests:
+            cpu: "0.5"
+            memory: "800M"
+          limits:
+            cpu: "2"
+            memory: "3Gi"
+     
+        
+        
+        imagePullPolicy: Always
+       
         ports:
-        - containerPort: 8020
+        - containerPort: 9001
+        env:
+        - name: DB_DRIVER
+          value: oracle.jdbc.driver.OracleDriver
+        - name: JDBC_URL
+          value: jdbc:oracle:thin:@//10.0.4.73:1521/ServiceName=IPAYMWDB
+        envFrom:
+        - secretRef:
+            name: middleware-config-server
+
+        
         volumeMounts:
-        - name: account-profile-mgmt
-          mountPath: /data
+        
+        - name: "keystore-mw-pfx"
+          mountPath: "/etc/cert/Keystore.jks"
+          subPath: "Keystore.jks"
+        - name: keystore-mw-public-pfx
+          mountPath: "/etc/cert/Keystore_iPayTest.jks"
+          subPath: "Keystore_iPayTest.jks"
+       
+        
+         
+        
       volumes:
-      - name: account-profile-mgmt
-        persistentVolumeClaim:
-          claimName: pvc
+      
+      - name: keystore-mw-pfx
+        secret:
+          secretName: keystore-mw-pfx
+      - name: keystore-mw-public-pfx
+        secret:
+          secretName: keystore-mw-public-pfx
