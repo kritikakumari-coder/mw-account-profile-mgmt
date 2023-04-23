@@ -1,6 +1,6 @@
 package com.finnomo.mw.dto;
 
-import java.util.Date;
+import java.sql.Date;
 
 import lombok.Builder;
 import lombok.Data;
@@ -25,4 +25,6 @@ public class AdditionalFieldsDTO {
 	private Integer visaExpiryStatus;
 
 	private String expiryStatusMessage;
+	
+	private Date idExpiry;
 }
