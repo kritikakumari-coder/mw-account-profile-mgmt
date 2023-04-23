@@ -158,5 +158,18 @@ public class OrganizationSearchController {
 	private void setOrganizationUserType(SearchDto searchDto) {
 		searchDto.setUserType(UserType.ORGANIZATION);
 	}
+	
+	
+	@PostMapping(value = APIConstants.KYC_LIST, produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Object> searchOrganizationKycList(HttpServletRequest request,
+			@Valid @RequestBody(required = true) SearchDto searchDto,
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+		log.info("searchOrganizationKycList started-> request: {}", searchDto);
+		setOrganizationUserType(searchDto);
+		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, SearchUserEnum.KYC, pageable);
+		log.info("searchOrganizationKycList completed-> request: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
 
 }

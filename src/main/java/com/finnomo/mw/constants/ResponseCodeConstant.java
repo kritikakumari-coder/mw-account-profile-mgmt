@@ -120,6 +120,7 @@ public final class ResponseCodeConstant {
 
 	public static final Integer JOURNEY_CODE_INVALID = 1098;
 	public static final Integer JOURNEY_CODE_NOT_ACTIVE = 1099;
+	public static final Integer DATES_MISMATCH_CODE = 1100;
 	
 	public static final String EXPIRING = "9999";
 	public static final String EXPIRED = "9998";

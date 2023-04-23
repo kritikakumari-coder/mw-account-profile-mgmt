@@ -1,10 +1,12 @@
 package com.finnomo.mw.repo;
 
+import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Component;
 
@@ -117,5 +119,26 @@ public class CustomerKycRepository {
 		}
 		return webClient.updateCore(CoreAPIConstants.CUSTOMER_KYC + customerKyc.getKycDetailsId(), kycUpdates,
 				CustomerKyc.class);
+	}
+
+	public ResponseDTO findAllByUserTypeAndTicketIdNotNull(UserType userType, Pageable pageable) {
+
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL)
+//				,new SearchCriteria(KYC_TICKET_ID, null, SearchOperation.NOT_EQUAL)
+				);
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
+				Utility.getPageableParams(pageable));
+	}
+
+	public ResponseDTO findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(UserType userType,
+			Timestamp startDateTime, Timestamp endDateTime, Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
+//				new SearchCriteria(KYC_TICKET_ID, null, SearchOperation.NOT_EQUAL),
+				new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
+				new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL));
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
+				Utility.getPageableParams(pageable));
 	}
 }
