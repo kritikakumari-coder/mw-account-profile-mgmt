@@ -66,6 +66,7 @@ public class CustomerProfileRepository {
 	public static final String QCB_STATUS = "qcbStatus";
 	public static final String QCB_CHECK_DATE_TIME = "qcbCheckDateTime";
 	public static final String QCB_ACC_REG_ID = "qcbAccountRegistrationId";
+	public static final String ACCOUNT_TYPE = "accountType";
 
 	public CustomerProfile findFirstByReferenceIdAndUserType(String referenceId, UserType userType) {
 		List<SearchCriteria> criterias = Arrays.asList(
