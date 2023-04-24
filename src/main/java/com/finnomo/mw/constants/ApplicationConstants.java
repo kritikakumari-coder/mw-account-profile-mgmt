@@ -153,6 +153,5 @@ public class ApplicationConstants {
 	
 	public static final Integer ZERO = 0;
 	public static final String UPDATE_PERIOD = "updatePeriod";
-	public static final String CORE_PROFILE_CUSTOMER = null;
 
 }
