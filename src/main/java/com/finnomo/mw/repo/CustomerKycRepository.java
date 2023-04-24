@@ -124,9 +124,7 @@ public class CustomerKycRepository {
 	public ResponseDTO findAllByUserTypeAndTicketIdNotNull(UserType userType, Pageable pageable) {
 
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL)
-//				,new SearchCriteria(KYC_TICKET_ID, null, SearchOperation.NOT_EQUAL)
-				);
+				new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL));
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getPageableParams(pageable));
 	}
@@ -135,7 +133,6 @@ public class CustomerKycRepository {
 			Timestamp startDateTime, Timestamp endDateTime, Pageable pageable) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
-//				new SearchCriteria(KYC_TICKET_ID, null, SearchOperation.NOT_EQUAL),
 				new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
 				new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL));
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,

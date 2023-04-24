@@ -154,5 +154,8 @@ public class ApplicationConstants {
 	public static final String LOG_PREFIX_EXCEPTION = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->> exception occured at ";
 	public static final String MODULE = "module";
 	public static final String RECORD_ID = "recordId";
+	
+	public static final Integer ZERO = 0;
+	public static final String UPDATE_PERIOD = "updatePeriod";
 
 }

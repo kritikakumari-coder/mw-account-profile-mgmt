@@ -39,7 +39,7 @@ public class EngagementMasterService {
 
 			if (!StringUtils.isBlank(customerProfile.getMobile())) {
 
-				smsQueueService.addNotificationRequest(customerProfile, codeConstant, language, action);
+				smsQueueService.addNotificationRequest(customerProfile, codeConstant, null, language, action);
 				log.info(ApplicationConstants.SMS_ADDED_QUEUE_LOG_PREFIX, requestId, codeConstant);
 
 			}
@@ -52,6 +52,39 @@ public class EngagementMasterService {
 						.language(language != null ? language : LanguagesEnum.en).build();
 				emailQueueService.addNotificationRequest(notificationWrapper, customerProfile, codeConstant
 						, language, action);
+				log.info("RequestId:{} , Email Code: {}, Email Text:{}, Email Added to Queue ", requestId, codeConstant,
+						notificationWrapper);
+
+			}
+
+			log.info("RequestId:{} , SEND ASYNC EMAIL/SMS COMPLETED ", requestId);
+		} catch (Exception e) {
+			log.info(ApplicationConstants.ENGAGEMENT_ERROR_LOG_PREFIX, requestId, e.getMessage());
+		}
+	}
+	
+	public void sendEmailSmsAsync(Long requestId, LanguagesEnum language, String codeConstant,
+			CustomerProfile profile, Map<String, String> parameterMap, Integer emailTokenValidity) {
+
+		try {
+			log.info("RequestId:{} , SEND ASYNC EMAIL/SMS STARTED  : {}, {}", requestId, profile.getMobile(),
+					profile.getEmail());
+
+			if (!StringUtils.isBlank(profile.getMobile())) {
+
+				smsQueueService.addNotificationRequest(profile, codeConstant, emailTokenValidity, language, ClickAction.EMAIL_VERIFY);
+				log.info(ApplicationConstants.SMS_ADDED_QUEUE_LOG_PREFIX, requestId, codeConstant);
+
+			}
+
+			if (!StringUtils.isBlank(profile.getEmail())) {
+
+				EmailNotificationWrapper notificationWrapper = EmailNotificationWrapper.builder()
+						.email(profile.getEmail()).keyCode(codeConstant + EngagementConstants.EMAIL_TEXT)
+						.requestId(requestId).parameterMap(new HashMap<>(parameterMap))
+						.language(language != null ? language : LanguagesEnum.en).build();
+				emailQueueService.addNotificationRequest(notificationWrapper, profile, codeConstant,
+						emailTokenValidity, language);
 				log.info("RequestId:{} , Email Code: {}, Email Text:{}, Email Added to Queue ", requestId, codeConstant,
 						notificationWrapper);
 

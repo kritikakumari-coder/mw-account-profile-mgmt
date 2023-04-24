@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.EmailDto;
 import com.finnomo.mw.dto.EnableDisableBioDTO;
 import com.finnomo.mw.dto.ProfileUpdateDTO;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -34,12 +35,12 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @RequestMapping(APIConstants.API_VERSIONING + APIConstants.UPDATE + APIConstants.CUSTOMER)
 @Slf4j
-public class UpdateController {
+public class CustomerUpdateController {
 
 	@Autowired
 	private ProfileUpdateService profileUpdateService;
 
-	@PostMapping
+	@PostMapping(value = APIConstants.PROFILE)
 	public ResponseEntity<Object> update(HttpServletRequest request,
 			@Valid @RequestBody ProfileUpdateDTO profileUpdateDTO) {
 		log.info("update() started at: {} with request: {}", LocalDateTime.now(), profileUpdateDTO);
@@ -47,7 +48,16 @@ public class UpdateController {
 		log.info("update() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
 	}
-
+	
+	@PostMapping(value = APIConstants.EMAIL)
+	public ResponseEntity<Object> updateCustomerEmail(HttpServletRequest request,
+			@Valid @RequestBody EmailDto emailDto) {
+		log.info("updateCustomerEmail() started at: {} with request: {}", LocalDateTime.now(), emailDto);
+		ResponseDTO responseDto = profileUpdateService.update(request, emailDto);
+		log.info("updateCustomerEmail() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
+		return new ResponseEntity<>(responseDto, OK);
+	}
+	
 	@PostMapping(value = { APIConstants.ENABLE_DISABLE_BIO_DETAILS })
 	@ApiOperation(value = "This API is used to Update the user Bio details in Mobile Money application. This api invalidates token on success response. So callee must manually logout user to continue")
 	@ApiResponses({
