@@ -27,14 +27,14 @@ import lombok.extern.slf4j.Slf4j;
  */
 
 @RestController
-@RequestMapping(APIConstants.API_VERSIONING + APIConstants.UPDATE)
+@RequestMapping(APIConstants.API_VERSIONING + APIConstants.UPDATE + APIConstants.CUSTOMER)
 @Slf4j
-public class UpdateController {
+public class CustomerUpdateController {
 
 	@Autowired
 	private ProfileUpdateService profileUpdateService;
 
-	@PostMapping(value = APIConstants.CUSTOMER)
+	@PostMapping(value = APIConstants.PROFILE)
 	public ResponseEntity<Object> update(HttpServletRequest request,
 			@Valid @RequestBody ProfileUpdateDTO profileUpdateDTO) {
 		log.info("update() started at: {} with request: {}", LocalDateTime.now(), profileUpdateDTO);
@@ -44,11 +44,11 @@ public class UpdateController {
 	}
 	
 	@PostMapping(value = APIConstants.EMAIL)
-	public ResponseEntity<Object> updateEmail(HttpServletRequest request,
+	public ResponseEntity<Object> updateCustomerEmail(HttpServletRequest request,
 			@Valid @RequestBody EmailDto emailDto) {
-		log.info("updateEmail() started at: {} with request: {}", LocalDateTime.now(), emailDto);
+		log.info("updateCustomerEmail() started at: {} with request: {}", LocalDateTime.now(), emailDto);
 		ResponseDTO responseDto = profileUpdateService.update(request, emailDto);
-		log.info("updateEmail() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
+		log.info("updateCustomerEmail() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
 	}
 

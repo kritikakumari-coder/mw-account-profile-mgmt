@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.dto.EmailDto;
 import com.finnomo.mw.dto.OrgBankUpdateDTO;
 import com.finnomo.mw.dto.OrgDetailUpdateDTO;
 import com.finnomo.mw.dto.OrgFunctionalityUpdateDTO;
@@ -23,6 +24,7 @@ import com.finnomo.mw.dto.ResubmitOrgKycDTO;
 import com.finnomo.mw.dto.UpdateOrgKycExpiryDTO;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.service.OrgUpdateService;
+import com.finnomo.mw.service.ProfileUpdateService;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -33,10 +35,12 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @RequestMapping(APIConstants.API_VERSIONING + APIConstants.UPDATE + APIConstants.ORGANIZATION)
 @Slf4j
-public class OrgUpdateController {
+public class OrganizationUpdateController {
 
 	@Autowired
 	private OrgUpdateService orgUpdateService;
+	@Autowired
+	private ProfileUpdateService profileUpdateService;
 
 	@PostMapping(value = APIConstants.ORG_DETAIL_UPDATE)
 	public ResponseEntity<Object> orgDetailUpdate(HttpServletRequest request,
@@ -86,6 +90,15 @@ public class OrgUpdateController {
 		resubmitOrgKycDTO.setRequestType(BORequestType.RESUBMIT_ORG_KYC);
 		ResponseDTO responseDto = orgUpdateService.orgUpdate(request, resubmitOrgKycDTO);
 		log.info("orgKycResubmitUpdate() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
+		return new ResponseEntity<>(responseDto, OK);
+	}
+	
+	@PostMapping(value = APIConstants.EMAIL)
+	public ResponseEntity<Object> updateOrgEmail(HttpServletRequest request,
+			@Valid @RequestBody EmailDto emailDto) {
+		log.info("updateOrgEmail() started at: {} with request: {}", LocalDateTime.now(), emailDto);
+		ResponseDTO responseDto = profileUpdateService.update(request, emailDto);
+		log.info("updateOrgEmail() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
 	}
 
