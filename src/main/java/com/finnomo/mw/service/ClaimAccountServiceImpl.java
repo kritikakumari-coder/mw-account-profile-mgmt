@@ -203,8 +203,7 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 							.agentLevelDataId(String.valueOf(claimAccountData.getAgentLevelDataId()))
 							.ticketData(requestString).requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
 
-					ResponseDTO resp = webClient.saveClaimAccountTicket(
-							CoreAPIConstants.TICKET.concat(CoreAPIConstants.SAVE_TICKET), ticket);
+					ResponseDTO resp = webClient.saveClaimAccountTicket(CoreAPIConstants.SAVE_TICKET, ticket);
 					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
 					}
@@ -222,8 +221,7 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 							.agentLevelDataId(String.valueOf(claimAccountData.getAgentLevelDataId()))
 							.ticketData(requestString).requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
 
-					ResponseDTO resp = webClient.saveClaimAccountTicket(
-							CoreAPIConstants.SAVE_TICKET, ticket);
+					ResponseDTO resp = webClient.saveClaimAccountTicket(CoreAPIConstants.SAVE_TICKET, ticket);
 					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
 					} else {
