@@ -133,5 +133,5 @@ public final class ResponseCodeConstant {
 	public static final String REJECTED_KYC_CAN_BE_RESUBMITTED_VIA_APP = "16000";
 
 	
-	
+	public static final Integer ERROR_CREATION_AT_TICKETING_SYSTEM = 4017;
 }

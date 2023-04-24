@@ -57,6 +57,12 @@ public class Utility {
 		}
 	}
 
+	public static String getLanguage(HttpServletRequest request) {
+		if (StringUtils.isBlank(request.getHeader(ApplicationConstants.LANGUAGE_NAME)))
+			return ApplicationConstants.Language.ENGLISH;
+		return request.getHeader(ApplicationConstants.LANGUAGE_NAME);
+	}
+
 	public static String getServerId() {
 		try {
 			String ip = InetAddress.getLocalHost().getHostAddress();

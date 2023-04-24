@@ -9,6 +9,10 @@ public class CoreAPIConstants {
 	private CoreAPIConstants() {
 	}
 
+	public static final String SAVE_TICKET = "/create";
+	public static final String UPDATE_TICKET = "/update";
+
+	public static final String SAVE_AGENT_DATA = "/agent-level-data";
 	public static final String PATH_VARIABLE_ID = "{id}";
 	public static final String CUSTOMER_PROFILE = "/customer/profile/";
 	public static final String CUSTOMER_KYC = "/customer/kyc/";
@@ -61,7 +65,7 @@ public class CoreAPIConstants {
 	public static final String SAVE_CUSTOMER = "/customer/signup/";
 	public static final String TICKET = "/ticket";
 	public static final String SEARCH_TICKET = "/searchTicket";
-	
+
 	public static final String SAVE_MERCHANT = "/merchant-signup/";
 
 	public static final String ORG_SECTOR = "/organization-sector/";

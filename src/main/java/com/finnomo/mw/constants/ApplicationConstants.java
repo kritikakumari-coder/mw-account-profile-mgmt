@@ -146,15 +146,31 @@ public class ApplicationConstants {
 	public static final String SLAB3 = "SLAB3";
 	public static final String TICKET_ID = "ticketId";
 
+	public static final String AML_DESCRIPTION_FOR_CUSTOMER_ON_BOARD = "creating customer onboarding ticket";
 	public static final String AGENT_ID = "agentId";
 	public static final String IS_BIOMETRIC_ENABLED = "isBiometricEnabled";
+	public static final String AML_PENDING_FOR_CUSTOMER_ON_BOARD = "AML_PENDING_FOR_CUSTOMER_ON_BOARD";
+	public static final String AML_TICKET_SUBJECT = "AML Tickets";
 	public static final String AUTO_REJECTED = "SYSTEM REJECTED";
 	public static final String SUCCESS = "SUCCESS";
 	public static final String IS_ENABLED = "isEnabled";
 	public static final String LOG_PREFIX_EXCEPTION = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->> exception occured at ";
 	public static final String MODULE = "module";
 	public static final String RECORD_ID = "recordId";
-	
+	public static final String AML_PENDING_FOR_ORGANIZATION_ON_BOARD = "AML_PENDING_FOR_ORGANIZATION_ON_BOARD";
+
+	public static final String AML_DESCRIPTION_FOR_ORGANIZATION_ON_BOARD = "creating organization onboarding ticket";
+	public static final String CLAIM_ACCOUNT = "claim_account";
+
+	public static class Language {
+		private Language() {
+		}
+
+		public static final String ENGLISH = "en";
+		public static final String HINDI = "hi";
+		public static final String ARABIC = "ar";
+	}
+
 	public static final Integer ZERO = 0;
 	public static final String UPDATE_PERIOD = "updatePeriod";
 

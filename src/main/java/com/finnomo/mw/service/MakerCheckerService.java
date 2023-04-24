@@ -11,8 +11,9 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.LoggerConstants;
-import com.finnomo.mw.dto.AgentInfoDTO;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
+import com.finnomo.mw.dto.ClaimAccountDTO;
+import com.finnomo.mw.dto.DelinkRequestDTO;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerProfile;
@@ -31,24 +32,22 @@ public class MakerCheckerService {
 	@Autowired
 	private AgentLevelDataRepository agentLevelDataRepository;
 
-	public AgentLevelDataDTO createMakerAgent(AgentInfoDTO agentInfoDTO, AgentLevelDataDTO agentLevelData) {
+	public AgentLevelDataDTO createMakerAgent(ClaimAccountDTO agentInfoDTO, AgentLevelDataDTO agentLevelData) {
 
 		agentLevelData.setModule(agentInfoDTO.getRequestType());
-		agentLevelData.setL1AgentId(agentInfoDTO.getAgentId());
-		agentLevelData.setL1AgentName(agentInfoDTO.getAgentName());
+
 		agentLevelData.setL1ApproveComment(agentInfoDTO.getApproveComment());
 		agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
 		agentLevelData.setL1ApproveReason(agentInfoDTO.getApproveReason());
 		agentLevelData.setL1ApproveStatus(agentInfoDTO.getApproveStatus().name());
-		return updateAgentLevelData(agentLevelData, agentInfoDTO.getMobile(), agentInfoDTO);
+		return updateAgentLevelData(agentLevelData, agentInfoDTO.getMobile());
 
 	}
 
-	private AgentLevelDataDTO updateAgentLevelData(AgentLevelDataDTO agentLevelData, String mobile,
-			AgentInfoDTO agentInfoDTO) {
+	private AgentLevelDataDTO updateAgentLevelData(AgentLevelDataDTO agentLevelData, String mobile) {
 		log.info(LoggerConstants.ENTRY_INTO + "updateAgentLevelData()");
-		UserType userType = getUserType(agentInfoDTO);
-		UserSubType userSubType = getUserSubType(agentInfoDTO);
+		UserType userType = getUserType();
+		UserSubType userSubType = getUserSubType();
 
 		CustomerProfile profileInstance = customerProfileRepository.findFirstByMobileAndUserTypeAndUserSubType(mobile,
 				userType, userSubType);
@@ -64,15 +63,26 @@ public class MakerCheckerService {
 
 	}
 
-	private UserType getUserType(AgentInfoDTO agentInfoDTO) {
+	private UserType getUserType() {
 		HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())
 				.getRequest();
-		return agentInfoDTO.getUserTypeCheck() == null ? Utility.getUserType(request) : agentInfoDTO.getUserTypeCheck();
+		return Utility.getUserType(request);
 	}
 
-	private UserSubType getUserSubType(AgentInfoDTO agentInfoDTO) {
+	private UserSubType getUserSubType() {
 		HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())
 				.getRequest();
-		return agentInfoDTO.getUserSubType() == null ? Utility.getUserSubType(request) : agentInfoDTO.getUserSubType();
+		return Utility.getUserSubType(request);
 	}
+
+	public AgentLevelDataDTO createMakerAgent(DelinkRequestDTO delinkRequestDTO, AgentLevelDataDTO agentLevelData) {
+		agentLevelData.setModule(delinkRequestDTO.getRequestType());
+
+		agentLevelData.setL1ApproveComment(delinkRequestDTO.getApproveComment());
+		agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
+		agentLevelData.setL1ApproveReason(delinkRequestDTO.getApproveReason());
+		agentLevelData.setL1ApproveStatus(delinkRequestDTO.getApproveStatus().name());
+		return updateAgentLevelData(agentLevelData, delinkRequestDTO.getMobile());
+	}
+
 }

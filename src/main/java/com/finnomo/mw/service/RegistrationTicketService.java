@@ -1,13 +1,9 @@
 package com.finnomo.mw.service;
 
 import java.sql.Timestamp;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,7 +11,6 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
-import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.constants.ResponseConstant;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
@@ -26,8 +21,8 @@ import com.finnomo.mw.dto.UpdateCistDTO;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.KycStatus;
+import com.finnomo.mw.enums.ProfileCreatorType;
 import com.finnomo.mw.enums.TicketStatus;
-import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
@@ -49,64 +44,30 @@ public class RegistrationTicketService {
 	@Autowired
 	CustomerKycRepository customerKycRepository;
 	@Autowired
-	TicketService ticketService;
-	@Autowired
 	protected WebClientUtility webClient;
+	@Autowired
+	private CustomerAmlTicketServiceImpl customerAmlTicketServiceImpl;
+	@Autowired
+	private OrganizationAmlTicketServiceImpl organizationAmlTicketServiceImpl;
 
 	public String createRegistrationTicket(Long requestId, Channel channel, CustomerProfile profile) {
-		Future<String> ticketFutureTask = null;
 		final Long custId = profile.getCustomerId();
-		String slabForFaceMatch = null;
-		String slabForLiveliness = null;
-		String slabForOcrValue = null;
-		String[] slab = new String[3];
-		try {
-			log.info("RequestId: {} , Preparing TICKET API :{}", requestId, channel);
-			if (UserType.CUSTOMER.equals(profile.getUserType()) && UserSubType.SELF.equals(profile.getUserSubType())
-					&& (Channel.APP.equals(channel) || Channel.CRON.equals(channel))
-					&& null != profile.getFaceMatchScore() && null != profile.getLivelinessScore()
-					&& null != profile.getOcrValue()) {
-
-				slabForFaceMatch = getSlabFromLivelinessSlab(LivelinessSlab.ModuleName.REGISTRATION,
-						LivelinessSlab.FeatureName.FACE_MATCH, profile.getFaceMatchScore());
-				slabForLiveliness = getSlabFromLivelinessSlab(LivelinessSlab.ModuleName.REGISTRATION,
-						LivelinessSlab.FeatureName.LIVELINESS, profile.getLivelinessScore());
-				slabForOcrValue = getSlabFromLivelinessSlab(LivelinessSlab.ModuleName.REGISTRATION,
-						LivelinessSlab.FeatureName.OCRVALUE, profile.getOcrValue());
-				slab[0] = slabForFaceMatch;
-				slab[1] = slabForLiveliness;
-				slab[2] = slabForOcrValue;
-				log.info(
-						"RequestId: {} , Preparing TICKET API :{}, slabForFaceMatch:{}, salbForLiveliness:{}, slabForOcrValue:{}",
-						requestId, channel, slabForFaceMatch, slabForLiveliness, slabForOcrValue);
-
-			}
-
-			ticketFutureTask = threadpool.submit(new Callable<String>() {
-				@Override
-				public String call() throws Exception {
-					return createTicket(requestId, channel, profile, slab);
-				}
-			});
-
-			log.info(ApplicationConstants.LOG_PREFIX + " executing a future task : {} ", APIConstants.USER_SIGNUP,
-					requestId, custId, ticketFutureTask.getClass());
-
-		} catch (Exception e) {
-			log.error(ApplicationConstants.LOG_PREFIX + " Error while generating ticket:{}", APIConstants.USER_SIGNUP,
-					requestId, custId, e.getMessage());
-		}
 		String ticket = null;
 		try {
-			ticket = extractTicketId(ticketFutureTask, requestId, System.currentTimeMillis());
-			// TODO : remove isenabled
+			log.info("RequestId: {} , Preparing TICKET API :{}", requestId, channel);
+			ticket = createTicket(requestId, channel, profile);
+			log.info("RequestId: {} ,Customer ID: {}, TICKET :{}", requestId, custId, ticket);
+		} catch (Exception e) {
+			log.error(ApplicationConstants.LOG_PREFIX + " Error while generating ticket:{}", APIConstants.SIGNUP,
+					requestId, custId, e.getMessage());
+		}
+		try {
 			CustomerKyc kycInstance = customerKycRepository
-					.findFirstByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
+					.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(profile.getCustomerId(), true);
 			String ticketCategory = null;
-
-			if (kycInstance != null) {// slab3 change kyc status
-				Map<String, Object> map = new HashMap<>();
-				map.put(CustomerKycRepository.KYC_TICKET_ID, ticket);
+			if (kycInstance != null) {
+				log.info("ticket-{}, user type-{}", ticket, profile.getUserType());
+				kycInstance.setKycTicketId(ticket);
 				if (UserType.ORGANIZATION.equals(profile.getUserType())) {
 					ticketCategory = "ORG KYC";
 				} else {
@@ -115,22 +76,15 @@ public class RegistrationTicketService {
 					else
 						ticketCategory = ResponseConstant.TICKET_CATEGORY_REGISTRATION;
 				}
-				map.put(CustomerKycRepository.TICKET_TYPE, ticketCategory);
-				if (((Channel.APP.equals(channel) || Channel.CRON.equals(channel))
-						&& ApplicationConstants.SLAB3.equals(slabForFaceMatch)
-						&& ApplicationConstants.SLAB3.equals(slabForLiveliness)
-						&& ApplicationConstants.SLAB3.equals(slabForOcrValue))
-						|| (Boolean.TRUE.equals(profile.getIsAutoApproved()))) {
+				kycInstance.setTicketType(ticketCategory);
+				if (Boolean.TRUE.equals(profile.getIsAutoApproved()))
 					kycInstance.setKycStatus(KycStatus.SUCCESS);
-				}
-				customerKycRepository.update(map, kycInstance);
+				log.info("Final kyc before saving : {}", kycInstance);
+				webClient.saveCore(CoreAPIConstants.CUSTOMER_KYC, kycInstance);
 			}
-
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + "Error in ticket id Creation after aml check:{}",
-					APIConstants.USER_SIGNUP, profile.getCustomerId());
-		} finally {
-			shutDownExecutor();
+					APIConstants.SIGNUP, profile.getCustomerId());
 		}
 		return ticket;
 	}
@@ -159,13 +113,10 @@ public class RegistrationTicketService {
 		}
 	}
 
-	public String createTicket(Long requestId, Channel channel, CustomerProfile profile, String[] slab) {
+	public String createTicket(Long requestId, Channel channel, CustomerProfile profile) {
 
 		String ticketId = null;
 		Long customerId = profile.getCustomerId();
-		String slabForFaceMatch = slab[0];
-		String slabForLiveliness = slab[1];
-		String slabForOCRValue = slab[2];
 		try {
 			log.info("RequestId: {} , Preparing TICKET API :{}", requestId, channel);
 
@@ -183,96 +134,84 @@ public class RegistrationTicketService {
 					ticketCategory = ResponseConstant.TICKET_CATEGORY_REGISTRATION;
 			}
 
-			SaveCistDTO saveCistDto = ticketService.createTicketRequest(requestId, customerId, ticketCategory,
-					requestSubject, requestDescription, profile, APIConstants.USER_SIGNUP);
+			SaveCistDTO saveCistDto;
+			if (profile.getUserType().equals(UserType.CUSTOMER)) {
+				saveCistDto = customerAmlTicketServiceImpl.createTicketRequest(profile, ticketCategory, requestSubject,
+						requestDescription);
+			} else {
+				saveCistDto = organizationAmlTicketServiceImpl.createTicketRequest(profile, ticketCategory,
+						requestSubject, requestDescription);
+			}
 
-			log.info("API:{}, requestId:{}, createTicket dto : {}", APIConstants.USER_SIGNUP, requestId, saveCistDto);
-			ResponseDTO responseDTO = ticketService.callTicketingSystem(requestId, customerId, APIConstants.USER_SIGNUP,
-					saveCistDto);
+			log.info("API:{}, requestId:{}, createTicket dto : {}", APIConstants.SIGNUP, requestId, saveCistDto);
+			ResponseDTO responseDTO = webClient.saveTicket(CoreAPIConstants.SAVE_TICKET, saveCistDto);
 
 			if (ResponseCodeConstant.SUCCESS_CODE == responseDTO.getStatusCode()) {
-				log.info("API:{}, requestId:{}, ticket  generated for this user : {}, data:{}",
-						APIConstants.USER_SIGNUP, requestId, customerId, responseDTO);
+				log.info("API:{}, requestId:{}, ticket  generated for this user : {}, data:{}", APIConstants.SIGNUP,
+						requestId, customerId, responseDTO);
 
-				SaveTicketResponse saveTicketResponseBody = (SaveTicketResponse) responseDTO.getData();
-				log.info("API:{}, requestIDl{},  saveticketBody:{}", APIConstants.USER_SIGNUP, requestId,
+				SaveTicketResponse saveTicketResponseBody = webClient.getFirstInstance(responseDTO,
+						SaveTicketResponse.class);
+				log.info("API:{}, requestIDl{},  saveticketBody:{}", APIConstants.SIGNUP, requestId,
 						saveTicketResponseBody);
 
 				ticketId = String.valueOf(saveTicketResponseBody.getTicketId());
 				log.info("RequestId:{} , Ticket Generated : {} ", requestId, ticketId);
-				boolean isTicketAutoApproved = false;
 				if ((Channel.APP.equals(channel) || Channel.CRON.equals(channel))
-						&& ApplicationConstants.SLAB3.equals(slabForFaceMatch)
-						&& ApplicationConstants.SLAB3.equals(slabForLiveliness)
-						&& ApplicationConstants.SLAB3.equals(slabForOCRValue)) {
+						&& Boolean.TRUE.equals(profile.getIsAutoApproved())) {
 					AgentLevelDataDTO agentLevelData = createSystemApprovedL1Data(profile, BORequestType.UPDATE_KYC);
 					log.info("agent Level Data:{}", agentLevelData);
-					UpdateCistDTO updateCistDTO = ticketService.getUpdateTicketRequest(
-							saveTicketResponseBody.getTicketId(), "L2", TicketStatus.APPROVED.name(),
-							TicketStatus.APPROVED.name(), profile.getCustomerNationality(),
-							saveTicketResponseBody.getTechUser(), APIConstants.USER_SIGNUP);
+					UpdateCistDTO updateCistDTO = getUpdateTicketRequest(saveTicketResponseBody.getTicketId(), "L2",
+							TicketStatus.APPROVED.name(), TicketStatus.APPROVED.name(),
+							profile.getCustomerNationality(), saveTicketResponseBody.getTechUserId(),
+							APIConstants.SIGNUP);
 
 					agentLevelData.setL2ApproveComment(ApplicationConstants.AUTO_APPROVED);
 					agentLevelData.setL2ApproveReason(ApplicationConstants.AUTO_APPROVED);
-					agentLevelData.setL2ApproveStatus(ApplicationConstants.APPROVED_STATUS);
+					agentLevelData.setL2ApproveStatus(ApplicationConstants.Status.APPROVED);
 					agentLevelData.setL2ApproveDateTime(new Timestamp(System.currentTimeMillis()));
-					webClient.saveCore(CoreAPIConstants.SAVE_CUSTOMER, agentLevelData);
-
-					log.info(LoggerConstants.AGENT_LEVEL_DATA, agentLevelData);
-					log.info(
-							"RequestId: {} , channel :{}, slabForFaceMatch:{}, salbForLiveliness:{}, slabForOCRValue:{}",
-							requestId, channel, slabForFaceMatch, slabForLiveliness, slabForOCRValue);
-
-					responseDTO = ticketService.callTicketingSystem(requestId, profile.getCustomerId(),
-							APIConstants.USER_SIGNUP, updateCistDTO);
-					isTicketAutoApproved = true;
-					log.info(LoggerConstants.TICKET_CLOSED, profile.getCustomerId(), responseDTO);
+					webClient.saveCore(CoreAPIConstants.SAVE_AGENT_DATA, agentLevelData);
+					log.info("agentLevelData :{}", agentLevelData);
+					responseDTO = webClient.updateTicket(CoreAPIConstants.UPDATE_TICKET, updateCistDTO);
+					log.info("Ticket  closed for this user  : {}, data:{}", profile.getCustomerId(), responseDTO);
 				}
 
-				if (Boolean.TRUE.equals(profile.getIsAutoApproved())) {
+				if (profile.getCreatedBy() != null
+						&& Boolean.TRUE.equals(profile.getCreatedBy().equals(ProfileCreatorType.STORE_AGENT.name())
+								|| profile.getCreatedBy().equals(ProfileCreatorType.STORE_MANAGER.name()))) {
 					AgentLevelDataDTO agentLevelData = createSystemApprovedL1Data(profile, BORequestType.UPDATE_KYC);
 					log.info("agent Level Data:{}", agentLevelData);
-					UpdateCistDTO updateCistDTO = ticketService.getUpdateTicketRequest(
-							saveTicketResponseBody.getTicketId(), "L2", TicketStatus.APPROVED.name(),
-							TicketStatus.APPROVED.name(), profile.getCustomerNationality(),
-							saveTicketResponseBody.getTechUser(), APIConstants.USER_SIGNUP);
+					UpdateCistDTO updateCistDTO = getUpdateTicketRequest(saveTicketResponseBody.getTicketId(), "L2",
+							TicketStatus.APPROVED.name(), TicketStatus.APPROVED.name(),
+							profile.getCustomerNationality(), saveTicketResponseBody.getTechUserId(),
+							APIConstants.SIGNUP);
 
 					agentLevelData.setL2ApproveComment(ApplicationConstants.AUTO_APPROVED);
 					agentLevelData.setL2ApproveReason(ApplicationConstants.AUTO_APPROVED);
-					agentLevelData.setL2ApproveStatus(ApplicationConstants.APPROVED_STATUS);
+					agentLevelData.setL2ApproveStatus(ApplicationConstants.Status.APPROVED);
 					agentLevelData.setL2ApproveDateTime(new Timestamp(System.currentTimeMillis()));
-					webClient.saveCore(CoreAPIConstants.SAVE_CUSTOMER, agentLevelData);
-
-					log.info(LoggerConstants.AGENT_LEVEL_DATA, agentLevelData);
-					log.info(
-							"RequestId: {} , channel :{}, slabForFaceMatch:{}, salbForLiveliness:{}, slabForOCRValue:{}",
-							requestId, channel, slabForFaceMatch, slabForLiveliness, slabForOCRValue);
-
-					responseDTO = ticketService.callTicketingSystem(requestId, profile.getCustomerId(),
-							APIConstants.USER_SIGNUP, updateCistDTO);
-					isTicketAutoApproved = true;
-					log.info(LoggerConstants.TICKET_CLOSED, profile.getCustomerId(), responseDTO);
+					webClient.saveCore(CoreAPIConstants.SAVE_AGENT_DATA, agentLevelData);
+					log.info("agentLevelData:{}", agentLevelData);
+					responseDTO = webClient.updateTicket(CoreAPIConstants.UPDATE_TICKET, updateCistDTO);
+					log.info("Ticket  closed for this user : {}, data:{}", profile.getCustomerId(), responseDTO);
 				}
 
 				if (profile.getUserType().equals(UserType.STORE)) {
-					AgentLevelDataDTO agentLevelData = ticketService.createAutoApprovedL1Data(profile,
+					AgentLevelDataDTO agentLevelData = createAutoApprovedL1Data(profile,
 							BORequestType.STORE_REGISTRATION);
-					log.info(LoggerConstants.AGENT_LEVEL_DATA, agentLevelData);
-					UpdateCistDTO updateCistDTO = ticketService.getUpdateTicketRequest(
-							saveTicketResponseBody.getTicketId(), "L2", TicketStatus.APPROVED.name(),
-							TicketStatus.APPROVED.name(), profile.getCustomerNationality(),
-							saveTicketResponseBody.getTechUser(), APIConstants.USER_SIGNUP);
-					responseDTO = ticketService.callTicketingSystem(requestId, profile.getCustomerId(),
-							APIConstants.USER_SIGNUP, updateCistDTO);
-					log.info(LoggerConstants.TICKET_CLOSED, profile.getCustomerId(), responseDTO);
+					log.info("agentLevelData:{}", agentLevelData);
+					UpdateCistDTO updateCistDTO = getUpdateTicketRequest(saveTicketResponseBody.getTicketId(), "L2",
+							TicketStatus.APPROVED.name(), TicketStatus.APPROVED.name(),
+							profile.getCustomerNationality(), saveTicketResponseBody.getTechUserId(),
+							APIConstants.SIGNUP);
+					responseDTO = webClient.updateTicket(CoreAPIConstants.UPDATE_TICKET, updateCistDTO);
+					log.info("Ticket  closed for this user : {}, data:{}", profile.getCustomerId(), responseDTO);
 				}
 				if (profile.getUserType().equals(UserType.CUSTOMER)) {
 //					if (isTicketAutoApproved)
-					// TODO : send notification
-//						sendSuccessfulRegistrationNotification(requestId, ticketId, profile);
+////						sendSuccessfulRegistrationNotification(requestId, ticketId, profile);
 //					else
-					// TODO : send notification
-//						sendPendingRegistrationNotification(requestId, ticketId, profile);
+////						sendPendingRegistrationNotification(requestId, ticketId, profile);
 				}
 			}
 
@@ -285,32 +224,6 @@ public class RegistrationTicketService {
 			return null;
 		}
 
-	}
-
-//
-	private String extractTicketId(Future<String> futureTask, Long requestId, Long startTime) {
-
-		String ticketId = null;
-		try {
-			log.info("{}", System.currentTimeMillis() - startTime);
-			while (!futureTask.isDone() && System.currentTimeMillis() - startTime < 60000)
-				/* log.info("{}",System.currentTimeMillis()-startTime) */;
-			ticketId = futureTask.isDone() ? (String) futureTask.get() : null;
-
-		} catch (Exception e) {
-			log.error("RequestId:{} , Error while creating ticket : {} ", requestId, e);
-			ticketId = null;
-		}
-		return ticketId;
-	}
-
-	private void shutDownExecutor() {
-		try {
-			if (threadpool.isShutdown())
-				threadpool.shutdown();
-		} catch (Exception e) {
-			log.error("shutDownExecutor {}", e.getMessage());
-		}
 	}
 
 	public AgentLevelDataDTO createSystemApprovedL1Data(CustomerProfile profile, BORequestType module) {
@@ -331,6 +244,40 @@ public class RegistrationTicketService {
 		webClient.saveCore(CoreAPIConstants.SAVE_CUSTOMER, agentLevelData);
 
 		return agentLevelData;
+	}
+
+	public AgentLevelDataDTO createAutoApprovedL1Data(CustomerProfile profile, BORequestType module) {
+
+		AgentLevelDataDTO agentLevelData = AgentLevelDataDTO.builder().module(module)
+				.customerId(profile.getCustomerId()).recordId(String.valueOf(profile.getCustomerProfileId()))
+				.creationDateTime(new Timestamp(System.currentTimeMillis()))
+				.l1ApproveComment(ApplicationConstants.AUTO_APPROVED)
+				.l1ApproveReason(ApplicationConstants.AUTO_APPROVED)
+				.l1ApproveStatus(ApplicationConstants.Status.APPROVED)
+				.l1ApproveDateTime(new Timestamp(System.currentTimeMillis())).build();
+
+		webClient.saveCore(CoreAPIConstants.SAVE_AGENT_DATA, agentLevelData);
+		return agentLevelData;
+	}
+
+	public UpdateCistDTO getUpdateTicketRequest(Long ticketId, String requesterUserType, String l1Status,
+			String l2Status, String nationality, String techUserId, String api) {
+
+		try {
+			log.info(ApplicationConstants.LOG_PREFIX + ",  getUpdateTicketRequest ticket request for requestId", api,
+					null, null);
+
+			return UpdateCistDTO.builder().ticketId(ticketId).requesterUserType(requesterUserType).l1Status(l1Status)
+					.l2Status(l2Status).nationality(nationality).techUserId(techUserId).build();
+		} catch (Exception e) {
+			log.error(
+					ApplicationConstants.LOG_PREFIX
+							+ ",  There was some error getUpdateTicketRequest ticket request:{}",
+					api, null, null, e.getMessage());
+
+			return null;
+		}
+
 	}
 
 }

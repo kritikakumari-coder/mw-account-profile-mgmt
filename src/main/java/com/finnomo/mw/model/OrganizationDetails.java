@@ -2,7 +2,6 @@ package com.finnomo.mw.model;
 
 import java.sql.Timestamp;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.enums.OrganizationType;
 import com.finnomo.mw.enums.UserSubType;
 
@@ -24,25 +23,6 @@ public class OrganizationDetails {
 	public enum SettlementOption {
 		MONTHLY, WEEKLY, DAILY, MANUAL;
 
-		public static String getEndDate(String s) {
-
-			for (SettlementOption option : values())
-				if (option.name().equalsIgnoreCase(s)) {
-					switch (option) {
-					case MONTHLY:
-						return "Every first of the month.";
-					case WEEKLY:
-						return "Every sunday of the week.";
-					case DAILY:
-						return "Every day.";
-					case MANUAL:
-						return "Manual settlement.";
-					default:
-						return "No Settlement Option value found";
-					}
-				}
-			return null;
-		}
 	}
 
 	public enum WalletConfiguration {
@@ -52,6 +32,7 @@ public class OrganizationDetails {
 	private Long id;
 	private String crExpiry;
 	private String crNo;
+	private Timestamp creationDateTime;
 	private String dateOfEst;
 	private String estRemarks;
 	private String merchantId;
@@ -63,9 +44,6 @@ public class OrganizationDetails {
 	private String overseasBranch;
 	private String paDeclaration;
 	private String placeOfEst;
-	@JsonIgnore
-	Timestamp creationDateTime;
-	@JsonIgnore
 	Timestamp updateTimestamp;
 	private String vatRegNo;
 	private String vatStatus;
@@ -88,8 +66,9 @@ public class OrganizationDetails {
 	private String merchantUrl;
 	private WalletConfiguration walletConfiguration;
 	private boolean allowPaymentNotification;
-	private String autoStoreClearance;
+	private String isAutoStoreClearance;
 	private String storeClearanceFrequency;
 	private Double cutoffBalance;
+	private String organizationNotificationUrl;
 
 }
