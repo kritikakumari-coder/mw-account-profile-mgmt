@@ -188,7 +188,7 @@ public class WebClientUtility {
 			checkCoreException(responseDTO);
 			return responseDTO;
 		} catch (Exception e) {
-			log.info("Exception cought in saveCore(), exception: {}", e.getMessage());
+			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
 			throw new WebClientException(e.getMessage());
 		}
 	}
@@ -301,7 +301,7 @@ public class WebClientUtility {
 			checkCoreException(responseDTO);
 			return responseDTO;
 		} catch (Exception e) {
-			log.info("Exception cought in saveCore(), exception: {}", e.getMessage());
+			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
 			throw new WebClientException(e.getMessage());
 		}
 	}

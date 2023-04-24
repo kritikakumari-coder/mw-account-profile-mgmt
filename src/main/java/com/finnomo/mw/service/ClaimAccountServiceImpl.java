@@ -190,7 +190,7 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 
 			TicketResponseDTO ticketResponse = null;
 			if (rights != null) {
-				if (rights.getMakerChecker().equalsIgnoreCase("no_mc")) {
+				if (rights.getMakerChecker().equalsIgnoreCase(ApplicationConstants.NO_MC)) {
 					claimAccountData.setUserType(BOUserType.CHECKER);
 					TicketDTO ticket = TicketDTO.builder().customerId(String.valueOf(profile.getCustomerId()))
 							.comment(claimAccountData.getApproveComment()).language(Utility.getLanguage(request))
@@ -199,9 +199,9 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 							.reason(claimAccountData.getRequestType().toString())
 							.requesterUserType(claimAccountData.getUserType().toString())
 							.requestDescription(claimAccountData.getApproveComment()).techUserId(agentId)
-							.ticketCategory("CLAIM ACCOUNT")
+							.ticketCategory(ApplicationConstants.CLAIM_ACCOUNT_TICKET)
 							.agentLevelDataId(String.valueOf(claimAccountData.getAgentLevelDataId()))
-							.ticketData(requestString).requestSubject("CUSTOMER COUNT").build();
+							.ticketData(requestString).requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
 
 					ResponseDTO resp = webClient.saveClaimAccountTicket(
 							CoreAPIConstants.TICKET.concat(CoreAPIConstants.SAVE_TICKET), ticket);
@@ -218,9 +218,9 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 							.reason(claimAccountData.getRequestType().toString())
 							.requesterUserType(claimAccountData.getUserType().toString())
 							.requestDescription(claimAccountData.getApproveComment()).techUserId(agentId)
-							.ticketCategory("CLAIM ACCOUNT")
+							.ticketCategory(ApplicationConstants.CLAIM_ACCOUNT_TICKET)
 							.agentLevelDataId(String.valueOf(claimAccountData.getAgentLevelDataId()))
-							.ticketData(requestString).requestSubject("CUSTOMER COUNT").build();
+							.ticketData(requestString).requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
 
 					ResponseDTO resp = webClient.saveClaimAccountTicket(
 							CoreAPIConstants.TICKET.concat(CoreAPIConstants.SAVE_TICKET), ticket);

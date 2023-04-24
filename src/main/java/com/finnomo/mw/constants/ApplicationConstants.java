@@ -173,5 +173,8 @@ public class ApplicationConstants {
 
 	public static final Integer ZERO = 0;
 	public static final String UPDATE_PERIOD = "updatePeriod";
+	public static final String CLAIM_ACCOUNT_TICKET = "CLAIM ACCOUNT";
+	public static final String CUSTOMER_COUNT = "CUSTOMER COUNT";
+	public static final String NO_MC = "no_mc";
 
 }
