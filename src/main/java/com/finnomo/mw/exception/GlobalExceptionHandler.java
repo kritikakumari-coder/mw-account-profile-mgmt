@@ -29,8 +29,8 @@ public class GlobalExceptionHandler {
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
-	@ExceptionHandler(value = BaseException.class)
-	public ResponseEntity<ResponseDTO> handleWebClientException(BaseException e) {
+	@ExceptionHandler(value = WebClientException.class)
+	public ResponseEntity<ResponseDTO> handleWebClientException(WebClientException e) {
 		log.info("WebClientException: {}", e.getMessage());
 		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE, e.getMessage());
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);

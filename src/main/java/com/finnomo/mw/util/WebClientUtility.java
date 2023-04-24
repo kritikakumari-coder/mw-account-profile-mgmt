@@ -20,11 +20,13 @@ import org.springframework.web.util.UriBuilder;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.MSConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.exception.WebClientException;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -46,11 +48,12 @@ public class WebClientUtility {
 
 	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
-	
+
 	@Value("${core.ticket.url}")
 	private String coreTicketBaseUrl;
-	
-	
+	@Value("${auth.base.url}")
+	private String authBaseUrl;
+
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
 	public static final String SORT = "sort";
@@ -234,14 +237,27 @@ public class WebClientUtility {
 			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
 			log.info("searchTicketDetailsFromCore(), uri: {}", uri);
 			ResponseDTO responseDTO = webClientBuilder.build().method(HttpMethod.GET).uri(uri)
-					.bodyValue(searchUserTicketDTO).retrieve()
-					.bodyToMono(ResponseDTO.class).block();
-					
+					.bodyValue(searchUserTicketDTO).retrieve().bodyToMono(ResponseDTO.class).block();
+
 			checkCoreException(responseDTO);
 			return responseDTO;
 		} catch (Exception e) {
 			log.info("Exception caught in getDataFromCoreAsList(), exception: {}", e.getMessage());
 			throw new BaseException(e.getMessage());
+		}
+	}
+
+	public ResponseDTO revokeToken() {
+		try {
+			HeadersConsumer headersConsumer = new HeadersConsumer();
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(authBaseUrl.concat(MSConstants.REVOKE_TOKEN))
+//					.headers(headersConsumer)
+					.retrieve().bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caught in getDataFromCoreAsList(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
 		}
 	}
 
