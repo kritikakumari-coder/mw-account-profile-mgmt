@@ -1,8 +1,8 @@
 package com.finnomo.mw.search.service;
 
 import java.lang.reflect.Field;
-import java.sql.Timestamp;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -80,17 +80,18 @@ public class SearchUserAdditionalFields implements SearchUserService {
 			CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(customerId);
 			walletData = walletDataRepository.findByCustomerId(customerId);
 			String walletLimit = walletData!=null ? walletData.getWalletLimit() : null;
-			isBiometricEnabled = customerAuth.getIsBiometricEnabled();
+			isBiometricEnabled = customerAuth!=null ? customerAuth.getIsBiometricEnabled() :false;
 			List<Address> customerAddressLst = addressRepository.findAllByCustomerId(customerId);
 			List<CustomerRFIFields> rfiFields = customerRFIFieldsRepository
 					.findAllByCustomerIdAndIsActiveAndRfiFieldValueIsNull(customerId, true);
 			Date dateOfBirth = profile.getDateOfBirth();
 			StringBuilder sb = new StringBuilder();
-			for (CustomerRFIFields rfiField : rfiFields) {
-				sb.append(rfiField.getRfiFieldName());
-				sb.append(", ");
-			}
-			if (!rfiFields.isEmpty()) {
+			if(CollectionUtils.isEmpty(rfiFields)) {
+				for (CustomerRFIFields rfiField : rfiFields) {
+					sb.append(rfiField.getRfiFieldName());
+					sb.append(", ");
+				}
+				
 				isRfiRequired = true;
 				rfiMessage = messageService.getMessage(
 						String.valueOf(ResponseCodeConstant.RFI_MESSAGE), new Object[] { profile.getResidentId(),
@@ -117,7 +118,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 		Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
 		CustomerKyc customerKyc = customerKycRepository
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
-		
+		if(customerKyc==null) return;
 		if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
 			additionalFieldsDTO.setIdExpiry(profile.getQatarVisaExpiryDate());
 			if (!validateIdExpiry(profile.getQatarVisaExpiryDate(), 0)) {
