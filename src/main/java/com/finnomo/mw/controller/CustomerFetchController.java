@@ -67,5 +67,17 @@ public class CustomerFetchController {
 	private void setCustomerUserType(FetchDto fetchDto) {
 		fetchDto.setUserType(UserType.CUSTOMER);
 	}
+	
+	@PostMapping(value = APIConstants.WALLET_DETAILS, produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Object> fetchCustomerWallet(HttpServletRequest request,
+			@Valid @RequestBody(required = true) FetchDto fetchDto,
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+		log.info("fetchCustomerWallet started-> request: {}", fetchDto);
+		setCustomerUserType(fetchDto);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.WALLET, pageable);
+		log.info("fetchCustomerWallet completed-> request: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
 
 }

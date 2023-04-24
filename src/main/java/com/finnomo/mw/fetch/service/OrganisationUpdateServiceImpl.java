@@ -81,7 +81,7 @@ public class OrganisationUpdateServiceImpl implements OrganisationUpdateService 
 
 		ResponseDTO responseDto = null;
 		Long requestId = null;
-		Long orgCode = fetchDto.getOrganizationCode() ==null ? null :Long.valueOf(fetchDto.getOrganizationCode());
+		Long orgCode = fetchDto.getOrganizationId() ==null ? null :Long.valueOf(fetchDto.getOrganizationId());
 		Long ticketNumber = fetchDto.getTicketNumber()==null ? null :Long.valueOf(fetchDto.getTicketNumber());
 		try {
 			requestId = Utility.getRequestId(request);

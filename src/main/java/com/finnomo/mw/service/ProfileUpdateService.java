@@ -1,5 +1,6 @@
 package com.finnomo.mw.service;
 
+import static com.finnomo.mw.repo.CustomerProfileRepository.ACCOUNT_TYPE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.APP_LANGUAGE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.IS_NOTIFICATION_ENABLED;
 import static com.finnomo.mw.repo.CustomerProfileRepository.IS_TXN_EMAIL_NOTIFICATION_ENABLED;
@@ -101,6 +102,9 @@ public class ProfileUpdateService {
 			map.put(SOURCE_OF_FUNDS, profileUpdateDTO.getSourceOfFunds());
 		if (profileUpdateDTO.getIsTxnEmailNotificationEnabled() != null) {
 			map.put(IS_TXN_EMAIL_NOTIFICATION_ENABLED, profileUpdateDTO.getIsTxnEmailNotificationEnabled());
+		}
+		if (profileUpdateDTO.getAccountType() != null) {
+			map.put(ACCOUNT_TYPE, profileUpdateDTO.getAccountType());
 		}
 
 		if (map.isEmpty()) {

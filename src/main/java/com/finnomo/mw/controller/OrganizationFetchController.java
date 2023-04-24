@@ -103,11 +103,11 @@ public class OrganizationFetchController {
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
-		log.info("viewOrgAccessRole started-> request: {}", fetchDto);
+		log.info("viewOrgAccessFunctionalities started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
 		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_ACCESS_FUNC);
 
-		log.info("viewOrgAccessRole completed-> request: {}", responseDto);
+		log.info("viewOrgAccessFunctionalities completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
@@ -120,11 +120,36 @@ public class OrganizationFetchController {
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
-		log.info("fetchOrgAgentDetail started-> request: {}", fetchDto);
+		log.info("viewOrgAgentDetail started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
 		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_AGENT);
 
-		log.info("viewOrgAccessRole completed-> request: {}", responseDto);
+		log.info("viewOrgAgentDetail completed-> request: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
+	@PostMapping(value = APIConstants.SIGNATORY, produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Object> fetchOrganizationSignatory(HttpServletRequest request,
+			@Valid @RequestBody(required = true) FetchDto fetchDto,
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+		log.info("fetchOrganizationSignatory started-> request: {}", fetchDto);
+		setOrganizationUserType(fetchDto);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto,SearchUserEnum.SIGNATORY);
+
+		log.info("fetchOrganizationSignatory completed-> request: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
+	
+	
+	@PostMapping(value = APIConstants.WALLET_DETAILS, produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Object> fetchOrganizationWallet(HttpServletRequest request,
+			@Valid @RequestBody(required = true) FetchDto fetchDto,
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+		log.info("fetchOrganizationWallet started-> request: {}", fetchDto);
+		setOrganizationUserType(fetchDto);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.WALLET, pageable);
+		log.info("fetchOrganizationWallet completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 

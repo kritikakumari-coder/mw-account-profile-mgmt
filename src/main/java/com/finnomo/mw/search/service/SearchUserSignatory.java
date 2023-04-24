@@ -32,11 +32,11 @@ public class SearchUserSignatory implements SearchUserService {
 		OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
 				.getOrganizationMasterDataObject(masterData);
 
-		List<Agent> signatories = agentRepository.findAllByOrganisationIdAndSignatoryUserType(profile.getCustomerId(),
+		List<Agent> signatories = agentRepository.findAllByOrganisationIdAndSignatoryUserType(String.valueOf(profile.getCustomerId()),
 				SignatoryUserType.SIGNATORY);
 		organizationSearchMasterDataObject.setSignatories(signatories);
 
-		Agent powerOfAttorney = agentRepository.findFirstByOrganisationIdAndSignatoryUserType(profile.getCustomerId(),
+		Agent powerOfAttorney = agentRepository.findFirstByOrganisationIdAndSignatoryUserType(String.valueOf(profile.getCustomerId()),
 				SignatoryUserType.POWER_OF_ATTORNEY);
 		organizationSearchMasterDataObject.setPowerOfAttorney(powerOfAttorney);
 

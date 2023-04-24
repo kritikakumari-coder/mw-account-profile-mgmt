@@ -1,31 +1,53 @@
 package com.finnomo.mw.service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.LoggerConstants;
+import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.AgentLevelDataDTO;
+import com.finnomo.mw.dto.FetchAgentDTO;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
+import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.fetch.service.FetchUserService;
 import com.finnomo.mw.model.AgentDetail;
+import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AgentDetailRepository;
+import com.finnomo.mw.repo.AgentLevelDataRepository;
+import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
-public class AgentFetchServiceImpl implements FetchUserService{
+public class AgentFetchServiceImpl implements FetchUserService {
+	
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
 	
 	@Autowired
 	private OrganizationDetailsRepository organizationDetailsRepo;
 	
 	@Autowired
 	private AgentDetailRepository agentDetailsRepo;
+	
+	@Autowired
+	private CustomerProfileRepository customerProfileRepo;
+	
+	@Autowired
+	private AgentLevelDataRepository agentLevelDataRepo;
 	
 
 	@Override
@@ -34,22 +56,62 @@ public class AgentFetchServiceImpl implements FetchUserService{
 		try {
 			requestId = Utility.getRequestId(request);
 			log.info("Fetching agent details for requestId : {}, org id : {}, and email : {}", requestId,
-					fetchDto.getOrganizationCode(), fetchDto.getEmailId());
-			OrganizationDetails orgDetail = organizationDetailsRepo
-					.findByOrgId(Long.valueOf(fetchDto.getOrganizationCode()));
+					fetchDto.getOrganizationId(), fetchDto.getEmailId());
+			OrganizationDetails orgDetail = null;
+			if ((StringUtils.isEmpty(fetchDto.getOrganizationId()) && !StringUtils.isEmpty(fetchDto.getEmailId()))) {
+				log.info("Fetching admin agent for org email : {}", fetchDto.getEmailId());
+				orgDetail = organizationDetailsRepo.findByEmailId(fetchDto.getEmailId());
+			}
+			else {
+				orgDetail = organizationDetailsRepo.findByOrgId(Long.valueOf(fetchDto.getOrganizationId()));
+			}
 			if (orgDetail == null) {
-				log.error("No organization found with org id : {}", fetchDto.getOrganizationCode());
+				log.error("No organization found with org id : {}", fetchDto.getOrganizationId());
 			}
-			AgentDetail agentDetail = agentDetailsRepo.findFirstByOrganisationIdAndEmailId(
-					Long.valueOf(fetchDto.getOrganizationCode()), fetchDto.getEmailId());
-			if (agentDetail == null) {
-				log.info("No agent found with org id : {}, and emailId : {}", fetchDto.getOrganizationCode(),
-						fetchDto.getEmailId());
+			
+			List<AgentDetail> agentDetailList = new ArrayList<>();
+			if(orgDetail !=null && !fetchDto.getEmailId().equals(orgDetail.getNotificationEmail())) {
+				agentDetailList.add(agentDetailsRepo.findFirstByOrganisationIdAndEmailId(Long.valueOf(fetchDto.getOrganizationId()), fetchDto.getEmailId()));
 			}
-			masterData.setAgentDetail(agentDetail);
+			else if (orgDetail != null){
+				agentDetailList.addAll(agentDetailsRepo.findAllByOrganizationId(String.valueOf(orgDetail.getOrgId())));
+			}
+			masterData.setAgentDetail(agentDetailList);
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
 		}
 	}
+	
+	public ResponseDTO getAgentData(HttpServletRequest request, FetchAgentDTO agentDTO, String api) {
+		Long requestId = Utility.getRequestId(request);
+		try {
+			requestId = Utility.getRequestId(request);
+			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.REQUEST_LOG_SAVED_FOR_MOBILE, api, requestId,
+					null, agentDTO.getMobile());
+
+			CustomerProfile profile = customerProfileRepo.findByMobile(agentDTO.getMobile());
+			if (profile == null)
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
+
+
+			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.REQUEST_LOG_SAVED_FOR_MOBILE, api, requestId,
+					profile.getCustomerProfileId());
+
+			List<AgentLevelDataDTO> agentLevelList = agentLevelDataRepo
+					.findAllByCustomerIdAndRecordIdAndModuleOrderByCreationDateTimeDesc(profile.getCustomerId(),
+							agentDTO.getRecordId().toString(), agentDTO.getRequestType());
+
+			if (agentLevelList.isEmpty())
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE,agentLevelList);
+
+		} catch (Exception e) {
+			log.error(ApplicationConstants.LOG_PREFIX + LoggerConstants.UPDATING_KYC_DATA_ENCOUNTERED_ERRORS, api,
+					requestId, null, e.getMessage());
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
+	}
+
 
 }

@@ -43,7 +43,7 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 
 	@Override
 	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
-		Long orgCode = fetchDto.getOrganizationCode() ==null ? null :Long.valueOf(fetchDto.getOrganizationCode());
+		Long orgCode = fetchDto.getOrganizationId() ==null ? null :Long.valueOf(fetchDto.getOrganizationId());
 		Long ticketNumber = fetchDto.getTicketNumber()==null ? null :Long.valueOf(fetchDto.getTicketNumber());
 		try {
 			OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject

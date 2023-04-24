@@ -124,6 +124,7 @@ public class ListAgentServiceImpl implements ListAgentService<ListAgentDTO, Resp
 				AgentListDTO list = new AgentListDTO();
 				list.setAgentCode(agent.getAgentCode());
 				list.setAgentName(agent.getAgentName());
+				list.setMobile(agent.getMobile());
 				resultList.add(list);
 			}
 			AgentDetailListDTO result = AgentDetailListDTO.builder().agentlist(resultList).build();

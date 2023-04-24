@@ -8,4 +8,6 @@ public class AgentListDTO {
 	private String agentCode;
 	
 	private String agentName;
+	
+	private String mobile;
 }

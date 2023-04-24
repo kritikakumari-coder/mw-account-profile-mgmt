@@ -1,12 +1,16 @@
 package com.finnomo.mw.service;
 
+import java.sql.Date;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,11 +23,15 @@ import com.finnomo.mw.dto.CustomerProfilePagingDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchDto;
 import com.finnomo.mw.dto.SearchMasterDataObject;
+import com.finnomo.mw.dto.UserKycListData;
+import com.finnomo.mw.dto.UserKycListPagingData;
 import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.search.service.SearchUserFactory;
 import com.finnomo.mw.search.service.SearchUserService;
@@ -31,6 +39,7 @@ import com.finnomo.mw.util.JourneyCodeUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.WebClientUtility;
 
+import io.jsonwebtoken.lang.Collections;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -51,6 +60,9 @@ public class SearchServiceImpl implements SearchService {
 	
 	@Autowired
 	private JourneyCodeUtility journeyCodeUtility;
+	
+	@Autowired
+	private CustomerKycRepository customerKycRepository;
 
 	@Override
 	public ResponseDTO searchSpecificDetail(HttpServletRequest request, SearchDto searchDto, Pageable pageable,
@@ -153,6 +165,94 @@ public class SearchServiceImpl implements SearchService {
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
 		return customerProfilePagingDTO;
+	}
+
+	@Override
+	public ResponseDTO searchSpecificDetail(HttpServletRequest request, @Valid SearchDto searchDto,
+			SearchUserEnum searchUserEnum, Pageable pageable) {
+		if (!SearchUserEnum.isValidSearch(searchDto.getUserType(), searchUserEnum)) {
+			return responseDtoBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+		}
+
+		return search(request, searchDto, Arrays.asList(searchUserEnum), pageable);
+	}
+
+	private ResponseDTO search(HttpServletRequest request, @Valid SearchDto searchDto, List<SearchUserEnum> searches,
+			Pageable pageable) {
+		boolean dateCheck = false;
+		Timestamp startDateTime = null;
+		Timestamp endDateTime = null;
+
+		if (searchDto.getStartDate() != null) {
+			startDateTime = new Timestamp(searchDto.getStartDate());
+		}
+		if (searchDto.getEndDate() != null) {
+
+			Calendar calendar = Calendar.getInstance();
+			Date endDate = new Date(searchDto.getEndDate());
+			calendar.setTime(endDate);
+			calendar.add(Calendar.DAY_OF_YEAR, 1);
+			endDate = new Date(calendar.getTime().getTime());
+			endDateTime = new Timestamp(endDate.getTime());
+		}
+		log.info("After conversion. StartDate : {} , EndDate :{}", startDateTime, endDateTime);
+
+		if (startDateTime != null && endDateTime != null) {
+			dateCheck = true;
+		}
+
+		if ((startDateTime == null && endDateTime != null) || (startDateTime != null && endDateTime == null)
+				|| (endDateTime != null && endDateTime.before(startDateTime))) {
+			log.info("Date mismatch. StartDate : {} , EndDate :{}", startDateTime, endDateTime);
+
+			return responseDtoBuilder.build(ResponseCodeConstant.DATES_MISMATCH_CODE);
+		}
+
+		UserKycListPagingData userKycPagingDTO = UserKycListPagingData.builder().build();
+		ResponseDTO responseDto = null;
+
+		List<CustomerKyc> userKycList = null;
+		try {
+			if (dateCheck) {
+				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(
+						searchDto.getUserType(), startDateTime, endDateTime, pageable);
+			}else {
+				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNull(searchDto.getUserType(), pageable);	
+			}
+			userKycList = webClient.getInstances(responseDto, CustomerKyc.class);
+		} catch (BaseException e) {
+			log.info("Exception in CORE on fetching user kyc list by userType : {}, message: {}",
+					searchDto.getUserType(), e.getMessage());
+			return responseDtoBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
+		
+		if (Collections.isEmpty(userKycList)) {
+			log.info("No customer kyc exists for Request: {}", searchDto);
+			return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		}
+		
+		List<UserKycListData> userKycListData = new ArrayList<>();
+		for (CustomerKyc customerKyc : userKycList) {
+			if (customerKyc.getKycTicketId() != null) {
+				CustomerProfile userProfile = null;
+				try {
+					userProfile = customerProfileRepository.findByCustomerId(customerKyc.getCustomerId());
+				} catch (BaseException e) {
+					log.info("Exception in CORE on fetching customer id : {}, message: {}", customerKyc.getCustomerId(),
+							e.getMessage());
+				}
+				if (userProfile == null) {
+					// Skip this entry for no customer present on system
+					continue;
+				}
+				UserKycListData kycListData = new UserKycListData(customerKyc, userProfile);
+				userKycListData.add(kycListData);
+			}
+		}
+		userKycPagingDTO.setKycList(userKycListData);
+		userKycPagingDTO.setPageData(responseDto.getPageData());
+
+		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, userKycPagingDTO);
 	}
 
 }

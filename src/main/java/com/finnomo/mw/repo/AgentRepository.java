@@ -25,10 +25,10 @@ public class AgentRepository {
 	@Autowired
 	private WebClientUtility webClient;
 
-	private static final String ORGANIZATION_ID = "organisationId";
+	private static final String ORGANIZATION_ID = "organizationId";
 	private static final String SIGNATORY_USER_TYPE = "userType";
 
-	public List<Agent> findAllByOrganisationIdAndSignatoryUserType(Long organisationId,
+	public List<Agent> findAllByOrganisationIdAndSignatoryUserType(String organisationId,
 			SignatoryUserType signatoryUserType) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ORGANIZATION_ID, organisationId, SearchOperation.EQUAL),
@@ -39,7 +39,7 @@ public class AgentRepository {
 		return webClient.getInstances(responseDto, Agent.class);
 	}
 
-	public Agent findFirstByOrganisationIdAndSignatoryUserType(Long organisationId,
+	public Agent findFirstByOrganisationIdAndSignatoryUserType(String organisationId,
 			SignatoryUserType signatoryUserType) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ORGANIZATION_ID, organisationId, SearchOperation.EQUAL),

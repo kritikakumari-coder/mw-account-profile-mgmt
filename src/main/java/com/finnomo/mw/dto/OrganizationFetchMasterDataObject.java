@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.finnomo.mw.model.Agent;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -21,5 +22,8 @@ public class OrganizationFetchMasterDataObject extends FetchMasterDataObject {
 	
 	private OrgAccessFunctionalities orgAccessFunctionalities;
 	private List<String> roleList;
+	private List<Agent> signatories;
+	private Agent powerOfAttorney;
+
 
 }
