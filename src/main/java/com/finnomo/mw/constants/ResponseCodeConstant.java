@@ -126,6 +126,8 @@ public final class ResponseCodeConstant {
 	
 	public static final String EXPIRING = "9999";
 	public static final String EXPIRED = "9998";
+	public static final String REJECTED_KYC_CANNOT_BE_RESUBMITTED_VIA_APP = "16001";
+	public static final String REJECTED_KYC_CAN_BE_RESUBMITTED_VIA_APP = "16000";
 
 	
 	

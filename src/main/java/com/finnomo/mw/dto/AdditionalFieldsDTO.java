@@ -27,4 +27,10 @@ public class AdditionalFieldsDTO {
 	private String expiryStatusMessage;
 	
 	private Date idExpiry;
+	
+	private Boolean kycRejectionFlag;
+	
+	private String kycRejectionMessage;
+	
+	private Boolean canKYCbeResubmittedViaApp ;
 }

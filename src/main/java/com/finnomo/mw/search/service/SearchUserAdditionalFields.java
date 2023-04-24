@@ -35,6 +35,7 @@ import com.finnomo.mw.repo.WalletDataRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.MessageService;
 import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.enums.KycStatus;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -80,7 +81,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 			CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(customerId);
 			walletData = walletDataRepository.findByCustomerId(customerId);
 			String walletLimit = walletData!=null ? walletData.getWalletLimit() : null;
-			isBiometricEnabled = customerAuth!=null ? customerAuth.getIsBiometricEnabled() :false;
+			isBiometricEnabled = customerAuth!=null ? customerAuth.getIsBiometricEnabled() :Boolean.FALSE;
 			List<Address> customerAddressLst = addressRepository.findAllByCustomerId(customerId);
 			List<CustomerRFIFields> rfiFields = customerRFIFieldsRepository
 					.findAllByCustomerIdAndIsActiveAndRfiFieldValueIsNull(customerId, true);
@@ -105,6 +106,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 					.profileCompletionIndex(getProfileCompletionDetails(request, APIConstants.ADDITIONAL_FIELDS,
 							profile, customerAddressLst))
 					.walletLimit(walletLimit).rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
+			setKycRejectionParams(profile, additionalFieldsDTO);
 			setExpiryStatus(profile, additionalFieldsDTO);
 			masterData.setAdditionalFields(additionalFieldsDTO);
 		} catch (Exception e) {
@@ -215,6 +217,48 @@ public class SearchUserAdditionalFields implements SearchUserService {
 					profile.getCustomerId(), e.getMessage());
 			return null;
 		}
+	}
+
+	private void setKycRejectionParams(CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
+
+		int failureCounter = 0;
+		List<CustomerKyc> customerKycList = customerKycRepository
+				.findAllByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
+		CustomerKyc kyc1;
+
+		kyc1 = customerKycList.get(0);
+		if (kyc1.getKycStatus().equals((KycStatus.FAILURE)) && kyc1.getIsEnabled()) {
+
+			for (CustomerKyc customerKyc : customerKycList) {
+				// Consecutive 3 failure condition
+				if ((failureCounter < 3 && customerKyc.getKycStatus().equals(KycStatus.SUCCESS))
+						|| (failureCounter == 3))
+					break;
+				else if (failureCounter < 3 && customerKyc.getKycStatus().equals(KycStatus.FAILURE))
+					++failureCounter;
+			}
+
+			if (failureCounter != 3 && !profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
+				additionalFieldsDTO.setCanKYCbeResubmittedViaApp(true);
+				Object[] args = new Object[] { profile.getResidentIdType(), profile.getResidentIdType() };
+
+				additionalFieldsDTO.setKycRejectionMessage(
+						messageService.getMessage((ResponseCodeConstant.REJECTED_KYC_CAN_BE_RESUBMITTED_VIA_APP)));
+			} else {
+//				// Three time failure or resident id type is passport
+				additionalFieldsDTO.setCanKYCbeResubmittedViaApp(false);
+//				Object[] args = null;
+//				if ("ios".equalsIgnoreCase(deviceType)) {
+//					args = new Object[] { appUriIos };
+//				} else {
+//					args = new Object[] { appUriAndroid };
+//				}
+
+				additionalFieldsDTO.setKycRejectionMessage(
+						messageService.getMessage((ResponseCodeConstant.REJECTED_KYC_CANNOT_BE_RESUBMITTED_VIA_APP)));
+			}
+		}
+
 	}
 
 }
