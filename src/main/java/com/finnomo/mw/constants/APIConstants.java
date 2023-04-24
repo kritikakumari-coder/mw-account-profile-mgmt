@@ -11,6 +11,7 @@ public final class APIConstants {
 		// no-op
 	}
 
+	public static final String SIGNUP = "/signup";
 	public static final String API_VERSIONING = "/v1";
 	public static final String ACCOUNT = "/account";
 	public static final String CLAIM_QUESTIONS = "/claim-questions";

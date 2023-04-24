@@ -19,6 +19,7 @@ import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AdditionalFieldsDTO;
 import com.finnomo.mw.dto.CustomerProfileCompletionDTO;
 import com.finnomo.mw.dto.SearchMasterDataObject;
+import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
@@ -35,7 +36,6 @@ import com.finnomo.mw.repo.WalletDataRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.MessageService;
 import com.finnomo.mw.util.Utility;
-import com.finnomo.mw.enums.KycStatus;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -62,13 +62,13 @@ public class SearchUserAdditionalFields implements SearchUserService {
 
 	@Value("${gccid.kyc.grace.period}")
 	private Integer gccidGracePeriod;
-	
+
 	@Value("${qid.kyc.grace.period}")
 	private Integer qidGracePeriod;
-	
+
 	@Value("${passport.kyc.grace.period}")
 	private Integer passportGracePeriod;
-	
+
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 		try {
@@ -80,19 +80,19 @@ public class SearchUserAdditionalFields implements SearchUserService {
 			Long customerId = profile.getCustomerId();
 			CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(customerId);
 			walletData = walletDataRepository.findByCustomerId(customerId);
-			String walletLimit = walletData!=null ? walletData.getWalletLimit() : null;
-			isBiometricEnabled = customerAuth!=null ? customerAuth.getIsBiometricEnabled() :Boolean.FALSE;
+			String walletLimit = walletData != null ? walletData.getWalletLimit() : null;
+			isBiometricEnabled = customerAuth != null ? customerAuth.getIsBiometricEnabled() : Boolean.FALSE;
 			List<Address> customerAddressLst = addressRepository.findAllByCustomerId(customerId);
 			List<CustomerRFIFields> rfiFields = customerRFIFieldsRepository
 					.findAllByCustomerIdAndIsActiveAndRfiFieldValueIsNull(customerId, true);
 			Date dateOfBirth = profile.getDateOfBirth();
 			StringBuilder sb = new StringBuilder();
-			if(!CollectionUtils.isEmpty(rfiFields)) {
+			if (!CollectionUtils.isEmpty(rfiFields)) {
 				for (CustomerRFIFields rfiField : rfiFields) {
 					sb.append(rfiField.getRfiFieldName());
 					sb.append(", ");
 				}
-				
+
 				isRfiRequired = true;
 				rfiMessage = messageService.getMessage(
 						String.valueOf(ResponseCodeConstant.RFI_MESSAGE), new Object[] { profile.getResidentId(),
@@ -120,7 +120,8 @@ public class SearchUserAdditionalFields implements SearchUserService {
 		Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
 		CustomerKyc customerKyc = customerKycRepository
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
-		if(customerKyc==null) return;
+		if (customerKyc == null)
+			return;
 		if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
 			additionalFieldsDTO.setIdExpiry(profile.getQatarVisaExpiryDate());
 			if (!validateIdExpiry(profile.getQatarVisaExpiryDate(), 0)) {
@@ -227,7 +228,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 		CustomerKyc kyc1;
 
 		kyc1 = customerKycList.get(0);
-		if (kyc1.getKycStatus().equals((KycStatus.FAILURE)) && kyc1.getIsEnabled()) {
+		if (kyc1.getKycStatus().equals((KycStatus.FAILURE)) && Boolean.TRUE.equals(kyc1.getIsEnabled())) {
 
 			for (CustomerKyc customerKyc : customerKycList) {
 				// Consecutive 3 failure condition

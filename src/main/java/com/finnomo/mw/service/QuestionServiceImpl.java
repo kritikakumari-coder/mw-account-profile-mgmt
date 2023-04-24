@@ -21,12 +21,15 @@ import com.finnomo.mw.dto.MsisdnDetailsDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SubmitAnswerDTO;
 import com.finnomo.mw.dto.SubmitAnswersDTO;
+import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
+import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.DelinkAnswer;
 import com.finnomo.mw.model.DelinkQuestionMaster;
 //import com.finnomo.mw.model.TransactionHistory;
 import com.finnomo.mw.repo.AddressRepository;
+import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
 import com.finnomo.mw.repo.AnswerDetailsRepository;
 import com.finnomo.mw.repo.QuestionDetailsRepository;
@@ -52,6 +55,8 @@ public class QuestionServiceImpl implements QuestionService {
 	private AgentLevelDataRepository agentLevelDataRepository;
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
 
 	private static final Boolean ANSWER_REQUIRED = true;
 	private static final String NA = "NA";
@@ -166,7 +171,7 @@ public class QuestionServiceImpl implements QuestionService {
 			CustomerProfile profile = (CustomerProfile) responseDTO.getData();
 			log.info("RequestId:{} , Profile ID: {} ", requestId, profile.getCustomerId());
 
-			AgentLevelDataDTO agentLevelData = createMakerAgent(submitAnswersDTO, profile);
+			AgentLevelDataDTO agentLevelData = createMakerAgent(request, submitAnswersDTO, profile);
 			log.info("Maker created RequestId:{} , agentLevelData ID: {} ", requestId,
 					agentLevelData.getAgentLevelId());
 
@@ -266,11 +271,14 @@ public class QuestionServiceImpl implements QuestionService {
 //				&& transactionHistory.getTransactionAmount().equals(Double.valueOf(submitAnswerDTO.getAnswer()));
 //	}
 
-	private AgentLevelDataDTO createMakerAgent(SubmitAnswersDTO submitAnswersDTO, CustomerProfile profile) {
+	private AgentLevelDataDTO createMakerAgent(HttpServletRequest request, SubmitAnswersDTO submitAnswersDTO,
+			CustomerProfile profile) {
+		String agentId = request.getHeader(ApplicationConstants.AGENT_ID);
+		AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
 
 		AgentLevelDataDTO agentLevelData = AgentLevelDataDTO.builder()
-				.creationDateTime(new Timestamp(System.currentTimeMillis())).module(submitAnswersDTO.getRequestType())
-				.l1AgentId(submitAnswersDTO.getAgentId()).l1AgentName(submitAnswersDTO.getAgentName())
+				.creationDateTime(new Timestamp(System.currentTimeMillis())).module(BORequestType.QUESTION_ANSWER)
+				.l1AgentId(agentId).l1AgentName(agentDetail.getAgentName())
 				.l1ApproveComment(submitAnswersDTO.getApproveComment())
 				.l1ApproveDateTime(new Timestamp(System.currentTimeMillis()))
 				.l1ApproveReason(submitAnswersDTO.getApproveReason())

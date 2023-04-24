@@ -6,7 +6,6 @@ import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerRFIFields;
-import com.finnomo.mw.model.CustomerWallet;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,7 +31,7 @@ public class SearchMasterDataObject {
 	private EventLockDataObject customerLockGrid;
 
 	private List<CustomerRFIFields> rfiFields;
-	
+
 	private AdditionalFieldsDTO additionalFields;
 
 	public static SearchMasterDataObject getResponseMasterDataObject(UserType userType) {

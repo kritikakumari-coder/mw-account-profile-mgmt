@@ -28,8 +28,6 @@ import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.IdDetail;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.SaveCistDTO;
-import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.UpdateKycDataDto;
 import com.finnomo.mw.dto.UpdateKycDto;
 import com.finnomo.mw.dto.UpdateKycMasterDto;
@@ -85,8 +83,8 @@ public class KycServiceImpl implements KycService {
 	private AgentTypeFactory agentTypeFactory;
 	@Autowired
 	private EventLockService eventLockService;
-	@Autowired
-	private TicketService ticketService;
+//	@Autowired
+//	private TicketService ticketService;
 
 	@Value("${brand.name}")
 	private String brandName;
@@ -211,16 +209,16 @@ public class KycServiceImpl implements KycService {
 
 	private Long getResubmitTicket(HttpServletRequest request, UpdateKycDto updateKycDto,
 			UpdateKycMasterDto masterDto) {
-		SaveCistDTO saveCistDTO = ticketService.createTicketRequest(null, updateKycDto.getCustomerId(),
-				ApplicationConstants.RESUBMIT_KYC, "RESUBMIT KYC", "RESUBMIT KYC VIA ", masterDto.getCustomerProfile(),
-				request.getRequestURI());
-		ResponseDTO responseDTO = ticketService.callTicketingSystem(null, updateKycDto.getCustomerId(),
-				request.getRequestURI(), saveCistDTO);
-
-		if (responseDTO.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) {
-			SaveTicketResponse saveTicketResponse = webClient.getFirstInstance(responseDTO, SaveTicketResponse.class);
-			return saveTicketResponse.getTicketId();
-		}
+//		SaveCistDTO saveCistDTO = ticketService.createTicketRequest(null, updateKycDto.getCustomerId(),
+//				ApplicationConstants.RESUBMIT_KYC, "RESUBMIT KYC", "RESUBMIT KYC VIA ", masterDto.getCustomerProfile(),
+//				request.getRequestURI());
+//		ResponseDTO responseDTO = ticketService.callTicketingSystem(null, updateKycDto.getCustomerId(),
+//				request.getRequestURI(), saveCistDTO);
+//
+//		if (responseDTO.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) {
+//			SaveTicketResponse saveTicketResponse = webClient.getFirstInstance(responseDTO, SaveTicketResponse.class);
+//			return saveTicketResponse.getTicketId();
+//		}
 		return null;
 	}
 

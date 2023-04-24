@@ -15,24 +15,22 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
-import javax.validation.Valid;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
-import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.EngagementConstants;
+import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.EnableDisableBioDTO;
 import com.finnomo.mw.dto.EmailDto;
+import com.finnomo.mw.dto.EnableDisableBioDTO;
 import com.finnomo.mw.dto.ProfileUpdateDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.Channel;
@@ -78,7 +76,7 @@ public class ProfileUpdateService {
 
 	@Autowired
 	private ResponseDTOBuilder responseDtoBuilder;
-	
+
 	@Autowired
 	private WebClientUtility webClientUtility;
 
@@ -86,7 +84,7 @@ public class ProfileUpdateService {
 	private EngagementMasterService engagementMasterService;
 	@Autowired
 	private NotificationQueueService notificationService;
-	
+
 	@Value("${security.signing-key}")
 	private String secret;
 	@Value("${email.token.validity}")
@@ -233,8 +231,6 @@ public class ProfileUpdateService {
 		}
 	}
 
-	
-
 	public ResponseDTO update(HttpServletRequest request, @Valid EmailDto emailDto) {
 		Long requestId = Utility.getRequestId(request);
 		if (emailDto == null || StringUtils.isBlank(emailDto.getEmail())) {
@@ -250,18 +246,18 @@ public class ProfileUpdateService {
 
 		CustomerProfile profile = validateProfile(customerId);
 		log.info("Profile found for customer id {}", customerId);
-		
-		if(isEmailAlreadyVerified(email, profile)) {
+
+		if (isEmailAlreadyVerified(email, profile)) {
 			return responseDtoBuilder.build(ResponseCodeConstant.EMAIL_ALREADY_VERIFY_CODE);
 		}
 		log.info("New email update request for customer id {}", customerId);
-		
-		if(!ValidatorUtility.isValidEmail(email)) {
+
+		if (!ValidatorUtility.isValidEmail(email)) {
 			log.info("Email address {} is invalid for customer id {}", email, customerId);
 			return responseDtoBuilder.build(ResponseCodeConstant.INVALID_EMAIL_CODE);
 		}
 		log.info("Email address is valid for customer id {}", customerId);
-		
+
 		profile.setEmail(email);
 		Integer statusCode = ResponseCodeConstant.EMAIL_UPDATE_VERIFY_LINK_SUCCESS;
 
@@ -270,15 +266,16 @@ public class ProfileUpdateService {
 		Timestamp startDate = DateUtility.getTimeStampFromDayCount(ApplicationConstants.ZERO);
 		List<CustomerEmailRequest> customerEmailRequests = customerEmailRequestRepository
 				.findAllByCustomerIdAndCreatedOnGreaterThanEqualOrderByCreatedOnDesc(customerId, startDate);
-		
+
 		return updateEmailAndSendNotification(requestId, customerId, statusCode, true, profile, token,
 				customerEmailRequests);
 	}
 
-	private ResponseDTO updateEmailAndSendNotification(Long requestId, Long customerId, Integer statusCode, boolean updateEmailFlag,
-			CustomerProfile profile, String token, List<CustomerEmailRequest> customerEmailRequests) {
-		log.info(ApplicationConstants.LOG_PREFIX + "updateEmailAndSendNotification() Started", null,
-				requestId, customerId);
+	private ResponseDTO updateEmailAndSendNotification(Long requestId, Long customerId, Integer statusCode,
+			boolean updateEmailFlag, CustomerProfile profile, String token,
+			List<CustomerEmailRequest> customerEmailRequests) {
+		log.info(ApplicationConstants.LOG_PREFIX + "updateEmailAndSendNotification() Started", null, requestId,
+				customerId);
 		try {
 			ResponseDTO data;
 			Integer sendEmailCount = 0;
@@ -305,17 +302,17 @@ public class ProfileUpdateService {
 				map.put(EngagementConstants.URL, emailVerificationUrl + token + "&" + appLanguage);
 				map.put(EngagementConstants.CUST_NAME, profile.getFirstName());
 				map.put(EngagementConstants.IPAY_IMG_URL, iPayImgUrl);
-				
+
 				engagementMasterService.sendEmailSmsAsync(requestId, LanguagesEnum.valueOf(appLanguage),
 						EngagementConstants.EMAIL_LINK_VERIFICATION_BODY, profile, map, emailTokenValidity);
-				log.info(ApplicationConstants.LOG_PREFIX + "Email and SMS sent successfully", null,
-						requestId, customerId);
-				
+				log.info(ApplicationConstants.LOG_PREFIX + "Email and SMS sent successfully", null, requestId,
+						customerId);
+
 				// Send In-app Notification
 				notificationService.addNotificationToQueue(requestId, profile, emailTokenValidity);
-				log.info(ApplicationConstants.LOG_PREFIX + "In-app notification sent successfully", null,
-						requestId, customerId);
-				
+				log.info(ApplicationConstants.LOG_PREFIX + "In-app notification sent successfully", null, requestId,
+						customerId);
+
 				Object[] params = new Object[] { emailTokenValidity };
 				data = responseDtoBuilder.build(statusCode, params);
 
@@ -324,9 +321,9 @@ public class ProfileUpdateService {
 						+ "email verification encountered errors: sent verify link exceed count");
 				data = responseDtoBuilder.build(ResponseCodeConstant.VERIFY_EMAIL_REQUEST_EXCEED);
 			}
-			
-			log.info(ApplicationConstants.LOG_PREFIX + "updateEmailAndSendNotification() Completed", null,
-					requestId, customerId);
+
+			log.info(ApplicationConstants.LOG_PREFIX + "updateEmailAndSendNotification() Completed", null, requestId,
+					customerId);
 			return data;
 		} catch (Exception e) {
 			log.info(
@@ -346,15 +343,15 @@ public class ProfileUpdateService {
 		return profile.getEmail() != null && profile.getEmail().equalsIgnoreCase(newEmail)
 				&& Boolean.TRUE.equals(profile.getIsEmailVerified());
 	}
-	
+
 	/**
 	 * @param profile
 	 * @param isUpdateEmail
 	 * @param newRequest
 	 * @param previousRequest
 	 */
-	private void addCustomerEmailRequest(CustomerProfile profile, boolean isUpdateEmail, CustomerEmailRequest newRequest,
-			CustomerEmailRequest previousRequest) {
+	private void addCustomerEmailRequest(CustomerProfile profile, boolean isUpdateEmail,
+			CustomerEmailRequest newRequest, CustomerEmailRequest previousRequest) {
 		if (isUpdateEmail) {
 			profile.setEmailVerificationDate(null);
 			profile.setIsEmailVerified(false);

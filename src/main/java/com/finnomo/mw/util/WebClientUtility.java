@@ -23,11 +23,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.MSConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.dto.TicketDTO;
+import com.finnomo.mw.dto.UpdateCistDTO;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.exception.WebClientException;
-import com.finnomo.mw.model.CustomerProfile;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -143,7 +145,7 @@ public class WebClientUtility {
 			return getAnInstance(map, elementClass);
 
 		} catch (Exception e) {
-			log.info("Exception cought in updateCore(), exception: {}", e.getMessage());
+			log.info("Exception caught in updateCore(), exception: {}", e.getMessage());
 			throw new BaseException(e.getMessage());
 		}
 	}
@@ -175,6 +177,20 @@ public class WebClientUtility {
 				uriBuilder.queryParam(queryParam.getKey(), queryParam.getValue());
 		}
 		return uriBuilder.build();
+	}
+
+	public ResponseDTO saveTicket(String url, SaveCistDTO data) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
+
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
 	}
 
 	public <T> T getAnInstance(Map<String, Object> map, Class<T> elementClass)
@@ -262,9 +278,32 @@ public class WebClientUtility {
 		}
 	}
 
-	public CustomerProfile findByUserId(Long valueOf, String concat) {
-		// TODO Auto-generated method stub
-		return null;
+	public ResponseDTO updateTicket(String url, UpdateCistDTO data) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
+
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	public ResponseDTO saveClaimAccountTicket(String url, TicketDTO data) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
+
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
 	}
 
 }
