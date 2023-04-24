@@ -1,6 +1,7 @@
 package com.finnomo.mw.service;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 
 import org.springframework.data.domain.Pageable;
 
@@ -14,5 +15,11 @@ public interface SearchService {
 			SearchUserEnum searchUserEnum);
 
 	ResponseDTO search(HttpServletRequest request, SearchDto searchDto, Pageable pageable);
+	
+	default ResponseDTO searchSpecificDetail(HttpServletRequest request, @Valid SearchDto searchDto,
+			SearchUserEnum searchUserEnum, Pageable pageable) {
+		// do own implementation
+		return null;
+	}
 
 }

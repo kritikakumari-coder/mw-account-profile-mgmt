@@ -6,7 +6,7 @@ import static com.finnomo.mw.repo.CustomerKycRepository.KYC_TICKET_ID;
 import static com.finnomo.mw.repo.CustomerKycRepository.TICKET_TYPE;
 
 import java.sql.Timestamp;
-import java.util.Date;
+import java.sql.Date;
 import java.util.HashMap;
 import java.util.Map;
 

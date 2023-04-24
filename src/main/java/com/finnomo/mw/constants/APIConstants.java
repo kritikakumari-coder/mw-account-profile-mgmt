@@ -66,5 +66,11 @@ public final class APIConstants {
 	public static final String AGENTS = "/agents";
 	public static final String DATA = "/data";
 	public static final String ADDITIONAL_FIELDS = "/additional-fields";
+	public static final String ENABLE_DISABLE_BIO_DETAILS = "/biometric";
+	
+	public static final String WALLET_DETAILS = "/wallet-details";
+	public static final String KYC_LIST = "/kyc-list";
+	public static final String EMAIL = "/email";
+
 
 }

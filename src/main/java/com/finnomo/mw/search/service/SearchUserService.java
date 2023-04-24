@@ -13,4 +13,9 @@ public interface SearchUserService {
 
 	void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData);
 
+	default Object search(HttpServletRequest request, CustomerProfile customerProfile) {
+		// do own implementation
+		return null;
+	};
+
 }

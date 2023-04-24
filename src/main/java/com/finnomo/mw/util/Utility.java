@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -25,6 +26,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.NotificationWrapper;
 import com.finnomo.mw.dto.OrgBankUpdateDTO;
 import com.finnomo.mw.dto.OrgDetailUpdateDTO;
 import com.finnomo.mw.dto.OrgFunctionalityUpdateDTO;
@@ -32,7 +34,10 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.model.NotificationEngagementMaster;
 
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -157,6 +162,10 @@ public class Utility {
 		} catch (Exception e) {
 			return IdGeneration.getRequestId();
 		}
+	}
+
+	public static HttpServletRequest getRequest() {
+		return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
 	}
 
 	public static List<String> getSorting(Sort sort) {
@@ -301,4 +310,21 @@ public class Utility {
 		return null;
 	}
 
+	public static String generateToken(String customerId, String secretKey, int tokenValidity) {
+		Map<String, Object> claims = new HashMap<>();
+		return createToken(claims, customerId, secretKey, tokenValidity);
+	}
+
+	private static String createToken(Map<String, Object> claims, String subject, String secretKey, int tokenValidity) {
+
+		return Jwts.builder().setClaims(claims).setSubject(subject).setIssuedAt(new Date(System.currentTimeMillis()))
+				.setExpiration(new Date(System.currentTimeMillis() + tokenValidity * 1000 * 60))
+				.signWith(SignatureAlgorithm.HS512, secretKey).compact();
+	}
+
+	public String replaceText(NotificationEngagementMaster notificationMaster,
+			NotificationWrapper notificationWrapper) {
+		// TODO Auto-generated method stub
+		return null;
+	}
 }
