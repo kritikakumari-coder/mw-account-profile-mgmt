@@ -8,14 +8,12 @@ import static com.finnomo.mw.repo.CustomerProfileRepository.SOURCE_OF_FUNDS;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.oauth2.provider.token.ConsumerTokenServices;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.APIConstants;
@@ -152,8 +150,7 @@ public class ProfileUpdateService {
 		ResponseDTO data = null;
 		try {
 			String headerCustomerId = request.getAttribute(ApplicationConstants.CUSTOMER_ID).toString();
-			Long customerId = 9L;
-//					Long.valueOf(headerCustomerId);
+			Long customerId = Long.valueOf(headerCustomerId);
 			boolean status = true;
 			UserDetail userDetail = userDetailRepository.findFirstByCustomerId(customerId);
 			if (userDetail == null) {
