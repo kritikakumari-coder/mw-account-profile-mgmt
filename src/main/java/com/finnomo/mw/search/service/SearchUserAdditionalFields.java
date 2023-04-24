@@ -86,7 +86,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 					.findAllByCustomerIdAndIsActiveAndRfiFieldValueIsNull(customerId, true);
 			Date dateOfBirth = profile.getDateOfBirth();
 			StringBuilder sb = new StringBuilder();
-			if(CollectionUtils.isEmpty(rfiFields)) {
+			if(!CollectionUtils.isEmpty(rfiFields)) {
 				for (CustomerRFIFields rfiField : rfiFields) {
 					sb.append(rfiField.getRfiFieldName());
 					sb.append(", ");
