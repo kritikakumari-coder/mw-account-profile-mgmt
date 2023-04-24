@@ -150,5 +150,9 @@ public class ApplicationConstants {
 	public static final String SUCCESS = "SUCCESS";
 	public static final String IS_ENABLED = "isEnabled";
 	public static final String LOG_PREFIX_EXCEPTION = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->> exception occured at ";
+	
+	public static final Integer ZERO = 0;
+	public static final String UPDATE_PERIOD = "updatePeriod";
+	public static final String CORE_PROFILE_CUSTOMER = null;
 
 }

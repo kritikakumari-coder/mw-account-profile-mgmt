@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.dto.EmailDto;
 import com.finnomo.mw.dto.ProfileUpdateDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.ProfileUpdateService;
@@ -39,6 +40,15 @@ public class UpdateController {
 		log.info("update() started at: {} with request: {}", LocalDateTime.now(), profileUpdateDTO);
 		ResponseDTO responseDto = profileUpdateService.update(request, profileUpdateDTO);
 		log.info("update() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
+		return new ResponseEntity<>(responseDto, OK);
+	}
+	
+	@PostMapping(value = APIConstants.EMAIL)
+	public ResponseEntity<Object> updateEmail(HttpServletRequest request,
+			@Valid @RequestBody EmailDto emailDto) {
+		log.info("updateEmail() started at: {} with request: {}", LocalDateTime.now(), emailDto);
+		ResponseDTO responseDto = profileUpdateService.update(request, emailDto);
+		log.info("updateEmail() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
 	}
 

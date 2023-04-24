@@ -121,5 +121,8 @@ public final class ResponseCodeConstant {
 	public static final Integer JOURNEY_CODE_INVALID = 1098;
 	public static final Integer JOURNEY_CODE_NOT_ACTIVE = 1099;
 	public static final Integer DATES_MISMATCH_CODE = 1100;
+	public static final int EMAIL_ALREADY_VERIFY_CODE = 4425;
+	public static final int EMAIL_UPDATE_VERIFY_LINK_SUCCESS = 20002;
+	public static final int VERIFY_EMAIL_REQUEST_EXCEED = 9014;
 	
 }

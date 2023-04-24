@@ -25,6 +25,7 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.CustomerProfile;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -243,6 +244,11 @@ public class WebClientUtility {
 			log.info("Exception caught in getDataFromCoreAsList(), exception: {}", e.getMessage());
 			throw new BaseException(e.getMessage());
 		}
+	}
+
+	public CustomerProfile findByUserId(Long valueOf, String concat) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 }

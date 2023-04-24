@@ -5,25 +5,44 @@ import static com.finnomo.mw.repo.CustomerProfileRepository.APP_LANGUAGE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.IS_NOTIFICATION_ENABLED;
 import static com.finnomo.mw.repo.CustomerProfileRepository.IS_TXN_EMAIL_NOTIFICATION_ENABLED;
 import static com.finnomo.mw.repo.CustomerProfileRepository.SOURCE_OF_FUNDS;
+import static com.finnomo.mw.repo.CustomerProfileRepository.IS_EMAIL_VERIFIED;
+import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL_VERIFICATION_DATE;
 
+import java.sql.Timestamp;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
+import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.EmailDto;
+import com.finnomo.mw.dto.NotificationWrapper;
 import com.finnomo.mw.dto.ProfileUpdateDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.enums.ClickAction;
+import com.finnomo.mw.enums.Language;
+import com.finnomo.mw.enums.LanguagesEnum;
+import com.finnomo.mw.enums.NotificationType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.CustomerEmailRequest;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.repo.CustomerEmailRequestRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.ValidatorUtility;
 import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
@@ -38,12 +57,31 @@ public class ProfileUpdateService {
 
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
+	@Autowired
+	private CustomerEmailRequestRepository customerEmailRequestRepository;
 
 	@Autowired
 	private WebClientUtility webClient;
 
 	@Autowired
 	private ResponseDTOBuilder responseDtoBuilder;
+	@Autowired
+	private EngagementMasterService engagementMasterService;
+	@Autowired
+	private NotificationQueueService notificationService;
+	
+	@Value("${security.signing-key}")
+	private String secret;
+	@Value("${email.token.validity}")
+	private Integer emailTokenValidity;
+	@Value("${max.email.verify.count}")
+	private Integer verifyMaxEmailCount;
+	@Value("${brand.name}")
+	private String brandName;
+	@Value("${email.verificaton.url}")
+	private String emailVerificationUrl;
+	@Value("${iPay.img.url}")
+	private String iPayImgUrl;
 
 	public ResponseDTO update(HttpServletRequest request, ProfileUpdateDTO profileUpdateDTO) {
 		if (profileUpdateDTO == null) {
@@ -127,6 +165,139 @@ public class ProfileUpdateService {
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
 		return profile;
+	}
+
+	public ResponseDTO update(HttpServletRequest request, @Valid EmailDto emailDto) {
+		Long requestId = Utility.getRequestId(request);
+		if (emailDto == null || StringUtils.isBlank(emailDto.getEmail())) {
+			log.info("update() fails, Invalid Request, emailDto or email is null. emailDto :: {}", emailDto);
+			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+		}
+
+		Long customerId = emailDto.getCustomerId();
+		String email = emailDto.getEmail();
+		if (Channel.APP.equals(Utility.getChannel(request))) {
+			customerId = Utility.getCustomerId(request);
+		}
+
+		CustomerProfile profile = validateProfile(customerId);
+		
+		if(isEmailAlreadyVerified(email, profile)) {
+			return responseDtoBuilder.build(ResponseCodeConstant.EMAIL_ALREADY_VERIFY_CODE);
+		}
+		
+		if(!ValidatorUtility.isValidEmail(email)) {
+			return responseDtoBuilder.build(ResponseCodeConstant.INVALID_EMAIL_CODE);
+		}
+		
+		profile.setEmail(email);
+		Integer statusCode = ResponseCodeConstant.EMAIL_UPDATE_VERIFY_LINK_SUCCESS;
+
+		String token = Utility.generateToken(String.valueOf(customerId), secret, emailTokenValidity);
+
+		Timestamp startDate = DateUtility.getTimeStampFromDayCount(ApplicationConstants.ZERO);
+		List<CustomerEmailRequest> customerEmailRequests = customerEmailRequestRepository
+				.findAllByCustomerIdAndCreatedOnGreaterThanEqualOrderByCreatedOnDesc(customerId, startDate);
+		
+		return updateEmailAndSendNotification(requestId, customerId, statusCode, true, profile, token,
+				customerEmailRequests);
+	}
+
+	private ResponseDTO updateEmailAndSendNotification(Long requestId, Long customerId, Integer statusCode, boolean updateEmailFlag,
+			CustomerProfile profile, String token, List<CustomerEmailRequest> customerEmailRequests) {
+		ResponseDTO data;
+		Integer sendEmailCount = 0;
+		String appLanguage = profile.getAppLanguage() == null ? Language.en.name() : profile.getAppLanguage();
+		if (customerEmailRequests == null || customerEmailRequests.size() < verifyMaxEmailCount) {
+			CustomerEmailRequest previousRequest = null;
+
+			if (customerEmailRequests == null || customerEmailRequests.isEmpty()) {
+				sendEmailCount = 1;
+			} else {
+				sendEmailCount = customerEmailRequests.size() + 1;
+				previousRequest = customerEmailRequests.get(0);
+				log.info(ApplicationConstants.LOG_PREFIX + "Previous request to be marked as expired {}", customerId, previousRequest);
+			}
+
+			CustomerEmailRequest customerEmailRequest = CustomerEmailRequest.builder().customerId(customerId)
+					.token(token).linkExpired(false).tokenExpired(false).sendEmailCount(sendEmailCount).build();
+			addCustomerEmailRequest(profile, updateEmailFlag, customerEmailRequest,
+					previousRequest);
+			log.info(ApplicationConstants.LOG_PREFIX + "Customer Email Requests added sucessfully", customerId);
+			// Email
+			Map<String, String> map = new HashMap<>();
+			map.put(EngagementConstants.BRAND_NAME, brandName);
+			map.put(EngagementConstants.URL, emailVerificationUrl + token + "&" + appLanguage);
+			map.put(EngagementConstants.CUST_NAME, profile.getFirstName());
+			map.put(EngagementConstants.IPAY_IMG_URL, iPayImgUrl);
+			engagementMasterService.sendEmailSmsAsync(requestId, LanguagesEnum.valueOf(appLanguage), EngagementConstants.EMAIL_LINK_VERIFICATION_BODY,
+					profile, map, emailTokenValidity);
+			// Send In-app Notification
+			sendInAppNotif(profile, LanguagesEnum.valueOf(appLanguage));
+			Object[] params = new Object[] { emailTokenValidity };
+			data = responseDtoBuilder.build(statusCode, params);
+
+		} else {
+			log.info(
+					ApplicationConstants.LOG_PREFIX
+							+ "email verification encountered errors: sent verify link exceed count");
+				data = responseDtoBuilder.build(ResponseCodeConstant.VERIFY_EMAIL_REQUEST_EXCEED);
+		}
+		return data;
+	}
+
+	/**
+	 * @param emailDto
+	 * @param profile
+	 * @return
+	 */
+	private boolean isEmailAlreadyVerified(String newEmail, CustomerProfile profile) {
+		return profile.getEmail() != null && profile.getEmail().equalsIgnoreCase(newEmail)
+				&& Boolean.TRUE.equals(profile.getIsEmailVerified());
+	}
+	
+	/**
+	 * @param profile
+	 * @param isUpdateEmail
+	 * @param newRequest
+	 * @param previousRequest
+	 */
+	private void addCustomerEmailRequest(CustomerProfile profile, boolean isUpdateEmail, CustomerEmailRequest newRequest,
+			CustomerEmailRequest previousRequest) {
+		if (isUpdateEmail) {
+			profile.setEmailVerificationDate(null);
+			profile.setIsEmailVerified(false);
+			Map<String, Object> map = new HashMap<>();
+			map.put(EMAIL_VERIFICATION_DATE, null);
+			map.put(IS_EMAIL_VERIFIED, false);
+			customerProfileRepository.update(map, profile);
+		}
+		customerEmailRequestRepository.save(newRequest);
+		if (previousRequest != null) {
+			previousRequest.setLinkExpired(true);
+			previousRequest.setLinkExpiredTime(new Timestamp(System.currentTimeMillis()));
+			customerEmailRequestRepository.save(previousRequest);
+		}
+		log.info("CustomerId {} ,Email request saved successfully", newRequest.getCustomerId());
+	}
+	
+	private void sendInAppNotif(CustomerProfile profile, LanguagesEnum language) {
+		try {
+			Map<String, Object> otherMap = new HashMap<>();
+			otherMap.put(ApplicationConstants.UPDATE_PERIOD, emailTokenValidity);
+			NotificationWrapper notifictionObj = NotificationWrapper.builder()
+					.customerProfile(profile)
+					.key(ClickAction.EMAIL_VERIFY.toString())
+					.notificationType(NotificationType.INAPP.toString())
+					.lang(language.name()).other(otherMap)
+					.build();
+
+			
+			log.info("Request Id : {} , notification wrapper :{}", notifictionObj);
+			notificationService.addNotificationToQueue(notifictionObj, emailTokenValidity);
+		} catch (Exception e) {
+			log.error("Error while sending notification :{}", e.getMessage());
+		}
 	}
 
 }
