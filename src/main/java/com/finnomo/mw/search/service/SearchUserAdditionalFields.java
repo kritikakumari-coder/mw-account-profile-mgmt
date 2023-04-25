@@ -124,17 +124,20 @@ public class SearchUserAdditionalFields implements SearchUserService {
 			return;
 		if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
 			additionalFieldsDTO.setIdExpiry(profile.getQatarVisaExpiryDate());
-			if (!validateIdExpiry(profile.getQatarVisaExpiryDate(), 0)) {
-				additionalFieldsDTO.setVisaExpiryStatus(0);
+			
+			if (!validateIdExpiry(profile.getPassPortExpiryDate(), 0)) {
+				additionalFieldsDTO.setRidExpiryStatus(0);
 				additionalFieldsDTO.setExpiryStatusMessage(customerKyc.getKycStatus().name());
-			} else if (!validateIdExpiry(profile.getQatarVisaExpiryDate(), gracePeriod)) {
-				additionalFieldsDTO.setVisaExpiryStatus(1);
+			} else if (!validateIdExpiry(profile.getPassPortExpiryDate(), gracePeriod)) {
+				additionalFieldsDTO.setRidExpiryStatus(1);
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.EXPIRING));
 
 			} else {
-				additionalFieldsDTO.setVisaExpiryStatus(1);
+				additionalFieldsDTO.setRidExpiryStatus(1);
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.EXPIRED));
 			}
+			additionalFieldsDTO.setVisaExpiryStatus( validateIdExpiry(profile.getQatarVisaExpiryDate(), 0) ? 2 : 0);
+			
 		} else {
 			additionalFieldsDTO.setIdExpiry(customerKyc.getRidExpiryDate());
 			if (!validateIdExpiry(customerKyc.getRidExpiryDate(), 0)) {
