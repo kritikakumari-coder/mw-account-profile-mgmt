@@ -38,7 +38,7 @@ public class AgentLevelDataRepository {
 		return webClient.saveCore(URL, agentLevelDataDTO, CLASS);
 	}
 
-	public List<AgentLevelDataDTO> findAllByCustomerIdAndRecordIdAndModuleOrderByCreationDateTimeDesc(Long customerId,
+	public AgentLevelDataDTO findAllByCustomerIdAndRecordIdAndModuleOrderByCreationDateTimeDesc(Long customerId,
 			String recordId, @NotNull BORequestType module) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
 				new SearchCriteria(false, ApplicationConstants.RECORD_ID, recordId, SearchOperation.EQUAL),
@@ -47,7 +47,7 @@ public class AgentLevelDataRepository {
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias,
 				null);
 
-		return webClient.getInstances(responseDto, AgentLevelDataDTO.class);
+		return webClient.getFirstInstance(responseDto, AgentLevelDataDTO.class);
 	}
 
 }

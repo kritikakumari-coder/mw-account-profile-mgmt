@@ -13,6 +13,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
+import com.finnomo.mw.dto.AgentLevelDataResponseDTO;
 import com.finnomo.mw.dto.FetchAgentDTO;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
@@ -97,14 +98,15 @@ public class AgentFetchServiceImpl implements FetchUserService {
 			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.REQUEST_LOG_SAVED_FOR_MOBILE, api, requestId,
 					profile.getCustomerProfileId());
 
-			List<AgentLevelDataDTO> agentLevelList = agentLevelDataRepo
+			AgentLevelDataDTO agentLevelData = agentLevelDataRepo
 					.findAllByCustomerIdAndRecordIdAndModuleOrderByCreationDateTimeDesc(profile.getCustomerId(),
 							agentDTO.getRecordId().toString(), agentDTO.getRequestType());
 
-			if (agentLevelList.isEmpty())
+			if (agentLevelData == null)
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			
-			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE,agentLevelList);
+			AgentLevelDataResponseDTO agentData = AgentLevelDataResponseDTO.builder().agentData(agentLevelData).build();
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE,agentData);
 
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + LoggerConstants.UPDATING_KYC_DATA_ENCOUNTERED_ERRORS, api,
