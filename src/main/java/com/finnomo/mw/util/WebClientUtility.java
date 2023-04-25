@@ -268,7 +268,7 @@ public class WebClientUtility {
 		try {
 			HeadersConsumer headersConsumer = new HeadersConsumer();
 			ResponseDTO responseDTO = webClientBuilder.build().post().uri(authBaseUrl.concat(MSConstants.REVOKE_TOKEN))
-//					.headers(headersConsumer)
+					.headers(headersConsumer)
 					.retrieve().bodyToMono(ResponseDTO.class).block();
 			checkCoreException(responseDTO);
 			return responseDTO;
