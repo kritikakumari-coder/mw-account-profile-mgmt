@@ -1,4 +1,4 @@
-package com.finnomo.mw.model;
+package com.finnomo.mw.dto;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
@@ -20,18 +20,18 @@ import lombok.ToString;
 @Builder(toBuilder = true)
 @AllArgsConstructor
 @NoArgsConstructor
-public class CustomerEmailRequest implements Serializable{ 
+public class EmailVerifyRequestDTO implements Serializable{ 
 
 	private static final long serialVersionUID = 1L;
 
-	private Long id;
+	private Long emailVerifyReqId;
 	private Long customerId;
 	private String token;
-	private Timestamp updateTimestamp;
+	private Long sendEmailCount;
+	private Boolean isLinkExpired;
+	private Boolean isTokenExpired;
 	private Timestamp createdOn;
-	private Integer sendEmailCount;
-	private boolean linkExpired;
-	private Timestamp linkExpiredTime;
-	private boolean tokenExpired;
-	private Timestamp tokenExpiredTime;
+	private Timestamp updateTimestamp;
+	private Timestamp tokenExpiredTimestamp;
+	private Timestamp linkExpiredTimestamp;
 }
