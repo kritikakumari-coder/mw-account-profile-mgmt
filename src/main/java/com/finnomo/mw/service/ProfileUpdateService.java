@@ -9,6 +9,7 @@ import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
@@ -260,7 +261,7 @@ public class ProfileUpdateService {
 		List<EmailVerifyRequestDTO> emailVerifyRequests = emailVerifyRequestRepository
 				.findAllByCustomerIdAndCreatedOnGreaterThanEqualOrderByCreatedOnDesc(customerId, startDate);
 		emailVerifyRequests = emailVerifyRequests.stream()
-				.filter(req -> req.getCreatedOn().after(startDate) || req.getCreatedOn().equals(startDate)).toList();
+				.filter(req -> req.getCreatedOn().after(startDate) || req.getCreatedOn().equals(startDate)).collect(Collectors.toList());
 		return updateEmailAndSendNotification(requestId, customerId, statusCode, api, profile, token,
 				emailVerifyRequests);
 	}
