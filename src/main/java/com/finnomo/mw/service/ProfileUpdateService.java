@@ -1,12 +1,7 @@
 package com.finnomo.mw.service;
 
-import static com.finnomo.mw.repo.CustomerProfileRepository.ACCOUNT_TYPE;
-import static com.finnomo.mw.repo.CustomerProfileRepository.APP_LANGUAGE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL_VERIFICATION_DATE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.IS_EMAIL_VERIFIED;
-import static com.finnomo.mw.repo.CustomerProfileRepository.IS_NOTIFICATION_ENABLED;
-import static com.finnomo.mw.repo.CustomerProfileRepository.IS_TXN_EMAIL_NOTIFICATION_ENABLED;
-import static com.finnomo.mw.repo.CustomerProfileRepository.SOURCE_OF_FUNDS;
 
 import java.sql.Timestamp;
 import java.util.HashMap;
@@ -37,6 +32,7 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.Language;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerEmailRequest;
 import com.finnomo.mw.model.CustomerProfile;
@@ -46,6 +42,7 @@ import com.finnomo.mw.repo.CustomerEmailRequestRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
+import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.ValidatorUtility;
@@ -116,7 +113,7 @@ public class ProfileUpdateService {
 			return responseDto;
 		}
 
-		responseDto = updateAddress(profileUpdateDTO.getAddress());
+		responseDto = updateAddress(profileUpdateDTO.getCustomerAddress(),profile.getCustomerId());
 		if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 			log.info("Address Update Fails");
 			return responseDto;
@@ -126,19 +123,10 @@ public class ProfileUpdateService {
 	}
 
 	private ResponseDTO updateProfile(ProfileUpdateDTO profileUpdateDTO, CustomerProfile profile) {
-		Map<String, Object> map = new HashMap<>();
-		if (profileUpdateDTO.getLanguage() != null)
-			map.put(APP_LANGUAGE, profileUpdateDTO.getLanguage());
-		if (profileUpdateDTO.getIsNotificationEnabled() != null)
-			map.put(IS_NOTIFICATION_ENABLED, profileUpdateDTO.getIsNotificationEnabled());
-		if (profileUpdateDTO.getSourceOfFunds() != null)
-			map.put(SOURCE_OF_FUNDS, profileUpdateDTO.getSourceOfFunds());
-		if (profileUpdateDTO.getIsTxnEmailNotificationEnabled() != null) {
-			map.put(IS_TXN_EMAIL_NOTIFICATION_ENABLED, profileUpdateDTO.getIsTxnEmailNotificationEnabled());
-		}
-		if (profileUpdateDTO.getAccountType() != null) {
-			map.put(ACCOUNT_TYPE, profileUpdateDTO.getAccountType());
-		}
+		
+		Map<String, Object> map = NonNullBeanUtil.describe(profileUpdateDTO);
+		if(map.containsKey("customerAddress")) map.remove("customerAddress");
+		if(map.containsKey("isRfiUpdate")) map.remove("isRfiUpdate");
 
 		if (map.isEmpty()) {
 			log.info("No Profile Update");
@@ -148,25 +136,25 @@ public class ProfileUpdateService {
 
 	}
 
-	private ResponseDTO updateAddress(Map<String, Object> address) {
-		String addressId = "id";
-		if (address == null || address.get(addressId) == null) {
-			log.info("No Address update");
-			return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
-		}
-		Long id = null;
+	private ResponseDTO updateAddress(List<Address> addresses, Long customerId) {
+
 		try {
-			id = Long.valueOf(String.valueOf(address.get(addressId)));
+			for (Address address : addresses) {
+				address.setCustomerId(customerId);
+				Map<String, Object> addressMap = NonNullBeanUtil.describe(address);
+				if (address.getId() == null || address.getId() == 0) {
+					log.info("updateAddress() fails, Invalid Id: {}", address.getId());
+					throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+				}
+				webClient.updateCore(CoreAPIConstants.CUSTOMER_ADDRESS + address.getId(), addressMap);
+			}
+
 		} catch (Exception e) {
-			log.info("updateAddress() fails, Invalid Id: {}", address.get(addressId));
+			log.info("updateAddress() fails, reason: {}",e.getLocalizedMessage());
+			return responseDtoBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 		}
+		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 
-		if (id == null || id == 0) {
-			log.info("updateAddress() fails, Invalid Id: {}", address.get(addressId));
-			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
-		}
-
-		return webClient.updateCore(CoreAPIConstants.CUSTOMER_ADDRESS + id, address);
 	}
 
 	private CustomerProfile validateProfile(Long customerId) {
