@@ -32,7 +32,7 @@ public class ProfileUpdateDTO {
 	@ApiModelProperty(value = "source of funds", required = false)
 	private String sourceOfFunds;
 	
-	private boolean isTxnEmailNotificationEnabled;
+	private Boolean isTxnEmailNotificationEnabled;
 	
 	@ApiModelProperty(value = "Account Type")
 	private AccountType accountType;
