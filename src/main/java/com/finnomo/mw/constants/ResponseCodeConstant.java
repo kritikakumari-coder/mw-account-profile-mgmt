@@ -134,4 +134,6 @@ public final class ResponseCodeConstant {
 
 	
 	public static final Integer ERROR_CREATION_AT_TICKETING_SYSTEM = 4017;
+	
+	public static final int INVALID_NATIONALITY = 8024;
 }

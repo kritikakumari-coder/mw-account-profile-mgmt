@@ -176,5 +176,7 @@ public class ApplicationConstants {
 	public static final String CLAIM_ACCOUNT_TICKET = "CLAIM ACCOUNT";
 	public static final String CUSTOMER_COUNT = "CUSTOMER COUNT";
 	public static final String NO_MC = "no_mc";
+	
+	public static final String PARENT_CUSTOMER_ID = "parentCustomerId";
 
 }

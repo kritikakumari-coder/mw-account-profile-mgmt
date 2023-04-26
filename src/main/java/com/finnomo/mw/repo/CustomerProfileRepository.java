@@ -230,4 +230,14 @@ public class CustomerProfileRepository {
 				Utility.getPageableParams(pageable));
 	}
 
+	public List<CustomerProfile> findAllByParentCustomerId(Long customerId) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.PARENT_CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				null);
+
+		return webClient.getInstances(responseDto, CustomerProfile.class);
+	}
+
 }
