@@ -72,6 +72,9 @@ public class ProfileUpdateDTO {
 	@ApiModelProperty(value = "additionalName", required = false)
 	private String additionalName;
 	
+	@ApiModelProperty(value = "isRfiUpdate", required = false)
+	private Boolean isRfiUpdate;
+	
 		
 
 	

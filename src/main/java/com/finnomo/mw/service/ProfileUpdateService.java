@@ -126,6 +126,7 @@ public class ProfileUpdateService {
 		
 		Map<String, Object> map = NonNullBeanUtil.describe(profileUpdateDTO);
 		if(map.containsKey("customerAddress")) map.remove("customerAddress");
+		if(map.containsKey("isRfiUpdate")) map.remove("isRfiUpdate");
 
 		if (map.isEmpty()) {
 			log.info("No Profile Update");
