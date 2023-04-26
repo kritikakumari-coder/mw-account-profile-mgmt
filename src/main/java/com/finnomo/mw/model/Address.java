@@ -1,7 +1,5 @@
 package com.finnomo.mw.model;
 
-import java.io.Serializable;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -15,9 +13,7 @@ import lombok.ToString;
 @Builder(toBuilder = true)
 @AllArgsConstructor
 @NoArgsConstructor
-public class Address implements Serializable {
-
-	private static final long serialVersionUID = 8738084996206557489L;
+public class Address {
 
 	public enum AddressTypeEnum {
 		PRIMARY, SECONDARY, OTHER
