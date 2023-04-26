@@ -97,7 +97,8 @@ public class OrganizationUpdateController {
 	public ResponseEntity<Object> updateOrgEmail(HttpServletRequest request,
 			@Valid @RequestBody EmailDto emailDto) {
 		log.info("updateOrgEmail() started at: {} with request: {}", LocalDateTime.now(), emailDto);
-		ResponseDTO responseDto = profileUpdateService.update(request, emailDto);
+		String api = request.getRequestURI();
+		ResponseDTO responseDto = profileUpdateService.update(api, request, emailDto);
 		log.info("updateOrgEmail() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
 	}
