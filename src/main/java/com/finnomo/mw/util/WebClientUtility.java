@@ -292,7 +292,7 @@ public class WebClientUtility {
 		}
 	}
 
-	public ResponseDTO saveClaimAccountTicket(String url, TicketDTO data) {
+	public ResponseDTO saveTicket(String url, TicketDTO data) {
 		try {
 			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
 
