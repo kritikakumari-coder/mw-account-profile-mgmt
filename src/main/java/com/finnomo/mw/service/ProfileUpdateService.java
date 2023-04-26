@@ -168,7 +168,7 @@ public class ProfileUpdateService {
 		CustomerProfile profile = customerProfileRepository.findByCustomerId(customerId); // Get from CORE
 		if (profile == null) {
 			log.info("validateProfile() fails, No profile for customerId: {}", customerId);
-			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
 		return profile;
 	}
