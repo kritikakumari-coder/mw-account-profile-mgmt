@@ -105,8 +105,9 @@ public class ProfileUpdateService {
 		}
 
 		Long customerId = profileUpdateDTO.getCustomerId();
-		if (Channel.APP.equals(Utility.getChannel(request)))
-			customerId = Utility.getCustomerId(request);
+		if (Channel.APP.equals(Utility.getChannel(request)) 
+				&& StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
+			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 
 		CustomerProfile profile = validateProfile(customerId);
 
