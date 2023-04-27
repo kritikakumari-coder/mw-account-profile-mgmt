@@ -92,83 +92,12 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 
 			CustomerProfile profile = (CustomerProfile) responseDTO.getData();
 
-			ResponseDTO ticket = checkAgentRights(request, claimAccountDTO, agentId, profile);
+			ResponseDTO ticket = checkAgentRights(request, claimAccountDTO, agentId, profile, agentLevelData);
 			if (ticket != null) {
 				return ticket;
 			} else {
+				return performAction(request, claimAccountDTO, agentId);
 
-				requestId = Utility.getRequestId(request);
-				log.info(ApplicationConstants.LOG_PREFIX + ", Request log saved DTO : {}", api, requestId, null,
-						claimAccountDTO);
-
-				if (!ValidatorUtility.isValidMsisdn(claimAccountDTO.getUpdateMobileNo()))
-					return responseDTOBuilder.build(ResponseCodeConstant.INVALID_MSISDN_CODE);
-
-				UserDetailDTO userDetail = userDetailRepository
-						.findFirstByEmailIgnoreCaseOrMobileAndUserTypeAndUserSubType(
-								claimAccountDTO.getUpdateMobileNo(), claimAccountDTO.getUpdateMobileNo(),
-								Utility.getUserType(request), Utility.getUserSubType(request));
-
-				if (userDetail != null)
-					return responseDTOBuilder.build(ResponseCodeConstant.MOBILE_LINKED_TO_OTHER_ACCOUNT);
-				CustomerAuth auth = null;
-//			CustomerAuth auth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
-//
-//			if (auth != null)
-//				return responseDTOBuilder.build(ResponseCodeConstant.MOBILE_LINKED_TO_OTHER_ACCOUNT);
-
-				DelinkHistoryDTO delinkHistory = delinkHistoryRepository
-						.findFirstByNewMobileOrderByIdDesc(claimAccountDTO.getMobile());
-				if (delinkHistory == null)
-					return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
-
-				responseDTO = customerProfileService.findFirstProfileByCustomerId(requestId,
-						delinkHistory.getCustomerId());
-				if (responseDTO.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE)
-					return responseDTO;
-
-				log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.PROFILE_INSTANCE, api, requestId,
-						profile.getCustomerId());
-
-				if (!profile.getResidentId().equalsIgnoreCase(claimAccountDTO.getRid()))
-					return ResponseDTO.builder().statusCode(ResponseCodeConstant.INVALID_RID_CODE)
-							.data(new Object[] { claimAccountDTO.getRid() }).build();
-
-				agentLevelData = makerCheckerService.createMakerAgent(claimAccountDTO, agentLevelData);
-				claimAccountDTO.setAgentLevelDataId(agentLevelData.getAgentLevelId());
-
-				// VerifyQIDAndMobile at PPQ
-
-				responseDTO = moiValidationService.getQidDetailsFromSoapAPI(request, requestId,
-						claimAccountDTO.getRid(), api);
-				if (responseDTO == null || (responseDTO.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE))
-					return responseDTO;
-
-				UserDetail userDetailData = userDetailRepository.findFirstByCustomerId(profile.getCustomerId());
-				auth = customerAuthRepository.findByUserDetailId(userDetailData.getUserDetailId());
-				log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.AUTH_INSTANCE, api, requestId,
-						profile.getCustomerId(), auth);
-				Map<String, Object> profileMap = new HashMap<>();
-				profileMap.put(ApplicationConstants.MOBILE, claimAccountDTO.getUpdateMobileNo());
-				lockingService.unlockByEvent(requestId, profile.getCustomerId(), LockEventType.DELINKED_UNLOCK);
-				Map<String, Object> delinkMap = new HashMap<>();
-				delinkMap.put(ApplicationConstants.NEW_MOBILE, claimAccountDTO.getUpdateMobileNo());
-				delinkMap.put(ApplicationConstants.IS_CLAIMED, true);
-				delinkHistoryRepository.update(delinkMap, delinkHistory);
-				Map<String, Object> authMap = new HashMap<>();
-				authMap.put(ApplicationConstants.IS_PASSWORD_TEMPORARY, true);
-				Map<String, Object> userDetailMap = new HashMap<>();
-				userDetailMap.put(ApplicationConstants.MOBILE, claimAccountDTO.getUpdateMobileNo());
-				customerProfileRepository.update(profileMap, profile);
-				customerAuthRepository.update(authMap, auth);
-				userDetailRepository.update(userDetailMap, userDetailData);
-
-				RegulatoryRequest qcbRequest = qcbService.recordQcbRequestDetails(requestId,
-						ModuleName.CLAIM_ACCOUNT.name(), ActionType.REGISTRATION, profile.getCustomerId(), null,
-						claimAccountDTO);
-				qcbService.processQCBRegistrationRequest(requestId, Channel.WEB, qcbRequest, profile);
-
-				return responseDTOBuilder.build(ResponseCodeConstant.CLAIM_SUCCESS_CODE);
 			}
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + ",  Error while claiming account : {}", api, requestId, null,
@@ -177,8 +106,89 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 		}
 	}
 
+	private ResponseDTO performAction(HttpServletRequest request, ClaimAccountDTO claimAccountDTO, String api) {
+		Long requestId = Utility.getRequestId(request);
+		try {
+			ResponseDTO responseDTO = null;
+			String agentId = request.getHeader(ApplicationConstants.AGENT_ID);
+
+			log.info(ApplicationConstants.LOG_PREFIX + ", Request DTO : {}", api, requestId, null, claimAccountDTO);
+
+			if (!ValidatorUtility.isValidMsisdn(claimAccountDTO.getUpdateMobileNo()))
+				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_MSISDN_CODE);
+
+			UserDetailDTO userDetail = userDetailRepository.findFirstByEmailIgnoreCaseOrMobileAndUserTypeAndUserSubType(
+					claimAccountDTO.getUpdateMobileNo(), claimAccountDTO.getUpdateMobileNo(),
+					Utility.getUserType(request), Utility.getUserSubType(request));
+
+			if (userDetail != null)
+				return responseDTOBuilder.build(ResponseCodeConstant.MOBILE_LINKED_TO_OTHER_ACCOUNT);
+			CustomerAuth auth = null;
+//	CustomerAuth auth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
+//
+//	if (auth != null)
+//		return responseDTOBuilder.build(ResponseCodeConstant.MOBILE_LINKED_TO_OTHER_ACCOUNT);
+
+			DelinkHistoryDTO delinkHistory = delinkHistoryRepository
+					.findFirstByNewMobileOrderByIdDesc(claimAccountDTO.getMobile());
+			if (delinkHistory == null)
+				return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+
+			responseDTO = customerProfileService.findFirstProfileByCustomerId(requestId, delinkHistory.getCustomerId());
+			if (responseDTO.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE)
+				return responseDTO;
+			CustomerProfile profile = (CustomerProfile) responseDTO.getData();
+			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.PROFILE_INSTANCE, api, requestId,
+					profile.getCustomerId());
+
+			if (!profile.getResidentId().equalsIgnoreCase(claimAccountDTO.getRid()))
+				return ResponseDTO.builder().statusCode(ResponseCodeConstant.INVALID_RID_CODE)
+						.data(new Object[] { claimAccountDTO.getRid() }).build();
+			AgentLevelDataDTO agentLevelData = AgentLevelDataDTO.builder().build();
+			makerCheckerService.createAgentLevelData(claimAccountDTO, agentLevelData, agentId);
+
+			// VerifyQIDAndMobile at PPQ
+
+			responseDTO = moiValidationService.getQidDetailsFromSoapAPI(request, requestId, claimAccountDTO.getRid(),
+					api);
+			if (responseDTO == null || (responseDTO.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE))
+				return responseDTO;
+
+			UserDetail userDetailData = userDetailRepository.findFirstByCustomerId(profile.getCustomerId());
+			auth = customerAuthRepository.findByUserDetailId(userDetailData.getUserDetailId());
+			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.AUTH_INSTANCE, api, requestId,
+					profile.getCustomerId(), auth);
+			Map<String, Object> profileMap = new HashMap<>();
+			profileMap.put(ApplicationConstants.MOBILE, claimAccountDTO.getUpdateMobileNo());
+			lockingService.unlockByEvent(requestId, profile.getCustomerId(), LockEventType.DELINKED_UNLOCK);
+			Map<String, Object> delinkMap = new HashMap<>();
+			delinkMap.put(ApplicationConstants.NEW_MOBILE, claimAccountDTO.getUpdateMobileNo());
+			delinkMap.put(ApplicationConstants.IS_CLAIMED, true);
+			delinkHistoryRepository.update(delinkMap, delinkHistory);
+			Map<String, Object> authMap = new HashMap<>();
+			authMap.put(ApplicationConstants.IS_PASSWORD_TEMPORARY, true);
+			Map<String, Object> userDetailMap = new HashMap<>();
+			userDetailMap.put(ApplicationConstants.MOBILE, claimAccountDTO.getUpdateMobileNo());
+			customerProfileRepository.update(profileMap, profile);
+			customerAuthRepository.update(authMap, auth);
+			userDetailRepository.update(userDetailMap, userDetailData);
+
+			RegulatoryRequest qcbRequest = qcbService.recordQcbRequestDetails(requestId,
+					ModuleName.CLAIM_ACCOUNT.name(), ActionType.REGISTRATION, profile.getCustomerId(), null,
+					claimAccountDTO);
+			qcbService.processQCBRegistrationRequest(requestId, Channel.WEB, qcbRequest, profile);
+
+			return responseDTOBuilder.build(ResponseCodeConstant.CLAIM_SUCCESS_CODE);
+
+		} catch (Exception e) {
+			log.error(ApplicationConstants.LOG_PREFIX + ",  Error while performing action in claiming account : {}",
+					api, requestId, null, e.getMessage());
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
+	}
+
 	private ResponseDTO checkAgentRights(HttpServletRequest request, ClaimAccountDTO claimAccountData, String agentId,
-			CustomerProfile profile) {
+			CustomerProfile profile, AgentLevelDataDTO agentLevelData) {
 		try {
 			MWAgentAccessRights rights = agentAccessRightsRepo.findByUserIdAndModule(agentId,
 					ApplicationConstants.CLAIM_ACCOUNT);
@@ -191,37 +201,35 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 			TicketResponseDTO ticketResponse = null;
 			if (rights != null) {
 				if (rights.getMakerChecker().equalsIgnoreCase(ApplicationConstants.NO_MC)) {
-					claimAccountData.setUserType(BOUserType.CHECKER);
+
 					TicketDTO ticket = TicketDTO.builder().customerId(String.valueOf(profile.getCustomerId()))
 							.comment(claimAccountData.getApproveComment()).language(Utility.getLanguage(request))
 							.l1Status(TicketStatus.APPROVED.name()).l2Status(TicketStatus.APPROVED.name())
 							.modifiedBy(agentId).nationality(profile.getCustomerNationality())
 							.reason(claimAccountData.getRequestType().toString())
-							.requesterUserType(claimAccountData.getUserType().toString())
+							.requesterUserType(BOUserType.CHECKER.name())
 							.requestDescription(claimAccountData.getApproveComment()).techUserId(agentId)
 							.ticketCategory(ApplicationConstants.CLAIM_ACCOUNT_TICKET)
-							.agentLevelDataId(String.valueOf(claimAccountData.getAgentLevelDataId()))
+
 							.ticketData(requestString).requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
 
-					ResponseDTO resp = webClient.saveClaimAccountTicket(CoreAPIConstants.SAVE_TICKET, ticket);
+					ResponseDTO resp = webClient.saveTicket(CoreAPIConstants.SAVE_TICKET, ticket);
 					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
 					}
 					return null;
 				} else {
-					claimAccountData.setUserType(BOUserType.MAKER);
 					TicketDTO ticket = TicketDTO.builder().customerId(String.valueOf(profile.getCustomerId()))
 							.comment(claimAccountData.getApproveComment()).language(Utility.getLanguage(request))
 							.l1Status(TicketStatus.APPROVED.name()).l2Status(TicketStatus.PENDING.name())
-							.modifiedBy(agentId).nationality(profile.getCustomerNationality())
+							.nationality(profile.getCustomerNationality())
 							.reason(claimAccountData.getRequestType().toString())
-							.requesterUserType(claimAccountData.getUserType().toString())
-							.requestDescription(claimAccountData.getApproveComment()).techUserId(agentId)
-							.ticketCategory(ApplicationConstants.CLAIM_ACCOUNT_TICKET)
-							.agentLevelDataId(String.valueOf(claimAccountData.getAgentLevelDataId()))
-							.ticketData(requestString).requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
-
-					ResponseDTO resp = webClient.saveClaimAccountTicket(CoreAPIConstants.SAVE_TICKET, ticket);
+							.requesterUserType(BOUserType.MAKER.name())
+							.requestDescription(claimAccountData.getApproveComment())
+							.ticketCategory(ApplicationConstants.CLAIM_ACCOUNT_TICKET).ticketData(requestString)
+							.requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
+					makerCheckerService.createAgentLevelData(claimAccountData, agentLevelData, agentId);
+					ResponseDTO resp = webClient.saveTicket(CoreAPIConstants.SAVE_TICKET, ticket);
 					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
 					} else {

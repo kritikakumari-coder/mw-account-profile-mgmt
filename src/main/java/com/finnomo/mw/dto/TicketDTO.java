@@ -45,14 +45,6 @@ public class TicketDTO {
 
 	private String reason;
 
-//	private Date requestDate;
-//
-//	private Date updateDate;
-//
-//	private Date closedDate;
-//
-//	private Date dueByDate;
-
 	private String ticketPriority;
 
 	private Boolean isEscalated;
