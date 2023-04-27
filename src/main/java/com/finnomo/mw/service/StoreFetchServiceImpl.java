@@ -19,6 +19,7 @@ import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.Store;
+import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.fetch.service.FetchUserService;
 import com.finnomo.mw.model.CustomerProfile;
@@ -64,7 +65,7 @@ public class StoreFetchServiceImpl implements FetchUserService{
 			throw new ValidationException(ResponseCodeConstant.INVALID_NATIONALITY);
 		}
 
-		List<CustomerProfile> storeList = customerProfileRepo.findAllByParentCustomerId(orgProfile.getCustomerId());
+		List<CustomerProfile> storeList = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(), UserType.STORE);
 		log.info("RequestId :{} , Store List : {} ", requestId, storeList.size());
 
 		if (storeList.isEmpty()) {

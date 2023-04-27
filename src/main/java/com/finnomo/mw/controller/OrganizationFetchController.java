@@ -9,7 +9,6 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -154,7 +153,7 @@ public class OrganizationFetchController {
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 	
-	@GetMapping (value = APIConstants.STORES, produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping (value = APIConstants.STORES, produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<Object> viewOrgStoreList(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
