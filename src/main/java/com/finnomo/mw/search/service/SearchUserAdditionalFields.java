@@ -231,7 +231,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 		CustomerKyc kyc1;
 
 		kyc1 = customerKycList.get(0);
-		if (kyc1.getKycStatus().equals((KycStatus.FAILURE)) && Boolean.TRUE.equals(kyc1.getIsEnabled())) {
+		if (kyc1.getKycStatus().equals((KycStatus.FAILURE)) && !kyc1.getIsEnabled()) {
 
 			for (CustomerKyc customerKyc : customerKycList) {
 				// Consecutive 3 failure condition
