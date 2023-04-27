@@ -9,6 +9,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -150,6 +151,21 @@ public class OrganizationFetchController {
 		setOrganizationUserType(fetchDto);
 		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.WALLET, pageable);
 		log.info("fetchOrganizationWallet completed-> request: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
+	
+	@GetMapping (value = APIConstants.STORES, produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Object> viewOrgStoreList(HttpServletRequest request,
+			@Valid @RequestBody(required = true) FetchDto fetchDto,
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+		log.info("viewOrgStoreList started-> request: {}", fetchDto);
+		if (fetchDto.getUserType() == null) {
+			setOrganizationUserType(fetchDto);
+		}
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_STORE);
+
+		log.info("viewOrgStoreList completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
