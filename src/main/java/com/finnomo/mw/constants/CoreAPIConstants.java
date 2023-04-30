@@ -73,5 +73,6 @@ public class CoreAPIConstants {
 	public static final String ORGANIZATION_BANK = "/organization-bank/";
 	public static final String EMAIL_VERIFY_REQUEST = "/email-verify-request";
 	public static final String SLASH = "/";
+	public static final String ADDRESS = "/address";
 
 }

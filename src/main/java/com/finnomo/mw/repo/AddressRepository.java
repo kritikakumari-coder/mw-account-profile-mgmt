@@ -78,9 +78,9 @@ public class AddressRepository {
 	}
 
 	public Address save(Address address) {
-		return webClient.saveCore(CoreAPIConstants.CUSTOMER_ADDRESS, address, Address.class);
+		return webClient.saveCore(CoreAPIConstants.ADDRESS, address, Address.class);
 	}
-	public Address Update(Map<String, Object> addressMap ,Long id) {
+	public Address update(Map<String, Object> addressMap ,Long id) {
 		return webClient.updateCore(CoreAPIConstants.CUSTOMER_ADDRESS + id, addressMap, Address.class);
 
 	}

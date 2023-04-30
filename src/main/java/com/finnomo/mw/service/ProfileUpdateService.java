@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -151,13 +152,16 @@ public class ProfileUpdateService {
 	private ResponseDTO updateAddress(List<CustomerAddressDTO> addresses, Long customerId) {
 
 		try {
+			if (CollectionUtils.isEmpty(addresses))
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+
 			for (CustomerAddressDTO address : addresses) {
 				AddressDTO customerAddress = addressRepository.findFirstByCustomerIdAndAddressType(customerId,
 						address.getCustomerAddressType());
 				if (customerAddress != null) {
 					Map<String, Object> addressMap = new HashMap<>();
 					setAddressfields(addressMap, address);
-					addressRepository.Update(addressMap, customerAddress.getId());
+					addressRepository.update(addressMap, customerAddress.getId());
 
 				} else {
 					Address newAddress = Address.builder().customerId(customerId).pinCode(address.getCustomerPinCode())
@@ -221,7 +225,10 @@ public class ProfileUpdateService {
 
 		ResponseDTO data = null;
 		try {
-			String headerCustomerId = request.getAttribute(ApplicationConstants.CUSTOMER_ID).toString();
+			String headerCustomerId = request.getHeader(ApplicationConstants.CUSTOMER_ID) != null
+					? request.getHeader(ApplicationConstants.CUSTOMER_ID)
+					: "0";
+//					request.getAttribute(ApplicationConstants.CUSTOMER_ID).toString();
 			Long customerId = Long.valueOf(headerCustomerId);
 			boolean status = true;
 			UserDetail userDetail = userDetailRepository.findFirstByCustomerId(customerId);
@@ -269,7 +276,8 @@ public class ProfileUpdateService {
 	public ResponseDTO update(String api, HttpServletRequest request, @Valid EmailDto emailDto) {
 		Long requestId = Utility.getRequestId(request);
 		if (emailDto == null || StringUtils.isBlank(emailDto.getEmail())) {
-			log.info(ApplicationConstants.LOG_PREFIX
+			log.info(
+					ApplicationConstants.LOG_PREFIX
 							+ "update() fails, Invalid Request, emailDto or email is null. emailDto :: {}",
 					api, requestId, null, emailDto);
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
@@ -305,14 +313,14 @@ public class ProfileUpdateService {
 		List<EmailVerifyRequestDTO> emailVerifyRequests = emailVerifyRequestRepository
 				.findAllByCustomerIdAndCreatedOnGreaterThanEqualOrderByCreatedOnDesc(customerId, startDate);
 		emailVerifyRequests = emailVerifyRequests.stream()
-				.filter(req -> req.getCreatedOn().after(startDate) || req.getCreatedOn().equals(startDate)).collect(Collectors.toList());
+				.filter(req -> req.getCreatedOn().after(startDate) || req.getCreatedOn().equals(startDate))
+				.collect(Collectors.toList());
 		return updateEmailAndSendNotification(requestId, customerId, statusCode, api, profile, token,
 				emailVerifyRequests);
 	}
 
-	private ResponseDTO updateEmailAndSendNotification(Long requestId, Long customerId, Integer statusCode,
-			String api, CustomerProfile profile, String token,
-			List<EmailVerifyRequestDTO> emailVerifyRequests) {
+	private ResponseDTO updateEmailAndSendNotification(Long requestId, Long customerId, Integer statusCode, String api,
+			CustomerProfile profile, String token, List<EmailVerifyRequestDTO> emailVerifyRequests) {
 		log.info(ApplicationConstants.LOG_PREFIX + "updateEmailAndSendNotification() Started", api, requestId,
 				customerId);
 		try {
@@ -332,9 +340,11 @@ public class ProfileUpdateService {
 				}
 
 				EmailVerifyRequestDTO newEmailVerifyRequest = EmailVerifyRequestDTO.builder().customerId(customerId)
-						.token(token).isLinkExpired(false).isTokenExpired(false).sendEmailCount(Long.valueOf(sendEmailCount)).build();
+						.token(token).isLinkExpired(false).isTokenExpired(false)
+						.sendEmailCount(Long.valueOf(sendEmailCount)).build();
 				addCustomerEmailRequest(profile, true, newEmailVerifyRequest, previousEmailVerifyRequest);
-				log.info(ApplicationConstants.LOG_PREFIX + "Customer Email Requests added sucessfully", api, requestId, customerId);
+				log.info(ApplicationConstants.LOG_PREFIX + "Customer Email Requests added sucessfully", api, requestId,
+						customerId);
 				// Email
 				Map<String, String> map = new HashMap<>();
 				map.put(EngagementConstants.BRAND_NAME, brandName);
@@ -368,7 +378,7 @@ public class ProfileUpdateService {
 			log.info(
 					ApplicationConstants.LOG_PREFIX_EXCEPTION
 							+ "updateEmailAndSendNotification() while email verification. Error :: {}",
-							api, requestId, customerId, e.getMessage());
+					api, requestId, customerId, e.getMessage());
 			return responseDtoBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
 	}
