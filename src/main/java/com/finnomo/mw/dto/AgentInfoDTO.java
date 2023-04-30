@@ -73,6 +73,6 @@ public class AgentInfoDTO implements Serializable {
 
 	@ApiModelProperty(value ="CUSTOMER, STORE, ORGANIZATION, AGENT, SIGNATORY, BENEFICIARY, ORG_ADMIN", required = true)
 	private UserType userTypeCheck;
-	@ApiModelProperty(value = "VF_ORGANISATION, CICO_MERCHANT, CICO_ATM_MERCHANT, SMALL_SHOP_MERCHANT, UTILITY_MERCHANT, B2C_MERCHANT, SELF, LFR_MERCHANT,DIGITAL_PARTNER", required = true)
+	@ApiModelProperty(value = "VF_ORGANIZATION, CICO_MERCHANT, CICO_ATM_MERCHANT, SMALL_SHOP_MERCHANT, UTILITY_MERCHANT, B2C_MERCHANT, SELF, LFR_MERCHANT,DIGITAL_PARTNER", required = true)
 	private UserSubType userSubType;
 }

@@ -26,6 +26,9 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.ModuleName;
 import com.finnomo.mw.enums.TicketStatus;
+import com.finnomo.mw.grpc.ClaimAccountServiceGrpc.ClaimAccountServiceImplBase;
+import com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest;
+import com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.MWAgentAccessRights;
@@ -41,11 +44,24 @@ import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.ValidatorUtility;
 import com.finnomo.mw.util.WebClientUtility;
 
+import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
-public class ClaimAccountServiceImpl implements ClaimAccountService {
+public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase implements ClaimAccountService {
+
+	@Override
+	public void performGrpcAction(ClaimAccountRequest request, StreamObserver<MessageResponse> responseObserver) {
+
+		MessageResponse.Builder response = MessageResponse.newBuilder();
+
+		response.setMessageCode(100).setMessage("1234");
+
+		responseObserver.onNext(response.build());
+		responseObserver.onCompleted();
+
+	}
 
 	@Autowired
 	private MOIValidationService moiValidationService;
@@ -91,7 +107,8 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 				return responseDTO;
 
 			CustomerProfile profile = (CustomerProfile) responseDTO.getData();
-
+			claimAccountDTO.setUserType(profile.getUserType());
+			claimAccountDTO.setUserSubType(profile.getUserSubType());
 			ResponseDTO ticket = checkAgentRights(request, claimAccountDTO, agentId, profile, agentLevelData);
 			if (ticket != null) {
 				return ticket;
@@ -119,7 +136,7 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 
 			UserDetailDTO userDetail = userDetailRepository.findFirstByEmailIgnoreCaseOrMobileAndUserTypeAndUserSubType(
 					claimAccountDTO.getUpdateMobileNo(), claimAccountDTO.getUpdateMobileNo(),
-					Utility.getUserType(request), Utility.getUserSubType(request));
+					claimAccountDTO.getUserType(), claimAccountDTO.getUserSubType());
 
 			if (userDetail != null)
 				return responseDTOBuilder.build(ResponseCodeConstant.MOBILE_LINKED_TO_OTHER_ACCOUNT);
@@ -209,9 +226,8 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 							.reason(claimAccountData.getRequestType().toString())
 							.requesterUserType(BOUserType.CHECKER.name())
 							.requestDescription(claimAccountData.getApproveComment()).techUserId(agentId)
-							.ticketCategory(ApplicationConstants.CLAIM_ACCOUNT_TICKET)
-
-							.ticketData(requestString).requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
+							.ticketCategory(ApplicationConstants.CLAIM_ACCOUNT_TICKET).ticketData(requestString)
+							.requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
 
 					ResponseDTO resp = webClient.saveTicket(CoreAPIConstants.SAVE_TICKET, ticket);
 					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
