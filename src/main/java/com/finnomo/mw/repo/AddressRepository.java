@@ -2,6 +2,7 @@ package com.finnomo.mw.repo;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -28,6 +29,8 @@ public class AddressRepository {
 	public static final String UNIT_NUMBER = "unitNumber";
 	public static final String HOUSE_NO = "houseNo";
 	public static final String PIN_CODE = "pinCode";
+	public static final String COUNTRY = "country";
+
 
 	public List<Address> findAllByCustomerId(Long customerId) {
 
@@ -77,5 +80,10 @@ public class AddressRepository {
 	public Address save(Address address) {
 		return webClient.saveCore(CoreAPIConstants.CUSTOMER_ADDRESS, address, Address.class);
 	}
+	public Address Update(Map<String, Object> addressMap ,Long id) {
+		return webClient.updateCore(CoreAPIConstants.CUSTOMER_ADDRESS + id, addressMap, Address.class);
+
+	}
+
 
 }
