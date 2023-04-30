@@ -1,12 +1,13 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
 import com.finnomo.mw.enums.ApprovalStatus;
 import com.finnomo.mw.enums.BORequestType;
-import com.finnomo.mw.enums.BOUserType;
 import com.finnomo.mw.enums.ResidentIdType;
 
 import io.swagger.annotations.ApiModelProperty;
@@ -38,7 +39,7 @@ public class ClaimAccountDTO {
 	private String updateMobileNo;
 	@ApiModelProperty(value = "registered customer mobile {encrypted}", required = true, example = "")
 	private String mobile;
-	private Long agentLevelDataId;
+
 	@ApiModelProperty(value = "approver reason", required = true)
 	@NotEmpty
 	@NotBlank
@@ -58,9 +59,7 @@ public class ClaimAccountDTO {
 	@ApiModelProperty(value = "request type", required = true)
 	@NotNull
 	private BORequestType requestType;
-
-	@ApiModelProperty(value = "user type", required = true)
-
-	private BOUserType userType;
+	
+	private List<String> imageIds;
 
 }

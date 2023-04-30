@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -45,14 +47,6 @@ public class TicketDTO {
 
 	private String reason;
 
-//	private Date requestDate;
-//
-//	private Date updateDate;
-//
-//	private Date closedDate;
-//
-//	private Date dueByDate;
-
 	private String ticketPriority;
 
 	private Boolean isEscalated;
@@ -72,5 +66,7 @@ public class TicketDTO {
 	private String ticketData;
 
 	private String agentLevelDataId;
+	
+	private List<String> imageIds;
 
 }

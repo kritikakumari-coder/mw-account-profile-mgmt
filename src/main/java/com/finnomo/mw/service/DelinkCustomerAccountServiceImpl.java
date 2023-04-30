@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.EngagementConstants;
@@ -23,6 +24,9 @@ import com.finnomo.mw.dto.DelinkRequestDTO;
 import com.finnomo.mw.dto.NotificationWrapper;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.TicketDTO;
+import com.finnomo.mw.dto.TicketResponseDTO;
+import com.finnomo.mw.enums.BOUserType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LanguagesEnum;
@@ -30,12 +34,15 @@ import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.ModuleName;
 import com.finnomo.mw.enums.NotificationChannels;
 import com.finnomo.mw.enums.NotificationType;
+import com.finnomo.mw.enums.TicketStatus;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.MWAgentAccessRights;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.DelinkHistoryRepository;
+import com.finnomo.mw.repo.MWAgentAccessRightsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -86,25 +93,49 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 
 	@Autowired
 	private DelinkHistoryRepository delinkHistoryRepository;
-	
+
 	@Autowired
 	private Producer producer;
+
+	@Autowired
+	private MWAgentAccessRightsRepository agentAccessRightsRepo;
 
 	@Override
 	public ResponseDTO delinkCustomerAccount(HttpServletRequest request, DelinkRequestDTO delinkRequestDTO,
 			String api) {
 		Long requestId = null;
-		ResponseDTO responseDTO = null;
-		try {
-			requestId = Utility.getRequestId(request);
-			String locale = Utility.getLocale(Utility.getRequestLang(request)).toString();
-			log.info(ApplicationConstants.LOG_PREFIX + ", delinkCustomerAccount For Mobile :{}", api, requestId, null,
-					delinkRequestDTO.getMobile());
 
+		try {
+
+			AgentLevelDataDTO agentLevelData = AgentLevelDataDTO.builder().build();
+			CustomerProfile profile = customerProfileRepo.findByMobile(delinkRequestDTO.getMobile());
+			if (profile == null)
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_CUSTOMER_FOUND_CODE);
+			ResponseDTO ticket = checkAgentRights(request, delinkRequestDTO, profile, agentLevelData);
+			if (ticket != null) {
+				return ticket;
+			} else {
+				return performAction(request, delinkRequestDTO, api);
+
+			}
+		} catch (Exception ex) {
+			log.error(ApplicationConstants.LOG_PREFIX + "Error delinkCustomerAccount : {}", api, requestId, null, ex);
+			return responseDTOBuilder.build(ResponseCodeConstant.CUSTOMER_DELINK_FAILED);
+		}
+	}
+
+	private ResponseDTO performAction(HttpServletRequest request, DelinkRequestDTO delinkRequestDTO, String api) {
+
+		ResponseDTO responseDTO = null;
+		Long requestId = Utility.getRequestId(request);
+		String locale = Utility.getLocale(Utility.getRequestLang(request)).toString();
+		String agentId = request.getHeader(ApplicationConstants.AGENT_ID);
+		log.info(ApplicationConstants.LOG_PREFIX + ", delinkCustomerAccount For Mobile :{}", api, requestId, null,
+				delinkRequestDTO.getMobile());
+		try {
 			Channel channel = Channel.getChannel(String.valueOf(request.getHeader(ApplicationConstants.CHANNEL)));
 			if (!Channel.WEB.equals(channel))
 				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
-
 			CustomerProfile profile = customerProfileRepo.findByMobile(delinkRequestDTO.getMobile());
 			if (profile == null)
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_CUSTOMER_FOUND_CODE);
@@ -119,9 +150,8 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 				log.info(ApplicationConstants.LOG_PREFIX + " , Module under maintainence", api, requestId, null);
 				return responseDTOBuilder.build(ResponseCodeConstant.MODULE_DISABLED);
 			}
-
 			AgentLevelDataDTO agentLevelData = AgentLevelDataDTO.builder().build();
-			agentLevelData = makerCheckerService.createMakerAgent(delinkRequestDTO, agentLevelData);
+			agentLevelData = makerCheckerService.createAgentLevelData(delinkRequestDTO, agentLevelData, agentId);
 
 			responseDTO = userService.deregisterAtQcb(api, requestId, profile, ModuleName.DELINK_ACCOUNT);
 
@@ -135,10 +165,13 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 					requestId, profile.getCustomerId(), responseDTO);
 
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+
 		} catch (Exception ex) {
-			log.error(ApplicationConstants.LOG_PREFIX + "Error delinkCustomerAccount : {}", api, requestId, null, ex);
+			log.error(ApplicationConstants.LOG_PREFIX + "Error while performing action in delinkCustomerAccount : {}",
+					api, requestId, null, ex);
 			return responseDTOBuilder.build(ResponseCodeConstant.CUSTOMER_DELINK_FAILED);
 		}
+
 	}
 
 	@Transactional
@@ -170,13 +203,11 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 			updateParams.put(ApplicationConstants.MOBILE, dlinkHistoryModel.getNewMobile());
 
 			userDetail.setMobile(dlinkHistoryModel.getNewMobile());
-			coreResponse = webClientUtility.updateCore(CoreAPIConstants.CUSTOMER_PROFILE
-					.concat(profile.getCustomerProfileId().toString()),
-					updateParams);
+			coreResponse = webClientUtility.updateCore(
+					CoreAPIConstants.CUSTOMER_PROFILE.concat(profile.getCustomerProfileId().toString()), updateParams);
 			validateCoreDataSave(coreResponse);
-			coreResponse = webClientUtility
-					.updateCore(CoreAPIConstants.USER_DETAIL
-							.concat(userDetail.getUserDetailId().toString()), updateParams);
+			coreResponse = webClientUtility.updateCore(
+					CoreAPIConstants.USER_DETAIL.concat(userDetail.getUserDetailId().toString()), updateParams);
 			validateCoreDataSave(coreResponse);
 			eventLockSevice.lockByEvent(requestId, profile.getCustomerId(), LockEventType.DELINKED);
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
@@ -227,6 +258,64 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 		queueDTOReq.setCodeConstant(EngagementConstants.NOTIFICATION_LINK_VERIFICATION_BODY);
 		producer.sendMsgToTopic(queueDTOReq);
 		log.info(ApplicationConstants.NOTIFICATION_WRAPPER_LOG_PREFIX, requestId, notifictionObj);
+	}
+
+	private ResponseDTO checkAgentRights(HttpServletRequest request, DelinkRequestDTO delinkRequestDTO,
+			CustomerProfile profile, AgentLevelDataDTO agentLevelData) {
+		try {
+			String agentId = request.getHeader(ApplicationConstants.AGENT_ID);
+			MWAgentAccessRights rights = agentAccessRightsRepo.findByUserIdAndModule(agentId,
+					ApplicationConstants.DELINK_ACCOUNT);
+			ObjectMapper mapper = new ObjectMapper();
+
+			String requestString;
+
+			requestString = mapper.writeValueAsString(delinkRequestDTO);
+
+			TicketResponseDTO ticketResponse = null;
+			if (rights != null) {
+				if (rights.getMakerChecker().equalsIgnoreCase(ApplicationConstants.NO_MC)) {
+
+					TicketDTO ticket = TicketDTO.builder().customerId(String.valueOf(profile.getCustomerId()))
+							.comment(delinkRequestDTO.getApproveComment()).language(Utility.getLanguage(request))
+							.l1Status(TicketStatus.APPROVED.name()).l2Status(TicketStatus.APPROVED.name())
+							.nationality(profile.getCustomerNationality())
+							.reason(delinkRequestDTO.getRequestType().toString())
+							.requesterUserType(BOUserType.CHECKER.name())
+							.requestDescription(delinkRequestDTO.getApproveComment())
+							.ticketCategory(ApplicationConstants.DELINK_ACCOUNT_TICKET).ticketData(requestString)
+							.requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
+
+					ResponseDTO resp = webClientUtility.saveTicket(CoreAPIConstants.SAVE_TICKET, ticket);
+					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
+					}
+					return null;
+				} else {
+					TicketDTO ticket = TicketDTO.builder().customerId(String.valueOf(profile.getCustomerId()))
+							.comment(delinkRequestDTO.getApproveComment()).language(Utility.getLanguage(request))
+							.l1Status(TicketStatus.APPROVED.name()).l2Status(TicketStatus.PENDING.name())
+							.nationality(profile.getCustomerNationality())
+							.reason(delinkRequestDTO.getRequestType().toString())
+							.requesterUserType(BOUserType.MAKER.name())
+							.requestDescription(delinkRequestDTO.getApproveComment())
+							.ticketCategory(ApplicationConstants.DELINK_ACCOUNT_TICKET).ticketData(requestString)
+							.requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
+					makerCheckerService.createAgentLevelData(delinkRequestDTO, agentLevelData, agentId);
+					ResponseDTO resp = webClientUtility.saveTicket(CoreAPIConstants.SAVE_TICKET, ticket);
+					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
+					} else {
+						ticketResponse = webClientUtility.getFirstInstance(resp, TicketResponseDTO.class);
+					}
+					return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, ticketResponse);
+				}
+			}
+
+		} catch (Exception e) {
+			log.error("Exception occurred: {}", e);
+		}
+		return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 	}
 
 }
