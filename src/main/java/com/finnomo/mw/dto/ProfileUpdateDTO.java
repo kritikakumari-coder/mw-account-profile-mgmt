@@ -3,7 +3,6 @@ package com.finnomo.mw.dto;
 import java.util.List;
 
 import com.finnomo.mw.enums.AccountType;
-import com.finnomo.mw.model.Address;
 
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -67,7 +66,7 @@ public class ProfileUpdateDTO {
 	
 
 	@ApiModelProperty(value = "customer address", required = false)
-	private List<Address> customerAddress;
+	private List<CustomerAddressDTO> customerAddress;
 	
 	@ApiModelProperty(value = "additionalName", required = false)
 	private String additionalName;

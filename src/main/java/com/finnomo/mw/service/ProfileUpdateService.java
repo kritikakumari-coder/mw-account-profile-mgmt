@@ -27,6 +27,8 @@ import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.AddressDTO;
+import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.EmailDto;
 import com.finnomo.mw.dto.EmailVerifyRequestDTO;
 import com.finnomo.mw.dto.EnableDisableBioDTO;
@@ -40,6 +42,7 @@ import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.UserDetail;
+import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.EmailVerifyRequestRepository;
@@ -85,6 +88,9 @@ public class ProfileUpdateService {
 	@Autowired
 	private NotificationQueueService notificationService;
 
+	@Autowired
+	AddressRepository addressRepository;
+
 	@Value("${security.signing-key}")
 	private String secret;
 	@Value("${email.token.validity}")
@@ -105,7 +111,7 @@ public class ProfileUpdateService {
 		}
 
 		Long customerId = profileUpdateDTO.getCustomerId();
-		if (Channel.APP.equals(Utility.getChannel(request)) 
+		if (Channel.APP.equals(Utility.getChannel(request))
 				&& StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
 			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 
@@ -117,7 +123,7 @@ public class ProfileUpdateService {
 			return responseDto;
 		}
 
-		responseDto = updateAddress(profileUpdateDTO.getCustomerAddress(),profile.getCustomerId());
+		responseDto = updateAddress(profileUpdateDTO.getCustomerAddress(), profile.getCustomerId());
 		if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 			log.info("Address Update Fails");
 			return responseDto;
@@ -127,10 +133,12 @@ public class ProfileUpdateService {
 	}
 
 	private ResponseDTO updateProfile(ProfileUpdateDTO profileUpdateDTO, CustomerProfile profile) {
-		
+
 		Map<String, Object> map = NonNullBeanUtil.describe(profileUpdateDTO);
-		if(map.containsKey("customerAddress")) map.remove("customerAddress");
-		if(map.containsKey("isRfiUpdate")) map.remove("isRfiUpdate");
+		if (map.containsKey("customerAddress"))
+			map.remove("customerAddress");
+		if (map.containsKey("isRfiUpdate"))
+			map.remove("isRfiUpdate");
 
 		if (map.isEmpty()) {
 			log.info("No Profile Update");
@@ -140,24 +148,59 @@ public class ProfileUpdateService {
 
 	}
 
-	private ResponseDTO updateAddress(List<Address> addresses, Long customerId) {
+	private ResponseDTO updateAddress(List<CustomerAddressDTO> addresses, Long customerId) {
 
 		try {
-			for (Address address : addresses) {
-				address.setCustomerId(customerId);
-				Map<String, Object> addressMap = NonNullBeanUtil.describe(address);
-				if (address.getId() == null || address.getId() == 0) {
-					log.info("updateAddress() fails, Invalid Id: {}", address.getId());
-					throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+			for (CustomerAddressDTO address : addresses) {
+				AddressDTO customerAddress = addressRepository.findFirstByCustomerIdAndAddressType(customerId,
+						address.getCustomerAddressType());
+				if (customerAddress != null) {
+					Map<String, Object> addressMap = new HashMap<>();
+					setAddressfields(addressMap, address);
+					addressRepository.Update(addressMap, customerAddress.getId());
+
+				} else {
+					Address newAddress = Address.builder().customerId(customerId).pinCode(address.getCustomerPinCode())
+							.city(address.getCustomerCity()).houseNo(address.getCustomerBuildingName())
+							.zoneNumber(address.getZoneNumber()).streetNumber(address.getCustomerStreet())
+							.unitNumber(address.getUnitNumber()).country(address.getCountry())
+							.addressType(address.getCustomerAddressType()).build();
+					addressRepository.save(newAddress);
+
 				}
-				webClient.updateCore(CoreAPIConstants.CUSTOMER_ADDRESS + address.getId(), addressMap);
+
 			}
 
 		} catch (Exception e) {
-			log.info("updateAddress() fails, reason: {}",e.getLocalizedMessage());
+			log.info("updateAddress() fails, reason: {}", e.getLocalizedMessage());
 			return responseDtoBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 		}
 		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+
+	}
+
+	private void setAddressfields(Map<String, Object> addressMap, CustomerAddressDTO address) {
+		if (!StringUtils.isBlank(address.getCountry())) {
+			addressMap.put(AddressRepository.COUNTRY, address.getCountry());
+		}
+		if (!StringUtils.isBlank(address.getCustomerPinCode())) {
+			addressMap.put(AddressRepository.PIN_CODE, address.getCustomerPinCode());
+		}
+		if (!StringUtils.isBlank(address.getUnitNumber())) {
+			addressMap.put(AddressRepository.UNIT_NUMBER, address.getUnitNumber());
+		}
+		if (!StringUtils.isBlank(address.getZoneNumber())) {
+			addressMap.put(AddressRepository.ZONE_NUMBER, address.getZoneNumber());
+		}
+		if (!StringUtils.isBlank(address.getCustomerStreet())) {
+			addressMap.put(AddressRepository.STREET_NUMBER, address.getCustomerStreet());
+		}
+		if (!StringUtils.isBlank(address.getCustomerCity())) {
+			addressMap.put(AddressRepository.CITY, address.getCustomerCity());
+		}
+		if (!StringUtils.isBlank(address.getCustomerBuildingName())) {
+			addressMap.put(AddressRepository.HOUSE_NO, address.getCustomerBuildingName());
+		}
 
 	}
 
