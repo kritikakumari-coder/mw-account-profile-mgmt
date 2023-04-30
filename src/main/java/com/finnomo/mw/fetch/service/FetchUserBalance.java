@@ -44,24 +44,13 @@ public class FetchUserBalance implements FetchUserService {
 		try {
 			ResponseDTO response = null;
 			requestId = Utility.getRequestId(request);
+			Long customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID)!=null ?
+					Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID)) : 0l;
 			log.info("RequestId:{} , findFirstOrgByMobile :{} ", requestId, fetchDto.getMobile());
-			CustomerProfile orgProfile = userProfileRepo.findFirstByMobileAndUserTypeAndUserSubType(
-					fetchDto.getMobile(), fetchDto.getUserType(), fetchDto.getUserSubType());
+			CustomerProfile orgProfile = userProfileRepo.findByCustomerId(customerId);
+					
 			response = validateProfile(orgProfile);
-			if (response.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
-				masterData.setBalance(null);
-				return;
-			}
-
-			if ((!("ALL".equalsIgnoreCase(fetchDto.getNationality()))) && (fetchDto.getNationality() != null
-					&& ((ApplicationConstants.NON_QATARI.equalsIgnoreCase(fetchDto.getNationality())
-							&& isCustomerQATARI(orgProfile.getCustomerNationality()))
-							|| (!ApplicationConstants.NON_QATARI.equalsIgnoreCase(fetchDto.getNationality())
-									&& !fetchDto.getNationality()
-											.equalsIgnoreCase(orgProfile.getCustomerNationality()))))) {
-				log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.MISMATCH_NATIONALITY_REQUEST_CUSTOMER,
-						APIConstants.BALANCE, requestId, null, fetchDto.getNationality(),
-						orgProfile.getCustomerNationality());
+			if (response.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 				masterData.setBalance(null);
 				return;
 			}
