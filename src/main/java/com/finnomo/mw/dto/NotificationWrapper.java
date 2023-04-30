@@ -1,5 +1,6 @@
 package com.finnomo.mw.dto;
 
+import java.io.IOException;
 import java.io.Serializable;
 import java.util.Map;
 
@@ -22,7 +23,6 @@ public class NotificationWrapper implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 	private Long requestId;
-//	private String txnType;
 	private String key;
 
 	private String lang;
@@ -32,5 +32,15 @@ public class NotificationWrapper implements Serializable {
 	private Map<String, Object> other;
 
 	private String codeConstant;
+	
+	private void writeObject(java.io.ObjectOutputStream stream)
+	        throws IOException {
+	    stream.defaultWriteObject();
+	}
+
+	private void readObject(java.io.ObjectInputStream stream)
+	        throws IOException, ClassNotFoundException {
+	    stream.defaultReadObject();
+	}
 
 }

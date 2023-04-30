@@ -70,108 +70,6 @@ public class SearchUserTicketDTO {
 	
 	private List<String> accessRightNames;
 
-	@Override
-	public String toString() {
-		StringBuilder builder = new StringBuilder();
-		builder.append("SearchUserTicketEntity [");
-		if (techUserId != null) {
-			builder.append("techUserId=");
-			builder.append(techUserId);
-			builder.append(", ");
-		}
-		if (customerId != null) {
-			builder.append("customerId=");
-			builder.append(customerId);
-			builder.append(", ");
-		}
-		if (creationDateFrom != null) {
-			builder.append("creationDateFrom=");
-			builder.append(creationDateFrom);
-			builder.append(", ");
-		}
-		if (creationDateTo != null) {
-			builder.append("creationDateTo=");
-			builder.append(creationDateTo);
-			builder.append(", ");
-		}
-		if (ticketStatus != null) {
-			builder.append("ticketStatus=");
-			builder.append(ticketStatus);
-			builder.append(", ");
-		}
-		if (ticketIdOrMsisdn != null) {
-			builder.append("ticketIdOrMsisdn=");
-			builder.append(ticketIdOrMsisdn);
-			builder.append(", ");
-		}
-		if (viewType != null) {
-			builder.append("viewType=");
-			builder.append(viewType);
-			builder.append(", ");
-		}
-		if (nationality != null) {
-			builder.append("nationality=");
-			builder.append(nationality);
-			builder.append(", ");
-		}
-		if (language != null) {
-			builder.append("language=");
-			builder.append(language);
-			builder.append(", ");
-		}
-		if (organisationRole != null) {
-			builder.append("organisationRole=");
-			builder.append(organisationRole);
-			builder.append(", ");
-		}
-		if (organisationMsisdn != null) {
-			builder.append("organisationMsisdn=");
-			builder.append(organisationMsisdn);
-			builder.append(", ");
-		}
-		if (organisationCode != null) {
-			builder.append("organisationCode=");
-			builder.append(organisationCode);
-			builder.append(", ");
-		}
-		if (ticketCategory != null) {
-			builder.append("ticketCategory=");
-			builder.append(ticketCategory);
-			builder.append(", ");
-		}
-		if (categoryType != null) {
-			builder.append("categoryType=");
-			builder.append(categoryType);
-			builder.append(", ");
-		}
-		if (categoryTypes != null) {
-			builder.append("categoryTypes=");
-			builder.append(categoryTypes);
-			builder.append(", ");
-		}
-		if (orgVendor != null) {
-			builder.append("orgVendor=");
-			builder.append(orgVendor);
-			builder.append(", ");
-		}
-		if (msisdnType != null) {
-			builder.append("msisdnType=");
-			builder.append(msisdnType);
-			builder.append(", ");
-		}
-		if (ticketCategoryIds != null) {
-			builder.append("ticketCategoryIds=");
-			builder.append(ticketCategoryIds);
-			builder.append(", ");
-		}
-		if (accessRightNames != null) {
-			builder.append("accessRightNames=");
-			builder.append(accessRightNames);
-		}
-		builder.append("]");
-		return builder.toString();
-	}
-
 	/**
 	 * @return the organisationCode
 	 */
@@ -232,5 +130,17 @@ public class SearchUserTicketDTO {
 
 	public void setAccessRightNames(List<String> accessRightNames) {
 		this.accessRightNames = accessRightNames;
+	}
+
+	@Override
+	public String toString() {
+		return "SearchUserTicketDTO [techUserId=" + techUserId + ", customerId=" + customerId + ", creationDateFrom="
+				+ creationDateFrom + ", creationDateTo=" + creationDateTo + ", ticketStatus=" + ticketStatus
+				+ ", ticketIdOrMsisdn=" + ticketIdOrMsisdn + ", viewType=" + viewType + ", nationality=" + nationality
+				+ ", language=" + language + ", organisationRole=" + organisationRole + ", organisationMsisdn="
+				+ organisationMsisdn + ", organisationCode=" + organisationCode + ", ticketCategory=" + ticketCategory
+				+ ", categoryType=" + categoryType + ", categoryTypes=" + categoryTypes + ", orgVendor=" + orgVendor
+				+ ", msisdnType=" + msisdnType + ", ticketCategoryIds=" + ticketCategoryIds + ", accessRightNames="
+				+ accessRightNames + "]";
 	}
 }

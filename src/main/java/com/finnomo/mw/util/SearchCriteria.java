@@ -1,5 +1,6 @@
 package com.finnomo.mw.util;
 
+import java.io.IOException;
 import java.io.Serializable;
 
 import lombok.Getter;
@@ -52,4 +53,14 @@ public class SearchCriteria implements Serializable {
 		this.value = value;
 	}
 
+	private void writeObject(java.io.ObjectOutputStream stream)
+	        throws IOException {
+	    stream.defaultWriteObject();
+	}
+
+	private void readObject(java.io.ObjectInputStream stream)
+	        throws IOException, ClassNotFoundException {
+	    stream.defaultReadObject();
+	}
+	
 }

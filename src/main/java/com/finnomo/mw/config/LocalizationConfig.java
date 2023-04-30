@@ -14,15 +14,6 @@ import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 @Configuration
 public class LocalizationConfig implements WebMvcConfigurer {
 
-	@Bean
-	public MessageSource messageSource() {
-		ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
-
-		messageSource.setBasename("classpath:/api/messages");
-		messageSource.setDefaultEncoding("UTF-8");
-		return messageSource;
-	}
-
 	@Bean(name = "localeResolver")
 	public SessionLocaleResolver localeResolver() {
 		SessionLocaleResolver localeResolver = new SessionLocaleResolver();

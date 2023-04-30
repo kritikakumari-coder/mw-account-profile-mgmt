@@ -15,28 +15,24 @@ import lombok.ToString;
 @NoArgsConstructor
 public class CustomerProfileCompletionDTO {
 
-	//public String residentId;
-	//public String residentIdType;
-	//public String gender;
+	private String fullName;
+	private String additionalName;
+	private String fatherName;
+	private String mobile;
+	private String email;
 
-	public String fullName;
-	public String additionalName;
-	public String fatherName;
-	public String mobile;
-	public String email;
+	private Boolean currentAddress;
+	private Boolean permanentAddress;
 
-	public Boolean currentAddress;
-	public Boolean permanentAddress;
-
-	public String countryOfBirth;
-	public String countryOfResidence;
-	public String placeOfBirth;
-	public String sourceOfFunds;
-	public String customerNationality;
-	public Long dateOfBirth;
-	public String countryOfStudy;
-	public String profession;
-	public String expectedIncome;
-	public String sponsor;
+	private String countryOfBirth;
+	private String countryOfResidence;
+	private String placeOfBirth;
+	private String sourceOfFunds;
+	private String customerNationality;
+	private Long dateOfBirth;
+	private String countryOfStudy;
+	private String profession;
+	private String expectedIncome;
+	private String sponsor;
 
 }

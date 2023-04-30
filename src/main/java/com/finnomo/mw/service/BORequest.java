@@ -135,19 +135,6 @@ public abstract class BORequest {
 
 	public abstract void validateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto);
 
-//	check for any pending ticket for customer and requestType and createTicket
-//	Long ticketNumber = 1234l;
-//	agentActionDto.setTicketId(ticketNumber);
-//	ticketDetailsModel = TicketDetailsModel.builder().ticketNumber(ticketNumber)
-//			.customerId(agentActionDto.getCustomerId())
-//			.ticketCategory(agentActionDto.getRequestType().name()).ticketStatus(TicketStatus.PENDING)
-//			.ticketData(Utility.createTicketData(agentActionDto)).build();
-//	log.info(ticketDetailsModel.getTicketData());
-
-//	Tasks of this method:
-//	1: check any pending ticket: if present then return error response
-//	2: create ticket 
-//	3: create TicketDetailsModel
 	public abstract ResponseDTO initiateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto);
 
 	public abstract ResponseDTO performAction(HttpServletRequest request, AgentActionDto agentActionDto);

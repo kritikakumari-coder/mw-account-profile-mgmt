@@ -124,10 +124,6 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 			if (userDetail != null)
 				return responseDTOBuilder.build(ResponseCodeConstant.MOBILE_LINKED_TO_OTHER_ACCOUNT);
 			CustomerAuth auth = null;
-//	CustomerAuth auth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
-//
-//	if (auth != null)
-//		return responseDTOBuilder.build(ResponseCodeConstant.MOBILE_LINKED_TO_OTHER_ACCOUNT);
 
 			DelinkHistoryDTO delinkHistory = delinkHistoryRepository
 					.findFirstByNewMobileOrderByIdDesc(claimAccountDTO.getMobile());

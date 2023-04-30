@@ -27,7 +27,6 @@ import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.DelinkAnswer;
 import com.finnomo.mw.model.DelinkQuestionMaster;
-//import com.finnomo.mw.model.TransactionHistory;
 import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
@@ -120,24 +119,6 @@ public class QuestionServiceImpl implements QuestionService {
 						AddressTypeEnum.PRIMARY);
 				return getPinCode(address);
 			}
-//			else if (questionDetailsModel.getValidationType()
-//					.equals(QuestionDetailsModel.ValidationType.LAST_ADDMONEY_AMOUNT)) {
-//				TransactionHistory transactionHistory = transactionHistoryService
-//						.fetchLastTransactionHistory(profile.getCustomerId(), TransactionType.ADD_MONEY);
-//				return getTransactionAmount(transactionHistory);
-//			} else if (questionDetailsModel.getValidationType()
-//					.equals(QuestionDetailsModel.ValidationType.LAST_TRANSACTION_TYPE)) {
-//				TransactionHistory transactionHistory = transactionHistoryService
-//						.fetchLastTransactionHistory(profile.getCustomerId());
-//				return transactionHistory == null ? NA : transactionHistory.getTransactionType().name();
-//			} else if (questionDetailsModel.getValidationType()
-//					.equals(QuestionDetailsModel.ValidationType.LAST_TRANSACTION_DATE)) {
-//				TransactionHistory transactionHistory = transactionHistoryService
-//						.fetchLastTransactionHistory(profile.getCustomerId());
-//				return transactionHistory == null ? NA
-//						: DateUtility.getTimefromTimestamp(transactionHistory.getTransactionDateTime(),
-//								DateUtility.DD_MM_YYYY);
-//			}
 
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + ", updateAnswer error occured: {}", api, requestId,
@@ -151,9 +132,6 @@ public class QuestionServiceImpl implements QuestionService {
 		return address == null ? NA : address.getPinCode();
 	}
 
-//	private String getTransactionAmount(TransactionHistory transactionHistory) {
-//		return transactionHistory == null ? NA : String.valueOf(transactionHistory.getTransactionAmount());
-//	}
 
 	@Override
 	public ResponseEntity<Object> submitAnswers(HttpServletRequest request, SubmitAnswersDTO submitAnswersDTO,
@@ -220,30 +198,6 @@ public class QuestionServiceImpl implements QuestionService {
 			else if (questionDetailsModel.getValidationType().equals(DelinkQuestionMaster.ValidationType.PIN_CODE))
 				return addressService.validateCustomerPinCode(requestId, profile.getCustomerId(),
 						submitAnswerDTO.getAnswer());
-//			else if (questionDetailsModel.getValidationType()
-//					.equals(QuestionDetailsModel.ValidationType.LAST_ADDMONEY_AMOUNT)) {
-//				TransactionHistory transactionHistory = transactionHistoryService
-//						.fetchLastTransactionHistory(profile.getCustomerId(), TransactionType.ADD_MONEY);
-//				if (validateTransactionAmount(submitAnswerDTO, transactionHistory)) {
-//					return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).build();
-//				}
-//			} else if (questionDetailsModel.getValidationType()
-//					.equals(QuestionDetailsModel.ValidationType.LAST_TRANSACTION_TYPE)) {
-//				TransactionHistory transactionHistory = transactionHistoryService
-//						.fetchLastTransactionHistory(profile.getCustomerId());
-//				if (validateTransactionType(submitAnswerDTO, transactionHistory)) {
-//					return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).build();
-//				}
-//			} else if (questionDetailsModel.getValidationType()
-//					.equals(QuestionDetailsModel.ValidationType.LAST_TRANSACTION_DATE)) {
-//				TransactionHistory transactionHistory = transactionHistoryService
-//						.fetchLastTransactionHistory(profile.getCustomerId());
-//				if (transactionHistory != null && DateUtility
-//						.getTimefromTimestamp(transactionHistory.getTransactionDateTime(), DateUtility.DD_MM_YYYY)
-//						.equals(submitAnswerDTO.getAnswer())) {
-//					return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).build();
-//				}
-//			}
 
 			return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 		} catch (Exception e) {
@@ -260,16 +214,6 @@ public class QuestionServiceImpl implements QuestionService {
 	private boolean isEnabled(DelinkQuestionMaster questionDetailsModel) {
 		return questionDetailsModel == null || Boolean.FALSE.equals(questionDetailsModel.getIsEnabled());
 	}
-
-//	private boolean validateTransactionType(SubmitAnswerDTO submitAnswerDTO, TransactionHistory transactionHistory) {
-//		return transactionHistory != null
-//				&& transactionHistory.getTransactionType().name().equals(submitAnswerDTO.getAnswer());
-//	}
-//
-//	private boolean validateTransactionAmount(SubmitAnswerDTO submitAnswerDTO, TransactionHistory transactionHistory) {
-//		return transactionHistory != null
-//				&& transactionHistory.getTransactionAmount().equals(Double.valueOf(submitAnswerDTO.getAnswer()));
-//	}
 
 	private AgentLevelDataDTO createMakerAgent(HttpServletRequest request, SubmitAnswersDTO submitAnswersDTO,
 			CustomerProfile profile) {

@@ -1,5 +1,9 @@
 package com.finnomo.mw.constants;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+@NoArgsConstructor(access= AccessLevel.PRIVATE)
 public class SwaggerConstants {
 	public static final String SAVE_ADDRESS_OPEN_API = "Save AddressDTO in DB";
 	public static final String SAVE_AGENT_OPEN_API = "Save AgentDTO in DB";

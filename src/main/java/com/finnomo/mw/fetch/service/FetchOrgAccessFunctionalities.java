@@ -50,7 +50,7 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 					.getOrganizationMasterDataObject(masterData);
 
 			OrganizationDetails orgDetails = organizationDetailsRepo.findByOrgId(orgCode);
-			Optional<OrgAccessFunctionalityConfig> orgAccessFunctionalities = null;
+			Optional<OrgAccessFunctionalityConfig> orgAccessFunctionalities ;
 			OrgAccessFunctionalityConfig responseData = null;
 			if (orgDetails != null) {
 				

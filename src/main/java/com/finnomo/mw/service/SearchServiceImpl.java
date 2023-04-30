@@ -75,10 +75,6 @@ public class SearchServiceImpl implements SearchService {
 		return search(request, searchDto, pageable, Arrays.asList(searchUserEnum));
 	}
 
-	{
-
-	}
-
 	@Override
 	public ResponseDTO search(HttpServletRequest request, SearchDto searchDto, Pageable pageable) {
 		return search(request, searchDto, pageable, SearchUserEnum.getSearches(searchDto.getUserType()));
@@ -174,10 +170,10 @@ public class SearchServiceImpl implements SearchService {
 			return responseDtoBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
 
-		return search(request, searchDto, Arrays.asList(searchUserEnum), pageable);
+		return search(searchDto, Arrays.asList(searchUserEnum), pageable);
 	}
 
-	private ResponseDTO search(HttpServletRequest request, @Valid SearchDto searchDto, List<SearchUserEnum> searches,
+	private ResponseDTO search(@Valid SearchDto searchDto, List<SearchUserEnum> searches,
 			Pageable pageable) {
 		boolean dateCheck = false;
 		Timestamp startDateTime = null;

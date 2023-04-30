@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
-import com.finnomo.mw.dto.EmailNotificationWrapper;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LanguagesEnum;
@@ -28,8 +27,8 @@ public class EmailQueueService {
 
 	}
 
-	public void addNotificationRequest(EmailNotificationWrapper emailConfig, CustomerProfile customerProfile,
-			String code, LanguagesEnum language, ClickAction action) {
+	public void addNotificationRequest(CustomerProfile customerProfile,
+			 LanguagesEnum language, ClickAction action) {
 		log.info("Adding email to queue");
 		QueueDTO reqQueue = new QueueDTO();
 		reqQueue.setCustomerId(customerProfile.getCustomerId());
@@ -41,8 +40,8 @@ public class EmailQueueService {
 		producer.sendMsgToTopic(reqQueue);
 	}
 	
-	public void addNotificationRequest(EmailNotificationWrapper emailConfig, CustomerProfile customerProfile,
-			String code, Integer emailTokenValidity, LanguagesEnum language) {
+	public void addNotificationRequest( CustomerProfile customerProfile,
+			 Integer emailTokenValidity, LanguagesEnum language) {
 		log.info("Adding email to queue");
 		Map<String, Object> additionalData = new HashMap<>();
 		additionalData.put(ApplicationConstants.UPDATE_PERIOD, emailTokenValidity);

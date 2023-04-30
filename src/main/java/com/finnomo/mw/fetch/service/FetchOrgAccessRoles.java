@@ -62,7 +62,7 @@ public class FetchOrgAccessRoles implements FetchUserService {
 				return;
 
 			log.info("RequestId:{} , Fetch Role List, Response :{} ", requestId, roleList.size());
-			orgMasterDataObject.setRoleList(roleList.stream().map(x -> x.getRoles()).collect(Collectors.toList()));
+			orgMasterDataObject.setRoleList(roleList.stream().map(RolesAccessMapping::getRoles).collect(Collectors.toList()));
 
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + ", Fetch role list encountered errors: {}", api, requestId,

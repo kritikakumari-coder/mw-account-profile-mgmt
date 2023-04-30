@@ -228,7 +228,6 @@ public class ProfileUpdateService {
 			String headerCustomerId = request.getHeader(ApplicationConstants.CUSTOMER_ID) != null
 					? request.getHeader(ApplicationConstants.CUSTOMER_ID)
 					: "0";
-//					request.getAttribute(ApplicationConstants.CUSTOMER_ID).toString();
 			Long customerId = Long.valueOf(headerCustomerId);
 			boolean status = true;
 			UserDetail userDetail = userDetailRepository.findFirstByCustomerId(customerId);
@@ -254,7 +253,6 @@ public class ProfileUpdateService {
 			if (status) {
 				customerAuthRepository.update(authMap, customerAuthInstance);
 
-//				revokeToken(request);
 				webClientUtility.revokeToken();
 				if (bio.getAction().equalsIgnoreCase(ApplicationConstants.BIO_ENABLE))
 					data = responseDtoBuilder.build(ResponseCodeConstant.BIOMETRIC_SUCCESS_CODE);
@@ -311,7 +309,7 @@ public class ProfileUpdateService {
 
 		Timestamp startDate = DateUtility.getTimeStampFromDayCount(ApplicationConstants.ZERO);
 		List<EmailVerifyRequestDTO> emailVerifyRequests = emailVerifyRequestRepository
-				.findAllByCustomerIdAndCreatedOnGreaterThanEqualOrderByCreatedOnDesc(customerId, startDate);
+				.findAllByCustomerIdAndCreatedOnGreaterThanEqualOrderByCreatedOnDesc(customerId);
 		emailVerifyRequests = emailVerifyRequests.stream()
 				.filter(req -> req.getCreatedOn().after(startDate) || req.getCreatedOn().equals(startDate))
 				.collect(Collectors.toList());
