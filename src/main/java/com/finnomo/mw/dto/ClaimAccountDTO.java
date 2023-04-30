@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
@@ -57,5 +59,7 @@ public class ClaimAccountDTO {
 	@ApiModelProperty(value = "request type", required = true)
 	@NotNull
 	private BORequestType requestType;
+	
+	private List<String> imageIds;
 
 }

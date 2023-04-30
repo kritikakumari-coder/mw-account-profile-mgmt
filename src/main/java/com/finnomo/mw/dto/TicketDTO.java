@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -64,5 +66,7 @@ public class TicketDTO {
 	private String ticketData;
 
 	private String agentLevelDataId;
+	
+	private List<String> imageIds;
 
 }

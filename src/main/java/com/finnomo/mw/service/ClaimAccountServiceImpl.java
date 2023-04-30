@@ -209,7 +209,7 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 							.reason(claimAccountData.getRequestType().toString())
 							.requesterUserType(BOUserType.CHECKER.name())
 							.requestDescription(claimAccountData.getApproveComment()).techUserId(agentId)
-							.ticketCategory(ApplicationConstants.CLAIM_ACCOUNT_TICKET)
+							.ticketCategory(ApplicationConstants.CLAIM_ACCOUNT_TICKET).imageIds(claimAccountData.getImageIds())
 
 							.ticketData(requestString).requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
 
