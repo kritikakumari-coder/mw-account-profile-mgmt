@@ -6,6 +6,7 @@ import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -30,6 +31,7 @@ public class EngagementMasterService {
 	@Autowired
 	private EmailQueueService emailQueueService;
 
+	@Async
 	public void sendEmailSmsAsync(Long requestId, LanguagesEnum language, String codeConstant,
 			CustomerProfile customerProfile, Map<String, String> parameterMap, ClickAction action) {
 
@@ -62,6 +64,7 @@ public class EngagementMasterService {
 		}
 	}
 
+	@Async
 	public void sendEmailSmsAsync(Long requestId, LanguagesEnum language, String codeConstant, CustomerProfile profile,
 			Map<String, String> parameterMap, Integer emailTokenValidity) {
 

@@ -5,7 +5,6 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.finnomo.mw.enums.UserType;
-import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerRFIFields;
 
@@ -29,7 +28,7 @@ public class SearchMasterDataObject {
 
 	private CustomerKyc customerKyc;
 
-	private List<Address> customerAddresses;
+	private List<CustomerAddressDTO> customerAddresses;
 
 	private EventLockDataObject customerLockGrid;
 
