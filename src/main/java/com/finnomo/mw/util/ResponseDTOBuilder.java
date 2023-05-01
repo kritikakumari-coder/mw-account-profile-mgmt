@@ -32,7 +32,7 @@ public class ResponseDTOBuilder {
 	public ResponseDTO build(int statusCode) {
 		ResponseDTO resp = new ResponseDTO();
 		resp.setStatusCode(statusCode);
-		resp.setMessage(coreUtil.getResponseMessage(statusCode));
+		resp.setMessage(messageService.getMessage(String.valueOf(statusCode)));
 		resp.setStatus(getResponseStatus(statusCode));
 		return resp;
 	}
@@ -48,7 +48,7 @@ public class ResponseDTOBuilder {
 	public ResponseDTO build(int statusCode, Object data) {
 		ResponseDTO resp = new ResponseDTO();
 		resp.setStatusCode(statusCode);
-		resp.setMessage(coreUtil.getResponseMessage(statusCode));
+		resp.setMessage(messageService.getMessage(String.valueOf(statusCode)));
 		resp.setData(data);
 		resp.setStatus(getResponseStatus(statusCode));
 		return resp;
@@ -57,7 +57,7 @@ public class ResponseDTOBuilder {
 	public ResponseDTO build(int statusCode, Object[] args) {
 		ResponseDTO resp = new ResponseDTO();
 		resp.setStatusCode(statusCode);
-		resp.setMessage(coreUtil.getResponseMessage(statusCode, args));
+		resp.setMessage(messageService.getMessage(String.valueOf(statusCode), args));
 		resp.setStatus(getResponseStatus(statusCode));
 		return resp;
 	}
@@ -65,7 +65,7 @@ public class ResponseDTOBuilder {
 	public ResponseDTO build(int statusCode, Object data, Object[] args) {
 		ResponseDTO resp = new ResponseDTO();
 		resp.setStatusCode(statusCode);
-		resp.setMessage(coreUtil.getResponseMessage(statusCode, args));
+		resp.setMessage(messageService.getMessage(String.valueOf(statusCode), args));
 		resp.setData(data);
 		resp.setStatus(getResponseStatus(statusCode));
 
