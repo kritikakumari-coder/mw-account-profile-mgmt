@@ -1,0 +1,134 @@
+package com.finnomo.mw.service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.LoggerConstants;
+import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.FetchDto;
+import com.finnomo.mw.dto.FetchMasterDataObject;
+import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
+import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.Store;
+import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.fetch.service.FetchUserService;
+import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.repo.AddressRepository;
+import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.util.Utility;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Component
+public class StoreFetchServiceImpl implements FetchUserService{
+	
+	@Autowired
+	private CustomerProfileRepository customerProfileRepo;
+	@Autowired
+	private AddressRepository customerAddressRepository;
+
+	@Override
+	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
+
+		Long requestId = Utility.getRequestId(request);
+		ResponseDTO response = null;
+		log.info("Fetching store details for requestId : {}, org mobile : {}, and userType : {}", requestId,
+				fetchDto.getMobile(), fetchDto.getUserType());
+
+		List<Store> allStores = new ArrayList<>();
+		OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
+				.getOrganizationMasterDataObject(masterData);
+
+		CustomerProfile orgProfile = customerProfileRepo.findByMobile(fetchDto.getMobile());
+
+		response = validateProfile(orgProfile);
+		if (response.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
+			orgMasterDataObject.setStoreList(null);
+			throw new ValidationException(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
+		}
+		log.info("RequestId :{} , Organization Id : {} ", requestId, orgProfile.getReferenceId());
+
+		if (Boolean.FALSE
+				.equals(nationalityCheck(requestId, orgProfile.getCustomerNationality(), fetchDto.getNationality()))) {
+			orgMasterDataObject.setStoreList(null);
+			throw new ValidationException(ResponseCodeConstant.INVALID_NATIONALITY);
+		}
+
+		List<CustomerProfile> storeList = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(), UserType.STORE);
+		log.info("RequestId :{} , Store List : {} ", requestId, storeList.size());
+
+		if (storeList.isEmpty()) {
+			orgMasterDataObject.setStoreList(null);
+			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		}
+
+		try {
+			if (StringUtils.isNoneBlank(fetchDto.getStoreMobileNo()))
+				storeList = storeList.stream()
+						.filter(x -> x != null && fetchDto.getStoreMobileNo().equalsIgnoreCase(x.getMobile()))
+						.collect(Collectors.toList());
+
+			if (StringUtils.isNoneBlank(fetchDto.getStoreUniqueId()))
+				storeList = storeList.stream()
+						.filter(x -> x != null && fetchDto.getStoreUniqueId().equalsIgnoreCase(x.getReferenceId()))
+						.collect(Collectors.toList());
+			
+			for (CustomerProfile profile : storeList) {
+				if (Boolean.TRUE.equals(profile.getIsEnabled())) {
+					allStores.add(Store.builder().customerProfile(profile).customerAddressLst(customerAddressRepository.findAllByCustomerId(profile.getCustomerId())).build());
+				}
+			}
+			log.info("RequestId:{} , OrganizationId: {}, Fetched Store List {} ", requestId, orgProfile.getCustomerId(), allStores);
+			
+		} catch (Exception e) {
+			log.info(
+					"Error encountered in fetchOrganisationAccessFunctionalities for organisation Mobile number : {} , exception :{} ",
+					fetchDto.getMobile(), e.getMessage());
+		}
+		
+		if (allStores.isEmpty()) {
+			orgMasterDataObject.setStoreList(allStores);
+			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		} else {
+			orgMasterDataObject.setStoreList(allStores);
+			log.info("RequestId:{} , Fetched Store List, Response :{} ", requestId, orgMasterDataObject);
+		}
+	}
+	
+	private Boolean nationalityCheck(Long requestId, String profileNationality, String requestNationality) {
+		if(profileNationality == null) {
+			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.MISMATCH_NATIONALITY_REQUEST_CUSTOMER,
+					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null, requestNationality,
+					profileNationality);
+			return false;
+		}
+
+		if (!("ALL".equalsIgnoreCase(requestNationality)) && !profileNationality.equalsIgnoreCase(requestNationality)) {
+			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.MISMATCH_NATIONALITY_REQUEST_CUSTOMER,
+					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null, requestNationality,
+					profileNationality);
+			return false;
+		}
+
+		return true;
+	}
+	
+	private ResponseDTO validateProfile(CustomerProfile profile) {
+		if (profile != null && profile.getIsEnabled())
+			return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).data(profile).build();
+		else
+			return ResponseDTO.builder().statusCode(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE).build();
+	}
+
+}

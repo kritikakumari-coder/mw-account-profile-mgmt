@@ -1,21 +1,20 @@
 package com.finnomo.mw.service;
 
-import static com.finnomo.mw.repo.CustomerProfileRepository.ACCOUNT_TYPE;
-import static com.finnomo.mw.repo.CustomerProfileRepository.APP_LANGUAGE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL_VERIFICATION_DATE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.IS_EMAIL_VERIFIED;
-import static com.finnomo.mw.repo.CustomerProfileRepository.IS_NOTIFICATION_ENABLED;
-import static com.finnomo.mw.repo.CustomerProfileRepository.IS_TXN_EMAIL_NOTIFICATION_ENABLED;
-import static com.finnomo.mw.repo.CustomerProfileRepository.SOURCE_OF_FUNDS;
+import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED;
+import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED_TIME;
 
 import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,7 +28,10 @@ import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.AddressDTO;
+import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.EmailDto;
+import com.finnomo.mw.dto.EmailVerifyRequestDTO;
 import com.finnomo.mw.dto.EnableDisableBioDTO;
 import com.finnomo.mw.dto.ProfileUpdateDTO;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -37,15 +39,17 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.Language;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerAuth;
-import com.finnomo.mw.model.CustomerEmailRequest;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.UserDetail;
+import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
-import com.finnomo.mw.repo.CustomerEmailRequestRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.EmailVerifyRequestRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
+import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.ValidatorUtility;
@@ -64,7 +68,7 @@ public class ProfileUpdateService {
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
 	@Autowired
-	private CustomerEmailRequestRepository customerEmailRequestRepository;
+	private EmailVerifyRequestRepository emailVerifyRequestRepository;
 
 	@Autowired
 	private WebClientUtility webClient;
@@ -84,6 +88,9 @@ public class ProfileUpdateService {
 	private EngagementMasterService engagementMasterService;
 	@Autowired
 	private NotificationQueueService notificationService;
+
+	@Autowired
+	AddressRepository addressRepository;
 
 	@Value("${security.signing-key}")
 	private String secret;
@@ -105,8 +112,9 @@ public class ProfileUpdateService {
 		}
 
 		Long customerId = profileUpdateDTO.getCustomerId();
-		if (Channel.APP.equals(Utility.getChannel(request)))
-			customerId = Utility.getCustomerId(request);
+		if (Channel.APP.equals(Utility.getChannel(request))
+				&& StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
+			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 
 		CustomerProfile profile = validateProfile(customerId);
 
@@ -116,7 +124,7 @@ public class ProfileUpdateService {
 			return responseDto;
 		}
 
-		responseDto = updateAddress(profileUpdateDTO.getAddress());
+		responseDto = updateAddress(profileUpdateDTO.getCustomerAddress(), profile.getCustomerId());
 		if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 			log.info("Address Update Fails");
 			return responseDto;
@@ -126,19 +134,12 @@ public class ProfileUpdateService {
 	}
 
 	private ResponseDTO updateProfile(ProfileUpdateDTO profileUpdateDTO, CustomerProfile profile) {
-		Map<String, Object> map = new HashMap<>();
-		if (profileUpdateDTO.getLanguage() != null)
-			map.put(APP_LANGUAGE, profileUpdateDTO.getLanguage());
-		if (profileUpdateDTO.getIsNotificationEnabled() != null)
-			map.put(IS_NOTIFICATION_ENABLED, profileUpdateDTO.getIsNotificationEnabled());
-		if (profileUpdateDTO.getSourceOfFunds() != null)
-			map.put(SOURCE_OF_FUNDS, profileUpdateDTO.getSourceOfFunds());
-		if (profileUpdateDTO.getIsTxnEmailNotificationEnabled() != null) {
-			map.put(IS_TXN_EMAIL_NOTIFICATION_ENABLED, profileUpdateDTO.getIsTxnEmailNotificationEnabled());
-		}
-		if (profileUpdateDTO.getAccountType() != null) {
-			map.put(ACCOUNT_TYPE, profileUpdateDTO.getAccountType());
-		}
+
+		Map<String, Object> map = NonNullBeanUtil.describe(profileUpdateDTO);
+		if (map.containsKey("customerAddress"))
+			map.remove("customerAddress");
+		if (map.containsKey("isRfiUpdate"))
+			map.remove("isRfiUpdate");
 
 		if (map.isEmpty()) {
 			log.info("No Profile Update");
@@ -148,25 +149,63 @@ public class ProfileUpdateService {
 
 	}
 
-	private ResponseDTO updateAddress(Map<String, Object> address) {
-		String addressId = "id";
-		if (address == null || address.get(addressId) == null) {
-			log.info("No Address update");
-			return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
-		}
-		Long id = null;
+	private ResponseDTO updateAddress(List<CustomerAddressDTO> addresses, Long customerId) {
+
 		try {
-			id = Long.valueOf(String.valueOf(address.get(addressId)));
+			if (CollectionUtils.isEmpty(addresses))
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+
+			for (CustomerAddressDTO address : addresses) {
+				AddressDTO customerAddress = addressRepository.findFirstByCustomerIdAndAddressType(customerId,
+						address.getCustomerAddressType());
+				if (customerAddress != null) {
+					Map<String, Object> addressMap = new HashMap<>();
+					setAddressfields(addressMap, address);
+					addressRepository.update(addressMap, customerAddress.getId());
+
+				} else {
+					Address newAddress = Address.builder().customerId(customerId).pinCode(address.getCustomerPinCode())
+							.city(address.getCustomerCity()).houseNo(address.getCustomerBuildingName())
+							.zoneNumber(address.getZoneNumber()).streetNumber(address.getCustomerStreet())
+							.unitNumber(address.getUnitNumber()).country(address.getCountry())
+							.addressType(address.getCustomerAddressType()).build();
+					addressRepository.save(newAddress);
+
+				}
+
+			}
+
 		} catch (Exception e) {
-			log.info("updateAddress() fails, Invalid Id: {}", address.get(addressId));
+			log.info("updateAddress() fails, reason: {}", e.getLocalizedMessage());
+			return responseDtoBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+		}
+		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+
+	}
+
+	private void setAddressfields(Map<String, Object> addressMap, CustomerAddressDTO address) {
+		if (!StringUtils.isBlank(address.getCountry())) {
+			addressMap.put(AddressRepository.COUNTRY, address.getCountry());
+		}
+		if (!StringUtils.isBlank(address.getCustomerPinCode())) {
+			addressMap.put(AddressRepository.PIN_CODE, address.getCustomerPinCode());
+		}
+		if (!StringUtils.isBlank(address.getUnitNumber())) {
+			addressMap.put(AddressRepository.UNIT_NUMBER, address.getUnitNumber());
+		}
+		if (!StringUtils.isBlank(address.getZoneNumber())) {
+			addressMap.put(AddressRepository.ZONE_NUMBER, address.getZoneNumber());
+		}
+		if (!StringUtils.isBlank(address.getCustomerStreet())) {
+			addressMap.put(AddressRepository.STREET_NUMBER, address.getCustomerStreet());
+		}
+		if (!StringUtils.isBlank(address.getCustomerCity())) {
+			addressMap.put(AddressRepository.CITY, address.getCustomerCity());
+		}
+		if (!StringUtils.isBlank(address.getCustomerBuildingName())) {
+			addressMap.put(AddressRepository.HOUSE_NO, address.getCustomerBuildingName());
 		}
 
-		if (id == null || id == 0) {
-			log.info("updateAddress() fails, Invalid Id: {}", address.get(addressId));
-			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
-		}
-
-		return webClient.updateCore(CoreAPIConstants.CUSTOMER_ADDRESS + id, address);
 	}
 
 	private CustomerProfile validateProfile(Long customerId) {
@@ -177,7 +216,7 @@ public class ProfileUpdateService {
 		CustomerProfile profile = customerProfileRepository.findByCustomerId(customerId); // Get from CORE
 		if (profile == null) {
 			log.info("validateProfile() fails, No profile for customerId: {}", customerId);
-			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
 		return profile;
 	}
@@ -186,7 +225,9 @@ public class ProfileUpdateService {
 
 		ResponseDTO data = null;
 		try {
-			String headerCustomerId = request.getAttribute(ApplicationConstants.CUSTOMER_ID).toString();
+			String headerCustomerId = request.getHeader(ApplicationConstants.CUSTOMER_ID) != null
+					? request.getHeader(ApplicationConstants.CUSTOMER_ID)
+					: "0";
 			Long customerId = Long.valueOf(headerCustomerId);
 			boolean status = true;
 			UserDetail userDetail = userDetailRepository.findFirstByCustomerId(customerId);
@@ -212,7 +253,6 @@ public class ProfileUpdateService {
 			if (status) {
 				customerAuthRepository.update(authMap, customerAuthInstance);
 
-//				revokeToken(request);
 				webClientUtility.revokeToken();
 				if (bio.getAction().equalsIgnoreCase(ApplicationConstants.BIO_ENABLE))
 					data = responseDtoBuilder.build(ResponseCodeConstant.BIOMETRIC_SUCCESS_CODE);
@@ -231,10 +271,13 @@ public class ProfileUpdateService {
 		}
 	}
 
-	public ResponseDTO update(HttpServletRequest request, @Valid EmailDto emailDto) {
+	public ResponseDTO update(String api, HttpServletRequest request, @Valid EmailDto emailDto) {
 		Long requestId = Utility.getRequestId(request);
 		if (emailDto == null || StringUtils.isBlank(emailDto.getEmail())) {
-			log.info("update() fails, Invalid Request, emailDto or email is null. emailDto :: {}", emailDto);
+			log.info(
+					ApplicationConstants.LOG_PREFIX
+							+ "update() fails, Invalid Request, emailDto or email is null. emailDto :: {}",
+					api, requestId, null, emailDto);
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
 
@@ -245,18 +288,19 @@ public class ProfileUpdateService {
 		}
 
 		CustomerProfile profile = validateProfile(customerId);
-		log.info("Profile found for customer id {}", customerId);
+		log.info(ApplicationConstants.LOG_PREFIX + "Profile found", api, requestId, customerId);
 
 		if (isEmailAlreadyVerified(email, profile)) {
 			return responseDtoBuilder.build(ResponseCodeConstant.EMAIL_ALREADY_VERIFY_CODE);
 		}
-		log.info("New email update request for customer id {}", customerId);
+		log.info(ApplicationConstants.LOG_PREFIX + "New email update request for customer id {}", api, requestId,
+				customerId, customerId);
 
 		if (!ValidatorUtility.isValidEmail(email)) {
-			log.info("Email address {} is invalid for customer id {}", email, customerId);
+			log.info("Email address {} is invalid", email);
 			return responseDtoBuilder.build(ResponseCodeConstant.INVALID_EMAIL_CODE);
 		}
-		log.info("Email address is valid for customer id {}", customerId);
+		log.info(ApplicationConstants.LOG_PREFIX + "Email address validation completed", api, requestId, customerId);
 
 		profile.setEmail(email);
 		Integer statusCode = ResponseCodeConstant.EMAIL_UPDATE_VERIFY_LINK_SUCCESS;
@@ -264,38 +308,41 @@ public class ProfileUpdateService {
 		String token = Utility.generateToken(String.valueOf(customerId), secret, emailTokenValidity);
 
 		Timestamp startDate = DateUtility.getTimeStampFromDayCount(ApplicationConstants.ZERO);
-		List<CustomerEmailRequest> customerEmailRequests = customerEmailRequestRepository
-				.findAllByCustomerIdAndCreatedOnGreaterThanEqualOrderByCreatedOnDesc(customerId, startDate);
-
-		return updateEmailAndSendNotification(requestId, customerId, statusCode, true, profile, token,
-				customerEmailRequests);
+		List<EmailVerifyRequestDTO> emailVerifyRequests = emailVerifyRequestRepository
+				.findAllByCustomerIdAndCreatedOnGreaterThanEqualOrderByCreatedOnDesc(customerId);
+		emailVerifyRequests = emailVerifyRequests.stream()
+				.filter(req -> req.getCreatedOn().after(startDate) || req.getCreatedOn().equals(startDate))
+				.collect(Collectors.toList());
+		return updateEmailAndSendNotification(requestId, customerId, statusCode, api, profile, token,
+				emailVerifyRequests);
 	}
 
-	private ResponseDTO updateEmailAndSendNotification(Long requestId, Long customerId, Integer statusCode,
-			boolean updateEmailFlag, CustomerProfile profile, String token,
-			List<CustomerEmailRequest> customerEmailRequests) {
-		log.info(ApplicationConstants.LOG_PREFIX + "updateEmailAndSendNotification() Started", null, requestId,
+	private ResponseDTO updateEmailAndSendNotification(Long requestId, Long customerId, Integer statusCode, String api,
+			CustomerProfile profile, String token, List<EmailVerifyRequestDTO> emailVerifyRequests) {
+		log.info(ApplicationConstants.LOG_PREFIX + "updateEmailAndSendNotification() Started", api, requestId,
 				customerId);
 		try {
 			ResponseDTO data;
 			Integer sendEmailCount = 0;
 			String appLanguage = profile.getAppLanguage() == null ? Language.en.name() : profile.getAppLanguage();
-			if (customerEmailRequests == null || customerEmailRequests.size() < verifyMaxEmailCount) {
-				CustomerEmailRequest previousRequest = null;
+			if (emailVerifyRequests == null || emailVerifyRequests.size() < verifyMaxEmailCount) {
+				EmailVerifyRequestDTO previousEmailVerifyRequest = null;
 
-				if (customerEmailRequests == null || customerEmailRequests.isEmpty()) {
+				if (emailVerifyRequests == null || emailVerifyRequests.isEmpty()) {
 					sendEmailCount = 1;
 				} else {
-					sendEmailCount = customerEmailRequests.size() + 1;
-					previousRequest = customerEmailRequests.get(0);
-					log.info(ApplicationConstants.LOG_PREFIX + "Previous request to be marked as expired {}", null,
-							requestId, customerId, previousRequest);
+					sendEmailCount = emailVerifyRequests.size() + 1;
+					previousEmailVerifyRequest = emailVerifyRequests.get(0);
+					log.info(ApplicationConstants.LOG_PREFIX + "Previous request to be marked as expired {}", api,
+							requestId, customerId, previousEmailVerifyRequest);
 				}
 
-				CustomerEmailRequest customerEmailRequest = CustomerEmailRequest.builder().customerId(customerId)
-						.token(token).linkExpired(false).tokenExpired(false).sendEmailCount(sendEmailCount).build();
-				addCustomerEmailRequest(profile, updateEmailFlag, customerEmailRequest, previousRequest);
-				log.info(ApplicationConstants.LOG_PREFIX + "Customer Email Requests added sucessfully", customerId);
+				EmailVerifyRequestDTO newEmailVerifyRequest = EmailVerifyRequestDTO.builder().customerId(customerId)
+						.token(token).isLinkExpired(false).isTokenExpired(false)
+						.sendEmailCount(Long.valueOf(sendEmailCount)).build();
+				addCustomerEmailRequest(profile, true, newEmailVerifyRequest, previousEmailVerifyRequest);
+				log.info(ApplicationConstants.LOG_PREFIX + "Customer Email Requests added sucessfully", api, requestId,
+						customerId);
 				// Email
 				Map<String, String> map = new HashMap<>();
 				map.put(EngagementConstants.BRAND_NAME, brandName);
@@ -305,12 +352,12 @@ public class ProfileUpdateService {
 
 				engagementMasterService.sendEmailSmsAsync(requestId, LanguagesEnum.valueOf(appLanguage),
 						EngagementConstants.EMAIL_LINK_VERIFICATION_BODY, profile, map, emailTokenValidity);
-				log.info(ApplicationConstants.LOG_PREFIX + "Email and SMS sent successfully", null, requestId,
+				log.info(ApplicationConstants.LOG_PREFIX + "Email and SMS sent successfully", api, requestId,
 						customerId);
 
 				// Send In-app Notification
 				notificationService.addNotificationToQueue(requestId, profile, emailTokenValidity);
-				log.info(ApplicationConstants.LOG_PREFIX + "In-app notification sent successfully", null, requestId,
+				log.info(ApplicationConstants.LOG_PREFIX + "In-app notification sent successfully", api, requestId,
 						customerId);
 
 				Object[] params = new Object[] { emailTokenValidity };
@@ -322,14 +369,14 @@ public class ProfileUpdateService {
 				data = responseDtoBuilder.build(ResponseCodeConstant.VERIFY_EMAIL_REQUEST_EXCEED);
 			}
 
-			log.info(ApplicationConstants.LOG_PREFIX + "updateEmailAndSendNotification() Completed", null, requestId,
+			log.info(ApplicationConstants.LOG_PREFIX + "updateEmailAndSendNotification() Completed", api, requestId,
 					customerId);
 			return data;
 		} catch (Exception e) {
 			log.info(
 					ApplicationConstants.LOG_PREFIX_EXCEPTION
 							+ "updateEmailAndSendNotification() while email verification. Error :: {}",
-					null, requestId, customerId, e.getMessage());
+					api, requestId, customerId, e.getMessage());
 			return responseDtoBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
 	}
@@ -351,22 +398,22 @@ public class ProfileUpdateService {
 	 * @param previousRequest
 	 */
 	private void addCustomerEmailRequest(CustomerProfile profile, boolean isUpdateEmail,
-			CustomerEmailRequest newRequest, CustomerEmailRequest previousRequest) {
+			EmailVerifyRequestDTO newEmailVerifyRequest, EmailVerifyRequestDTO previousEmailVerifyRequest) {
+		log.info("Entry into addCustomerEmailRequest for CustomerId {}", newEmailVerifyRequest.getCustomerId());
 		if (isUpdateEmail) {
-			profile.setEmailVerificationDate(null);
-			profile.setIsEmailVerified(false);
 			Map<String, Object> map = new HashMap<>();
 			map.put(EMAIL_VERIFICATION_DATE, null);
 			map.put(IS_EMAIL_VERIFIED, false);
 			customerProfileRepository.update(map, profile);
 		}
-		customerEmailRequestRepository.save(newRequest);
-		if (previousRequest != null) {
-			previousRequest.setLinkExpired(true);
-			previousRequest.setLinkExpiredTime(new Timestamp(System.currentTimeMillis()));
-			customerEmailRequestRepository.save(previousRequest);
+		emailVerifyRequestRepository.save(newEmailVerifyRequest);
+		if (previousEmailVerifyRequest != null) {
+			Map<String, Object> map = new HashMap<>();
+			map.put(LINK_EXPIRED, true);
+			map.put(LINK_EXPIRED_TIME, new Timestamp(System.currentTimeMillis()));
+			emailVerifyRequestRepository.update(map, previousEmailVerifyRequest);
 		}
-		log.info("CustomerId {} ,Email request saved successfully", newRequest.getCustomerId());
+		log.info("CustomerId {} ,Email request saved successfully", newEmailVerifyRequest.getCustomerId());
 	}
 
 }

@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.MobileEmailUpdateDTO;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.CustomerProfile;
@@ -22,10 +21,8 @@ import com.finnomo.mw.model.CustomerRetryRequestDetail.Type;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.CustomerRetryRequestDetailRepository;
-import com.finnomo.mw.repo.LockingGridRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.Utility;
-import com.finnomo.mw.util.ValidatorUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -41,9 +38,6 @@ public class ProfileService {
 	private Integer updateMaxMobileCount;
 	@Value("${max.email.update.count}")
 	private Integer updateMaxEmailCount;
-
-	@Autowired
-	private LockingGridRepository lockingGridRepository;
 
 	@Autowired
 	private CustomerRetryRequestDetailRepository customerRetryRequestDetailRepository;
@@ -70,13 +64,13 @@ public class ProfileService {
 		if (StringUtils.isNotBlank(mobileEmailUpdateDTO.getMobile())) {
 			updateRetryRequestCounter(mobileEmailUpdateDTO.getCustomerId(), Type.MOBILE, updateMaxMobileCount);
 			log.info("mobile RetryRequestCounter Done for customerId: ", mobileEmailUpdateDTO.getCustomerId());
-			responseDto = updateMobile(request, mobileEmailUpdateDTO);
+			responseDto = updateMobile(mobileEmailUpdateDTO);
 		}
 
 		if (StringUtils.isNotBlank(mobileEmailUpdateDTO.getEmail())) {
 			updateRetryRequestCounter(mobileEmailUpdateDTO.getCustomerId(), Type.EMAIL, updateMaxEmailCount);
 			log.info("email RetryRequestCounter Done for customerId: ", mobileEmailUpdateDTO.getCustomerId());
-			responseDto = updateEmail(request, mobileEmailUpdateDTO);
+			responseDto = updateEmail(mobileEmailUpdateDTO);
 		}
 
 		return responseDto;
@@ -87,9 +81,8 @@ public class ProfileService {
 	 * @param mobileEmailUpdateDTO
 	 * @return
 	 */
-	private ResponseDTO updateEmail(HttpServletRequest request, @Valid MobileEmailUpdateDTO mobileEmailUpdateDTO) {
+	private ResponseDTO updateEmail(@Valid MobileEmailUpdateDTO mobileEmailUpdateDTO) {
 		CustomerProfile profile = mobileEmailUpdateDTO.getCustomerProfile();
-		String oldEmail = profile.getEmail();
 		profile.setEmail(mobileEmailUpdateDTO.getEmail());
 		if (UserType.CUSTOMER.equals(profile.getUserType())) {
 			log.info("updating email for Customer in CustomerProfile and UserDetail");
@@ -102,14 +95,7 @@ public class ProfileService {
 //			getFromCore
 			OrganizationDetails orgDetail = OrganizationDetails.builder().build();
 			orgDetail.setNotificationEmail(mobileEmailUpdateDTO.getEmail());
-//			Call Core to save OrgDetail
-		}
-
-//		Call Core To Save
-//		customerProfileRepo.saveAndFlush(profile);
-//		Send Notification
-//		responseDTOBuilder.sendUpdateMobileSmsEmails(requestId, profile, orgMobileAndEmailUpdateDTO.getOrgMobile(),
-//				EngagementConstants.SUCCESS_ORGANISATION_MOBILE_UPDATE, oldMobile);
+			}
 		return null;
 	}
 
@@ -118,9 +104,8 @@ public class ProfileService {
 	 * @param mobileEmailUpdateDTO
 	 * @return
 	 */
-	private ResponseDTO updateMobile(HttpServletRequest request, MobileEmailUpdateDTO mobileEmailUpdateDTO) {
+	private ResponseDTO updateMobile(MobileEmailUpdateDTO mobileEmailUpdateDTO) {
 		CustomerProfile profile = mobileEmailUpdateDTO.getCustomerProfile();
-		String oldMobile = profile.getMobile();
 		profile.setMobile(mobileEmailUpdateDTO.getMobile());
 		if (UserType.CUSTOMER.equals(profile.getUserType())) {
 			log.info("updating mobile for Customer in CustomerProfile and UserDetail");
@@ -129,12 +114,6 @@ public class ProfileService {
 			userDetail.setMobile(mobileEmailUpdateDTO.getEmail());
 //			Call Core to save OrgDetail
 		}
-
-//		Call Core To Save
-//		customerProfileRepo.saveAndFlush(profile);
-//		Send Notification
-//		responseDTOBuilder.sendUpdateMobileSmsEmails(requestId, profile, orgMobileAndEmailUpdateDTO.getOrgMobile(),
-//				EngagementConstants.SUCCESS_ORGANISATION_MOBILE_UPDATE, oldMobile);
 		return null;
 	}
 
@@ -158,94 +137,6 @@ public class ProfileService {
 		}
 		retryRequestDetails.setSendCount(sendCount);
 		customerRetryRequestDetailRepository.save(retryRequestDetails);
-	}
-
-	/*
-	 * private void validateUpdateMobileEmailRequest(HttpServletRequest request,
-	 * MobileEmailUpdateDTO mobileEmailUpdateDTO) {
-	 * 
-	 * if (mobileEmailUpdateDTO.getCustomerId() == null ||
-	 * mobileEmailUpdateDTO.getCustomerId() == 0) {
-	 * log.info("validateUpdateMobileEmailRequest(), fails, Missing CustomerId");
-	 * throw new ValidationException(ResponseCodeConstant.MISSING_CUSTOMER_ID); }
-	 * 
-	 * if (StringUtils.isAllBlank(mobileEmailUpdateDTO.getMobile(),
-	 * mobileEmailUpdateDTO.getEmail())) { log.
-	 * info("validateUpdateMobileEmailRequest() fails, missing Mobile and email both"
-	 * ); throw new
-	 * ValidationException(ResponseCodeConstant.UPDATE_MOBILE_EMAIL_FAILURE); }
-	 * 
-	 * CustomerProfile profile = CustomerProfile.builder().build(); // fetch from
-	 * core if (profile == null) { log.
-	 * info("validateUpdateMobileEmailRequest() fails, No profile for customerId: {}"
-	 * , mobileEmailUpdateDTO.getCustomerId()); throw new
-	 * ValidationException(ResponseCodeConstant.FAILURE_CODE); }
-	 * 
-	 * if (Boolean.FALSE.equals(profile.getIsEnabled()) || (profile.getQcbStatus()
-	 * != null && profile.getQcbStatus().equals("PENDING"))) { log.
-	 * info("validateUpdateMobileEmailRequest() fails, Inactive Account for customerId: {}"
-	 * , mobileEmailUpdateDTO.getCustomerId()); throw new
-	 * ValidationException(ResponseCodeConstant.INACTIVE_ACCOUNT); }
-	 * 
-	 * if (!profile.getAmlDisplayStatus().equals(AmlDisplayStatus.PENDING)) {
-	 * LockingGrid lockingGrid =
-	 * lockingGridRepository.findFirstByCustomerId(profile.getCustomerId()); if
-	 * (lockingGrid != null && lockingGrid.getProfileLock() != null &&
-	 * !ProfileLock.ACTIVE.equals(lockingGrid.getProfileLock())) {
-	 * log.info("validateUpdateMobileEmailRequest() fails, Locked Account"); throw
-	 * new ValidationException(ResponseCodeConstant.INACTIVE_ACCOUNT); } }
-	 * 
-	 * validateMobileEmailUniqueness(mobileEmailUpdateDTO);
-	 * 
-	 * mobileEmailUpdateDTO.setCustomerProfile(profile);
-	 * 
-	 * }
-	 */
-
-	/**
-	 * @param mobileEmailUpdateDTO
-	 */
-	private void validateMobileEmailUniqueness(MobileEmailUpdateDTO mobileEmailUpdateDTO) {
-
-		UserType userType = mobileEmailUpdateDTO.getCustomerProfile().getUserType();
-		UserSubType userSubType = mobileEmailUpdateDTO.getCustomerProfile().getUserSubType();
-		String mobile = mobileEmailUpdateDTO.getMobile();
-		String email = mobileEmailUpdateDTO.getEmail();
-		if (StringUtils.isBlank(mobile)) {
-			if (!ValidatorUtility.isValidMsisdn(mobile)) {
-				log.info("mobileCheck(), Invalid Mobile: {}", mobile);
-				throw new ValidationException(ResponseCodeConstant.INVALID_MSISDN_CODE);
-			}
-
-			if (mobile.equalsIgnoreCase(mobileEmailUpdateDTO.getCustomerProfile().getMobile())) {
-				log.info("mobileCheck(), same mobile Number:");
-				throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
-			}
-
-			CustomerProfile profile = null; // Call Core to search by Mobile, userType, userSubType
-			if (profile != null) {
-				log.info("mobileCheck(), User already exists with New Mobile: {}", mobile);
-				throw new ValidationException(ResponseCodeConstant.MOBILE_LINKED_TO_OTHER_ACCOUNT);
-			}
-		}
-		if (StringUtils.isBlank(email)) {
-			if (!ValidatorUtility.isValidEmail(email)) {
-				log.info("emailCheck(), Invalid email: {}", email);
-				throw new ValidationException(ResponseCodeConstant.INVALID_EMAIL_CODE);
-			}
-
-			if (email.equalsIgnoreCase(mobileEmailUpdateDTO.getCustomerProfile().getEmail())) {
-				log.info("emailCheck(), same Email:");
-				throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
-			}
-
-			CustomerProfile profile = null; // Call Core to search by Email, userType, userSubType
-			if (profile != null) {
-				log.info("emailCheck(), User already exists with New Email: {}", email);
-				throw new ValidationException(ResponseCodeConstant.EMAIL_ALREDY_EXISTS_CODE);
-			}
-		}
-
 	}
 
 }

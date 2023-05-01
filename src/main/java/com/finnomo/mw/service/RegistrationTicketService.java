@@ -2,8 +2,6 @@ package com.finnomo.mw.service;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -36,8 +34,6 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Slf4j
 public class RegistrationTicketService {
-
-	private static final ExecutorService threadpool = Executors.newFixedThreadPool(1);
 
 	@Autowired
 	LivelinessSlabRepository livelinessSlabRepository;
@@ -208,10 +204,6 @@ public class RegistrationTicketService {
 					log.info("Ticket  closed for this user : {}, data:{}", profile.getCustomerId(), responseDTO);
 				}
 				if (profile.getUserType().equals(UserType.CUSTOMER)) {
-//					if (isTicketAutoApproved)
-////						sendSuccessfulRegistrationNotification(requestId, ticketId, profile);
-//					else
-////						sendPendingRegistrationNotification(requestId, ticketId, profile);
 				}
 			}
 

@@ -73,7 +73,7 @@ public class WebClientUtility {
 			checkCoreException(responseDTO);
 			return responseDTO;
 		} catch (Exception e) {
-			log.info("Exception caught in getDataFromCoreAsList(), exception: {}", e.getMessage());
+			log.info("Exception caught in getDataFromCoreAsList, exception: {}", e.getMessage());
 			throw new BaseException(e.getMessage());
 		}
 	}
@@ -88,7 +88,7 @@ public class WebClientUtility {
 			checkCoreException(responseDTO);
 			return responseDTO;
 		} catch (Exception e) {
-			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
+			log.info("Exception caught in saveCore, exception: {}", e.getMessage());
 			throw new BaseException(e.getMessage());
 		}
 	}
@@ -102,11 +102,14 @@ public class WebClientUtility {
 			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
 					.bodyToMono(ResponseDTO.class).block();
 			checkCoreException(responseDTO);
-
+			
+			if (responseDTO == null)
+				throw new BaseException("CORE SERVICE is not working, uri: " + uri);
+			
 			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
 			return getAnInstance(map, elementClass);
 		} catch (Exception e) {
-			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
+			log.info("Exception caught in saveCore, exception: {}", e.getMessage());
 			throw new BaseException(e.getMessage());
 		}
 	}

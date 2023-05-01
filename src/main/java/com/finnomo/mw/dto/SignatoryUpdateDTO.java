@@ -1,5 +1,6 @@
 package com.finnomo.mw.dto;
 
+import java.io.IOException;
 import java.io.Serializable;
 import java.util.List;
 
@@ -76,5 +77,15 @@ public class SignatoryUpdateDTO implements Serializable {
 	private Boolean isRfiRequired;
 
 	private List<CustomerRFIFields> rfiFields;
+	
+	private void writeObject(java.io.ObjectOutputStream stream)
+	        throws IOException {
+	    stream.defaultWriteObject();
+	}
+
+	private void readObject(java.io.ObjectInputStream stream)
+	        throws IOException, ClassNotFoundException {
+	    stream.defaultReadObject();
+	}
 
 }

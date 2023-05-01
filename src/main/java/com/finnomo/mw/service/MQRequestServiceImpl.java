@@ -13,8 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class MQRequestServiceImpl implements MQRequestService {
 
-	//    private static final Boolean VFQ_MIDDLEWARE = false;
-
 	@Autowired
 	private XmlService xmlService;
 
@@ -37,17 +35,5 @@ public class MQRequestServiceImpl implements MQRequestService {
 
 			log.info("RequestId:{}, Push Registration request with request : {}", requestId,xmlReqStr);
 		} 
-		//        else {
-		//            if (VFQ_MIDDLEWARE) {
-		//                VFQMiddlewareRequest vfqMiddlewareRequest = vfqMiddlewareRequestGenerateService.generateRegistrationRequest(xmlRequestDTO);
-		//                ResponseDTO responseDTO = vfqMiddlewareService.callMiddlewareApi(requestId, xmlRequestDTO.getCustomerId(), vfqMiddlewareRequest);
-		//                if (responseDTO.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) {
-		//                    response = responseAwaiterService.get(xmlRequestDTO.getRequestId());
-		//                }
-		//            } else {
-		//                response = getRegistrationHardcodeResponse(requestId, xmlRequestDTO.getRequestId());
-		//            }
-		//        }
-
 	}
 }

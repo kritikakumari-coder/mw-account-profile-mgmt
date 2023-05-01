@@ -179,4 +179,6 @@ public class ApplicationConstants {
 	public static final String NO_MC = "no_mc";
 	public static final String DELINK_ACCOUNT = "delink_account";
 
+	public static final String PARENT_CUSTOMER_ID = "parentCustomerId";
+
 }

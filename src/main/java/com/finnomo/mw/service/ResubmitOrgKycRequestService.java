@@ -102,8 +102,6 @@ public class ResubmitOrgKycRequestService extends BORequest {
 		resubmitOrgKycDTO.setCustomerKyc(masterData.getCustomerKyc());
 		resubmitOrgKycDTO.setSubKycs(masterData.getOrgSubKycList());
 
-//		TODO: Ticket Task
-
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 	}
 

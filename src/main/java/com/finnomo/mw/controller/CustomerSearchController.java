@@ -133,20 +133,6 @@ public class CustomerSearchController {
 	private void setCustomerUserType(SearchDto searchDto) {
 		searchDto.setUserType(UserType.CUSTOMER);
 	}
-
-	@PostMapping(value = APIConstants.ADDITIONAL_FIELDS, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> searchCustomerAdditionalFields(HttpServletRequest request,
-			@Valid @RequestBody(required = true) SearchDto searchDto,
-			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
-					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
-		log.info("searchCustomerWallet started-> request: {}", searchDto);
-		setCustomerUserType(searchDto);
-		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, pageable,
-				SearchUserEnum.ADDITIONAL_FIELDS);
-
-		log.info("searchCustomerWallet completed-> request: {}", responseDto);
-		return new ResponseEntity<>(responseDto, HttpStatus.OK);
-	}
 	
 	
 	@PostMapping(value = APIConstants.KYC_LIST, produces = MediaType.APPLICATION_JSON_VALUE)

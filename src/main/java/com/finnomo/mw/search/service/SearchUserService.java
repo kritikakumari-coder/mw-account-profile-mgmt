@@ -16,6 +16,6 @@ public interface SearchUserService {
 	default Object search(HttpServletRequest request, CustomerProfile customerProfile) {
 		// do own implementation
 		return null;
-	};
+	}
 
 }

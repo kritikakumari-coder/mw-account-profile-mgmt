@@ -239,11 +239,11 @@ public class Utility {
 
 		try {
 			if (StringUtils.isBlank(encodedStr))
-				return null;
+				return new byte[0];
 			return Base64.getDecoder().decode(encodedStr);
 		} catch (Exception e) {
 			log.info("error converting encodedStr : {}", e);
-			return null;
+			return new byte[0];
 		}
 
 	}
@@ -326,11 +326,5 @@ public class Utility {
 		return Jwts.builder().setClaims(claims).setSubject(subject).setIssuedAt(new Date(System.currentTimeMillis()))
 				.setExpiration(new Date(System.currentTimeMillis() + tokenValidity * 1000 * 60))
 				.signWith(SignatureAlgorithm.HS512, secretKey).compact();
-	}
-
-	public String replaceText(NotificationEngagementMaster notificationMaster,
-			NotificationWrapper notificationWrapper) {
-		// TODO Auto-generated method stub
-		return null;
 	}
 }

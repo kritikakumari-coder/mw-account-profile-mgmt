@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import com.finnomo.mw.model.Address.AddressTypeEnum;
+
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,9 +20,6 @@ public class CustomerAddressDTO {
 	@ApiModelProperty(value = "city", required = false)
 	private String customerCity;
 
-	@ApiModelProperty(value = "town", required = false)
-	private String customerTown;
-
 	@ApiModelProperty(value = "customerBuildingName", required = false)
 	private String customerBuildingName;
 
@@ -36,7 +35,7 @@ public class CustomerAddressDTO {
 	@ApiModelProperty(value = "country", required = false)
 	private String country;
 
-	@ApiModelProperty(value = "address type", required = false)
-	private String customerAddressType;
+	@ApiModelProperty(value = "address type", required = true)
+	private AddressTypeEnum customerAddressType;
 
 }

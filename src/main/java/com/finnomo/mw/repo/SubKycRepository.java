@@ -59,7 +59,7 @@ public class SubKycRepository {
 
 	public List<SubKyc> findAllByCustomerIdAndIsActive(Long customerId, Boolean isActive) {
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, String.valueOf(customerId), SearchOperation.EQUAL),
 				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.SUB_KYC, criterias, null);
