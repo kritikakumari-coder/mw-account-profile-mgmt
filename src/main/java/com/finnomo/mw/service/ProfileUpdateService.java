@@ -2,6 +2,7 @@ package com.finnomo.mw.service;
 
 import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL_VERIFICATION_DATE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.IS_EMAIL_VERIFIED;
+import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL;
 import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED;
 import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED_TIME;
 
@@ -404,6 +405,7 @@ public class ProfileUpdateService {
 			Map<String, Object> map = new HashMap<>();
 			map.put(EMAIL_VERIFICATION_DATE, null);
 			map.put(IS_EMAIL_VERIFIED, false);
+			map.put(EMAIL, profile.getEmail());
 			customerProfileRepository.update(map, profile);
 		}
 		emailVerifyRequestRepository.save(newEmailVerifyRequest);
