@@ -113,7 +113,7 @@ public class ProfileUpdateService {
 
 		Long customerId = profileUpdateDTO.getCustomerId();
 		if (Channel.APP.equals(Utility.getChannel(request))
-				&& StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
+				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
 			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 
 		CustomerProfile profile = validateProfile(customerId);
@@ -283,9 +283,9 @@ public class ProfileUpdateService {
 
 		Long customerId = emailDto.getCustomerId();
 		String email = emailDto.getEmail();
-		if (Channel.APP.equals(Utility.getChannel(request))) {
-			customerId = Utility.getCustomerId(request);
-		}
+		if (Channel.APP.equals(Utility.getChannel(request))
+				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
+			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 
 		CustomerProfile profile = validateProfile(customerId);
 		log.info(ApplicationConstants.LOG_PREFIX + "Profile found", api, requestId, customerId);
