@@ -14,6 +14,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.AgentAccessRightsDTO;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.ClaimAccountDTO;
 import com.finnomo.mw.dto.DelinkHistoryDTO;
@@ -29,7 +30,6 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.ModuleName;
 import com.finnomo.mw.enums.ResidentIdType;
-import com.finnomo.mw.enums.TicketStatus;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.grpc.ClaimAccountServiceGrpc.ClaimAccountServiceImplBase;
@@ -37,13 +37,12 @@ import com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest;
 import com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.MWAgentAccessRights;
 import com.finnomo.mw.model.RegulatoryRequest;
 import com.finnomo.mw.model.UserDetail;
+import com.finnomo.mw.repo.AgentAccessRightsRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.DelinkHistoryRepository;
-import com.finnomo.mw.repo.MWAgentAccessRightsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
@@ -77,7 +76,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 	@Autowired
 	private QCBService qcbService;
 	@Autowired
-	private MWAgentAccessRightsRepository agentAccessRightsRepo;
+	private AgentAccessRightsRepository agentAccessRightsRepo;
 
 	@Autowired
 	private LockingService lockingService;
@@ -94,7 +93,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 
 		Long requestId = Utility.getRequestId(request);
 		try {
-			AgentLevelDataDTO agentLevelData = AgentLevelDataDTO.builder().build();
+
 			ResponseDTO responseDTO = customerProfileService.findFirstProfileByMobile(requestId,
 					claimAccountDTO.getMobile());
 			if (responseDTO.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE)
@@ -103,8 +102,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 			CustomerProfile profile = (CustomerProfile) responseDTO.getData();
 			claimAccountDTO.setUserType(profile.getUserType());
 			claimAccountDTO.setUserSubType(profile.getUserSubType());
-			request.setAttribute(ApplicationConstants.AGENT_ID, agentId);
-			ResponseDTO ticket = checkAgentRights(request, claimAccountDTO, agentId, profile, agentLevelData);
+			ResponseDTO ticket = checkAgentRights(request, claimAccountDTO, agentId, profile);
 			if (ticket != null) {
 				return ticket;
 			} else {
@@ -129,7 +127,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 				.userSubType(UserSubType.valueOf(request.getUserSubType())).rid(request.getRid())
 				.ridType(ResidentIdType.valueOf(request.getRidType())).build();
 		HttpServletRequest requestBody = Utility.getRequest();
-		requestBody.setAttribute(ApplicationConstants.AGENT_ID, request.getAgentId());
+
 		ResponseDTO responseDTO = performAction(requestBody, claimAccountDTO, APIConstants.CLAIM_ACCOUNT);
 
 		MessageResponse.Builder response = MessageResponse.newBuilder();
@@ -144,7 +142,6 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 		Long requestId = Utility.getRequestId(request);
 		try {
 			ResponseDTO responseDTO = null;
-			String agentId = (String) request.getAttribute(ApplicationConstants.AGENT_ID);
 
 			log.info(ApplicationConstants.LOG_PREFIX + ", Request DTO : {}", api, requestId, null, claimAccountDTO);
 
@@ -174,8 +171,6 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 			if (!profile.getResidentId().equalsIgnoreCase(claimAccountDTO.getRid()))
 				return ResponseDTO.builder().statusCode(ResponseCodeConstant.INVALID_RID_CODE)
 						.data(new Object[] { claimAccountDTO.getRid() }).build();
-			AgentLevelDataDTO agentLevelData = AgentLevelDataDTO.builder().build();
-			makerCheckerService.createAgentLevelData(claimAccountDTO, agentLevelData, agentId);
 
 			// VerifyQIDAndMobile at PPQ
 			request.setAttribute(ApplicationConstants.CUSTOMER_ID, profile.getCustomerId());
@@ -218,48 +213,51 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 	}
 
 	private ResponseDTO checkAgentRights(HttpServletRequest request, ClaimAccountDTO claimAccountData, String agentId,
-			CustomerProfile profile, AgentLevelDataDTO agentLevelData) {
+			CustomerProfile profile) {
 		try {
-			MWAgentAccessRights rights = agentAccessRightsRepo.findByUserIdAndModule(agentId,
+			AgentAccessRightsDTO rights = agentAccessRightsRepo.findByUserIdAndModule(agentId,
 					ApplicationConstants.CLAIM_ACCOUNT);
 			ObjectMapper mapper = new ObjectMapper();
 
 			String requestString;
-
 			requestString = mapper.writeValueAsString(claimAccountData);
 
 			TicketResponseDTO ticketResponse = null;
 			if (rights != null) {
 				if (rights.getMakerChecker().equalsIgnoreCase(ApplicationConstants.NO_MC)) {
 
+					AgentLevelDataDTO agentLevelDataDTO = makerCheckerService.createAgentLevelData(claimAccountData,
+							agentId, BOUserType.CHECKER);
 					TicketDTO ticket = TicketDTO.builder().customerId(String.valueOf(profile.getCustomerId()))
 							.comment(claimAccountData.getApproveComment()).language(Utility.getLanguage(request))
-							.l1Status(TicketStatus.APPROVED.name()).l2Status(TicketStatus.APPROVED.name())
-							.modifiedBy(agentId).nationality(profile.getCustomerNationality())
+							.l1Status(claimAccountData.getApproveStatus().name())
+							.l2Status(claimAccountData.getApproveStatus().name()).modifiedBy(agentId)
+							.nationality(profile.getCustomerNationality())
 							.reason(claimAccountData.getRequestType().toString())
 							.requesterUserType(BOUserType.CHECKER.name())
 							.requestDescription(claimAccountData.getApproveComment()).techUserId(agentId)
-							.ticketCategory(ApplicationConstants.CLAIM_ACCOUNT_TICKET)
-							.imageIds(claimAccountData.getImageIds())
-
-							.ticketData(requestString).requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
-
+							.ticketCategory(BORequestType.CLAIM_ACCOUNT.name()).imageIds(claimAccountData.getImageIds())
+							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
+							.agentLevelDataId(String.valueOf(agentLevelDataDTO.getAgentLevelId())).build();
 					ResponseDTO resp = webClient.saveTicket(CoreAPIConstants.SAVE_TICKET, ticket);
 					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
 					}
 					return null;
 				} else {
+
+					AgentLevelDataDTO agentLevelDataDTO = makerCheckerService.createAgentLevelData(claimAccountData,
+							agentId, BOUserType.MAKER);
 					TicketDTO ticket = TicketDTO.builder().customerId(String.valueOf(profile.getCustomerId()))
 							.comment(claimAccountData.getApproveComment()).language(Utility.getLanguage(request))
-							.l1Status(TicketStatus.APPROVED.name()).l2Status(TicketStatus.PENDING.name())
+							.l1Status(claimAccountData.getApproveStatus().name())
 							.nationality(profile.getCustomerNationality())
 							.reason(claimAccountData.getRequestType().toString())
 							.requesterUserType(BOUserType.MAKER.name())
 							.requestDescription(claimAccountData.getApproveComment())
-							.ticketCategory(ApplicationConstants.CLAIM_ACCOUNT_TICKET).ticketData(requestString)
-							.requestSubject(ApplicationConstants.CUSTOMER_COUNT).build();
-					makerCheckerService.createAgentLevelData(claimAccountData, agentLevelData, agentId);
+							.ticketCategory(BORequestType.CLAIM_ACCOUNT.name()).ticketData(requestString)
+							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
+							.agentLevelDataId(String.valueOf(agentLevelDataDTO.getAgentLevelId())).build();
 					ResponseDTO resp = webClient.saveTicket(CoreAPIConstants.SAVE_TICKET, ticket);
 					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
