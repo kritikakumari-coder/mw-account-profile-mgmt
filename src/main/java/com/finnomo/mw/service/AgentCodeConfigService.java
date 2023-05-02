@@ -1,0 +1,14 @@
+package com.finnomo.mw.service;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.springframework.data.domain.Pageable;
+
+import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.model.AgentCodeConfig.AgentType;
+
+public interface AgentCodeConfigService {
+
+	ResponseDTO getAgentCodeConfig(HttpServletRequest request, Pageable pageable, AgentType agentType);
+
+}

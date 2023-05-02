@@ -22,7 +22,7 @@ public class ResponseDTOBuilder {
 	@Autowired
 	@Qualifier("api")
 	private MessageService messageService;
-	
+
 	@Autowired
 	private CoreUtil coreUtil;
 	public static final String DD_MM_YYYY_HH_MM_SS_AA = "dd-MM-yyyy hh:mm:ss aa";
@@ -71,8 +71,8 @@ public class ResponseDTOBuilder {
 
 		return resp;
 	}
-	
-	public ResponseWithPageDTO build(int statusCode, Object data, Object pageData) {
+
+	public ResponseDTO build(int statusCode, Object data, Object pageData) {
 		ResponseWithPageDTO resp = new ResponseWithPageDTO();
 		resp.setStatusCode(statusCode);
 		resp.setMessage(messageService.getMessage(String.valueOf(statusCode)));
