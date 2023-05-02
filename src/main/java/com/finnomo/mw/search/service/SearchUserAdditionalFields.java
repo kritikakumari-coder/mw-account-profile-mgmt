@@ -123,6 +123,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 		if (customerKyc == null)
 			return;
 		if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
+			if(profile.getQatarVisaExpiryDate()==null || profile.getPassPortExpiryDate()==null) return;
 			additionalFieldsDTO.setIdExpiry(profile.getQatarVisaExpiryDate());
 			
 			if (!validateIdExpiry(profile.getPassPortExpiryDate(), 0)) {
@@ -139,6 +140,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 			additionalFieldsDTO.setVisaExpiryStatus( validateIdExpiry(profile.getQatarVisaExpiryDate(), 0) ? 2 : 0);
 			
 		} else {
+			if(customerKyc.getRidExpiryDate()==null) return;
 			additionalFieldsDTO.setIdExpiry(customerKyc.getRidExpiryDate());
 			if (!validateIdExpiry(customerKyc.getRidExpiryDate(), 0)) {
 				additionalFieldsDTO.setRidExpiryStatus(0);
