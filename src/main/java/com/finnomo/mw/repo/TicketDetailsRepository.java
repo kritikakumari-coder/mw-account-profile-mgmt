@@ -25,7 +25,7 @@ public class TicketDetailsRepository {
 	public TicketDetailsModel findByCustomerIdAndTicketNumber(Long customerId, Long ticketNumber) {
 
 		ResponseDTO responseDto = webClient.searchTicketDetailsFromCore(
-				CoreAPIConstants.TICKET + CoreAPIConstants.SEARCH_TICKET, SearchUserTicketDTO.builder()
+				CoreAPIConstants.SEARCH_TICKET, SearchUserTicketDTO.builder()
 						.customerId(customerId).ticketIdOrMsisdn(String.valueOf(ticketNumber)).build());
 
 		return webClient.getFirstInstance(responseDto, TicketDetailsModel.class);
@@ -34,7 +34,7 @@ public class TicketDetailsRepository {
 
 	public TicketDetailsModel fetchTicketDetails(String ticketNumber, Long customerId, String ticketStatus) {
 		ResponseDTO responseDto = webClient.searchTicketDetailsFromCore(
-				CoreAPIConstants.TICKET + CoreAPIConstants.SEARCH_TICKET, SearchUserTicketDTO.builder()
+				CoreAPIConstants.SEARCH_TICKET, SearchUserTicketDTO.builder()
 						.customerId(customerId).ticketIdOrMsisdn(String.valueOf(ticketNumber))
 						.ticketStatus(ticketStatus).build());
 
