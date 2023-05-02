@@ -100,8 +100,9 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 				return responseDTO;
 
 			CustomerProfile profile = (CustomerProfile) responseDTO.getData();
-			claimAccountDTO.setUserType(profile.getUserType());
-			claimAccountDTO.setUserSubType(profile.getUserSubType());
+			
+			claimAccountDTO.setUserType(Utility.getUserType(request));
+			claimAccountDTO.setUserSubType(Utility.getUserSubType(request));
 			ResponseDTO ticket = checkAgentRights(request, claimAccountDTO, agentId, profile);
 			if (ticket != null) {
 				return ticket;
@@ -131,9 +132,11 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 		ResponseDTO responseDTO = performAction(requestBody, claimAccountDTO, APIConstants.CLAIM_ACCOUNT);
 
 		MessageResponse.Builder response = MessageResponse.newBuilder();
-		response.setMessageCode(responseDTO.getStatusCode());
-		response.setMessage(responseDTO.getMessage());
-		response.setStatus(responseDTO.getStatus());
+		if (responseDTO != null) {
+			response.setMessageCode(responseDTO.getStatusCode());
+			response.setMessage(responseDTO.getMessage());
+			response.setStatus(responseDTO.getStatus());
+		}
 		responseObserver.onNext(response.build());
 		responseObserver.onCompleted();
 	}
