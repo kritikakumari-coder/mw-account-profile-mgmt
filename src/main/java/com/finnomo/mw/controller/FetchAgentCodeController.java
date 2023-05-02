@@ -8,11 +8,14 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.dto.AgentCodeConfigDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.model.AgentCodeConfig.AgentType;
 import com.finnomo.mw.service.AgentCodeConfigService;
@@ -33,6 +36,24 @@ public class FetchAgentCodeController {
 		log.info("fetchAgentCodeList started for agentType: {}", agentType);
 		ResponseDTO responseDTO = agentCodeConfigService.getAgentCodeConfig(request, pageable, agentType);
 		log.info("fetchAgentCodeList completed for agentType: {}", agentType);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+	}
+
+	@PostMapping(value = APIConstants.UPDATE)
+	public ResponseEntity<ResponseDTO> updateAgentCodeConfig(HttpServletRequest request,
+			@RequestBody AgentCodeConfigDto agentCodeConfigDto) {
+		log.info("updateAgentCodeConfig started request: {}", agentCodeConfigDto);
+		ResponseDTO responseDTO = agentCodeConfigService.updateAgentCodeConfig(request, agentCodeConfigDto);
+		log.info("updateAgentCodeConfig completed: {}", responseDTO);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+	}
+
+	@PostMapping(value = APIConstants.SAVE)
+	public ResponseEntity<ResponseDTO> saveAgentCodeConfig(HttpServletRequest request,
+			@RequestBody AgentCodeConfigDto agentCodeConfigDto) {
+		log.info("saveAgentCodeConfig started request: {}", agentCodeConfigDto);
+		ResponseDTO responseDTO = agentCodeConfigService.saveAgentCodeConfig(request, agentCodeConfigDto);
+		log.info("saveAgentCodeConfig completed: {}", responseDTO);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 

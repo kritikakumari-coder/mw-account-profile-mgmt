@@ -6,6 +6,7 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,14 +14,21 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.AgentCodeConfigDto;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.AgentCodeConfig;
 import com.finnomo.mw.model.AgentCodeConfig.AgentType;
 import com.finnomo.mw.repo.AgentCodeConfigRepository;
+import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.PageableUtils;
 import com.finnomo.mw.util.ResponseDTOBuilder;
+import com.finnomo.mw.util.ValidatorUtility;
+
+import lombok.extern.slf4j.Slf4j;
 
 @Service
+@Slf4j
 public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 
 	@Autowired
@@ -52,6 +60,40 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap);
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap,
 				pageableUtils.createPaginationDataObj(page));
+	}
+
+	@Override
+	public ResponseDTO updateAgentCodeConfig(HttpServletRequest request, AgentCodeConfigDto agentCodeConfigDto) {
+		Long agentId = agentCodeConfigDto.getAgentId();
+		ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_REQUEST_CODE);
+		log.info("agentId: {}", agentId);
+
+		AgentCodeConfig agentCodeConfig = agentCodeConfigRepository.findById(agentId).orElseGet(null);
+		ValidatorUtility.isNotNull(agentCodeConfig, ResponseCodeConstant.INVALID_REQUEST_CODE);
+
+		NonNullBeanUtil.copyProperties(agentCodeConfigDto, agentCodeConfig);
+		agentCodeConfig = agentCodeConfigRepository.save(agentCodeConfig);
+
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, agentCodeConfig);
+	}
+
+	@Override
+	public ResponseDTO saveAgentCodeConfig(HttpServletRequest request, AgentCodeConfigDto agentCodeConfigDto) {
+
+		String agentCode = agentCodeConfigDto.getAgentCode();
+		if (StringUtils.isBlank(agentCode))
+			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+
+		AgentCodeConfig agentCodeConfig = agentCodeConfigRepository.findByAgentCodeIgnoreCaseAndAgentType(agentCode,
+				agentCodeConfigDto.getAgentType());
+		ValidatorUtility.isNull(agentCodeConfig, ResponseCodeConstant.INVALID_AGENT_CODE);
+
+		agentCodeConfig = AgentCodeConfig.builder().agentCode(agentCode).agentType(agentCodeConfigDto.getAgentType())
+				.mobileNum(agentCodeConfigDto.getMobileNum()).agentChannel(agentCodeConfigDto.getAgentChannel())
+				.distributor(agentCodeConfigDto.getDistributor()).build();
+		agentCodeConfig = agentCodeConfigRepository.save(agentCodeConfig);
+
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, agentCodeConfig);
 	}
 
 }
