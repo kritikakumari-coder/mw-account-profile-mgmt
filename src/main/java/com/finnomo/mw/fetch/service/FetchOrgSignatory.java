@@ -59,8 +59,14 @@ public class FetchOrgSignatory implements FetchUserService {
 					return;
 				}
 				customerId = String.valueOf(id);
-			} else
+			} else {
 				customerId = fetchDto.getOrganizationId();
+				if (!StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
+					customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
+
+			}
+				
+				
 			log.info("RequestId :{} , customerId : {} ", requestId, customerId);
 			List<Agent> signatories = agentRepository.findAllByOrganisationIdAndSignatoryUserType(customerId,
 					SignatoryUserType.SIGNATORY);
