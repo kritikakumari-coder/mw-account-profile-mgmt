@@ -6,22 +6,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.AgentActionDto;
-import com.finnomo.mw.dto.ImageDTO;
+import com.finnomo.mw.dto.OrgUpdateDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
-import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganizationDetails;
-import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.ImageRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
-import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.ResponseDTOBuilder;
-import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -53,17 +48,17 @@ public abstract class BORequest {
 	@Autowired
 	protected EventLockService eventLockService;
 
-	protected void validateCustomerProfile(AgentActionDto agentActionDto, UserType userType) {
-		validateId(agentActionDto.getCustomerId());
+	protected void validateCustomerProfile(OrgUpdateDto orgUpdateDto, UserType userType) {
+		validateId(orgUpdateDto.getCustomerId());
 
-		CustomerProfile orgProfile = customerProfileRepository
-				.findByCustomerIdAndUserType(agentActionDto.getCustomerId(), userType);
+		CustomerProfile orgProfile = customerProfileRepository.findByCustomerIdAndUserType(orgUpdateDto.getCustomerId(),
+				userType);
 		if (orgProfile == null || Boolean.FALSE.equals(orgProfile.getIsEnabled())) {
-			log.info("invalid profile for customerId: {}", agentActionDto.getCustomerId());
-			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			log.info("invalid profile for customerId: {}", orgUpdateDto.getCustomerId());
+			throw new ValidationException(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
 		}
 
-		agentActionDto.setCustomerProfile(orgProfile);
+		orgUpdateDto.setCustomerProfile(orgProfile);
 	}
 
 	protected OrganizationDetails validateOrganizationDetails(Long customerId) {
@@ -76,26 +71,6 @@ public abstract class BORequest {
 		return orgDetails;
 	}
 
-	protected CustomerKyc validateCustomerKyc(Long customerId) {
-		validateId(customerId);
-		CustomerKyc customerKyc = customerKycRepository
-				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
-		if (customerKyc == null) {
-			log.info("Kyc details not present for : {}", customerId);
-			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-		}
-		return customerKyc;
-	}
-
-	protected void validateImage(Long imageId) {
-		validateId(imageId);
-		ImageDTO image = imageRepository.findByImageId(imageId);
-		if (image == null) {
-			log.info("image not present for : {}", imageId);
-			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-		}
-	}
-
 	protected void validateId(Long id) {
 		if (id == null || id == 0) {
 			log.info("id is null ");
@@ -103,40 +78,8 @@ public abstract class BORequest {
 		}
 	}
 
-	protected TicketDetailsModel getTicketDetailsModel(Long ticketId) {
-//		TicketService Call
-		return TicketDetailsModel.builder().ticketNumber(ticketId).build();
-	}
+	public abstract void validateBoRequest(HttpServletRequest request, OrgUpdateDto orgUpdateDto);
 
-	public AgentActionDto buildRequest(AgentActionDto agentActionDto) {
-
-		if (agentActionDto.getTicketId() == null)
-			return agentActionDto;
-
-		TicketDetailsModel ticketDetails = getTicketDetailsModel(agentActionDto.getTicketId());
-		if (ticketDetails == null) {
-			log.info("No Ticket found for id: {}", agentActionDto.getTicketId());
-			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-		}
-
-		agentActionDto.setTicketDetailsModel(ticketDetails);
-
-		AgentActionDto agentActionDto2 = Utility.getObjectFromTicketData(ticketDetails.getTicketData(),
-				agentActionDto.getClass());
-		NonNullBeanUtil.copyProperties(agentActionDto, agentActionDto2);
-//		fetch Ticket Details from DB and get ticketData:
-//		Build orgDetailUpdateDTO from ticketData String with objectMapper
-
-		return agentActionDto2;
-
-	}
-
-	public abstract boolean isTicketMandatory();
-
-	public abstract void validateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto);
-
-	public abstract ResponseDTO initiateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto);
-
-	public abstract ResponseDTO performAction(HttpServletRequest request, AgentActionDto agentActionDto);
+	public abstract ResponseDTO performAction(HttpServletRequest request, OrgUpdateDto orgUpdateDto);
 
 }

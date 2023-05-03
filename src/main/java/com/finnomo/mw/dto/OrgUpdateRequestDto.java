@@ -25,17 +25,17 @@ public class OrgUpdateRequestDto {
 	private String vatRegNo;
 	private String vatStatus;
 	private String noOfBranches;
-	private String crExpiry;
 	private SettlementOption settlementOption;
 	private String commissionType;
-	private String ccEstablishmentNumber;
 	private String tradeName;
 	private String autoStoreClearance;
 	private Double cutoffBalance;
 	
-	private String crNo;
-	
 	private String orgName;
 	private String agentCode;
+
+	private String crNo;
+	private String crExpiry;
+	private String ccEstablishmentNumber;
 
 }

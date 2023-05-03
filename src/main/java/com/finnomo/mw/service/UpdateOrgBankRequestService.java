@@ -6,8 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.AgentActionDto;
-import com.finnomo.mw.dto.OrgBankUpdateDTO;
+import com.finnomo.mw.dto.OrgUpdateBankDto;
+import com.finnomo.mw.dto.OrgUpdateDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
@@ -31,62 +31,51 @@ public class UpdateOrgBankRequestService extends BORequest {
 	private OrganisationBankRepository organisationBankRepository;
 
 	@Override
-	public void validateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto) {
+	public void validateBoRequest(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
 
-		OrgBankUpdateDTO orgBankUpdateDTO = getDTO(agentActionDto);
-		if (orgBankUpdateDTO.getUpdateBank() == null) {
+		OrgUpdateBankDto orgUpdateBankDto = getDTO(orgUpdateDto);
+		if (orgUpdateBankDto.getUpdateBank() == null) {
 			log.info("bank fields are null");
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
 
-		validateCustomerProfile(agentActionDto, UserType.ORGANIZATION);
-		orgBankUpdateDTO.setOrgDetails(validateOrganizationDetails(agentActionDto.getCustomerId()));
-		validateBank(orgBankUpdateDTO);
+		validateCustomerProfile(orgUpdateDto, UserType.ORGANIZATION);
+		orgUpdateBankDto.setOrgDetails(validateOrganizationDetails(orgUpdateDto.getCustomerId()));
+		validateBank(orgUpdateBankDto);
 	}
 
-	private void validateBank(OrgBankUpdateDTO orgBankUpdateDTO) {
-		CustomerProfile profile = orgBankUpdateDTO.getCustomerProfile();
+	private void validateBank(OrgUpdateBankDto orgUpdateBankDto) {
+		CustomerProfile profile = orgUpdateBankDto.getCustomerProfile();
 		if (!UserSubType.UTILITY_MERCHANT.equals(profile.getUserSubType()))
-			orgBankUpdateDTO.getUpdateBank().setOrganizationSubAccountType(OrganizationSubAccountType.GENERAL);
-		else if (orgBankUpdateDTO.getUpdateBank().getOrganizationSubAccountType() == null) {
+			orgUpdateBankDto.getUpdateBank().setOrganizationSubAccountType(OrganizationSubAccountType.GENERAL);
+		else if (orgUpdateBankDto.getUpdateBank().getOrganizationSubAccountType() == null) {
 			log.info("invalid account Type");
 			throw new ValidationException(ResponseCodeConstant.INVALID_ORG_SUB_ACC_TYPE);
 		}
 
 		OrganisationBeneficiaryBank orgBank = organisationBankRepository
-				.findFirstByOrganisationCodeAndIsActiveAndOrganisationSubAccountType(orgBankUpdateDTO.getCustomerId(),
-						true, orgBankUpdateDTO.getUpdateBank().getOrganizationSubAccountType());
+				.findFirstByOrganisationCodeAndIsActiveAndOrganisationSubAccountType(orgUpdateBankDto.getCustomerId(),
+						true, orgUpdateBankDto.getUpdateBank().getOrganizationSubAccountType());
 		if (orgBank == null) {
-			log.info(" no bank account available for customerId: {}", orgBankUpdateDTO.getCustomerId());
+			log.info(" no bank account available for customerId: {}", orgUpdateBankDto.getCustomerId());
 			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
-		orgBankUpdateDTO.setOrgBank(orgBank);
+		orgUpdateBankDto.setOrgBank(orgBank);
 	}
 
 	@Override
-	public ResponseDTO performAction(HttpServletRequest request, AgentActionDto agentActionDto) {
+	public ResponseDTO performAction(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
 
-		OrgBankUpdateDTO orgBankUpdateDTO = getDTO(agentActionDto);
-		OrganisationBeneficiaryBank orgBank = orgBankUpdateDTO.getOrgBank();
-		NonNullBeanUtil.copyProperties(orgBankUpdateDTO.getUpdateBank(), orgBank);
+		OrgUpdateBankDto orgUpdateBankDto = getDTO(orgUpdateDto);
+		OrganisationBeneficiaryBank orgBank = orgUpdateBankDto.getOrgBank();
+		NonNullBeanUtil.copyProperties(orgUpdateBankDto.getUpdateBank(), orgBank);
 		organisationBankRepository.save(orgBank);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 	}
 
-	@Override
-	public boolean isTicketMandatory() {
-		return false;
-	}
-
-	@Override
-	public ResponseDTO initiateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto) {
-
-		return null;
-	}
-
-	private OrgBankUpdateDTO getDTO(AgentActionDto agentActionDto) {
-		return (OrgBankUpdateDTO) agentActionDto;
+	private OrgUpdateBankDto getDTO(OrgUpdateDto orgUpdateDto) {
+		return (OrgUpdateBankDto) orgUpdateDto;
 	}
 
 }

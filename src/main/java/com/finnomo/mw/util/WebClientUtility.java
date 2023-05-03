@@ -245,7 +245,8 @@ public class WebClientUtility {
 
 	private void checkCoreException(ResponseDTO responseDTO) {
 		if (responseDTO != null && responseDTO.getStatusCode() != null
-				&& responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE) {
+				&& (responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE
+						|| responseDTO.getStatusCode() == 500)) {
 			log.info("Exception in CORE: {}", responseDTO.getMessage());
 			throw new BaseException(responseDTO.getMessage());
 		}

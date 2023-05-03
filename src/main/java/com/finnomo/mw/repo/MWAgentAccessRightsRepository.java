@@ -10,6 +10,6 @@ import com.finnomo.mw.model.MWAgentAccessRights;
 @Repository
 public interface MWAgentAccessRightsRepository extends JpaRepository<MWAgentAccessRights, Long> {
 
-	MWAgentAccessRights findByUserIdAndModule(@NotNull String agentId, String changeAccountStatus);
+	MWAgentAccessRights findByUserIdAndModuleIgnoreCase(@NotNull String agentId, String changeAccountStatus);
 
 }

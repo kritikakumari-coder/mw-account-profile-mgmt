@@ -264,7 +264,7 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 			CustomerProfile profile, AgentLevelDataDTO agentLevelData) {
 		try {
 			String agentId = request.getHeader(ApplicationConstants.AGENT_ID);
-			MWAgentAccessRights rights = agentAccessRightsRepo.findByUserIdAndModule(agentId,
+			MWAgentAccessRights rights = agentAccessRightsRepo.findByUserIdAndModuleIgnoreCase(agentId,
 					ApplicationConstants.DELINK_ACCOUNT);
 			ObjectMapper mapper = new ObjectMapper();
 
