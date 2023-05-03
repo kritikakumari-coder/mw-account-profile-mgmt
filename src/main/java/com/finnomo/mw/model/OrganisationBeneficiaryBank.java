@@ -24,7 +24,7 @@ public class OrganisationBeneficiaryBank {
 		PREPAID, POSTPAID, GENERAL, UTILITY_KARAWA
 	}
 
-	private Long organisationBeneficiaryId;
+	private Long organizationBeneficiaryId;
 	private Long organizationCode;
 	@JsonProperty("iBan")
 	private String iBan;
