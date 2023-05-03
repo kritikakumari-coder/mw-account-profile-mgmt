@@ -140,4 +140,6 @@ public final class ResponseCodeConstant {
 	public static final Integer ERROR_CREATION_AT_TICKETING_SYSTEM = 4017;
 	
 	public static final int INVALID_NATIONALITY = 8024;
+	public static final int INVALID_AGENT_ID = 6420;
+	public static final int TICKET_ALREADY_PRESENT = 5749;
 }

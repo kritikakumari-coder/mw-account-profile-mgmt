@@ -180,5 +180,9 @@ public class ApplicationConstants {
 	public static final String DELINK_ACCOUNT = "delink_account";
 
 	public static final String PARENT_CUSTOMER_ID = "parentCustomerId";
+	public static final String ORG_UPDATE_BO_MODULE = "org_update_profile";
+	public static final String PENDING_STATUS = "PENDING";
+	public static final String L1_USER_TYPE = "MAKER";
+	public static final String L2_USER_TYPE = "CHECKER";
 
 }

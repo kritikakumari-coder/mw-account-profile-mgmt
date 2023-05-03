@@ -39,4 +39,6 @@ public class SaveCistDTO {
 	private String param;
 	private String categoryType;
 	private String orgId;
+	private String ticketData;
+	private String agentLevelDataId;
 }

@@ -186,7 +186,7 @@ public class ClaimAccountServiceImpl implements ClaimAccountService {
 	private ResponseDTO checkAgentRights(HttpServletRequest request, ClaimAccountDTO claimAccountData, String agentId,
 			CustomerProfile profile, AgentLevelDataDTO agentLevelData) {
 		try {
-			MWAgentAccessRights rights = agentAccessRightsRepo.findByUserIdAndModule(agentId,
+			MWAgentAccessRights rights = agentAccessRightsRepo.findByUserIdAndModuleIgnoreCase(agentId,
 					ApplicationConstants.CLAIM_ACCOUNT);
 			ObjectMapper mapper = new ObjectMapper();
 

@@ -33,8 +33,8 @@ public class AgentDetail implements Serializable {
 	private String agentCode;
 	private AgentLevel agentLevel;
 	private String techUserId;
-	private UserType userType;
-	private UserSubType userSubType;
+	private String userType;
+	private String userSubType;
 	private String organizationId;
 	@JsonIgnore
 	private Timestamp createdOn;

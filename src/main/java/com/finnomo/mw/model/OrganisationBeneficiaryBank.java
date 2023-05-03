@@ -2,6 +2,8 @@ package com.finnomo.mw.model;
 
 import java.sql.Timestamp;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -22,8 +24,9 @@ public class OrganisationBeneficiaryBank {
 		PREPAID, POSTPAID, GENERAL, UTILITY_KARAWA
 	}
 
-	private Long organisationBeneficiaryId;
+	private Long organizationBeneficiaryId;
 	private Long organizationCode;
+	@JsonProperty("iBan")
 	private String iBan;
 	private String beneficiaryName;
 	private String addressLine1;
