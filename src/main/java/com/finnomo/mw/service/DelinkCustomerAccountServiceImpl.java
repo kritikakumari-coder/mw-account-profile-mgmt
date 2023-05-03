@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.EngagementConstants;
@@ -27,6 +28,7 @@ import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.TicketDTO;
 import com.finnomo.mw.dto.TicketResponseDTO;
+import com.finnomo.mw.enums.ApprovalStatus;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.BOUserType;
 import com.finnomo.mw.enums.Channel;
@@ -36,6 +38,9 @@ import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.ModuleName;
 import com.finnomo.mw.enums.NotificationChannels;
 import com.finnomo.mw.enums.NotificationType;
+import com.finnomo.mw.grpc.DelinkAccountServiceGrpc.DelinkAccountServiceImplBase;
+import com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest;
+import com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.UserDetail;
@@ -44,16 +49,19 @@ import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.DelinkHistoryRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
+import com.finnomo.mw.util.CustomHttpServletRequest;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
 
+import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
-public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountService {
+public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBase
+		implements DelinkCustomerAccountService {
 
 	@Value("${core.profile.url}")
 	private String profileURI;
@@ -121,6 +129,31 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 		}
 	}
 
+	@Override
+	public void performAction(DelinkRequest request, StreamObserver<MessageResponse> responseObserver) {
+		try {
+		log.info("Delink service got grpc call for agent level data id : {}",request.getAgentLevelDataId());
+		DelinkRequestDTO delinkRequestDTO = DelinkRequestDTO.builder().agentLevelDataId(request.getAgentLevelDataId())
+				.residentId(request.getResidentId()).mobile(request.getMobile())
+				.approveReason(request.getApproveReason()).approveComment(request.getApproveComment())
+				.approveStatus(ApprovalStatus.valueOf(request.getApproveStatus().toUpperCase()))
+				.channel(Channel.WEB).build();
+		HttpServletRequest req = new CustomHttpServletRequest();
+		ResponseDTO responseDTO = performAction(req, delinkRequestDTO, APIConstants.DELINK_CUSTOMER_ACCOUNT);
+		MessageResponse.Builder response = MessageResponse.newBuilder();
+		if (responseDTO != null) {
+			response.setMessageCode(responseDTO.getStatusCode());
+			response.setMessage(responseDTO.getMessage());
+			response.setStatus(responseDTO.getStatus());
+		}
+		responseObserver.onNext(response.build());
+		responseObserver.onCompleted();
+		}
+		catch(Exception e){
+			log.error(profileURI);
+		}
+	}
+
 	private ResponseDTO performAction(HttpServletRequest request, DelinkRequestDTO delinkRequestDTO, String api) {
 
 		ResponseDTO responseDTO = null;
@@ -129,7 +162,11 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 		log.info(ApplicationConstants.LOG_PREFIX + ", delinkCustomerAccount For Mobile :{}", api, requestId, null,
 				delinkRequestDTO.getMobile());
 		try {
-			Channel channel = Channel.getChannel(String.valueOf(request.getHeader(ApplicationConstants.CHANNEL)));
+			Channel channel = null;
+			if (delinkRequestDTO.getChannel() != null)
+				channel = delinkRequestDTO.getChannel();
+			else
+				channel = Channel.getChannel(String.valueOf(request.getHeader(ApplicationConstants.CHANNEL)));
 			if (!Channel.WEB.equals(channel))
 				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
 			CustomerProfile profile = customerProfileRepo.findByMobile(delinkRequestDTO.getMobile());
@@ -153,7 +190,7 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 					profile.getCustomerId(), responseDTO);
 
 			responseDTO = processQcbDeRegistrationResponse(requestId, responseDTO, profile,
-					delinkRequestDTO.getResidentId(), null, locale);
+					delinkRequestDTO.getResidentId(), delinkRequestDTO.getAgentLevelDataId(), locale);
 
 			log.info(ApplicationConstants.LOG_PREFIX + " responseDto after processQcbDeRegistrationResponse : {}", api,
 					requestId, profile.getCustomerId(), responseDTO);
@@ -170,13 +207,13 @@ public class DelinkCustomerAccountServiceImpl implements DelinkCustomerAccountSe
 
 	@Transactional
 	private ResponseDTO processQcbDeRegistrationResponse(Long requestId, ResponseDTO responseDTO,
-			CustomerProfile profile, String newResidentId, AgentLevelDataDTO agentLevelData, String locale) {
+			CustomerProfile profile, String newResidentId, Long agentLevelDataId, String locale) {
 		ResponseDTO coreResponse = null;
 		if (responseDTO.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) {
 			DelinkHistoryDTO dlinkHistoryModel = DelinkHistoryDTO.builder().newMobile("D" + profile.getMobile())
 					.oldMobile(profile.getMobile()).customerId(profile.getCustomerId())
 					.oldResidentId(profile.getResidentId()).isClaimed(false).newResidentId(newResidentId)
-					.agentLevelDataId(agentLevelData.getAgentLevelId()).build();
+					.agentLevelDataId(agentLevelDataId).build();
 			coreResponse = delinkHistoryRepository.save(dlinkHistoryModel);
 			if (coreResponse == null || coreResponse.getStatusCode() != ResponseCodeConstant.DELINK_CODE) {
 				log.error("Failed to create delink entry at core microservice.");

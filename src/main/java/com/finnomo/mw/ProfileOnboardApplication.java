@@ -11,6 +11,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import com.finnomo.mw.service.ClaimAccountServiceImpl;
+import com.finnomo.mw.service.DelinkCustomerAccountServiceImpl;
 
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
@@ -27,6 +28,9 @@ public class ProfileOnboardApplication {
 	@Value("${auth.password}")
 	String password;
 
+	@Value("${profile.grpc.port}")
+	String port;
+
 	public static void main(String[] args) {
 		SpringApplication.run(ProfileOnboardApplication.class, args);
 	}
@@ -40,10 +44,14 @@ public class ProfileOnboardApplication {
 	@Autowired
 	private ClaimAccountServiceImpl claimAccountServiceImpl;
 
+	@Autowired
+	private DelinkCustomerAccountServiceImpl delinkCustomerAccountService;
+
 	@Bean
 	public void grpc() {
 		log.info("Starting grpc server from main");
-		Server server = ServerBuilder.forPort(9090).addService(claimAccountServiceImpl).build();
+		Server server = ServerBuilder.forPort(Integer.parseInt(port)).addService(claimAccountServiceImpl)
+				.addService(delinkCustomerAccountService).build();
 
 		try {
 			server.start();

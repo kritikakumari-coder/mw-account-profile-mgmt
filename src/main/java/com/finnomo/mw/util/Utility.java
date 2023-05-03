@@ -26,7 +26,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.AgentActionDto;
-import com.finnomo.mw.dto.NotificationWrapper;
 import com.finnomo.mw.dto.OrgBankUpdateDTO;
 import com.finnomo.mw.dto.OrgDetailUpdateDTO;
 import com.finnomo.mw.dto.OrgFunctionalityUpdateDTO;
@@ -34,7 +33,6 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
-import com.finnomo.mw.model.NotificationEngagementMaster;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;

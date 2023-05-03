@@ -44,6 +44,7 @@ import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.DelinkHistoryRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
+import com.finnomo.mw.util.CustomHttpServletRequest;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.ValidatorUtility;
@@ -127,8 +128,8 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 				.userType(UserType.valueOf(request.getUserType()))
 				.userSubType(UserSubType.valueOf(request.getUserSubType())).rid(request.getRid())
 				.ridType(ResidentIdType.valueOf(request.getRidType())).build();
-		HttpServletRequest requestBody = Utility.getRequest();
-
+		
+		HttpServletRequest requestBody = new CustomHttpServletRequest();
 		ResponseDTO responseDTO = performAction(requestBody, claimAccountDTO, APIConstants.CLAIM_ACCOUNT);
 
 		MessageResponse.Builder response = MessageResponse.newBuilder();
