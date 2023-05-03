@@ -123,8 +123,8 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		cistDTO.setCustomerId(String.valueOf(orgUpdateDto.getCustomerId()));
 		cistDTO.setRequesterUserType("CUST");
 		cistDTO.setTicketCategory(orgUpdateDto.getRequestType().name());
-		cistDTO.setRequestSubject("Deregister user");
-		cistDTO.setRequestDescription("Deregister ticket");
+		cistDTO.setRequestSubject("Organization Account");
+		cistDTO.setRequestDescription("creating Organization update ticket");
 		cistDTO.setNationality(customerProfile.getCustomerNationality());
 		cistDTO.setTicketData(Utility.createTicketData(orgUpdateDto));
 
