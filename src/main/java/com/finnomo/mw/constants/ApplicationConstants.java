@@ -133,7 +133,7 @@ public class ApplicationConstants {
 	public static final String TOTAL_COUNT = "totalCount";
 	public static final String NO_DATA_FOUND = "No Data Found";
 	public static final String START_DATE = "created_on";
-	public static final String APPROVED_STATUS = "APPROVED";
+	public static final String APPROVED_STATUS = "SUCCESS";
 	public static final String ORGANIZATION_ID = "organizationId";
 	public static final String ORG_TYPE = "orgType";
 	public static final String BO_AGENT_TYPE = "agentType";
