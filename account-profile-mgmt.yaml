@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: account-profile-mgmt
-        image: acripaydev.azurecr.io/mw-account-profile-mgmt:profile-image
+        image: acripaydev.azurecr.io/mw-account-profile-mgmt:image05
         resources:
           requests:
             cpu: "0.5"
