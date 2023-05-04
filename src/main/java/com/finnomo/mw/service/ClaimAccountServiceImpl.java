@@ -95,12 +95,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 		Long requestId = Utility.getRequestId(request);
 		try {
 
-			ResponseDTO responseDTO = customerProfileService.findFirstProfileByMobile(requestId,
-					claimAccountDTO.getMobile());
-			if (responseDTO.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE)
-				return responseDTO;
-
-			CustomerProfile profile = (CustomerProfile) responseDTO.getData();
+			CustomerProfile profile = customerProfileRepository.findByMobile(claimAccountDTO.getMobile());
 			
 			claimAccountDTO.setUserType(Utility.getUserType(request));
 			claimAccountDTO.setUserSubType(Utility.getUserSubType(request));
