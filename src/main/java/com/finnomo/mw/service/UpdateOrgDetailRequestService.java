@@ -97,6 +97,10 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				profile.setAgentCode(updateDetails.getAgentCode());
 				masterData.setCustomerProfile(profile);
 			}
+			if(updateDetails.getAccountType() != null) {
+				profile.setAccountType(updateDetails.getAccountType());
+				masterData.setCustomerProfile(profile);
+			}
 		}
 
 		webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
