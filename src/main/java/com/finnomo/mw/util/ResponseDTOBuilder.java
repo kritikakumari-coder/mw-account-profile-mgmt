@@ -23,8 +23,6 @@ public class ResponseDTOBuilder {
 	@Qualifier("api")
 	private MessageService messageService;
 
-	@Autowired
-	private CoreUtil coreUtil;
 	public static final String DD_MM_YYYY_HH_MM_SS_AA = "dd-MM-yyyy hh:mm:ss aa";
 
 	public static final String DD_MM_YYYY = "dd-MM-yyyy";
