@@ -214,6 +214,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 	private ResponseDTO checkAgentRights(HttpServletRequest request, ClaimAccountDTO claimAccountData, String agentId,
 			CustomerProfile profile) {
 		try {
+			log.info("Checking agent rights for agent id : {}",agentId);
 			AgentAccessRightsDTO rights = agentAccessRightsRepo.findByUserIdAndModule(agentId,
 					ApplicationConstants.CLAIM_ACCOUNT);
 			ObjectMapper mapper = new ObjectMapper();
@@ -238,6 +239,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 							.ticketCategory(BORequestType.CLAIM_ACCOUNT.name()).imageIds(claimAccountData.getImageIds())
 							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
 							.agentLevelDataId(String.valueOf(agentLevelDataDTO.getAgentLevelId())).build();
+					log.info("Sending ticket request : {}",mapper.writeValueAsString(claimAccountData));
 					ResponseDTO resp = webClient.saveTicket(CoreAPIConstants.SAVE_TICKET, ticket);
 					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
@@ -257,6 +259,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 							.ticketCategory(BORequestType.CLAIM_ACCOUNT.name()).ticketData(requestString)
 							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
 							.agentLevelDataId(String.valueOf(agentLevelDataDTO.getAgentLevelId())).build();
+					log.info("Sending ticket request : {}",mapper.writeValueAsString(claimAccountData));
 					ResponseDTO resp = webClient.saveTicket(CoreAPIConstants.SAVE_TICKET, ticket);
 					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
