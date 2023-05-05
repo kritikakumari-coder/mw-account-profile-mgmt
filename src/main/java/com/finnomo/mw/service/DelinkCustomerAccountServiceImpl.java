@@ -338,7 +338,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 							.ticketCategory(BORequestType.QUESTION_ANSWER.name()).ticketData(requestString)
 							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
 							.agentLevelDataId(agentLevelDataDTO.getAgentLevelId().toString()).build();
-
+					log.info("Ticket request : {}",mapper.writeValueAsString(ticket));
 					ResponseDTO resp = webClientUtility.saveTicket(CoreAPIConstants.SAVE_TICKET, ticket);
 					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
