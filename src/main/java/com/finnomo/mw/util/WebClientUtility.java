@@ -11,7 +11,6 @@ import java.util.Map.Entry;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.reactive.function.client.WebClient.Builder;
@@ -246,7 +245,8 @@ public class WebClientUtility {
 
 	private void checkCoreException(ResponseDTO responseDTO) {
 		if (responseDTO != null && responseDTO.getStatusCode() != null
-				&& responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE) {
+				&& (responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE
+						|| responseDTO.getStatusCode() == 500)) {
 			log.info("Exception in CORE: {}", responseDTO.getMessage());
 			throw new BaseException(responseDTO.getMessage());
 		}
@@ -256,8 +256,8 @@ public class WebClientUtility {
 		try {
 			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
 			log.info("searchTicketDetailsFromCore(), uri: {}", uri);
-			ResponseDTO responseDTO = webClientBuilder.build().method(HttpMethod.GET).uri(uri)
-					.bodyValue(searchUserTicketDTO).retrieve().bodyToMono(ResponseDTO.class).block();
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(searchUserTicketDTO).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
 
 			checkCoreException(responseDTO);
 			return responseDTO;

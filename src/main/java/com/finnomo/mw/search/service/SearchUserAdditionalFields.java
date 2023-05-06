@@ -122,34 +122,45 @@ public class SearchUserAdditionalFields implements SearchUserService {
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
 		if (customerKyc == null)
 			return;
+		Object[] args = {profile.getResidentIdType()};
 		if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
+			if(profile.getQatarVisaExpiryDate()==null || profile.getPassPortExpiryDate()==null) return;
 			additionalFieldsDTO.setIdExpiry(profile.getQatarVisaExpiryDate());
 			
 			if (!validateIdExpiry(profile.getPassPortExpiryDate(), 0)) {
 				additionalFieldsDTO.setRidExpiryStatus(0);
-				additionalFieldsDTO.setExpiryStatusMessage(customerKyc.getKycStatus().name());
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_PENDING));
 			} else if (!validateIdExpiry(profile.getPassPortExpiryDate(), gracePeriod)) {
 				additionalFieldsDTO.setRidExpiryStatus(1);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.EXPIRING));
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE,args));
 
 			} else {
 				additionalFieldsDTO.setRidExpiryStatus(1);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.EXPIRED));
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,args));
+			}
+			if(validateIdExpiry(profile.getQatarVisaExpiryDate(), 0)) {
+				additionalFieldsDTO.setVisaExpiryStatus(2);
+				Object[] visa = {"VISA"};
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,visa));
+			}
+			else {
+				additionalFieldsDTO.setVisaExpiryStatus(0);
 			}
 			additionalFieldsDTO.setVisaExpiryStatus( validateIdExpiry(profile.getQatarVisaExpiryDate(), 0) ? 2 : 0);
 			
 		} else {
+			if(customerKyc.getRidExpiryDate()==null) return;
 			additionalFieldsDTO.setIdExpiry(customerKyc.getRidExpiryDate());
 			if (!validateIdExpiry(customerKyc.getRidExpiryDate(), 0)) {
 				additionalFieldsDTO.setRidExpiryStatus(0);
-				additionalFieldsDTO.setExpiryStatusMessage(customerKyc.getKycStatus().name());
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_PENDING));
 			} else if (!validateIdExpiry(customerKyc.getRidExpiryDate(), gracePeriod)) {
 				additionalFieldsDTO.setRidExpiryStatus(1);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.EXPIRING));
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE,args));
 
 			} else {
 				additionalFieldsDTO.setRidExpiryStatus(1);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.EXPIRED));
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,args));
 			}
 		}
 

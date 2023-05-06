@@ -136,14 +136,15 @@ public class Utility {
 	}
 
 	public static Long getCustomerId(HttpServletRequest request) {
-		String customerId = null;
-		Channel channel = getChannel(request);
-		if (Channel.APP.equals(channel))
-			customerId = String.valueOf(request.getAttribute(ApplicationConstants.CUSTOMER_ID));
-		else
-			customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
-		return customerId == null ? null : Long.valueOf(customerId);
 
+		if (request.getAttribute(ApplicationConstants.CUSTOMER_ID) == null) {
+			String customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
+			if (customerId != null)
+				return Long.valueOf(customerId);
+			return null;
+		}
+
+		return (Long) request.getAttribute(ApplicationConstants.CUSTOMER_ID);
 	}
 
 	public static String fetchUserNameFromCurrentReqSession() {
@@ -324,5 +325,9 @@ public class Utility {
 		return Jwts.builder().setClaims(claims).setSubject(subject).setIssuedAt(new Date(System.currentTimeMillis()))
 				.setExpiration(new Date(System.currentTimeMillis() + tokenValidity * 1000 * 60))
 				.signWith(SignatureAlgorithm.HS512, secretKey).compact();
+	}
+	
+	public static String valueOf(Object o) {
+		return o == null ? null : String.valueOf(o);
 	}
 }

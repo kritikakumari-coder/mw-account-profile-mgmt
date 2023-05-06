@@ -6,9 +6,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.AgentActionDto;
-import com.finnomo.mw.dto.OrgDetailUpdateDTO;
+import com.finnomo.mw.dto.MerchantCoreMasterData;
+import com.finnomo.mw.dto.OrgUpdateDetailDto;
+import com.finnomo.mw.dto.OrgUpdateDto;
 import com.finnomo.mw.dto.OrgUpdateRequestDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.UserType;
@@ -20,6 +22,7 @@ import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -33,73 +36,75 @@ public class UpdateOrgDetailRequestService extends BORequest {
 	@Autowired
 	private AddressRepository addressRepository;
 
-	@Override
-	public void validateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto) {
+	@Autowired
+	private WebClientUtility webClient;
 
-		OrgDetailUpdateDTO orgDetailUpdateDTO = getDTO(agentActionDto);
-		if (Utility.isAllNull(orgDetailUpdateDTO.getUpdateDetails(), orgDetailUpdateDTO.getAddressOfEst(),
-				orgDetailUpdateDTO.getAddressOfHq())) {
+	@Override
+	public void validateBoRequest(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
+
+		OrgUpdateDetailDto orgUpdateDetailDto = getDTO(orgUpdateDto);
+		if (Utility.isAllNull(orgUpdateDetailDto.getUpdateDetails(), orgUpdateDetailDto.getAddressOfEst(),
+				orgUpdateDetailDto.getAddressOfHq())) {
 			log.info("all fields are null");
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
 
-		validateCustomerProfile(agentActionDto, UserType.ORGANIZATION);
-		orgDetailUpdateDTO.setOrgDetails(validateOrganizationDetails(agentActionDto.getCustomerId()));
+		validateCustomerProfile(orgUpdateDto, UserType.ORGANIZATION);
+		orgUpdateDetailDto.setOrgDetails(validateOrganizationDetails(orgUpdateDto.getCustomerId()));
 	}
 
 	@Override
-	public ResponseDTO performAction(HttpServletRequest request, AgentActionDto agentActionDto) {
+	public ResponseDTO performAction(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
 
-		OrgDetailUpdateDTO orgDetailUpdateDTO = getDTO(agentActionDto);
-		OrgUpdateRequestDto updateDetails = orgDetailUpdateDTO.getUpdateDetails();
-		OrganizationDetails orgDetails = orgDetailUpdateDTO.getOrgDetails();
+		OrgUpdateDetailDto orgUpdateDetailDto = getDTO(orgUpdateDto);
+		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
+		OrganizationDetails orgDetails = orgUpdateDetailDto.getOrgDetails();
+		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
 
-		if (updateDetails != null)
+		if (updateDetails != null) {
+			log.info("updating org Details");
 			NonNullBeanUtil.copyProperties(updateDetails, orgDetails);
+			masterData.setOrganizationDetails(orgDetails);
+		}
 
-		if (orgDetailUpdateDTO.getAddressOfEst() != null) {
-			Address address = addressRepository.findByCustomerIdAndAddressType(orgDetailUpdateDTO.getCustomerId(),
+		if (orgUpdateDetailDto.getAddressOfEst() != null) {
+			Address address = addressRepository.findByCustomerIdAndAddressType(orgUpdateDetailDto.getCustomerId(),
 					AddressTypeEnum.PRIMARY);
-			NonNullBeanUtil.copyProperties(orgDetailUpdateDTO.getAddressOfEst(), address);
 			if (address != null) {
-				NonNullBeanUtil.copyProperties(orgDetailUpdateDTO.getAddressOfEst(), address);
-				addressRepository.save(address);
+				log.info("updating primary address");
+				NonNullBeanUtil.copyProperties(orgUpdateDetailDto.getAddressOfEst(), address);
+				masterData.addOrgAddress(address);
 			}
 		}
 
-		if (orgDetailUpdateDTO.getAddressOfHq() != null) {
-			Address address = addressRepository.findByCustomerIdAndAddressType(orgDetailUpdateDTO.getCustomerId(),
+		if (orgUpdateDetailDto.getAddressOfHq() != null) {
+			Address address = addressRepository.findByCustomerIdAndAddressType(orgUpdateDetailDto.getCustomerId(),
 					AddressTypeEnum.SECONDARY);
 			if (address != null) {
-				NonNullBeanUtil.copyProperties(orgDetailUpdateDTO.getAddressOfEst(), address);
-				addressRepository.save(address);
+				log.info("updating secondary address");
+				NonNullBeanUtil.copyProperties(orgUpdateDetailDto.getAddressOfEst(), address);
+				masterData.addOrgAddress(address);
 			}
 		}
 
-		CustomerProfile profile = orgDetailUpdateDTO.getCustomerProfile();
-		if (updateDetails != null && StringUtils.isNotBlank(updateDetails.getOrgName()))
-			profile.setFirstName(updateDetails.getOrgName());
-		if (updateDetails != null && StringUtils.isNotBlank(updateDetails.getAgentCode()))
-			profile.setAgentCode(updateDetails.getAgentCode());
+		CustomerProfile profile = orgUpdateDetailDto.getCustomerProfile();
+		if (updateDetails != null) {
+			if (StringUtils.isNotBlank(updateDetails.getOrgName())) {
+				profile.setFirstName(updateDetails.getOrgName());
+				masterData.setCustomerProfile(profile);
+			}
+			if (StringUtils.isNotBlank(updateDetails.getAgentCode())) {
+				profile.setAgentCode(updateDetails.getAgentCode());
+				masterData.setCustomerProfile(profile);
+			}
+		}
 
-		customerProfileRepository.save(profile);
-		organizationDetailsRepository.save(orgDetails);
+		webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 	}
 
-	@Override
-	public boolean isTicketMandatory() {
-		return false;
-	}
-
-	@Override
-	public ResponseDTO initiateBoRequest(HttpServletRequest request, AgentActionDto agentActionDto) {
-
-		return null;
-	}
-
-	private OrgDetailUpdateDTO getDTO(AgentActionDto agentActionDto) {
-		return (OrgDetailUpdateDTO) agentActionDto;
+	private OrgUpdateDetailDto getDTO(OrgUpdateDto orgUpdateDto) {
+		return (OrgUpdateDetailDto) orgUpdateDto;
 	}
 }

@@ -2,6 +2,7 @@ package com.finnomo.mw.service;
 
 import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL_VERIFICATION_DATE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.IS_EMAIL_VERIFIED;
+import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL;
 import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED;
 import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED_TIME;
 
@@ -113,7 +114,7 @@ public class ProfileUpdateService {
 
 		Long customerId = profileUpdateDTO.getCustomerId();
 		if (Channel.APP.equals(Utility.getChannel(request))
-				&& StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
+				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
 			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 
 		CustomerProfile profile = validateProfile(customerId);
@@ -283,9 +284,9 @@ public class ProfileUpdateService {
 
 		Long customerId = emailDto.getCustomerId();
 		String email = emailDto.getEmail();
-		if (Channel.APP.equals(Utility.getChannel(request))) {
-			customerId = Utility.getCustomerId(request);
-		}
+		if (Channel.APP.equals(Utility.getChannel(request))
+				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
+			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 
 		CustomerProfile profile = validateProfile(customerId);
 		log.info(ApplicationConstants.LOG_PREFIX + "Profile found", api, requestId, customerId);
@@ -404,6 +405,7 @@ public class ProfileUpdateService {
 			Map<String, Object> map = new HashMap<>();
 			map.put(EMAIL_VERIFICATION_DATE, null);
 			map.put(IS_EMAIL_VERIFIED, false);
+			map.put(EMAIL, profile.getEmail());
 			customerProfileRepository.update(map, profile);
 		}
 		emailVerifyRequestRepository.save(newEmailVerifyRequest);

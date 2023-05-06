@@ -94,7 +94,7 @@ public final class ResponseCodeConstant {
 	public static final int TICKET_UPDATE_FAILURE = 4011;
 	public static final int AGENT_BULK_UPDATE_SUCCESS = 20500;
 	public static final int NO_CUSTOMER_FOUND_CODE = 902;
-	public static final int ADDRESS_NOT_FOUND = 1014;
+	public static final int ADDRESS_NOT_FOUND = 1034;
 	public static final int INVALID_ORG_SUB_ACC_TYPE = 4009;
 	public static final int INVALID_AGENT_CODE = 19105;
 	public static final int INVALID_AGENT_DETAILS = 8004;
@@ -109,7 +109,7 @@ public final class ResponseCodeConstant {
 	public static final Integer SOAP_ERR_INVALID_INPUT_CODE = 6909;
 	public static final Integer SOAP_ERR_MSISDN_NOT_ACTIVE = 6910;
 	public static final int SOAP_ERROR_CODE = 5100;
-	public static final int BIOMETRIC_DISABLE_SUCCESS_CODE = 20103;
+	public static final int BIOMETRIC_DISABLE_SUCCESS_CODE = 20104;
 	public static final int L1_L2_MISMATCH_CODE = 8003;
 	public static final int REJECTION_CODE = 81460;
 	public static final int INVALID_TICKET_NUMBER = 1235;
@@ -131,9 +131,15 @@ public final class ResponseCodeConstant {
 	public static final String EXPIRED = "9998";
 	public static final String REJECTED_KYC_CANNOT_BE_RESUBMITTED_VIA_APP = "16001";
 	public static final String REJECTED_KYC_CAN_BE_RESUBMITTED_VIA_APP = "16000";
+	
+	public static final String ID_IS_EXPIRED = "16003";
+	public static final String ID_IS_ABOUT_EXPIRE = "16004";
+	public static final String KYC_PENDING = "16005";
 
 	
 	public static final Integer ERROR_CREATION_AT_TICKETING_SYSTEM = 4017;
 	
 	public static final int INVALID_NATIONALITY = 8024;
+	public static final int INVALID_AGENT_ID = 6420;
+	public static final int TICKET_ALREADY_PRESENT = 5749;
 }

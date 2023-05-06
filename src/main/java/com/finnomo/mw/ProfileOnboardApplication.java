@@ -36,6 +36,7 @@ public class ProfileOnboardApplication {
 	}
 
 	@Bean
+	//@LoadBalanced
 	public WebClient.Builder getWebClientBuilder() {
 		return WebClient.builder().defaultHeaders(header -> header.setBasicAuth(username, password));
 
