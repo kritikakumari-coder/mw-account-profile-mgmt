@@ -9,8 +9,12 @@ import javax.validation.constraints.NotNull;
 import com.finnomo.mw.enums.ApprovalStatus;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.ResidentIdType;
+import com.finnomo.mw.enums.UserSubType;
+import com.finnomo.mw.enums.UserType;
 
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -20,6 +24,8 @@ import lombok.ToString;
 @Getter
 @NoArgsConstructor
 @ToString
+@AllArgsConstructor
+@Builder
 public class ClaimAccountDTO {
 
 	@ApiModelProperty(value = "type of resident id, Send : QID For QatarId "
@@ -59,7 +65,11 @@ public class ClaimAccountDTO {
 	@ApiModelProperty(value = "request type", required = true)
 	@NotNull
 	private BORequestType requestType;
-	
+
 	private List<String> imageIds;
+
+	private UserType userType;
+	@ApiModelProperty(value = "VF_ORGANIZATION, CICO_MERCHANT, CICO_ATM_MERCHANT, SMALL_SHOP_MERCHANT, UTILITY_MERCHANT, B2C_MERCHANT, SELF, LFR_MERCHANT,DIGITAL_PARTNER", required = true)
+	private UserSubType userSubType;
 
 }

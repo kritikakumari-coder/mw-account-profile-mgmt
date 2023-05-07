@@ -68,7 +68,7 @@ public class MOIValidationServiceImpl implements MOIValidationService {
 			if (responseBody == null)
 				return responseDTOBuilder.build(ResponseCodeConstant.SOAP_ERROR_CODE);
 
-			Long customerId = Utility.getCustomerId(request);
+			Long customerId = Long.valueOf(Utility.getCustomerIdFromRequest(request));
 			if (!CustomerPartyConstants.SUCCESS.equalsIgnoreCase(responseBody.getReasonCode())) {
 				log.info(ApplicationConstants.LOG_PREFIX + " QID soap failed:{}", apiName, requestId, customerId,
 						responseBody);

@@ -1,13 +1,23 @@
 package com.finnomo.mw;
 
+import java.io.IOException;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 
+import com.finnomo.mw.service.ClaimAccountServiceImpl;
+import com.finnomo.mw.service.DelinkCustomerAccountServiceImpl;
+
+import io.grpc.Server;
+import io.grpc.ServerBuilder;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @SpringBootApplication
 @EnableAsync(proxyTargetClass = true)
 public class ProfileOnboardApplication {
@@ -18,6 +28,9 @@ public class ProfileOnboardApplication {
 	@Value("${auth.password}")
 	String password;
 
+	@Value("${profile.grpc.port}")
+	String port;
+
 	public static void main(String[] args) {
 		SpringApplication.run(ProfileOnboardApplication.class, args);
 	}
@@ -26,6 +39,31 @@ public class ProfileOnboardApplication {
 	//@LoadBalanced
 	public WebClient.Builder getWebClientBuilder() {
 		return WebClient.builder().defaultHeaders(header -> header.setBasicAuth(username, password));
+
+	}
+
+	@Autowired
+	private ClaimAccountServiceImpl claimAccountServiceImpl;
+
+	@Autowired
+	private DelinkCustomerAccountServiceImpl delinkCustomerAccountService;
+
+	@Bean
+	public void grpc() {
+		log.info("Starting grpc server from main");
+		Server server = ServerBuilder.forPort(Integer.parseInt(port)).addService(claimAccountServiceImpl)
+				.addService(delinkCustomerAccountService).build();
+
+		try {
+			server.start();
+		} catch (IOException e) {
+			try {
+				server.awaitTermination();
+			} catch (InterruptedException e1) {
+				e1.printStackTrace();
+			}
+			e.printStackTrace();
+		}
 
 	}
 }

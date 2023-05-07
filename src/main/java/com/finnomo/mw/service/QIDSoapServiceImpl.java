@@ -67,7 +67,7 @@ public class QIDSoapServiceImpl implements QIDSoapService {
 	public ResponseEntity<Object> getQidDetails(HttpServletRequest request, String qid, ResidentIdType ridType) {
 
 		log.info("Fetch QID Details");
-		request.setAttribute("requestId", 123456789);
+		request.setAttribute(ApplicationConstants.REQUEST_ID, 123456789);
 		ServiceResponseAndDataModel serviceResponseAndDataModel = null;
 		ApiConfig soapHeader = soapHeaderRepo.findByType(ActionType.VERIFY_QID);
 		if (soapHeader == null)
