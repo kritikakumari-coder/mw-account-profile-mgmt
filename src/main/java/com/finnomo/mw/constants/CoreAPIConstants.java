@@ -75,5 +75,7 @@ public class CoreAPIConstants {
 	public static final String SLASH = "/";
 	public static final String ADDRESS = "/address";
 	public static final String AGENT_ACCESS_RIGHTS = "/agent-access/";
+	
+	public static final String MERCHANT_UPGRADE = "/organization/upgrade";
 
 }

@@ -9,6 +9,7 @@ import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganisationBeneficiaryBank;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.SubKyc;
+import com.finnomo.mw.model.UserDetail;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -31,6 +32,7 @@ public class MerchantCoreMasterData {
 	private OrganizationDetails organizationDetails;
 	private CustomerProfile customerProfile;
 	private OrganisationBeneficiaryBank orgBeneficiaryBank;
+	private UserDetail userDetail;
 
 	public void addOrgAddress(Address address) {
 		if (this.orgAddress == null)

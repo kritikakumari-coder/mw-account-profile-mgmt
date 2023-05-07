@@ -75,6 +75,7 @@ public final class APIConstants {
 	
 	public static final String STORES = "/store";
 	public static final String SAVE = "/save";
-
+	
+	public static final String UPGRADE = "/upgrade";
 
 }

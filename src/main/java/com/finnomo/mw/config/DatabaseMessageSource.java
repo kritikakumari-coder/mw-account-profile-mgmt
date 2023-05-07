@@ -14,6 +14,7 @@ public class DatabaseMessageSource extends ReloadableResourceBundleMessageSource
 	@Autowired
 	ResponseMessagesRepository responseMessagesRepository;
 	
+    @Override
     protected MessageFormat resolveCode(String code, Locale local) {
     	
     	ResponseMessages myObj = responseMessagesRepository.findByCode(code);
@@ -34,6 +35,7 @@ public class DatabaseMessageSource extends ReloadableResourceBundleMessageSource
 
     }
 
+    @Override
     protected String resolveCodeWithoutArguments(String code, Locale locale) {
 
         ResponseMessages myObj = responseMessagesRepository.findByCode(code);

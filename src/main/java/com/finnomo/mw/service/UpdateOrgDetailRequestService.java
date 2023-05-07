@@ -87,21 +87,34 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			}
 		}
 
-		CustomerProfile profile = orgUpdateDetailDto.getCustomerProfile();
-		if (updateDetails != null) {
-			if (StringUtils.isNotBlank(updateDetails.getOrgName())) {
-				profile.setFirstName(updateDetails.getOrgName());
-				masterData.setCustomerProfile(profile);
-			}
-			if (StringUtils.isNotBlank(updateDetails.getAgentCode())) {
-				profile.setAgentCode(updateDetails.getAgentCode());
-				masterData.setCustomerProfile(profile);
-			}
-		}
+		updateCustomerProfile(orgUpdateDetailDto, masterData);
 
 		webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+	}
+
+	private void updateCustomerProfile(OrgUpdateDetailDto orgUpdateDetailDto, MerchantCoreMasterData masterData) {
+
+		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
+		CustomerProfile profile = orgUpdateDetailDto.getCustomerProfile();
+		if (updateDetails != null) {
+			if (StringUtils.isNotBlank(updateDetails.getOrgName()))
+				profile.setFirstName(updateDetails.getOrgName());
+			if (StringUtils.isNotBlank(updateDetails.getAgentCode()))
+				profile.setAgentCode(updateDetails.getAgentCode());
+			if (StringUtils.isNotBlank(updateDetails.getLongitude()))
+				profile.setLongitude(updateDetails.getLongitude());
+			if (StringUtils.isNotBlank(updateDetails.getLatitude()))
+				profile.setLatitude(updateDetails.getLatitude());
+			if (StringUtils.isNotBlank(updateDetails.getAppLanguage()))
+				profile.setAppLanguage(updateDetails.getAppLanguage());
+			if (updateDetails.getIsTxnEmailNotificationEnabled() != null)
+				profile.setIsTxnEmailNotificationEnabled(updateDetails.getIsTxnEmailNotificationEnabled());
+			if (updateDetails.getIsNotificationEnabled() != null)
+				profile.setIsNotificationEnabled(updateDetails.getIsNotificationEnabled());
+			masterData.setCustomerProfile(profile);
+		}
 	}
 
 	private OrgUpdateDetailDto getDTO(OrgUpdateDto orgUpdateDto) {
