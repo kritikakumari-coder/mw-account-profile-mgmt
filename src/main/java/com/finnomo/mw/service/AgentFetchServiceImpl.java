@@ -56,23 +56,24 @@ public class AgentFetchServiceImpl implements FetchUserService {
 		Long requestId = 0l;
 		try {
 			requestId = Utility.getRequestId(request);
+			Long customerId = Utility.getCustomerId(request);
 			log.info("Fetching agent details for requestId : {}, org id : {}, and email : {}", requestId,
-					fetchDto.getOrganizationId(), fetchDto.getEmailId());
+					customerId, fetchDto.getEmailId());
 			OrganizationDetails orgDetail = null;
-			if ((StringUtils.isEmpty(fetchDto.getOrganizationId()) && !StringUtils.isEmpty(fetchDto.getEmailId()))) {
+			if ((customerId==null && !StringUtils.isEmpty(fetchDto.getEmailId()))) {
 				log.info("Fetching admin agent for org email : {}", fetchDto.getEmailId());
 				orgDetail = organizationDetailsRepo.findByEmailId(fetchDto.getEmailId());
 			}
 			else {
-				orgDetail = organizationDetailsRepo.findByOrgId(Long.valueOf(fetchDto.getOrganizationId()));
+				orgDetail = organizationDetailsRepo.findByOrgId(customerId);
 			}
 			if (orgDetail == null) {
-				log.error("No organization found with org id : {}", fetchDto.getOrganizationId());
+				log.error("No organization found with org id : {}", customerId);
 			}
 			
 			List<AgentDetail> agentDetailList = new ArrayList<>();
 			if(orgDetail !=null && !fetchDto.getEmailId().equals(orgDetail.getNotificationEmail())) {
-				agentDetailList.add(agentDetailsRepo.findFirstByOrganisationIdAndEmailId(Long.valueOf(fetchDto.getOrganizationId()), fetchDto.getEmailId()));
+				agentDetailList.add(agentDetailsRepo.findFirstByOrganisationIdAndEmailId(customerId, fetchDto.getEmailId()));
 			}
 			else if (orgDetail != null){
 				agentDetailList.addAll(agentDetailsRepo.findAllByOrganizationId(String.valueOf(orgDetail.getOrgId())));
