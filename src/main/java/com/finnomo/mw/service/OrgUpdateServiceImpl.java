@@ -25,7 +25,7 @@ import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
-import com.finnomo.mw.repo.MWAgentAccessRightsRepository;
+import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.TicketDetailsRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
@@ -54,7 +54,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Autowired
-	private MWAgentAccessRightsRepository agentAccessRightsRepository;
+	private AgentAccessRightsRepo agentAccessRightsRepository;
 
 	@Autowired
 	private AgentLevelDataRepository agentLevelDataRepository;

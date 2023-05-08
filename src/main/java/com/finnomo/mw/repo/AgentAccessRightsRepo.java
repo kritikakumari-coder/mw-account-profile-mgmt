@@ -14,7 +14,7 @@ import com.finnomo.mw.util.SearchCriteria.SearchOperation;
 import com.finnomo.mw.util.WebClientUtility;
 
 @Service
-public class MWAgentAccessRightsRepository {
+public class AgentAccessRightsRepo {
 
 	@Autowired
 	private WebClientUtility webClient;
@@ -23,7 +23,7 @@ public class MWAgentAccessRightsRepository {
 	private static final String USER_ID = "userId";
 	private static final String MODULE = "module";
 
-	public AgentAccessRights findByUserIdAndModuleIgnoreCase(String module, String userId) {
+	public AgentAccessRights findByUserIdAndModuleIgnoreCase(String userId, String module) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_ID, userId, SearchOperation.EQUAL),
 				new SearchCriteria(MODULE, module, SearchOperation.EQUAL_IGNORE_CASE));
 
