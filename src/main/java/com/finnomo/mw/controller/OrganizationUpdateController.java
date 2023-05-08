@@ -8,6 +8,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -16,11 +18,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.dto.EmailDto;
+import com.finnomo.mw.dto.MerchantUpgradeDto;
 import com.finnomo.mw.dto.OrgUpdateBankDto;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateFunctionalityDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.BORequestType;
+import com.finnomo.mw.service.MerchantUpgradeService;
 import com.finnomo.mw.service.OrgUpdateService;
 import com.finnomo.mw.service.ProfileUpdateService;
 
@@ -37,8 +41,12 @@ public class OrganizationUpdateController {
 
 	@Autowired
 	private OrgUpdateService orgUpdateService;
+	
 	@Autowired
 	private ProfileUpdateService profileUpdateService;
+	
+	@Autowired
+	private MerchantUpgradeService merchantUpgradeService;
 
 	@PostMapping(value = APIConstants.ORG_DETAIL_UPDATE)
 	public ResponseEntity<Object> orgDetailUpdate(HttpServletRequest request,
@@ -79,6 +87,15 @@ public class OrganizationUpdateController {
 		ResponseDTO responseDto = profileUpdateService.update(api, request, emailDto);
 		log.info("updateOrgEmail() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
+	}
+
+	@PostMapping(value = APIConstants.TYPE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Object> upgradeMerchant(HttpServletRequest request,
+			@Valid @RequestBody MerchantUpgradeDto merchantUpgradeDto) {
+		log.info("upgrading merchant started, request: {}", merchantUpgradeDto);
+		ResponseDTO responseDto = merchantUpgradeService.upgradeMerchant(request, merchantUpgradeDto);
+		log.info("upgrading merchant completed, response: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
 }
