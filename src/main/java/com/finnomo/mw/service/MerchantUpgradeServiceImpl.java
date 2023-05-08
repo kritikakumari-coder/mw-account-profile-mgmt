@@ -31,7 +31,7 @@ import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.MWAgentAccessRights;
+import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.model.UserDetail;
@@ -190,7 +190,7 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 		Long agentId = Utility.getAgentId(request);
 		ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_REQUEST_CODE);
 
-		MWAgentAccessRights agentAccessRights = agentAccessRightsRepository
+		AgentAccessRights agentAccessRights = agentAccessRightsRepository
 				.findByUserIdAndModuleIgnoreCase(String.valueOf(agentId), module);
 		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstant.INVALID_AGENT_ID);
 
