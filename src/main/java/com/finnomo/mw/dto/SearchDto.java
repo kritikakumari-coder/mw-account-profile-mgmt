@@ -22,6 +22,7 @@ public class SearchDto implements Serializable {
 	private List<UserSubType> userSubTypes;
 	private ResidentIdType idType;
 	private String idNumber;
+	private String name;
 	
 	private Long startDate;
 	private Long endDate;

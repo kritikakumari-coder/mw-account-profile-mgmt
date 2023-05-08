@@ -229,6 +229,14 @@ public class CustomerProfileRepository {
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
 	}
+	
+	public ResponseDTO findAllByUserTypeAndFirstName(UserType userType, String name , Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(FIRST_NAME, name, SearchOperation.MATCH_IGNORE_CASE));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+	}
 
 	public List<CustomerProfile> findAllByParentCustomerIdAndUserType(Long customerId, UserType userType) {
 		List<SearchCriteria> criterias = Arrays.asList(
