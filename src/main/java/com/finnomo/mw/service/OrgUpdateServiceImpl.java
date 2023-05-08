@@ -21,7 +21,7 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.MWAgentAccessRights;
+import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
@@ -146,7 +146,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		Long agentId = Utility.getAgentId(request);
 		ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_REQUEST_CODE);
 
-		MWAgentAccessRights agentAccessRights = agentAccessRightsRepository
+		AgentAccessRights agentAccessRights = agentAccessRightsRepository
 				.findByUserIdAndModuleIgnoreCase(String.valueOf(agentId), module);
 		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstant.INVALID_AGENT_ID);
 

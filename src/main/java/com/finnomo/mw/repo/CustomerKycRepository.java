@@ -14,6 +14,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -51,6 +52,20 @@ public class CustomerKycRepository {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
 				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
+				Utility.getSortParam(CREATION_DATE_TIME, Direction.DESC));
+
+		return webClient.getFirstInstance(responseDto, CustomerKyc.class);
+
+	}
+
+	public CustomerKyc findFirstByCustomerIdAndKycStatusOrderByCreationDateTimeDesc(Long customerId,
+			KycStatus kycStatus) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL),
+				new SearchCriteria(KYC_STATUS, kycStatus, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getSortParam(CREATION_DATE_TIME, Direction.DESC));
@@ -123,8 +138,8 @@ public class CustomerKycRepository {
 
 	public ResponseDTO findAllByUserTypeAndTicketIdNotNull(UserType userType, Pageable pageable) {
 
-		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL));
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL));
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getPageableParams(pageable));
 	}

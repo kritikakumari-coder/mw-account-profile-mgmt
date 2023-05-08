@@ -37,6 +37,9 @@ public class EngagementConstants {
 	
 	public static final String KYC_TYPE = "kycType";
 	public static final String REJECTION_REASON = "rejectionReason";
+	
+	public static final String UPGRADE_MERCHANT = "1234";
+	public static final String MODULE = "module";
 
 	private EngagementConstants() {
 

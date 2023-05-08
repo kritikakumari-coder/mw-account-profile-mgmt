@@ -142,4 +142,7 @@ public final class ResponseCodeConstant {
 	public static final int INVALID_NATIONALITY = 8024;
 	public static final int INVALID_AGENT_ID = 6420;
 	public static final int TICKET_ALREADY_PRESENT = 5749;
+	
+	public static final int PROFILE_DOES_NOT_EXIST_CODE = 4102;
+	public static final int MERCHANT_UPGRADE_SUCCESS = 20022;
 }
