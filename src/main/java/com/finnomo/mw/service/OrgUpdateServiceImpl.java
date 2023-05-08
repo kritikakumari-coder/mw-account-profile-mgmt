@@ -1,9 +1,12 @@
 package com.finnomo.mw.service;
 
 import java.sql.Timestamp;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,12 +15,14 @@ import org.springframework.util.CollectionUtils;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
+import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
@@ -25,6 +30,7 @@ import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
+import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.TicketDetailsRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -58,6 +64,9 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 	@Autowired
 	private AgentLevelDataRepository agentLevelDataRepository;
+	
+	@Autowired
+	private CustomerProfileRepository customerProfileRepository;
 
 	@Override
 	public ResponseDTO orgUpdate(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
@@ -183,6 +192,27 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
 		}
 
+	}
+
+	@Override
+	public ResponseDTO orgUpdateAccountType(HttpServletRequest request, @Valid OrgUpdateDetailDto orgUpdateDetailDto) {
+		
+		Channel channel = Utility.getChannel(request);
+		if (Channel.APP.equals(channel))
+			orgUpdateDetailDto.setCustomerId(Utility.getCustomerId(request));
+		
+		log.info("Update accountType request : {} for the user : {}", orgUpdateDetailDto, orgUpdateDetailDto.getCustomerId());
+		ValidatorUtility.isNotNull(orgUpdateDetailDto.getCustomerId(), ResponseCodeConstant.INVALID_REQUEST_CODE);
+		CustomerProfile profile = customerProfileRepository.findByCustomerIdAndUserType(orgUpdateDetailDto.getCustomerId(), UserType.ORGANIZATION);
+		
+		log.info("Validating profile data fetched : {} for the user : {}", profile, orgUpdateDetailDto.getCustomerId());
+		ValidatorUtility.isNotNull(profile, ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		
+		Map<String, Object> profileMap = new HashMap<>();
+		profileMap.put(CustomerProfileRepository.ACCOUNT_TYPE, orgUpdateDetailDto.getUpdateDetails().getAccountType());
+		log.info("Profile data set to update AccountType {} ", profileMap);
+		customerProfileRepository.update(profileMap, profile);
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 	}
 
 }

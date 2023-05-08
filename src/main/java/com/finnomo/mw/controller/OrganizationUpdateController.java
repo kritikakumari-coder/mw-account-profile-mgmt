@@ -52,8 +52,15 @@ public class OrganizationUpdateController {
 	public ResponseEntity<Object> orgDetailUpdate(HttpServletRequest request,
 			@Valid @RequestBody OrgUpdateDetailDto orgUpdateDetailDto) {
 		log.info("orgDetailUpdate() started at: {} with request: {}", LocalDateTime.now(), orgUpdateDetailDto);
+		ResponseDTO responseDto = null;
 		orgUpdateDetailDto.setRequestType(BORequestType.UPDATE_ORG_DETAIL);
-		ResponseDTO responseDto = orgUpdateService.orgUpdate(request, orgUpdateDetailDto);
+		if(orgUpdateDetailDto.getUpdateDetails().getAccountType() != null) {
+			log.info("AccountType updation started for AccountType : {}", orgUpdateDetailDto.getUpdateDetails().getAccountType());
+			responseDto = orgUpdateService.orgUpdateAccountType(request, orgUpdateDetailDto);
+		} else {
+			log.info("orgDetailUpdate() started at: {} with request: {}", LocalDateTime.now(), responseDto);
+			responseDto = orgUpdateService.orgUpdate(request, orgUpdateDetailDto);
+		}
 		log.info("orgDetailUpdate() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
 	}
