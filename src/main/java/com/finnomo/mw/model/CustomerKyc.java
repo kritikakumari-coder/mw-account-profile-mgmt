@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.sql.Date;
 import java.sql.Timestamp;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.KycType;
 
@@ -24,6 +25,7 @@ public class CustomerKyc implements Serializable {
 	private static final long serialVersionUID = -2873977301261638919L;
 
 	private Long kycDetailsId;
+	@JsonIgnore
 	private Long customerId;
 	private KycType kycType;
 	private KycStatus kycStatus;
