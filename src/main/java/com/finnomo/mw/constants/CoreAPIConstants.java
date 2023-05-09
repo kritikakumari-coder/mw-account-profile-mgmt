@@ -79,6 +79,6 @@ public class CoreAPIConstants {
 	public static final String MERCHANT_UPGRADE = "/organization/upgrade";
 	
 	public static final String AGENT_ACCESS = "/agent-access/";
-	public static final String CUSTOMER_VENDOR = "/customer-vendor";
+	public static final String CUSTOMER_VENDOR = "/customer-vendor/";
 
 }
