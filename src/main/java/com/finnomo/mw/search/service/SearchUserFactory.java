@@ -33,6 +33,8 @@ public class SearchUserFactory {
 	private SearchUserSignatory searchUserSignatory;
 	@Autowired
 	private SearchUserAdditionalFields searchUserAdditionalFields;
+	@Autowired
+	private SearchUserVendorProfile searchUserVendorProfile;
 
 	public SearchUserService getInstance(SearchUserEnum searchUserEnum) {
 		SearchUserService userService = null;
@@ -65,6 +67,10 @@ public class SearchUserFactory {
 
 		case ADDITIONAL_FIELDS:
 			userService = searchUserAdditionalFields;
+			break;
+			
+		case VENDOR:
+			userService = searchUserVendorProfile;
 			break;
 		default:
 			break;
