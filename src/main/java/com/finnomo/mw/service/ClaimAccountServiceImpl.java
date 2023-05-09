@@ -33,8 +33,8 @@ import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.grpc.ClaimAccountServiceGrpc.ClaimAccountServiceImplBase;
+import com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse;
 import com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest;
-import com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.RegulatoryRequest;
@@ -114,7 +114,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 	}
 
 	@Override
-	public void performGrpcAction(ClaimAccountRequest request, StreamObserver<MessageResponse> responseObserver) {
+	public void performGrpcAction(ClaimAccountRequest request, StreamObserver<ClaimAccountMessageResponse> responseObserver) {
 		ClaimAccountDTO claimAccountDTO = ClaimAccountDTO.builder().mobile(request.getMobile())
 				.updateMobileNo(request.getUpdateMobileNo()).approveReason(request.getApproveReason())
 				.approveStatus(ApprovalStatus.valueOf(request.getApproveStatus()))
@@ -127,11 +127,9 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 		HttpServletRequest requestBody = new CustomHttpServletRequest();
 		ResponseDTO responseDTO = performAction(requestBody, claimAccountDTO, APIConstants.CLAIM_ACCOUNT);
 
-		MessageResponse.Builder response = MessageResponse.newBuilder();
+		ClaimAccountMessageResponse.Builder response = ClaimAccountMessageResponse.newBuilder();
 		if (responseDTO != null) {
 			response.setMessageCode(responseDTO.getStatusCode());
-			response.setMessage(responseDTO.getMessage());
-			response.setStatus(responseDTO.getStatus());
 		}
 		responseObserver.onNext(response.build());
 		responseObserver.onCompleted();
