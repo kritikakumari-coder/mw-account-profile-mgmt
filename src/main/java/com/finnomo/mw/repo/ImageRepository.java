@@ -3,12 +3,14 @@ package com.finnomo.mw.repo;
 import java.util.Arrays;
 import java.util.List;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.dto.ImageDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.ImageType;
 import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
 import com.finnomo.mw.util.WebClientUtility;
@@ -23,6 +25,8 @@ public class ImageRepository {
 	private static final String IS_ENABLED = "isEnabled";
 	private static final String IS_DELETED = "isDeleted";
 	private static final String IMAGE_ID = "imageId";
+	private static final String IMAGE_TYPE = "imageType";
+
 
 	public List<ImageDTO> findAllByCustomerIdAndActive(Long customerId, boolean isActive) {
 		List<SearchCriteria> criterias = Arrays.asList(
@@ -41,5 +45,16 @@ public class ImageRepository {
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.IMAGES, criterias, null);
 
 		return webClient.getFirstInstance(responseDTO, ImageDTO.class);
+	}
+	public ImageDTO findFirstByOrganisationCodeAndImageType(Long orgCode, ImageType type) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(CUSTOMER_ID, orgCode, SearchOperation.EQUAL),
+				new SearchCriteria(IMAGE_TYPE, type, SearchOperation.EQUAL),
+				new SearchCriteria(IS_ENABLED, true, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL)
+				);
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.IMAGES, criterias, null);
+		List<ImageDTO> imgList = webClient.getInstances(responseDTO, ImageDTO.class);
+		return CollectionUtils.isEmpty(imgList) ? null : imgList.get(0);
 	}
 }

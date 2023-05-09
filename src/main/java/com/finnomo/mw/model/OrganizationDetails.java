@@ -70,5 +70,8 @@ public class OrganizationDetails {
 	private String storeClearanceFrequency;
 	private Double cutoffBalance;
 	private String organizationNotificationUrl;
+	private Long merchantFormImageId;
+	private String longitude;
+    private String latitude;
 
 }
