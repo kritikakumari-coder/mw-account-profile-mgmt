@@ -61,13 +61,17 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		OrganizationDetails orgDetails = orgUpdateDetailDto.getOrgDetails();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
 
-		if (updateDetails != null)
+		if (updateDetails != null) {
+			log.info("updating org Details");
 			NonNullBeanUtil.copyProperties(updateDetails, orgDetails);
+			masterData.setOrganizationDetails(orgDetails);
+		}
 
 		if (orgUpdateDetailDto.getAddressOfEst() != null) {
 			Address address = addressRepository.findByCustomerIdAndAddressType(orgUpdateDetailDto.getCustomerId(),
 					AddressTypeEnum.PRIMARY);
 			if (address != null) {
+				log.info("updating primary address");
 				NonNullBeanUtil.copyProperties(orgUpdateDetailDto.getAddressOfEst(), address);
 				masterData.addOrgAddress(address);
 			}
@@ -77,23 +81,40 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			Address address = addressRepository.findByCustomerIdAndAddressType(orgUpdateDetailDto.getCustomerId(),
 					AddressTypeEnum.SECONDARY);
 			if (address != null) {
+				log.info("updating secondary address");
 				NonNullBeanUtil.copyProperties(orgUpdateDetailDto.getAddressOfEst(), address);
 				masterData.addOrgAddress(address);
 			}
 		}
 
-		CustomerProfile profile = orgUpdateDetailDto.getCustomerProfile();
-		if (updateDetails != null && StringUtils.isNotBlank(updateDetails.getOrgName()))
-			profile.setFirstName(updateDetails.getOrgName());
-		if (updateDetails != null && StringUtils.isNotBlank(updateDetails.getAgentCode()))
-			profile.setAgentCode(updateDetails.getAgentCode());
-
-		masterData.setCustomerProfile(profile);
-		masterData.setOrganizationDetails(orgDetails);
+		updateCustomerProfile(orgUpdateDetailDto, masterData);
 
 		webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+	}
+
+	private void updateCustomerProfile(OrgUpdateDetailDto orgUpdateDetailDto, MerchantCoreMasterData masterData) {
+
+		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
+		CustomerProfile profile = orgUpdateDetailDto.getCustomerProfile();
+		if (updateDetails != null) {
+			if (StringUtils.isNotBlank(updateDetails.getOrgName()))
+				profile.setFirstName(updateDetails.getOrgName());
+			if (StringUtils.isNotBlank(updateDetails.getAgentCode()))
+				profile.setAgentCode(updateDetails.getAgentCode());
+			if (StringUtils.isNotBlank(updateDetails.getLongitude()))
+				profile.setLongitude(updateDetails.getLongitude());
+			if (StringUtils.isNotBlank(updateDetails.getLatitude()))
+				profile.setLatitude(updateDetails.getLatitude());
+			if (StringUtils.isNotBlank(updateDetails.getAppLanguage()))
+				profile.setAppLanguage(updateDetails.getAppLanguage());
+			if (updateDetails.getIsTxnEmailNotificationEnabled() != null)
+				profile.setIsTxnEmailNotificationEnabled(updateDetails.getIsTxnEmailNotificationEnabled());
+			if (updateDetails.getIsNotificationEnabled() != null)
+				profile.setIsNotificationEnabled(updateDetails.getIsNotificationEnabled());
+			masterData.setCustomerProfile(profile);
+		}
 	}
 
 	private OrgUpdateDetailDto getDTO(OrgUpdateDto orgUpdateDto) {

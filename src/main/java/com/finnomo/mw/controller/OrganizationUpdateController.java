@@ -8,6 +8,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,11 +21,13 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.EmailDto;
 import com.finnomo.mw.dto.EnableDisableBioDTO;
+import com.finnomo.mw.dto.MerchantUpgradeDto;
 import com.finnomo.mw.dto.OrgUpdateBankDto;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateFunctionalityDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.BORequestType;
+import com.finnomo.mw.service.MerchantUpgradeService;
 import com.finnomo.mw.service.OrgUpdateService;
 import com.finnomo.mw.service.ProfileUpdateService;
 
@@ -43,15 +47,26 @@ public class OrganizationUpdateController {
 
 	@Autowired
 	private OrgUpdateService orgUpdateService;
+	
 	@Autowired
 	private ProfileUpdateService profileUpdateService;
+	
+	@Autowired
+	private MerchantUpgradeService merchantUpgradeService;
 
 	@PostMapping(value = APIConstants.ORG_DETAIL_UPDATE)
 	public ResponseEntity<Object> orgDetailUpdate(HttpServletRequest request,
 			@Valid @RequestBody OrgUpdateDetailDto orgUpdateDetailDto) {
 		log.info("orgDetailUpdate() started at: {} with request: {}", LocalDateTime.now(), orgUpdateDetailDto);
+		ResponseDTO responseDto = null;
 		orgUpdateDetailDto.setRequestType(BORequestType.UPDATE_ORG_DETAIL);
-		ResponseDTO responseDto = orgUpdateService.orgUpdate(request, orgUpdateDetailDto);
+		if(orgUpdateDetailDto.getUpdateDetails().getAccountType() != null) {
+			log.info("AccountType updation started for AccountType : {}", orgUpdateDetailDto.getUpdateDetails().getAccountType());
+			responseDto = orgUpdateService.orgUpdateAccountType(request, orgUpdateDetailDto);
+		} else {
+			log.info("orgDetailUpdate() started at: {} with request: {}", LocalDateTime.now(), responseDto);
+			responseDto = orgUpdateService.orgUpdate(request, orgUpdateDetailDto);
+		}
 		log.info("orgDetailUpdate() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
 	}
@@ -101,6 +116,15 @@ public class OrganizationUpdateController {
 		log.info(ApplicationConstants.LOG_PREFIX + ApplicationConstants.COMPLETED_LOG_PREFIX, api, null, null,
 				responseObject);
 		return responseObject;
+	}
+
+	@PostMapping(value = APIConstants.TYPE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Object> upgradeMerchant(HttpServletRequest request,
+			@Valid @RequestBody MerchantUpgradeDto merchantUpgradeDto) {
+		log.info("upgrading merchant started, request: {}", merchantUpgradeDto);
+		ResponseDTO responseDto = merchantUpgradeService.upgradeMerchant(request, merchantUpgradeDto);
+		log.info("upgrading merchant completed, response: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
 }

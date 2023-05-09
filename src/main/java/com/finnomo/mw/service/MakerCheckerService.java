@@ -15,10 +15,10 @@ import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.ClaimAccountDTO;
 import com.finnomo.mw.dto.DelinkRequestDTO;
 import com.finnomo.mw.enums.BORequestType;
+import com.finnomo.mw.enums.BOUserType;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.AgentDetail;
-import com.finnomo.mw.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
@@ -38,30 +38,26 @@ public class MakerCheckerService {
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
 
-	public AgentLevelDataDTO createAgentLevelData(ClaimAccountDTO claimAccountDTO, AgentLevelDataDTO agentLevelData,
-			String agentId) {
+	public AgentLevelDataDTO createAgentLevelData(ClaimAccountDTO claimAccountDTO, String agentId,
+			BOUserType userType) {
 		AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
-
-		agentLevelData.setModule(claimAccountDTO.getRequestType());
+		AgentLevelDataDTO agentLevelData = new AgentLevelDataDTO();
 		agentLevelData.setModule(BORequestType.CLAIM_ACCOUNT);
-		if (agentDetail.getAgentLevel() == AgentLevel.L2) {
+		if (userType == BOUserType.CHECKER) {
 			agentLevelData.setL2ApproveComment(claimAccountDTO.getApproveComment());
 			agentLevelData.setL2ApproveDateTime(new Timestamp(System.currentTimeMillis()));
 			agentLevelData.setL2ApproveReason(claimAccountDTO.getApproveReason());
 			agentLevelData.setL2ApproveStatus(claimAccountDTO.getApproveStatus().name());
 			agentLevelData.setL2AgentId(agentId);
 			agentLevelData.setL2AgentName(agentDetail.getAgentName());
-		} else {
-			agentLevelData.setL1ApproveComment(claimAccountDTO.getApproveComment());
-			agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
-			agentLevelData.setL1ApproveReason(claimAccountDTO.getApproveReason());
-			agentLevelData.setL1ApproveStatus(claimAccountDTO.getApproveStatus().name());
-			agentLevelData.setL1AgentId(agentId);
-			agentLevelData.setL1AgentName(agentDetail.getAgentName());
 		}
-
+		agentLevelData.setL1ApproveComment(claimAccountDTO.getApproveComment());
+		agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
+		agentLevelData.setL1ApproveReason(claimAccountDTO.getApproveReason());
+		agentLevelData.setL1ApproveStatus(claimAccountDTO.getApproveStatus().name());
+		agentLevelData.setL1AgentId(agentId);
+		agentLevelData.setL1AgentName(agentDetail.getAgentName());
 		return updateAgentLevelData(agentLevelData, claimAccountDTO.getMobile());
-
 	}
 
 	private AgentLevelDataDTO updateAgentLevelData(AgentLevelDataDTO agentLevelData, String mobile) {
@@ -95,27 +91,26 @@ public class MakerCheckerService {
 		return Utility.getUserSubType(request);
 	}
 
-	public AgentLevelDataDTO createAgentLevelData(DelinkRequestDTO delinkRequestDTO, AgentLevelDataDTO agentLevelData,
-			String agentId) {
+	public AgentLevelDataDTO createAgentLevelData(DelinkRequestDTO delinkRequestDTO, String agentId,
+			BOUserType boUserType) {
 		AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
-
-		agentLevelData.setModule(delinkRequestDTO.getRequestType());
+		AgentLevelDataDTO agentLevelData = new AgentLevelDataDTO();
 		agentLevelData.setModule(BORequestType.QUESTION_ANSWER);
-		if (agentDetail.getAgentLevel() == AgentLevel.L2) {
+		if (boUserType == BOUserType.CHECKER) {
 			agentLevelData.setL2ApproveComment(delinkRequestDTO.getApproveComment());
 			agentLevelData.setL2ApproveDateTime(new Timestamp(System.currentTimeMillis()));
 			agentLevelData.setL2ApproveReason(delinkRequestDTO.getApproveReason());
 			agentLevelData.setL2ApproveStatus(delinkRequestDTO.getApproveStatus().name());
 			agentLevelData.setL2AgentId(agentId);
 			agentLevelData.setL2AgentName(agentDetail.getAgentName());
-		} else {
-			agentLevelData.setL1ApproveComment(delinkRequestDTO.getApproveComment());
-			agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
-			agentLevelData.setL1ApproveReason(delinkRequestDTO.getApproveReason());
-			agentLevelData.setL1ApproveStatus(delinkRequestDTO.getApproveStatus().name());
-			agentLevelData.setL1AgentId(agentId);
-			agentLevelData.setL1AgentName(agentDetail.getAgentName());
 		}
+
+		agentLevelData.setL1ApproveComment(delinkRequestDTO.getApproveComment());
+		agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
+		agentLevelData.setL1ApproveReason(delinkRequestDTO.getApproveReason());
+		agentLevelData.setL1ApproveStatus(delinkRequestDTO.getApproveStatus().name());
+		agentLevelData.setL1AgentId(agentId);
+		agentLevelData.setL1AgentName(agentDetail.getAgentName());
 
 		return updateAgentLevelData(agentLevelData, delinkRequestDTO.getMobile());
 	}

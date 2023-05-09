@@ -297,9 +297,8 @@ public class WebClientUtility {
 
 	public ResponseDTO saveTicket(String url, TicketDTO data) {
 		try {
-			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
 
-			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(coreTicketBaseUrl.concat(url)).bodyValue(data).retrieve()
 					.bodyToMono(ResponseDTO.class).block();
 			checkCoreException(responseDTO);
 			return responseDTO;

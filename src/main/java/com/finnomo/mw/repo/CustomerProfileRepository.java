@@ -229,6 +229,14 @@ public class CustomerProfileRepository {
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
 	}
+	
+	public ResponseDTO findAllByUserTypeAndFirstName(UserType userType, String name , Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(FIRST_NAME, name, SearchOperation.MATCH_IGNORE_CASE));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+	}
 
 	public List<CustomerProfile> findAllByParentCustomerIdAndUserType(Long customerId, UserType userType) {
 		List<SearchCriteria> criterias = Arrays.asList(
@@ -239,6 +247,20 @@ public class CustomerProfileRepository {
 				null);
 
 		return webClient.getInstances(responseDto, CustomerProfile.class);
+	}
+
+	public CustomerProfile findByCustomerIdAndUserTypeAndUserSubType(Long customerId, UserType userType,
+			UserSubType userSubType) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(USER_SUB_TYPE, userSubType, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				null);
+
+		return webClient.getFirstInstance(responseDto, CustomerProfile.class);
 	}
 
 }
