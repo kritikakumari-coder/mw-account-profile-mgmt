@@ -2,7 +2,6 @@ package com.finnomo.mw.search.service;
 
 import java.lang.reflect.Field;
 import java.sql.Date;
-import java.sql.Timestamp;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -115,7 +114,6 @@ public class SearchUserAdditionalFields implements SearchUserService {
 	}
 
 	private void setExpiryStatus(CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
-
 		Long customerId = profile.getCustomerId();
 		Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
 		CustomerKyc customerKyc = customerKycRepository
@@ -126,11 +124,12 @@ public class SearchUserAdditionalFields implements SearchUserService {
 		if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
 			if(profile.getQatarVisaExpiryDate()==null || profile.getPassPortExpiryDate()==null) return;
 			additionalFieldsDTO.setIdExpiry(profile.getQatarVisaExpiryDate());
+			Long daysCount =DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
 			
-			if (!validateIdExpiry(profile.getPassPortExpiryDate(), 0)) {
+			if (daysCount>=gracePeriod) {
 				additionalFieldsDTO.setRidExpiryStatus(0);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_PENDING));
-			} else if (!validateIdExpiry(profile.getPassPortExpiryDate(), gracePeriod)) {
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_STATUS, new Object[] { customerKyc.getKycStatus() }));
+			} else if (daysCount>0) {
 				additionalFieldsDTO.setRidExpiryStatus(1);
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE,args));
 
@@ -138,7 +137,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 				additionalFieldsDTO.setRidExpiryStatus(1);
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,args));
 			}
-			if(validateIdExpiry(profile.getQatarVisaExpiryDate(), 0)) {
+			if(DateUtility.getidExpiringDays(profile.getQatarVisaExpiryDate())>0) {
 				additionalFieldsDTO.setVisaExpiryStatus(2);
 				Object[] visa = {"VISA"};
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,visa));
@@ -146,15 +145,15 @@ public class SearchUserAdditionalFields implements SearchUserService {
 			else {
 				additionalFieldsDTO.setVisaExpiryStatus(0);
 			}
-			additionalFieldsDTO.setVisaExpiryStatus( validateIdExpiry(profile.getQatarVisaExpiryDate(), 0) ? 2 : 0);
 			
 		} else {
 			if(customerKyc.getRidExpiryDate()==null) return;
 			additionalFieldsDTO.setIdExpiry(customerKyc.getRidExpiryDate());
-			if (!validateIdExpiry(customerKyc.getRidExpiryDate(), 0)) {
+			Long daysCount =DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
+			if (daysCount>=gracePeriod) {
 				additionalFieldsDTO.setRidExpiryStatus(0);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_PENDING));
-			} else if (!validateIdExpiry(customerKyc.getRidExpiryDate(), gracePeriod)) {
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_STATUS, new Object[] { customerKyc.getKycStatus() }));
+			} else if (daysCount>0) {
 				additionalFieldsDTO.setRidExpiryStatus(1);
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE,args));
 
@@ -179,16 +178,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 		}
 
 	}
-
-	protected boolean validateIdExpiry(Date expiryDate, Integer kycGracePeriod) {
-		// validateIDExpiry
-		Long expDate = DateUtility.getLongFromSQLDate(expiryDate);
-		Timestamp dayPast = DateUtility.getTimeStampFromDayCount(kycGracePeriod * -1);
-		Timestamp ridExpiryDate = new Timestamp(expDate);
-		return ridExpiryDate.before(dayPast);
-
-	}
-
+	
 	private Integer getProfileCompletionDetails(HttpServletRequest request, String api, CustomerProfile profile,
 			List<Address> customerAddressLst) {
 		Long requestId = Utility.getRequestId(request);

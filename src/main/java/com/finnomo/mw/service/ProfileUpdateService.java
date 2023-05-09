@@ -1,8 +1,8 @@
 package com.finnomo.mw.service;
 
+import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL;
 import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL_VERIFICATION_DATE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.IS_EMAIL_VERIFIED;
-import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL;
 import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED;
 import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED_TIME;
 
@@ -230,8 +230,15 @@ public class ProfileUpdateService {
 					? request.getHeader(ApplicationConstants.CUSTOMER_ID)
 					: "0";
 			Long customerId = Long.valueOf(headerCustomerId);
+			UserDetail userDetail = null;
 			boolean status = true;
-			UserDetail userDetail = userDetailRepository.findFirstByCustomerId(customerId);
+			String username = Utility.fetchUserName(request);
+			if(StringUtils.isNotBlank(username)) {
+				userDetail = userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(
+						customerId, username, customerId, username);
+			}else {
+				userDetail = userDetailRepository.findFirstByCustomerId(customerId);
+			}
 			if (userDetail == null) {
 				log.info(LoggerConstants.USER_DETAILS_DOES_NOT_EXIST, customerId);
 				return new ResponseEntity<>(responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE),

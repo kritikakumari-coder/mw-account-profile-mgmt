@@ -134,7 +134,7 @@ public final class ResponseCodeConstant {
 	
 	public static final String ID_IS_EXPIRED = "16003";
 	public static final String ID_IS_ABOUT_EXPIRE = "16004";
-	public static final String KYC_PENDING = "16005";
+	public static final String KYC_STATUS = "16005";
 
 	
 	public static final Integer ERROR_CREATION_AT_TICKETING_SYSTEM = 4017;
