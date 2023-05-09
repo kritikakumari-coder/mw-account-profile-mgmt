@@ -21,7 +21,7 @@ public class ImageRepository {
 	@Autowired
 	private WebClientUtility webClient;
 
-	private static final String CUSTOMER_ID = "customerProfile.customerId";
+	private static final String CUSTOMER_ID = "customerId";
 	private static final String IS_ENABLED = "isEnabled";
 	private static final String IS_DELETED = "isDeleted";
 	private static final String IMAGE_ID = "imageId";

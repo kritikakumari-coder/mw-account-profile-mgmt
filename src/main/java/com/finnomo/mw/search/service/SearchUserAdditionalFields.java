@@ -138,10 +138,10 @@ public class SearchUserAdditionalFields implements SearchUserService {
 				additionalFieldsDTO.setRidExpiryStatus(2);
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,args));
 			}
-			if(DateUtility.getidExpiringDays(profile.getQatarVisaExpiryDate())>0) {
+			if(DateUtility.getidExpiringDays(profile.getQatarVisaExpiryDate())<0) {
 				additionalFieldsDTO.setVisaExpiryStatus(2);
 				Object[] visa = {"VISA"};
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,visa));
+				if(additionalFieldsDTO.getRidExpiryStatus()!=2)additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,visa));
 			}
 			else {
 				additionalFieldsDTO.setVisaExpiryStatus(0);

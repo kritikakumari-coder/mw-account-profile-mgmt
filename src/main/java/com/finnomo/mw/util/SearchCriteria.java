@@ -3,15 +3,13 @@ package com.finnomo.mw.util;
 import java.io.IOException;
 import java.io.Serializable;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
 /**
  * @author biswa.sahoo
  */
 
-@Getter
-@Setter
+@Data
 public class SearchCriteria implements Serializable {
 
 	private static final long serialVersionUID = -5641394827240103641L;
