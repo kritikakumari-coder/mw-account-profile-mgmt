@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerRFIFields;
+import com.finnomo.mw.model.CustomerVendorProfile;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -35,6 +36,8 @@ public class SearchMasterDataObject {
 	private List<CustomerRFIFields> rfiFields;
 
 	private AdditionalFieldsDTO additionalFields;
+	
+	private CustomerVendorProfile customerVendorProfile;
 
 	public static SearchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		SearchMasterDataObject masterDataObject = null;
