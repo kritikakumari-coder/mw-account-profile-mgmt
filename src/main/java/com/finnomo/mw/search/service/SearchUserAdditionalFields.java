@@ -105,8 +105,9 @@ public class SearchUserAdditionalFields implements SearchUserService {
 					.profileCompletionIndex(getProfileCompletionDetails(request, APIConstants.ADDITIONAL_FIELDS,
 							profile, customerAddressLst))
 					.walletLimit(walletLimit).rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
-			setKycRejectionParams(profile, additionalFieldsDTO);
+
 			setExpiryStatus(profile, additionalFieldsDTO);
+			setKycRejectionParams(profile, additionalFieldsDTO);
 			masterData.setAdditionalFields(additionalFieldsDTO);
 		} catch (Exception e) {
 			log.error("Exception occured:{}", e);
@@ -134,7 +135,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE,args));
 
 			} else {
-				additionalFieldsDTO.setRidExpiryStatus(1);
+				additionalFieldsDTO.setRidExpiryStatus(2);
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,args));
 			}
 			if(DateUtility.getidExpiringDays(profile.getQatarVisaExpiryDate())>0) {
@@ -149,7 +150,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 		} else {
 			if(customerKyc.getRidExpiryDate()==null) return;
 			additionalFieldsDTO.setIdExpiry(customerKyc.getRidExpiryDate());
-			Long daysCount =DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
+			Long daysCount =DateUtility.getidExpiringDays(customerKyc.getRidExpiryDate());
 			if (daysCount>=gracePeriod) {
 				additionalFieldsDTO.setRidExpiryStatus(0);
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_STATUS, new Object[] { customerKyc.getKycStatus() }));
@@ -158,7 +159,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE,args));
 
 			} else {
-				additionalFieldsDTO.setRidExpiryStatus(1);
+				additionalFieldsDTO.setRidExpiryStatus(2);
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,args));
 			}
 		}
