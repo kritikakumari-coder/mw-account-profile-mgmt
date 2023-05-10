@@ -260,13 +260,12 @@ public class WebClientUtility {
 
 	}
 
-	public ResponseDTO revokeToken() {
+	public void revokeToken() {
 		try {
 			HeadersConsumer headersConsumer = new HeadersConsumer();
-			ResponseDTO responseDTO = webClientBuilder.build().post().uri(authBaseUrl.concat(MSConstants.REVOKE_TOKEN))
-					.headers(headersConsumer).retrieve().bodyToMono(ResponseDTO.class).block();
-			checkCoreException(responseDTO);
-			return responseDTO;
+			webClientBuilder.build().post().uri(authBaseUrl.concat(MSConstants.REVOKE_TOKEN)).headers(headersConsumer)
+					.retrieve().bodyToMono(ResponseDTO.class).toFuture();
+
 		} catch (Exception e) {
 			log.info("Exception caught in getDataFromCoreAsList(), exception: {}", e.getMessage());
 			throw new WebClientException(e.getMessage());
