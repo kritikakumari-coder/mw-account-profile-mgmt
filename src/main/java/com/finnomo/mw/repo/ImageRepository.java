@@ -46,7 +46,7 @@ public class ImageRepository {
 
 		return webClient.getFirstInstance(responseDTO, ImageDTO.class);
 	}
-	public ImageDTO findFirstByOrganisationCodeAndImageType(Long orgCode, ImageType type) {
+	public ImageDTO findFirstByCustomerIdAndImageType(Long orgCode, ImageType type) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(CUSTOMER_ID, orgCode, SearchOperation.EQUAL),
 				new SearchCriteria(IMAGE_TYPE, type, SearchOperation.EQUAL),
@@ -54,7 +54,6 @@ public class ImageRepository {
 				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL)
 				);
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.IMAGES, criterias, null);
-		List<ImageDTO> imgList = webClient.getInstances(responseDTO, ImageDTO.class);
-		return CollectionUtils.isEmpty(imgList) ? null : imgList.get(0);
+		return webClient.getFirstInstance(responseDTO, ImageDTO.class);
 	}
 }

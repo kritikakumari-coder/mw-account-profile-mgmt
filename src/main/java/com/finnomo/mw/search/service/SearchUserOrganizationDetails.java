@@ -36,10 +36,14 @@ public class SearchUserOrganizationDetails implements SearchUserService {
 		OrganizationDetails organisationDetails = organisationDetailsRepository.findByOrgId(profile.getCustomerId());
 		OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
 				.getOrganizationMasterDataObject(masterData);
-		ImageDTO img = imageRepository.findFirstByOrganisationCodeAndImageType(profile.getCustomerId(),
+		ImageDTO img = imageRepository.findFirstByCustomerIdAndImageType(profile.getCustomerId(),
 				ImageType.MERCHANT_REGISTRATION_FORM);
 		if (img != null)
 			organisationDetails.setMerchantFormImageId(img.getImageId());
+		ImageDTO profileImg = imageRepository.findFirstByCustomerIdAndImageType(profile.getCustomerId(),
+				ImageType.PROFILE_IMG);
+		if(profileImg!=null)
+			organisationDetails.setProfileImageId(profileImg.getImageId());
 		organisationDetails.setLatitude(profile.getLatitude());
 		organisationDetails.setLongitude(profile.getLongitude());
 		organizationSearchMasterDataObject.setOrganisationDetails(organisationDetails);
