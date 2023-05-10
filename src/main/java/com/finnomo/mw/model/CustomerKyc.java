@@ -25,7 +25,6 @@ public class CustomerKyc implements Serializable {
 	private static final long serialVersionUID = -2873977301261638919L;
 
 	private Long kycDetailsId;
-	@JsonIgnore
 	private Long customerId;
 	private KycType kycType;
 	private KycStatus kycStatus;
