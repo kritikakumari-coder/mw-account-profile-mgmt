@@ -52,6 +52,18 @@ public class SearchMasterDataObject {
 		}
 		return masterDataObject;
 	}
+	
+	public static String getResponseKey(UserType userType) {
+		switch (userType) {
+		case CUSTOMER:
+			return "customerList";
+		case ORGANIZATION:
+			return "organizationList";
+		default:
+			break;
+		}
+		return null;
+	}
 
 	public static CustomerSearchMasterDataObject getCustomerMasterDataObject(
 			SearchMasterDataObject searchMasterDataObject) {

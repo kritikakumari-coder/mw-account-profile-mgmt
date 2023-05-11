@@ -117,9 +117,9 @@ public class SearchServiceImpl implements SearchService {
 			}
 			masterDataList.add(masterData);
 		}
-		Map<String, Object> hm = new HashMap<>();
-		hm.put("customerList", masterDataList);
-		responseDto.setData(hm);
+		Map<String, Object> responseMap = new HashMap<>();
+		responseMap.put(SearchMasterDataObject.getResponseKey(userType), masterDataList);
+		responseDto.setData(responseMap);
 		return responseDto;
 	}
 
@@ -221,7 +221,7 @@ public class SearchServiceImpl implements SearchService {
 						searchDto.getUserType(), startDateTime, endDateTime, pageable);
 			} else {
 				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(searchDto.getUserType(),
-						searchDto.getTicketIdOrMobileOrName(),pageable);			
+						searchDto.getTicketIdOrMobileOrName(), pageable);
 			}
 			userKycList = webClient.getInstances(responseDto, CustomerKyc.class);
 		} catch (BaseException e) {
