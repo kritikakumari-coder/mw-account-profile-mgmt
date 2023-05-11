@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package com.finnomo.mw.grpc.config;
+
+message ClaimAccountRequest {
+string ridType =1;
+string rid=2;
+string updateMobileNo=3;
+ string mobile = 4;
+ string approveReason = 5;
+ string approveStatus = 6;
+ string approveComment = 7;
+ string requestType = 9;
+ string userType = 10;
+ string userSubType = 11;
+ string agentId=12;
+}
+
+message ClaimAccountMessageResponse{
+ int32 messageCode = 2;
+}
+
+service ClaimAccountService {
+ rpc performGrpcAction(ClaimAccountRequest) returns (ClaimAccountMessageResponse);
+}

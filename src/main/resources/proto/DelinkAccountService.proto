@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package com.finnomo.mw.grpc.config;
+
+message DelinkRequest {
+  string residentId = 1;
+	string mobile = 2;
+	uint64 agentLevelDataId = 3;
+	string approveReason = 4;
+  string approveStatus = 5;
+	string approveComment = 6;
+  string requestType = 7;
+	string channel = 8;
+}
+
+
+message DelinkMessageResponse{
+  string message = 1;
+  int32 messageCode = 2;
+  string status = 3;
+} 
+
+service DelinkAccountService {
+  rpc performAction(DelinkRequest) returns (DelinkMessageResponse);
+}
