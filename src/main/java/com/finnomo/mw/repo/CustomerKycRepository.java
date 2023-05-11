@@ -1,6 +1,7 @@
 package com.finnomo.mw.repo;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -136,10 +137,19 @@ public class CustomerKycRepository {
 				CustomerKyc.class);
 	}
 
-	public ResponseDTO findAllByUserTypeAndTicketIdNotNull(UserType userType, Pageable pageable) {
+	public ResponseDTO findAllByUserTypeAndTicketIdOrMobileOrName(UserType userType,String ticketId, Pageable pageable) {
 
-		List<SearchCriteria> criterias = Arrays
-				.asList(new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL));
+		List<SearchCriteria> criterias = new ArrayList<>();
+		if(ticketId != null) {
+			criterias = Arrays
+					.asList(new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
+							new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, ticketId, SearchOperation.EQUAL),
+							new SearchCriteria(true,ApplicationConstants.MOBILE, ticketId, SearchOperation.EQUAL),
+							new SearchCriteria(true,ApplicationConstants.FIRST_NAME, ticketId, SearchOperation.EQUAL));
+		}else {
+			criterias = Arrays
+					.asList(new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL));
+		}		
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getPageableParams(pageable));
 	}

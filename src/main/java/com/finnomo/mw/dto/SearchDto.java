@@ -29,10 +29,14 @@ public class SearchDto implements Serializable {
 	private String ticketIdOrMobileOrName;
 	private String ticketType;
 
+
+	private Integer currentPageNo;
+	private Integer pageSize;
 //	my own benefit
 	private UserType userType;
 	
 	private String journeyCode;
+	
 	
 	public void addCustomerId(Long id) {
 		if(this.customerIds == null)

@@ -182,5 +182,9 @@ public class ApplicationConstants {
 	public static final String PENDING_STATUS = "PENDING";
 	public static final String L1_USER_TYPE = "MAKER";
 	public static final String L2_USER_TYPE = "CHECKER";
+	
+	public static final String KYC_TICKET_ID = "kycTicketId";
+	public static final String FIRST_NAME = "firstName";
+
 
 }
