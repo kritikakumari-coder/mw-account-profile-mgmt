@@ -11,6 +11,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.dto.AddressDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.util.SearchCriteria;
@@ -36,6 +37,18 @@ public class AddressRepository {
 
 		List<SearchCriteria> criterias = Arrays
 				.asList(new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_ADDRESS, criterias,
+				null);
+
+		return webClient.getInstances(responseDto, Address.class);
+
+	}
+	public List<Address> findAllByCustomerIdAndUserType(Long customerId,UserType userType) {
+
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+						new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_ADDRESS, criterias,
 				null);
