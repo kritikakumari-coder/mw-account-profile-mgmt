@@ -105,7 +105,7 @@ public class ApplicationConstants {
 	public static final String ADD_MONEY_COMMISSION_SETTLEMENT = "ADD MONEY Commission settlement";
 	public static final String SERVICE_TYPE_REST = "REST";
 	public static final String REQUEST_ID = "requestId";
-	public static final int DEFAULT_PAGE_SIZE = 500;
+	public static final int DEFAULT_PAGE_SIZE = 20;
 	public static final int DEFAULT_PAGE_NUMBER = 0;
 	public static final String REQUESTID_CUSTOMER_PROFILE_LOG_PREFIX = "RequestId:{} , CustomerProfile :{} ";
 	public static final String EMAIL = "email";

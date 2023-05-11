@@ -2,8 +2,6 @@ package com.finnomo.mw.dto;
 
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.finnomo.mw.model.Agent;
 
 import lombok.AllArgsConstructor;
@@ -15,7 +13,6 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonInclude(Include.NON_NULL)
 public class OrganizationFetchMasterDataObject extends FetchMasterDataObject {
 	
 	private UpdatedOrgDetailsResponseDTO updatedOrgDetails;

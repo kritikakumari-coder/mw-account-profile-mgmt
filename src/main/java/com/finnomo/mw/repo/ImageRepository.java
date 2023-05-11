@@ -46,14 +46,25 @@ public class ImageRepository {
 
 		return webClient.getFirstInstance(responseDTO, ImageDTO.class);
 	}
-	public ImageDTO findFirstByCustomerIdAndImageType(Long orgCode, ImageType type) {
+	public ImageDTO findFirstByCustomerIdAndImageType(Long customerId, ImageType type) {
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(CUSTOMER_ID, orgCode, SearchOperation.EQUAL),
+				new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL),
 				new SearchCriteria(IMAGE_TYPE, type, SearchOperation.EQUAL),
 				new SearchCriteria(IS_ENABLED, true, SearchOperation.EQUAL),
 				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL)
 				);
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.IMAGES, criterias, null);
 		return webClient.getFirstInstance(responseDTO, ImageDTO.class);
+	}
+	
+	public List<ImageDTO> findByCustomerIdAndImageTypeIn(Long customerId, List<ImageType> types) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IMAGE_TYPE, types, SearchOperation.IN),
+				new SearchCriteria(IS_ENABLED, true, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL)
+				);
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.IMAGES, criterias, null);
+		return webClient.getInstances(responseDTO, ImageDTO.class);
 	}
 }

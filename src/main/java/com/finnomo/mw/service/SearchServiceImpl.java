@@ -111,7 +111,7 @@ public class SearchServiceImpl implements SearchService {
 				}
 				try {
 					searchUserService.search(request, profile, masterData);
-				} catch (BaseException e) {
+				} catch (BaseException | ValidationException e) {
 					log.info("Exception in CORE for searchUserEnum: {}, message: {}", searchUserEnum, e.getMessage());
 				}
 			}
