@@ -29,8 +29,8 @@ public class SearchUserAddress implements SearchUserService {
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 
-		List<Address> addresses = addressRepository.findAllByCustomerId(profile.getCustomerId());
-		List<CustomerAddressDTO> customerAddress = addresses.stream().map(x -> buildCustomerAddress(x))
+		List<Address> addresses = addressRepository.findAllByCustomerIdAndUserType(profile.getCustomerId(),profile.getUserType());
+		List<CustomerAddressDTO> customerAddress = addresses.stream().map(this::buildCustomerAddress)
 				.collect(Collectors.toList());
 		masterData.setCustomerAddresses(customerAddress);
 		log.info("address setted for customerId: ", profile.getCustomerId());

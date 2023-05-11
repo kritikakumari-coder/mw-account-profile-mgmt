@@ -124,7 +124,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 		Object[] args = {profile.getResidentIdType()};
 		if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
 			if(profile.getQatarVisaExpiryDate()==null || profile.getPassPortExpiryDate()==null) return;
-			additionalFieldsDTO.setIdExpiry(profile.getQatarVisaExpiryDate());
+			additionalFieldsDTO.setIdExpiry(profile.getPassPortExpiryDate());
 			Long daysCount =DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
 			
 			if (daysCount>=gracePeriod) {
