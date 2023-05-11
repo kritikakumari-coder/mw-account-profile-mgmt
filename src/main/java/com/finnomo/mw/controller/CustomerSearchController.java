@@ -4,7 +4,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -151,9 +150,10 @@ public class CustomerSearchController {
 
 	@PostMapping(value = APIConstants.KYC_LIST, produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<Object> searchCustomerKycList(HttpServletRequest request,
-			@Valid @RequestBody(required = true) SearchDto searchDto) {
+			@Valid @RequestBody(required = true) SearchDto searchDto,
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("searchCustomerKycList started-> request: {}", searchDto);
-		Pageable pageable = PageRequest.of(searchDto.getCurrentPageNo(), searchDto.getPageSize());
 		setCustomerUserType(searchDto);
 		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, SearchUserEnum.KYC, pageable);
 		log.info("searchCustomerKycList completed-> request: {}", responseDto);
