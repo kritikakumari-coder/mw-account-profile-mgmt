@@ -220,8 +220,8 @@ public class SearchServiceImpl implements SearchService {
 				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(
 						searchDto.getUserType(), startDateTime, endDateTime, pageable);
 			} else {
-				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNull(searchDto.getUserType(),
-						pageable);
+				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(searchDto.getUserType(),
+						searchDto.getTicketIdOrMobileOrName(),pageable);			
 			}
 			userKycList = webClient.getInstances(responseDto, CustomerKyc.class);
 		} catch (BaseException e) {
@@ -247,7 +247,7 @@ public class SearchServiceImpl implements SearchService {
 				}
 				if (userProfile == null) {
 					// Skip this entry for no customer present on system
-					continue;
+					userProfile = new CustomerProfile();
 				}
 				UserKycListData kycListData = new UserKycListData(customerKyc, userProfile);
 				userKycListData.add(kycListData);
