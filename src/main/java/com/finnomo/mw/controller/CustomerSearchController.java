@@ -53,10 +53,11 @@ public class CustomerSearchController {
 
 	@PostMapping(value = APIConstants.KYC, produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<Object> searchCustomerKyc(HttpServletRequest request,
-			@Valid @RequestBody(required = true) SearchDto searchDto) {
+			@Valid @RequestBody(required = true) SearchDto searchDto,
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("searchCustomerKyc started-> request: {}", searchDto);
 		setCustomerUserType(searchDto);
-		Pageable pageable = PageRequest.of(searchDto.getCurrentPageNo(), searchDto.getPageSize());
 		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, pageable, SearchUserEnum.KYC);
 
 		log.info("searchCustomerKyc completed-> request: {}", responseDto);
@@ -137,10 +138,9 @@ public class CustomerSearchController {
 	
 	@PostMapping(value = APIConstants.KYC_LIST, produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<Object> searchCustomerKycList(HttpServletRequest request,
-			@Valid @RequestBody(required = true) SearchDto searchDto,
-			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
-					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+			@Valid @RequestBody(required = true) SearchDto searchDto) {
 		log.info("searchCustomerKycList started-> request: {}", searchDto);
+		Pageable pageable = PageRequest.of(searchDto.getCurrentPageNo(), searchDto.getPageSize());
 		setCustomerUserType(searchDto);
 		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, SearchUserEnum.KYC, pageable);
 		log.info("searchCustomerKycList completed-> request: {}", responseDto);
