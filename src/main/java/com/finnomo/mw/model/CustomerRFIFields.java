@@ -25,7 +25,9 @@ public class CustomerRFIFields {
 		RFI_COUNTRYOFBIRTH, RFI_COUNTRYOFRESIDENCE
 	}
 
+	@JsonIgnore
 	private Long id;
+	@JsonIgnore
 	private Long customerId;
 	private UserType userType;
 	private RFIField rfiFieldName;

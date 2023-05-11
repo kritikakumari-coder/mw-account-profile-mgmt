@@ -39,8 +39,8 @@ import com.finnomo.mw.enums.ModuleName;
 import com.finnomo.mw.enums.NotificationChannels;
 import com.finnomo.mw.enums.NotificationType;
 import com.finnomo.mw.grpc.DelinkAccountServiceGrpc.DelinkAccountServiceImplBase;
+import com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse;
 import com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest;
-import com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.UserDetail;
@@ -130,7 +130,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 	}
 
 	@Override
-	public void performAction(DelinkRequest request, StreamObserver<MessageResponse> responseObserver) {
+	public void performAction(DelinkRequest request, StreamObserver<DelinkMessageResponse> responseObserver) {
 		try {
 		log.info("Delink service got grpc call for agent level data id : {}",request.getAgentLevelDataId());
 		DelinkRequestDTO delinkRequestDTO = DelinkRequestDTO.builder().agentLevelDataId(request.getAgentLevelDataId())
@@ -140,7 +140,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 				.channel(Channel.WEB).build();
 		HttpServletRequest req = new CustomHttpServletRequest();
 		ResponseDTO responseDTO = performAction(req, delinkRequestDTO, APIConstants.DELINK_CUSTOMER_ACCOUNT);
-		MessageResponse.Builder response = MessageResponse.newBuilder();
+		DelinkMessageResponse.Builder response = DelinkMessageResponse.newBuilder();
 		if (responseDTO != null) {
 			response.setMessageCode(responseDTO.getStatusCode());
 			response.setMessage(responseDTO.getMessage());

@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.circuitbreaker.EnableCircuitBreaker;
+import org.springframework.cloud.netflix.hystrix.dashboard.EnableHystrixDashboard;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -20,6 +22,8 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @SpringBootApplication
 @EnableAsync(proxyTargetClass = true)
+@EnableCircuitBreaker
+@EnableHystrixDashboard
 public class ProfileOnboardApplication {
 
 	@Value("${auth.username}")
@@ -36,7 +40,7 @@ public class ProfileOnboardApplication {
 	}
 
 	@Bean
-	//@LoadBalanced
+	// @LoadBalanced
 	public WebClient.Builder getWebClientBuilder() {
 		return WebClient.builder().defaultHeaders(header -> header.setBasicAuth(username, password));
 
