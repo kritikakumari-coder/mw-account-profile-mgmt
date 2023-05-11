@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 public class OrganizationAdditionalFieldsDTO {
 
-	private String cr_expiry;
+	private String crExpiry;
 	private Boolean orgRfiRequired;
 	private Boolean signatoryRfiRequired;
 }

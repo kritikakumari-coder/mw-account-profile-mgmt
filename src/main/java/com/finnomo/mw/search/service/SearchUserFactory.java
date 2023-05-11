@@ -32,7 +32,9 @@ public class SearchUserFactory {
 	@Autowired
 	private SearchUserSignatory searchUserSignatory;
 	@Autowired
-	private SearchUserAdditionalFields searchUserAdditionalFields;
+	private SearchUserCustomerAdditionalFields searchUserCustomerAdditionalFields;
+	@Autowired
+	private SearchUserOrgAdditionalFields searchUserOrgAdditionalFields;
 	@Autowired
 	private SearchUserVendorProfile searchUserVendorProfile;
 
@@ -64,11 +66,12 @@ public class SearchUserFactory {
 		case SIGNATORY:
 			userService = searchUserSignatory;
 			break;
-
-		case ADDITIONAL_FIELDS:
-			userService = searchUserAdditionalFields;
+		case CUSTOMER_ADDITIONAL_FIELDS:
+			userService = searchUserCustomerAdditionalFields;
 			break;
-			
+		case ORG_ADDITIONAL_FIELDS:
+			userService = searchUserOrgAdditionalFields;
+			break;
 		case VENDOR:
 			userService = searchUserVendorProfile;
 			break;

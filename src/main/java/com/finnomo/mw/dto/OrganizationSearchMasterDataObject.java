@@ -27,5 +27,7 @@ public class OrganizationSearchMasterDataObject extends SearchMasterDataObject {
 	private List<Agent> signatories;
 
 	private Agent powerOfAttorney;
+	
+	private OrganizationAdditionalFieldsDTO organizationAdditionalFields;
 
 }

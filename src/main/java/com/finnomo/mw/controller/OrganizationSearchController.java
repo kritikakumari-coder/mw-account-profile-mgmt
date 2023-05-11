@@ -35,6 +35,20 @@ public class OrganizationSearchController {
 	@Autowired
 	private SearchService searchService;
 
+	@PostMapping(value = APIConstants.PROFILE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Object> searchOrganizationProfile(HttpServletRequest request,
+			@Valid @RequestBody(required = true) SearchDto searchDto,
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+		log.info("searchOrganizationDetail started-> request: {}", searchDto);
+		setOrganizationUserType(searchDto);
+		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, pageable,
+				SearchUserEnum.PROFILE);
+
+		log.info("searchOrganizationDetail completed-> request: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
+
 	@PostMapping(value = APIConstants.ORG_DETAIL, produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<Object> searchOrganizationDetail(HttpServletRequest request,
 			@Valid @RequestBody(required = true) SearchDto searchDto,
@@ -181,7 +195,7 @@ public class OrganizationSearchController {
 		log.info("searchOrganizationKycList started-> request: {}", searchDto);
 		setOrganizationUserType(searchDto);
 		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, pageable,
-				SearchUserEnum.ADDITIONAL_FIELDS);
+				SearchUserEnum.ORG_ADDITIONAL_FIELDS);
 		log.info("searchOrganizationKycList completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}

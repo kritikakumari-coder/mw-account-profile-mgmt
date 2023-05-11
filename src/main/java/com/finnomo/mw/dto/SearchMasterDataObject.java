@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerKyc;
+import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields;
 import com.finnomo.mw.model.CustomerVendorProfile;
 
@@ -24,6 +25,8 @@ import lombok.Setter;
 @AllArgsConstructor
 public class SearchMasterDataObject {
 
+	private CustomerProfile customerProfile;
+
 	private CustomerKyc customerKyc;
 
 	private List<CustomerAddressDTO> customerAddresses;
@@ -32,11 +35,7 @@ public class SearchMasterDataObject {
 
 	private List<CustomerRFIFields> rfiFields;
 
-	private AdditionalFieldsDTO additionalFields;
-
 	private CustomerVendorProfile customerVendorProfile;
-	
-	private OrganizationAdditionalFieldsDTO organizationAdditionalFields; 
 
 	public static SearchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		SearchMasterDataObject masterDataObject = null;
@@ -52,7 +51,7 @@ public class SearchMasterDataObject {
 		}
 		return masterDataObject;
 	}
-	
+
 	public static String getResponseKey(UserType userType) {
 		switch (userType) {
 		case CUSTOMER:
