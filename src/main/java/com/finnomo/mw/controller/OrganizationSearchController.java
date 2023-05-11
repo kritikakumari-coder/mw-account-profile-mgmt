@@ -142,6 +142,7 @@ public class OrganizationSearchController {
 		log.info("searchOrganization completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
+
 	@PostMapping(value = APIConstants.WALLET, produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<Object> searchOrganizationWallet(HttpServletRequest request,
 			@Valid @RequestBody(required = true) SearchDto searchDto,
@@ -149,7 +150,8 @@ public class OrganizationSearchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("searchOrganizationWallet started-> request: {}", searchDto);
 		setOrganizationUserType(searchDto);
-		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, pageable, SearchUserEnum.WALLET);
+		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, pageable,
+				SearchUserEnum.WALLET);
 
 		log.info("searchOrganizationWallet completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -158,8 +160,7 @@ public class OrganizationSearchController {
 	private void setOrganizationUserType(SearchDto searchDto) {
 		searchDto.setUserType(UserType.ORGANIZATION);
 	}
-	
-	
+
 	@PostMapping(value = APIConstants.KYC_LIST, produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<Object> searchOrganizationKycList(HttpServletRequest request,
 			@Valid @RequestBody(required = true) SearchDto searchDto,
@@ -168,6 +169,19 @@ public class OrganizationSearchController {
 		log.info("searchOrganizationKycList started-> request: {}", searchDto);
 		setOrganizationUserType(searchDto);
 		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, SearchUserEnum.KYC, pageable);
+		log.info("searchOrganizationKycList completed-> request: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
+
+	@PostMapping(value = APIConstants.ADDITIONAL_FIELDS, produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Object> searchOrganizationAdditionalFields(HttpServletRequest request,
+			@Valid @RequestBody(required = true) SearchDto searchDto,
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+		log.info("searchOrganizationKycList started-> request: {}", searchDto);
+		setOrganizationUserType(searchDto);
+		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, pageable,
+				SearchUserEnum.ADDITIONAL_FIELDS);
 		log.info("searchOrganizationKycList completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}

@@ -35,6 +35,8 @@ public class SearchMasterDataObject {
 	private AdditionalFieldsDTO additionalFields;
 
 	private CustomerVendorProfile customerVendorProfile;
+	
+	private OrganizationAdditionalFieldsDTO organizationAdditionalFields; 
 
 	public static SearchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		SearchMasterDataObject masterDataObject = null;
