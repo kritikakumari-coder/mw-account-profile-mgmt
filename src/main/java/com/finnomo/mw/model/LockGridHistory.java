@@ -5,6 +5,7 @@ import java.sql.Timestamp;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
@@ -20,6 +21,7 @@ import com.finnomo.mw.model.LockingGrid.AMLLock;
 import com.finnomo.mw.model.LockingGrid.KYCLock;
 import com.finnomo.mw.model.LockingGrid.ProfileLock;
 import com.finnomo.mw.model.LockingGrid.TransactionLock;
+import com.finnomo.mw.report.EntityListener;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -28,6 +30,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+@EntityListeners(EntityListener.class)
 @Entity
 @Table(name = "mw_locking_grid_audit")
 @Getter

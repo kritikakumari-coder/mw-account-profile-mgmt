@@ -5,6 +5,7 @@ import java.sql.Timestamp;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
@@ -17,6 +18,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import com.finnomo.mw.enums.LockEventType;
+import com.finnomo.mw.report.EntityListener;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,6 +30,7 @@ import lombok.ToString;
 /**
  * @author sagar.kalra
  */
+@EntityListeners(EntityListener.class)
 @Entity
 @Table(name = "mw_locking_grid")
 @Getter
