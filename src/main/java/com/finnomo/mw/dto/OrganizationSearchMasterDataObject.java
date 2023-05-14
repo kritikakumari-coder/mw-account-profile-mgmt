@@ -2,6 +2,8 @@ package com.finnomo.mw.dto;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.finnomo.mw.model.Agent;
 import com.finnomo.mw.model.SubKyc;
 
@@ -18,6 +20,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonInclude(Include.NON_NULL)
 public class OrganizationSearchMasterDataObject extends SearchMasterDataObject {
 
 	private SearchOrganizationDetailDto organizationDetails;
@@ -28,6 +31,9 @@ public class OrganizationSearchMasterDataObject extends SearchMasterDataObject {
 
 	private Agent powerOfAttorney;
 	
+	private CustomerAddressDTO addressOfHQ;
+
+	private CustomerAddressDTO addressOfEst;
 	private OrganizationAdditionalFieldsDTO organizationAdditionalFields;
 
 }
