@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.constants.APIConstants;
-import com.finnomo.mw.dto.AgentCreateUpdateDTO;
+import com.finnomo.mw.dto.AgentUpdateReqDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.StoreUpdateDto;
 import com.finnomo.mw.service.AgentUpdateService;
@@ -45,7 +45,7 @@ public class StoreUpdateController {
 	
 	@PostMapping(value = APIConstants.AGENT)
 	public ResponseEntity<ResponseDTO> updateAgent(HttpServletRequest request,
-			@Valid @RequestBody AgentCreateUpdateDTO agentUpdateDto) {
+			@Valid @RequestBody AgentUpdateReqDTO agentUpdateDto) {
 		log.info("updateStore() started with request: {}", agentUpdateDto);
 		ResponseDTO responseDTO = agentUpdateService.updateAgent(request, agentUpdateDto);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);

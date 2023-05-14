@@ -130,6 +130,11 @@ public class ApplicationConstants {
 	public static final String RESUBMIT_KYC = "RESUBMIT";
 	public static final String ORGANISATION_ID = "organizationId";
 	public static final String AGENT_NAME = "agentName";
+	public static final String AGENT_ROLE = "agentRole";
+	public static final String AGENT_LEVEL = "agentLevel";
+	public static final String AGENT_ADDITIONAL_NAME = "additionalName";
+	public static final String STORE_ID = "storeId";
+	public static final String CREATED_BY = "createdBy";
 	public static final String TOTAL_COUNT = "totalCount";
 	public static final String NO_DATA_FOUND = "No Data Found";
 	public static final String START_DATE = "created_on";
