@@ -4,8 +4,6 @@ import java.io.Serializable;
 import java.sql.Timestamp;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.finnomo.mw.enums.UserSubType;
-import com.finnomo.mw.enums.UserType;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,9 +31,12 @@ public class AgentDetail implements Serializable {
 	private String agentCode;
 	private AgentLevel agentLevel;
 	private String techUserId;
-	private UserType userType;
-	private UserSubType userSubType;
+	private String agentRole;
+	private String userSubType;
 	private String organizationId;
+	private String isDeleted;
+	private String additionalName;
+	private String createdBy;
 	@JsonIgnore
 	private Timestamp createdOn;
 	@JsonIgnore

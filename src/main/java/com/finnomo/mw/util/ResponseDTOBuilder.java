@@ -22,9 +22,7 @@ public class ResponseDTOBuilder {
 	@Autowired
 	@Qualifier("api")
 	private MessageService messageService;
-	
-	@Autowired
-	private CoreUtil coreUtil;
+
 	public static final String DD_MM_YYYY_HH_MM_SS_AA = "dd-MM-yyyy hh:mm:ss aa";
 
 	public static final String DD_MM_YYYY = "dd-MM-yyyy";
@@ -32,7 +30,7 @@ public class ResponseDTOBuilder {
 	public ResponseDTO build(int statusCode) {
 		ResponseDTO resp = new ResponseDTO();
 		resp.setStatusCode(statusCode);
-		resp.setMessage(coreUtil.getResponseMessage(statusCode));
+		resp.setMessage(messageService.getMessage(String.valueOf(statusCode)));
 		resp.setStatus(getResponseStatus(statusCode));
 		return resp;
 	}
@@ -48,7 +46,7 @@ public class ResponseDTOBuilder {
 	public ResponseDTO build(int statusCode, Object data) {
 		ResponseDTO resp = new ResponseDTO();
 		resp.setStatusCode(statusCode);
-		resp.setMessage(coreUtil.getResponseMessage(statusCode));
+		resp.setMessage(messageService.getMessage(String.valueOf(statusCode)));
 		resp.setData(data);
 		resp.setStatus(getResponseStatus(statusCode));
 		return resp;
@@ -57,7 +55,7 @@ public class ResponseDTOBuilder {
 	public ResponseDTO build(int statusCode, Object[] args) {
 		ResponseDTO resp = new ResponseDTO();
 		resp.setStatusCode(statusCode);
-		resp.setMessage(coreUtil.getResponseMessage(statusCode, args));
+		resp.setMessage(messageService.getMessage(String.valueOf(statusCode), args));
 		resp.setStatus(getResponseStatus(statusCode));
 		return resp;
 	}
@@ -65,14 +63,14 @@ public class ResponseDTOBuilder {
 	public ResponseDTO build(int statusCode, Object data, Object[] args) {
 		ResponseDTO resp = new ResponseDTO();
 		resp.setStatusCode(statusCode);
-		resp.setMessage(coreUtil.getResponseMessage(statusCode, args));
+		resp.setMessage(messageService.getMessage(String.valueOf(statusCode), args));
 		resp.setData(data);
 		resp.setStatus(getResponseStatus(statusCode));
 
 		return resp;
 	}
-	
-	public ResponseWithPageDTO build(int statusCode, Object data, Object pageData) {
+
+	public ResponseDTO build(int statusCode, Object data, Object pageData) {
 		ResponseWithPageDTO resp = new ResponseWithPageDTO();
 		resp.setStatusCode(statusCode);
 		resp.setMessage(messageService.getMessage(String.valueOf(statusCode)));

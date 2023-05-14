@@ -16,7 +16,6 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
-import com.finnomo.mw.dto.OrgAccessRoles;
 import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.model.RolesAccessMapping;
@@ -35,6 +34,7 @@ public class FetchOrgAccessRoles implements FetchUserService {
 
 	@Autowired
 	RolesAccessMappingRepository rolesAccessMappingRepository;
+
 	@Override
 	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
 
@@ -55,15 +55,14 @@ public class FetchOrgAccessRoles implements FetchUserService {
 				return;
 			}
 
-			List<RolesAccessMapping> roleList = rolesAccessMappingRepository.findAllByMerchantSubTypeAndOrgSubType(agentType,
-					String.valueOf(userSubType));
+			List<RolesAccessMapping> roleList = rolesAccessMappingRepository
+					.findAllByMerchantSubTypeAndOrgSubType(agentType, String.valueOf(userSubType));
 			log.info("RequestId :{} , Role List : {} ", requestId, roleList.size());
 			if (roleList.isEmpty())
 				return;
 
 			log.info("RequestId:{} , Fetch Role List, Response :{} ", requestId, roleList.size());
-			orgMasterDataObject.setRoleList( 
-							roleList.stream().map(x->x.getRoles()).collect(Collectors.toList()));
+			orgMasterDataObject.setRoleList(roleList.stream().map(RolesAccessMapping::getRoles).collect(Collectors.toList()));
 
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + ", Fetch role list encountered errors: {}", api, requestId,

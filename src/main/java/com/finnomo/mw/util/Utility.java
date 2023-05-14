@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -33,6 +34,8 @@ import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -50,6 +53,12 @@ public class Utility {
 		} catch (Exception e) {
 			return null;
 		}
+	}
+
+	public static String getLanguage(HttpServletRequest request) {
+		if (StringUtils.isBlank(request.getHeader(ApplicationConstants.LANGUAGE_NAME)))
+			return ApplicationConstants.Language.ENGLISH;
+		return request.getHeader(ApplicationConstants.LANGUAGE_NAME);
 	}
 
 	public static String getServerId() {
@@ -127,14 +136,15 @@ public class Utility {
 	}
 
 	public static Long getCustomerId(HttpServletRequest request) {
-		String customerId = null;
-		Channel channel = getChannel(request);
-		if (Channel.APP.equals(channel))
-			customerId = String.valueOf(request.getAttribute(ApplicationConstants.CUSTOMER_ID));
-		else
-			customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
-		return customerId == null ? null : Long.valueOf(customerId);
 
+		if (request.getAttribute(ApplicationConstants.CUSTOMER_ID) == null) {
+			String customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
+			if (customerId != null)
+				return Long.valueOf(customerId);
+			return null;
+		}
+
+		return (Long) request.getAttribute(ApplicationConstants.CUSTOMER_ID);
 	}
 
 	public static String fetchUserNameFromCurrentReqSession() {
@@ -157,6 +167,10 @@ public class Utility {
 		} catch (Exception e) {
 			return IdGeneration.getRequestId();
 		}
+	}
+
+	public static HttpServletRequest getRequest() {
+		return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
 	}
 
 	public static List<String> getSorting(Sort sort) {
@@ -224,11 +238,11 @@ public class Utility {
 
 		try {
 			if (StringUtils.isBlank(encodedStr))
-				return null;
+				return new byte[0];
 			return Base64.getDecoder().decode(encodedStr);
 		} catch (Exception e) {
 			log.info("error converting encodedStr : {}", e);
-			return null;
+			return new byte[0];
 		}
 
 	}
@@ -301,4 +315,19 @@ public class Utility {
 		return null;
 	}
 
+	public static String generateToken(String customerId, String secretKey, int tokenValidity) {
+		Map<String, Object> claims = new HashMap<>();
+		return createToken(claims, customerId, secretKey, tokenValidity);
+	}
+
+	private static String createToken(Map<String, Object> claims, String subject, String secretKey, int tokenValidity) {
+
+		return Jwts.builder().setClaims(claims).setSubject(subject).setIssuedAt(new Date(System.currentTimeMillis()))
+				.setExpiration(new Date(System.currentTimeMillis() + tokenValidity * 1000 * 60))
+				.signWith(SignatureAlgorithm.HS512, secretKey).compact();
+	}
+	
+	public static String valueOf(Object o) {
+		return o == null ? null : String.valueOf(o);
+	}
 }

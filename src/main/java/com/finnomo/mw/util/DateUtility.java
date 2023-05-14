@@ -70,7 +70,6 @@ public class DateUtility {
 		}
 		return dateString;
 	}
-	
 
 	public static String getDateFromLong(Long longDate, String pattern) {
 		String dateString = null;
@@ -145,7 +144,7 @@ public class DateUtility {
 			Date d = new SimpleDateFormat(YYYY_MM_DD).parse(mysqlDate);
 			dateLong = d.getTime();
 		} catch (Exception ex) {
-			log.info("Unable to Parse Time Stamp from Date :{}", mysqlDate);
+			log.info("Unable to Parse TimeStamp from Date :{}", mysqlDate);
 		}
 		return dateLong;
 	}
@@ -206,6 +205,7 @@ public class DateUtility {
 		timestamp = new Timestamp(cal.getTime().getTime());
 		return timestamp;
 	}
+
 	public static Long getUTCTimefromStringDate(String mysqlDate, String pattern) {
 		try {
 			SimpleDateFormat formatter = new SimpleDateFormat(pattern, Locale.US);
@@ -505,33 +505,6 @@ public class DateUtility {
 		return new Timestamp(endDate.getTime());
 	}
 
-//	public static Date getDateAfterOrBeforeInterval(Date date, Integer interval, TimeUnits timeUnit) {
-//		Calendar cal = Calendar.getInstance();
-//		cal.setTime(date);
-//		switch (timeUnit) {
-//		case SECOND:
-//			cal.add(Calendar.SECOND, interval);
-//			break;
-//		case MINUTE:
-//			cal.add(Calendar.MINUTE, interval);
-//			break;
-//		case HOUR:
-//			cal.add(Calendar.HOUR, interval);
-//			break;
-//		case DATE:
-//			cal.add(Calendar.DATE, interval);
-//			break;
-//		case MONTH:
-//			cal.add(Calendar.MONTH, interval);
-//			break;
-//		case YEAR:
-//			cal.add(Calendar.YEAR, interval);
-//			break;
-//		}
-//
-//		return cal.getTime();
-//	}
-
 	public static boolean txnTimeValid(Timestamp transactionDateTime, long thresholdTimeValue) {
 
 		if (transactionDateTime == null)
@@ -540,30 +513,6 @@ public class DateUtility {
 		Long hourDiff = DateUtility.getHourDifference(transactionDateTime.getTime(), System.currentTimeMillis());
 		return hourDiff <= thresholdTimeValue;
 	}
-
-//	public static DateDetailsDTO startEndDateFind(DateFilter dateFilter) {
-//
-//		DateDetailsDTO dateDetailsDTO = new DateDetailsDTO();
-//
-//		if (dateFilter.equals(DateFilter.MONTH)) {
-//			dateDetailsDTO.setStartDate(Timestamp.valueOf(
-//					LocalDate.now().with(LocalDate.now().with(TemporalAdjusters.firstDayOfMonth())).atStartOfDay()));
-//			dateDetailsDTO.setEndDate(Timestamp.valueOf(LocalDateTime.now()));
-//		} else if (dateFilter.equals(DateFilter.WEEK)) {
-//			dateDetailsDTO.setStartDate(Timestamp
-//					.valueOf(LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY)).atStartOfDay()));
-//			dateDetailsDTO.setEndDate(Timestamp.valueOf(LocalDateTime.now()));
-//		} else if (dateFilter.equals(DateFilter.LAST_MONTH)) {
-//			dateDetailsDTO.setStartDate(Timestamp
-//					.valueOf(LocalDate.now().minusMonths(1).with(TemporalAdjusters.firstDayOfMonth()).atStartOfDay()));
-//			dateDetailsDTO.setEndDate(Timestamp.valueOf(
-//					LocalDate.now().minusMonths(1).with(TemporalAdjusters.lastDayOfMonth()).atTime(23, 59, 59, 999)));
-//		} else {
-//			dateDetailsDTO.setStartDate(Timestamp.valueOf(LocalDate.now().atStartOfDay()));
-//			dateDetailsDTO.setEndDate(Timestamp.valueOf(LocalDateTime.now()));
-//		}
-//		return dateDetailsDTO;
-//	}
 
 	public static String getDayOfCurrentMonth() {
 		try {
@@ -629,7 +578,7 @@ public class DateUtility {
 		}
 		return dateString;
 	}
-	
+
 	public static boolean isOlderDate(Long time) {
 		try {
 			Calendar cal = Calendar.getInstance();
@@ -640,25 +589,17 @@ public class DateUtility {
 			cal.set(Calendar.MILLISECOND, 00);
 			Long todayStartTime = cal.getTime().getTime();
 
-			if (time < todayStartTime)
-				return true;
+			return time < todayStartTime;
 
-			return false;
 		} catch (Exception ex) {
 			log.info("isOlderDate error :{}", ex.getMessage());
 		}
 		return false;
 	}
-	
-	
-	/*
-	 * public static Long getLongFromSQLDate(java.sql.Date sqlDate) {
-	 * 
-	 * try { if (sqlDate != null) { return sqlDate.getTime(); } else return null; }
-	 * catch (Exception e) {
-	 * log.info("<<<--- UTILITY ERROR while fetching long value of sql date :{} ",
-	 * ExceptionUtils.getStackTrace(e)); return null; }
-	 * 
-	 * }
-	 */
+	public static Long getidExpiringDays(Date expiry) {
+
+		LocalDate currentDate = LocalDate.now();
+		LocalDate expiryDate =LocalDate.parse(getDateTimeFromPattern(expiry, DateUtility.YYYY_MM_DD));
+		return ChronoUnit.DAYS.between(currentDate, expiryDate);
+	}
 }

@@ -1,0 +1,41 @@
+package com.finnomo.mw.search.service;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.finnomo.mw.dto.OrganizationSearchMasterDataObject;
+import com.finnomo.mw.dto.SearchMasterDataObject;
+import com.finnomo.mw.model.AgentDetail;
+import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.repo.AgentDetailRepository;
+
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * @author sagar.kalra
+ */
+
+@Service
+@Slf4j
+public class SearchUserAgentDetails implements SearchUserService {
+
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
+
+	@Override
+	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
+		log.info("finding agents for customerId: {}", profile.getCustomerId());
+
+		AgentDetail agentDetail = agentDetailRepository
+				.findByOrganizationIdAndAgentRoleLike(String.valueOf(profile.getCustomerId()), "admin");
+
+		OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
+				.getOrganizationMasterDataObject(masterData);
+		organizationSearchMasterDataObject.setAgentDetail(agentDetail);
+
+		log.info("admin agent added for customerId: {}", profile.getCustomerId());
+	}
+
+}

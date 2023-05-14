@@ -41,6 +41,8 @@ public class TerminalDetails implements Serializable {
 	private String createdAgentName;
 	private TerminalCategory terminalCategory;
 	private String userName;
+	
+	@Builder.Default
 	private Boolean notificationEnabled = true;
 
 }

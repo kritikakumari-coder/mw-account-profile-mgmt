@@ -1,5 +1,6 @@
 package com.finnomo.mw.dto;
 
+import java.io.IOException;
 import java.util.List;
 
 import com.finnomo.mw.enums.CommissionType;
@@ -142,4 +143,14 @@ public class UpdateOrganisationDTO extends AgentInfoDTO {
 
 	@ApiModelProperty(value = "Digital Capabilities", required = false)
     private Boolean digitalCapabilities;
+	
+	private void writeObject(java.io.ObjectOutputStream stream)
+	        throws IOException {
+	    stream.defaultWriteObject();
+	}
+
+	private void readObject(java.io.ObjectInputStream stream)
+	        throws IOException, ClassNotFoundException {
+	    stream.defaultReadObject();
+	}
 }

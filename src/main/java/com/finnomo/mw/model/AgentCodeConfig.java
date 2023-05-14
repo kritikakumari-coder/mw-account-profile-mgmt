@@ -5,6 +5,8 @@ import java.sql.Timestamp;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -12,10 +14,10 @@ import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -30,13 +32,15 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AgentCodeConfig implements Serializable {
-	/**
-	* 
-	*/
+
+	public enum AgentType {
+		MERCHANT, CUSTOMER
+	}
+
 	private static final long serialVersionUID = 8713043516341108503L;
 
 	@Id
-	@Column(name = "merchant_agent_code_id", nullable = false, unique = true)
+	@Column(name = "agent_id", nullable = false, unique = true)
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
 	@SequenceGenerator(name = "id_Sequence", sequenceName = "ID_SEQ")
 	private Long agentId;
@@ -44,19 +48,27 @@ public class AgentCodeConfig implements Serializable {
 	@Column(name = "agent_code", nullable = false)
 	private String agentCode;
 
-	@Column(name = "partner_name")
-	private String partnerName;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "agent_type", nullable = false)
+	private AgentType agentType;
 
 	@Column(name = "mobile_num")
-	private String mobileNumber;
+	private String mobileNum;
 
-	@Column(name = "channel")
-	private String channel;
+	@Column(name = "agent_channel")
+	private String agentChannel;
 
-	@JsonIgnore
+	@Column(name = "distributor")
+	private String distributor;
+
 	@CreationTimestamp
+	@JsonIgnore
 	@Column(name = "created_timestamp", nullable = false)
-	@Getter(AccessLevel.NONE)
 	private Timestamp createdTimestamp;
+
+	@UpdateTimestamp
+	@JsonIgnore
+	@Column(name = "updated_timestamp", nullable = false)
+	private Timestamp updatedTimestamp;
 
 }

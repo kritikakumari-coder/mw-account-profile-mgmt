@@ -1,7 +1,5 @@
 package com.finnomo.mw.dto;
 
-import java.util.List;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -16,13 +14,11 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateCistDTO {
-
 	private CustomerTicketDTO customer;
 	private String requesterUserType;
 	private String ticketCategory;
 	private String requestSubject;
 	private String requestDescription;
-	private List<TicketAttachmentDTO> ticketAttachments;
 	private String ticketStatus;
 	private String ticketPriority;
 	private Long dueByDate;
@@ -46,7 +42,7 @@ public class UpdateCistDTO {
 
 	private Boolean isAttachment;
 	private String reason;
-	private TechUser techUser;
+	private String techUserId;
 	private String techUserRole;
 	private Long ticketId;
 

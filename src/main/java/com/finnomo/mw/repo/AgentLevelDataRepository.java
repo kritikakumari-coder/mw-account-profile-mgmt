@@ -3,12 +3,16 @@ package com.finnomo.mw.repo;
 import java.util.Arrays;
 import java.util.List;
 
+import javax.validation.constraints.NotNull;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
 import com.finnomo.mw.util.WebClientUtility;
@@ -32,6 +36,18 @@ public class AgentLevelDataRepository {
 
 	public AgentLevelDataDTO save(AgentLevelDataDTO agentLevelDataDTO) {
 		return webClient.saveCore(URL, agentLevelDataDTO, CLASS);
+	}
+
+	public AgentLevelDataDTO findAllByCustomerIdAndRecordIdAndModuleOrderByCreationDateTimeDesc(Long customerId,
+			String recordId, @NotNull BORequestType module) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(false, ApplicationConstants.RECORD_ID, recordId, SearchOperation.EQUAL),
+				new SearchCriteria(false, ApplicationConstants.MODULE, module, SearchOperation.EQUAL));
+		
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias,
+				null);
+
+		return webClient.getFirstInstance(responseDto, AgentLevelDataDTO.class);
 	}
 
 }

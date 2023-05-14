@@ -1,5 +1,7 @@
 package com.finnomo.mw.exception;
 
+import java.io.IOException;
+
 import lombok.Getter;
 
 /**
@@ -32,5 +34,14 @@ public class ValidationException extends RuntimeException {
 		this(code, data);
 		this.args = args;
 	}
+	
+	private void writeObject(java.io.ObjectOutputStream stream)
+	        throws IOException {
+	    stream.defaultWriteObject();
+	}
 
+	private void readObject(java.io.ObjectInputStream stream)
+	        throws IOException, ClassNotFoundException {
+	    stream.defaultReadObject();
+	}
 }

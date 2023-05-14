@@ -107,14 +107,6 @@ public class QCBServiceImpl implements QCBService {
 				} else {
 					qcbRequest.setStatus(ThirdPartyStatus.SUCCESS);
 					saveQcbRequestDetails(qcbRequest);
-					// TODO
-					// if (profile.getUserType().equals(UserType.STORE)) {
-					// responseDTO = storeService.deleteStore(profile.getReferenceId());
-					// log.info("RequestId:{}, Response for Store deletion from BO {} for customerId
-					// {} , storeId {}",
-					// qcbRequest.getRequestId(), responseDTO, profile.getCustomerId(),
-					// profile.getReferenceId());
-					// }
 					log.info("RequestId:{}, QCB customer closing process completed successfully for customerId {} ",
 							qcbRequest.getRequestId(), profile.getCustomerId());
 				}
@@ -230,8 +222,6 @@ public class QCBServiceImpl implements QCBService {
 	private void qcbRegistrationRequest(Long requestId, Channel channel, RegulatoryRequest qcbRequest,
 			CustomerProfile profile) {
 
-//		CustomerProfile profile = customerProfileRepository.findByCustomerId(qcbRequest.getCustomerId());
-
 		if (profile == null) {
 			log.info("RequestId:{}, No profile found for customer id : {}", qcbRequest.getRequestId(),
 					qcbRequest.getCustomerId());
@@ -273,7 +263,6 @@ public class QCBServiceImpl implements QCBService {
 
 		qcbRequestSuccessLogic(qcbRequest, profile);
 		String ticket = null;
-		// TODO ticketing system call
 		registrationTicketService.createRegistrationTicket(qcbRequest.getRequestId(), channel, profile);
 		log.info("RequestId:{}, RegistrationTicket successfully created for customerId {} ", qcbRequest.getRequestId(),
 				profile.getCustomerId());
@@ -284,8 +273,7 @@ public class QCBServiceImpl implements QCBService {
 						profile.getCustomerId());
 				CustomerProfile store = customerProfileRepository.findByCustomerId(profile.getParentCustomerId());
 				sendStoreCreationEmailSMS(requestId, store, EngagementConstants.SUCCESS_STORE_CREATION);
-				// TODO
-				// responseDTO = storeService.activateStore(profile.getReferenceId());
+				
 				log.info("RequestId:{}, Response for Store activation from BO {} for customerId {} , storeId {}",
 						qcbRequest.getRequestId(), responseDTO, profile.getCustomerId(), profile.getReferenceId());
 			} else if (profile.getUserType().equals(UserType.ORGANIZATION)) {
@@ -353,31 +341,6 @@ public class QCBServiceImpl implements QCBService {
 	private void qcbRequestSuccessLogic(RegulatoryRequest qcbRequest, CustomerProfile profile) {
 
 		// TODO ticketing and notification
-
-		/*
-		 * if
-		 * (qcbRequest.getModuleName().equalsIgnoreCase(ModuleName.CLAIM_ACCOUNT.name())
-		 * ) { if (qcbRequest.getQcbAction().equals(QcbAction.REGISTRATION)) {
-		 * TicketDetailsModel ticketDetailsModel =
-		 * ticketService.createTicket(qcbRequest.getId(), qcbRequest.getModuleName(),
-		 * profile, CBConstants.TICKET_CLAIM_ACCOUNT, CBConstants.TICKET_CLAIM_ACCOUNT,
-		 * CBConstants.TICKET_CLAIM_ACCOUNT, qcbRequest.getModuleName(),
-		 * qcbRequest.getClass().getSimpleName(), qcbRequest.getId(),
-		 * BORequestType.QCB_TECH_TICKET);
-		 * 
-		 * sendUpdateMobileNotificationSuccessBO(profile, qcbRequest,
-		 * ticketDetailsModel.getTicketNumber(), true); } } else if
-		 * (qcbRequest.getModuleName().equalsIgnoreCase(ModuleName.MOBILE_UPDATE_BO.name
-		 * ())) { TicketDetailsModel ticketDetailsModel =
-		 * ticketService.createTicket(qcbRequest.getId(), qcbRequest.getModuleName(),
-		 * profile, CBConstants.TICKET_MOBILE_UPDATE_BO,
-		 * CBConstants.TICKET_MOBILE_UPDATE_BO, CBConstants.TICKET_MOBILE_UPDATE_BO,
-		 * qcbRequest.getModuleName(), qcbRequest.getClass().getSimpleName(),
-		 * qcbRequest.getId(), BORequestType.QCB_TECH_TICKET);
-		 * 
-		 * sendUpdateMobileNotificationSuccessBO(profile, qcbRequest,
-		 * ticketDetailsModel.getTicketNumber(), false); }
-		 */
 	}
 
 	public void sendStoreCreationEmailSMS(Long requestId, CustomerProfile profileOrg, String status) {
@@ -449,11 +412,6 @@ public class QCBServiceImpl implements QCBService {
 	private void sendOrgCreationEmailSMS(Long requestId, String ticket, CustomerProfile profile) {
 
 		String balanceLimit = null;
-		// TODO
-//				Optional
-//				.ofNullable(kycLimitMasterService.getKycLimitMaster(KycType.FULL, profile.getUserType(),
-//						profile.getUserSubType()))
-//				.map(KycLimitMaster::getMaxWalletBalanceLimit).map(Object::toString).orElse("0");
 		Map<String, Object> additionalFields = new HashMap<>();
 		additionalFields.put("CR_NUMBER", profile.getCommercialRegistrationNumber());
 		additionalFields.put("KYC_TYPE", KycType.FULL.name());

@@ -22,6 +22,7 @@ public class SearchDto implements Serializable {
 	private List<UserSubType> userSubTypes;
 	private ResidentIdType idType;
 	private String idNumber;
+	private String name;
 	
 	private Long startDate;
 	private Long endDate;
@@ -32,6 +33,7 @@ public class SearchDto implements Serializable {
 	private UserType userType;
 	
 	private String journeyCode;
+	
 	
 	public void addCustomerId(Long id) {
 		if(this.customerIds == null)

@@ -1,6 +1,7 @@
 package com.finnomo.mw.service;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
@@ -8,21 +9,25 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.AgentCreateUpdateDTO;
+import com.finnomo.mw.dto.AgentUpdateReqDTO;
+import com.finnomo.mw.dto.DeleteBOAgentDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.AgentDetail;
+import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.OrganizationDetails;
+import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.AgentDetailRepository;
+import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
-import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 
@@ -40,87 +45,139 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
-	
-	@Autowired
-	private OrganizationDetailsRepository organizationDetailsRepo;
-	
+
 	@Autowired
 	private EngagementMasterService engagementMasterService;
+	
+	@Autowired
+	private CustomerAuthRepository customerAuthRepository;
+	
+	@Autowired
+	private UserDetailRepository userDetailRepository;
+
 
 	@Override
-	public ResponseDTO updateAgent(HttpServletRequest request, AgentCreateUpdateDTO agentUpdateDto) {
+	public ResponseDTO updateAgent(HttpServletRequest request, AgentUpdateReqDTO agentUpdateDto) {
 		if (agentUpdateDto.getId() == null) {
 			log.info("Agent ID {} not present in request", agentUpdateDto);
 			return responseDTOBuilder.build(ResponseCodeConstant.AGENT_ID_NOT_PRESENT);
 		}
+
 		if (agentUpdateDto.getStoreId() != null) {
-			CustomerProfile agentProfile = customerProfileRepo.findFirstByCustomerIdAndUserType(agentUpdateDto.getStoreId(),
-					UserType.STORE);
+			CustomerProfile agentProfile = customerProfileRepo
+					.findFirstByCustomerIdAndUserType(agentUpdateDto.getStoreId(), UserType.STORE);
 			if (agentProfile != null) {
 				agentUpdateDto.setStoreId(agentProfile.getReferenceId());
 			}
 		}
 		AgentDetail profile = agentDetailRepository.findByCustomerId(agentUpdateDto.getId());
-		if (profile != null) {
-			profile = setUpdateValues(agentUpdateDto, profile);
-			if (agentUpdateDto.getStoreId() != null) {
-				log.info("{} - Fetching Store by Id: {}", agentUpdateDto.getStoreId());
-				if (profile.getStoreId() == null) {
-					log.error("store id for agent {} is not available.",profile.getStoreId());
-					return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
-				}
-				profile.setStoreId(Long.parseLong(agentUpdateDto.getStoreId()));
-			}
+
+		if (profile == null) {
+			log.info("Agent ID is not present in system");
+			return responseDTOBuilder.build(ResponseCodeConstant.AGENT_ID_NOT_PRESENT);
 		}
-		//if (agentUpdateDto.getOrganizationCode() != null) {
-			log.info("Fetching Organisation by Id: {}", agentUpdateDto.getOrganizationCode());
-			OrganizationDetails organization = organizationDetailsRepo.findByOrgId(Long.valueOf(agentUpdateDto.getOrganizationCode()));
-			if (organization == null) {
-				log.info("Organisation does not exist. -- Request Rejected!");
+
+		log.info("setting updated values");
+		profile = setUpdateValues(agentUpdateDto, profile);
+		if (agentUpdateDto.getStoreId() != null) {
+			log.info("{} - Fetching Store by Id: {}", agentUpdateDto.getStoreId());
+			if (profile.getStoreId() == null) {
+				log.error("store id for agent {} is not available.", profile.getStoreId());
 				return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 			}
-			if(profile != null) {
-				profile.setOrganizationId(organization.getOrgId().toString());
-			}
-		//}
+			profile.setStoreId(Long.parseLong(agentUpdateDto.getStoreId()));
+		}
+
+		log.info("setting updated map");
+
 		Map<String, Object> updateParamMap = new HashMap<>();
-		updateParamMap.put(ApplicationConstants.EMAIL, profile.getEmail());
-		updateParamMap.put(ApplicationConstants.MOBILE, profile.getMobile());
-		updateParamMap.put(ApplicationConstants.ORGANISATION_ID, profile.getOrganizationId());
+		updateParamMap.put(ApplicationConstants.AGENT_LEVEL, profile.getAgentLevel());
+		updateParamMap.put(ApplicationConstants.AGENT_ROLE, profile.getAgentRole());
 		updateParamMap.put(ApplicationConstants.AGENT_NAME, profile.getAgentName());
-		ResponseDTO updateResponse = agentDetailRepository.updateAgentProfile(profile.getAgentDetailId().toString(), updateParamMap);
-		if(updateResponse.getStatusCode() >= ResponseCodeConstant.SUCCESS_CODE) {
+		updateParamMap.put(ApplicationConstants.EMAIL, profile.getEmail());
+		updateParamMap.put(ApplicationConstants.AGENT_NAME, profile.getAgentName());
+		updateParamMap.put(ApplicationConstants.MOBILE, profile.getMobile());
+		updateParamMap.put(ApplicationConstants.AGENT_ADDITIONAL_NAME, profile.getAdditionalName());
+		updateParamMap.put(ApplicationConstants.STORE_ID, profile.getStoreId());
+		updateParamMap.put(ApplicationConstants.CREATED_BY, profile.getCreatedBy());
+
+		log.info("updated map : {}", updateParamMap);
+
+		ResponseDTO updateResponse = agentDetailRepository.updateAgentProfile(profile.getAgentDetailId().toString(),
+				updateParamMap);
+		if (updateResponse.getStatusCode() >= ResponseCodeConstant.SUCCESS_CODE) {
 			CustomerProfile agentNotificationProfile = CustomerProfile.builder().email(agentUpdateDto.getEmailId())
 					.mobile(agentUpdateDto.getMsisdn()).customerId(agentUpdateDto.getId()).appLanguage("en").build();
 			Map<String, String> map = new HashMap<>();
 			map.put("customerName", profile.getAgentName());
 			map.put("mobileNum", profile.getMobile());
-			map.put("organization", organization.getTradeName());
-			engagementMasterService.sendEmailSmsAsync(Utility.getRequestId(request), LanguagesEnum.valueOf(agentNotificationProfile.getAppLanguage()),
+			engagementMasterService.sendEmailSmsAsync(Utility.getRequestId(request),
+					LanguagesEnum.valueOf(agentNotificationProfile.getAppLanguage()),
 					EngagementConstants.SUCCESS_AGENT_UPDATE, agentNotificationProfile, map, ClickAction.UPDATE_AGENT);
 			return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS);
 		}
 		return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 	}
 
-	AgentDetail setUpdateValues(AgentCreateUpdateDTO updateValues, AgentDetail profile) {
-		// Review needs to be done
-//		profile.setUserType(!StringUtils.isEmpty(UserType.valueOf(updateValues.getAgentType()).name())
-//				? UserType.valueOf(updateValues.getAgentType())
-//				: profile.getUserType());
+	AgentDetail setUpdateValues(AgentUpdateReqDTO updateValues, AgentDetail profile) {
+
+		profile.setAgentLevel(!StringUtils.isEmpty(updateValues.getAgentLevel().name()) ? updateValues.getAgentLevel() : profile.getAgentLevel());
+		profile.setAgentRole(!StringUtils.isEmpty(updateValues.getAgentType()) ? updateValues.getAgentType() : profile.getAgentRole());
 		profile.setEmail(
 				!StringUtils.isEmpty(updateValues.getEmailId()) ? updateValues.getEmailId() : profile.getEmail());
 		profile.setAgentName(!StringUtils.isEmpty(updateValues.getFirstName()) ? updateValues.getFirstName()
 				: profile.getAgentName());
 		profile.setMobile(
 				!StringUtils.isEmpty(updateValues.getMsisdn()) ? updateValues.getMsisdn() : profile.getMobile());
-		profile.setOrganizationId(
-				!StringUtils.isEmpty(updateValues.getOrganizationCode()) ? updateValues.getOrganizationCode()
-						: profile.getOrganizationId());
-//		updateValues.getRoleType();
-//		updateValues.getSiebelUsername();
-//		updateValues.getStoreId();
+		profile.setAdditionalName(
+				!StringUtils.isEmpty(updateValues.getSiebelUsername()) ? updateValues.getSiebelUsername()
+						: profile.getAdditionalName());
+		profile.setStoreId(
+				!StringUtils.isEmpty(updateValues.getStoreId()) ?Long.valueOf(updateValues.getStoreId()) : profile.getStoreId());
+		profile.setCreatedBy(!StringUtils.isEmpty(updateValues.getCreatedBy()) ? updateValues.getCreatedBy() : profile.getCreatedBy());
 		return profile;
+	}
+
+	@Override
+	public ResponseDTO deleteAgent(HttpServletRequest request, DeleteBOAgentDTO agentUpdateDto) {
+		
+		log.info("starting to delete agent profile");
+		List<String> agentIds = agentUpdateDto.getAgentIds();
+		if(CollectionUtils.isEmpty(agentIds)) {
+			log.info("no agentIds in the request");
+			return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		}
+		ResponseDTO updateResponse = null;
+		for(String agentId : agentIds) {
+			AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
+			if(agentDetail == null) {
+				log.info("no agent-detail entry found for {}",agentId);
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			}
+			CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(Long.valueOf(agentId));
+			if(customerAuth == null) {
+				log.info("no customer-auth entry found for {}",agentId);
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			}
+			UserDetail userDetail = userDetailRepository.findFirstByCustomerId(Long.valueOf(agentId));
+			if(userDetail == null) {
+				log.info("no user-detail entry found for {}",agentId);
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			}
+			Map<String, Object> updateParamMap = new HashMap<>();
+			updateParamMap.put("deleted", 1);
+			try {
+				updateResponse = agentDetailRepository.updateAgentProfile(agentDetail.getAgentDetailId().toString(),
+						updateParamMap);
+				updateResponse = userDetailRepository.update(updateParamMap, userDetail);
+				updateResponse = customerAuthRepository.update(updateParamMap, customerAuth);
+			} catch (Exception e) {
+				// TODO: handle exception
+				log.info("error in deleting agent profile : {}",e.getMessage());
+				return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+			}
+		}
+		return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS);
 	}
 
 }

@@ -57,10 +57,10 @@ public class SearchServiceImpl implements SearchService {
 
 	@Autowired
 	private WebClientUtility webClient;
-	
+
 	@Autowired
 	private JourneyCodeUtility journeyCodeUtility;
-	
+
 	@Autowired
 	private CustomerKycRepository customerKycRepository;
 
@@ -75,10 +75,6 @@ public class SearchServiceImpl implements SearchService {
 		return search(request, searchDto, pageable, Arrays.asList(searchUserEnum));
 	}
 
-	{
-
-	}
-
 	@Override
 	public ResponseDTO search(HttpServletRequest request, SearchDto searchDto, Pageable pageable) {
 		return search(request, searchDto, pageable, SearchUserEnum.getSearches(searchDto.getUserType()));
@@ -86,10 +82,12 @@ public class SearchServiceImpl implements SearchService {
 
 	private ResponseDTO search(HttpServletRequest request, SearchDto searchDto, Pageable pageable,
 			List<SearchUserEnum> searches) {
-		if(!StringUtils.isBlank(searchDto.getJourneyCode())) {
+		if (!StringUtils.isBlank(searchDto.getJourneyCode())) {
 			Long customerId = journeyCodeUtility.getCustomerIdFromJourneyCode(searchDto.getJourneyCode());
-			if(customerId!=null)searchDto.addCustomerId(customerId);
-			else log.info("JourneyCode is invalid or not active");
+			if (customerId != null)
+				searchDto.addCustomerId(customerId);
+			else
+				log.info("JourneyCode is invalid or not active");
 		}
 		UserType userType = searchDto.getUserType();
 		ResponseDTO responseDto = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
@@ -113,15 +111,15 @@ public class SearchServiceImpl implements SearchService {
 				}
 				try {
 					searchUserService.search(request, profile, masterData);
-				} catch (BaseException e) {
+				} catch (BaseException | ValidationException e) {
 					log.info("Exception in CORE for searchUserEnum: {}, message: {}", searchUserEnum, e.getMessage());
 				}
 			}
 			masterDataList.add(masterData);
 		}
-		Map<String,Object> hm=new HashMap<>();
-		hm.put("customerList", masterDataList);
-		responseDto.setData(hm);
+		Map<String, Object> responseMap = new HashMap<>();
+		responseMap.put(SearchMasterDataObject.getResponseKey(userType), masterDataList);
+		responseDto.setData(responseMap);
 		return responseDto;
 	}
 
@@ -160,6 +158,12 @@ public class SearchServiceImpl implements SearchService {
 			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
 			customerProfilePagingDTO.setPageData(responseDto.getPageData());
 
+		} else if (StringUtils.isNotBlank(searchDto.getName())) {
+			log.info("searching is based on name: {}", searchDto.getName());
+			ResponseDTO responseDto = customerProfileRepository.findAllByUserTypeAndFirstName(searchDto.getUserType(),
+					searchDto.getName(), pageable);
+			customerProfilePagingDTO.setPageData(responseDto.getPageData());
+			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
 		} else {
 			log.info("getProfiles(), Invalid SearchDto, all fields blank");
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
@@ -174,11 +178,10 @@ public class SearchServiceImpl implements SearchService {
 			return responseDtoBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
 
-		return search(request, searchDto, Arrays.asList(searchUserEnum), pageable);
+		return search(searchDto, Arrays.asList(searchUserEnum), pageable);
 	}
 
-	private ResponseDTO search(HttpServletRequest request, @Valid SearchDto searchDto, List<SearchUserEnum> searches,
-			Pageable pageable) {
+	private ResponseDTO search(@Valid SearchDto searchDto, List<SearchUserEnum> searches, Pageable pageable) {
 		boolean dateCheck = false;
 		Timestamp startDateTime = null;
 		Timestamp endDateTime = null;
@@ -216,8 +219,9 @@ public class SearchServiceImpl implements SearchService {
 			if (dateCheck) {
 				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(
 						searchDto.getUserType(), startDateTime, endDateTime, pageable);
-			}else {
-				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNull(searchDto.getUserType(), pageable);	
+			} else {
+				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(searchDto.getUserType(),
+						searchDto.getTicketIdOrMobileOrName(), pageable);
 			}
 			userKycList = webClient.getInstances(responseDto, CustomerKyc.class);
 		} catch (BaseException e) {
@@ -225,12 +229,12 @@ public class SearchServiceImpl implements SearchService {
 					searchDto.getUserType(), e.getMessage());
 			return responseDtoBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
-		
+
 		if (Collections.isEmpty(userKycList)) {
 			log.info("No customer kyc exists for Request: {}", searchDto);
 			return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
-		
+
 		List<UserKycListData> userKycListData = new ArrayList<>();
 		for (CustomerKyc customerKyc : userKycList) {
 			if (customerKyc.getKycTicketId() != null) {
@@ -243,7 +247,7 @@ public class SearchServiceImpl implements SearchService {
 				}
 				if (userProfile == null) {
 					// Skip this entry for no customer present on system
-					continue;
+					userProfile = new CustomerProfile();
 				}
 				UserKycListData kycListData = new UserKycListData(customerKyc, userProfile);
 				userKycListData.add(kycListData);

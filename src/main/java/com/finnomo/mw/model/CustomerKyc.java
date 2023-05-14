@@ -1,8 +1,8 @@
 package com.finnomo.mw.model;
 
 import java.io.Serializable;
+import java.sql.Date;
 import java.sql.Timestamp;
-import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.enums.KycStatus;
@@ -14,9 +14,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-
-@Getter
 @Setter
+@Getter
 @ToString
 @Builder
 @AllArgsConstructor

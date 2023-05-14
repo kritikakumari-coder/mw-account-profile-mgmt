@@ -54,6 +54,14 @@ public class RolesAccessMappingRepository {
 		return webClient.getFirstInstance(responseDTO, CLASS);
 	}
 
+	public RolesAccessMapping findByOrganizationCodeAndIsActive(Long organizationCode, Boolean isActive) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(ORGANIZATION_CODE, organizationCode, EQUAL),
+				new SearchCriteria(ApplicationConstants.IS_ACTIVE, isActive, EQUAL));
+
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
+		return webClient.getFirstInstance(responseDTO, CLASS);
+	}
+
 	public RolesAccessMapping save(RolesAccessMapping rolesAccessMapping) {
 		return webClient.saveCore(URL, rolesAccessMapping, CLASS);
 	}

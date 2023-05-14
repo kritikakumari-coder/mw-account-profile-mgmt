@@ -110,7 +110,7 @@ public class ApplicationConstants {
 	public static final String REQUESTID_CUSTOMER_PROFILE_LOG_PREFIX = "RequestId:{} , CustomerProfile :{} ";
 	public static final String EMAIL = "email";
 	public static final String IS_PASSWORD_TEMPORARY = "isPasswordTemporary";
-
+	public static final String AUTHORIZATION = "Authorization";
 	public static final String APPLICATION_NAME = "appName";
 	public static final String APP_VERSION = "appVersion";
 	public static final String LANGUAGE_NAME = "appLanguage";
@@ -118,6 +118,8 @@ public class ApplicationConstants {
 	public static final String DEVICE_TYPE = "deviceType";
 	public static final String DEVICE_LOCATION = "deviceLocation";
 	public static final String ID = "id";
+	public static final String BIO_ENABLE = "E";
+	public static final String BIO_DISABLE = "D";
 
 	public static final String EXCEPTION_IN_GETTING_LOCALE_FROM_LOCALE_CONTEXT_HOLDER = "Exception in getting locale from LocaleContextHolder {}";
 	public static final String NOTIFICATION_WRAPPER_LOG_PREFIX = "Request Id : {} , notification wrapper :{}";
@@ -128,10 +130,15 @@ public class ApplicationConstants {
 	public static final String RESUBMIT_KYC = "RESUBMIT";
 	public static final String ORGANISATION_ID = "organizationId";
 	public static final String AGENT_NAME = "agentName";
+	public static final String AGENT_ROLE = "agentRole";
+	public static final String AGENT_LEVEL = "agentLevel";
+	public static final String AGENT_ADDITIONAL_NAME = "additionalName";
+	public static final String STORE_ID = "storeId";
+	public static final String CREATED_BY = "createdBy";
 	public static final String TOTAL_COUNT = "totalCount";
 	public static final String NO_DATA_FOUND = "No Data Found";
 	public static final String START_DATE = "created_on";
-	public static final String APPROVED_STATUS = "APPROVED";
+	public static final String APPROVED_STATUS = "SUCCESS";
 	public static final String ORGANIZATION_ID = "organizationId";
 	public static final String ORG_TYPE = "orgType";
 	public static final String BO_AGENT_TYPE = "agentType";
@@ -143,12 +150,46 @@ public class ApplicationConstants {
 	public static final String IMAGE_TEXT = "image";
 	public static final String SLAB3 = "SLAB3";
 	public static final String TICKET_ID = "ticketId";
-	
-	public static final String AGENT_ID = "agentId";
 
+	public static final String AML_DESCRIPTION_FOR_CUSTOMER_ON_BOARD = "creating customer onboarding ticket";
+	public static final String AGENT_ID = "agentId";
+	public static final String IS_BIOMETRIC_ENABLED = "isBiometricEnabled";
+	public static final String AML_PENDING_FOR_CUSTOMER_ON_BOARD = "AML_PENDING_FOR_CUSTOMER_ON_BOARD";
+	public static final String AML_TICKET_SUBJECT = "AML Tickets";
 	public static final String AUTO_REJECTED = "SYSTEM REJECTED";
 	public static final String SUCCESS = "SUCCESS";
 	public static final String IS_ENABLED = "isEnabled";
 	public static final String LOG_PREFIX_EXCEPTION = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->> exception occured at ";
+	public static final String MODULE = "module";
+	public static final String RECORD_ID = "recordId";
+	public static final String AML_PENDING_FOR_ORGANIZATION_ON_BOARD = "AML_PENDING_FOR_ORGANIZATION_ON_BOARD";
+
+	public static final String AML_DESCRIPTION_FOR_ORGANIZATION_ON_BOARD = "creating organization onboarding ticket";
+	public static final String CLAIM_ACCOUNT = "claim_account";
+
+	public static class Language {
+		private Language() {
+		}
+
+		public static final String ENGLISH = "en";
+		public static final String HINDI = "hi";
+		public static final String ARABIC = "ar";
+	}
+
+	public static final Integer ZERO = 0;
+	public static final String UPDATE_PERIOD = "updatePeriod";
+	public static final String CUSTOMER_COUNT = "CUSTOMER COUNT";
+	public static final String NO_MC = "no_mc";
+	public static final String DELINK_ACCOUNT = "delink_account";
+
+	public static final String PARENT_CUSTOMER_ID = "parentCustomerId";
+	public static final String ORG_UPDATE_BO_MODULE = "org_update_profile";
+	public static final String PENDING_STATUS = "PENDING";
+	public static final String L1_USER_TYPE = "MAKER";
+	public static final String L2_USER_TYPE = "CHECKER";
+	
+	public static final String KYC_TICKET_ID = "kycTicketId";
+	public static final String FIRST_NAME = "firstName";
+
 
 }

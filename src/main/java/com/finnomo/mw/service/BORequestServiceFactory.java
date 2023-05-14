@@ -21,12 +21,6 @@ public class BORequestServiceFactory {
 	@Autowired
 	private UpdateMerchantFunctionalityRequestService updateMerchantFunctionalityRequestService;
 
-	@Autowired
-	private UpdateOrgKycExpiryRequestService updateOrgKycExpiryRequestService;
-
-	@Autowired
-	private ResubmitOrgKycRequestService resubmitOrgKycRequestService;
-
 	public BORequest getInstance(BORequestType requestType) {
 		BORequest boRequest = null;
 		switch (requestType) {
@@ -38,12 +32,6 @@ public class BORequestServiceFactory {
 			break;
 		case MERCHANT_FUNCTIONALITY:
 			boRequest = updateMerchantFunctionalityRequestService;
-			break;
-		case UPDATE_ORG_KYC:
-			boRequest = updateOrgKycExpiryRequestService;
-			break;
-		case RESUBMIT_ORG_KYC:
-			boRequest = resubmitOrgKycRequestService;
 			break;
 
 		default:

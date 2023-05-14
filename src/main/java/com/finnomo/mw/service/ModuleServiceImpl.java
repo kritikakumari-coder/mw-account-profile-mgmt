@@ -24,7 +24,7 @@ public class ModuleServiceImpl implements ModuleService{
 	public Boolean isModuleDisabled(String uri) {
 		try {
 			ModuleStepMaster stepMaster = moduleStepRepo.findFirstByUriIgnoreCase(uri);
-			if (stepMaster != null && stepMaster.getModule() != null && stepMaster.getModule().getIsDisabled()) {
+			if (stepMaster != null && stepMaster.getModule() != null && Boolean.TRUE.equals(stepMaster.getModule().getIsDisabled())) {
 				log.info("Module {} is Disabled", stepMaster.getModule().getModuleName());
 				return true;
 			} else {

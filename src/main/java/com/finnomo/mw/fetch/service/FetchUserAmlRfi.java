@@ -60,23 +60,7 @@ public class FetchUserAmlRfi implements FetchUserService {
 			log.info(ApplicationConstants.LOG_PREFIX + " RequestId :{}, regulatoryRequest List size ", requestId,
 					regulatoryRequest.size());
 
-			if (!regulatoryRequest.isEmpty()) {
-				for (RegulatoryRequest requestDetails : regulatoryRequest) {
-					CustomerProfile profile = Optional
-							.ofNullable(profileRepo.findByCustomerId(requestDetails.getCustomerId()))
-							.orElse(null);
-					if (profile != null) {
-						if (UserType.ORGANIZATION.equals(fetchDto.getUserType())) {
-							if (UserType.ORGANIZATION.equals(profile.getUserType()))
-								profileList.add(profile);
-						} else if (UserType.CUSTOMER.equals(fetchDto.getUserType())) {
-							if (UserType.CUSTOMER.equals(profile.getUserType()))
-								profileList.add(profile);
-						} else
-							profileList.add(profile);
-					}
-				}
-			}
+			updateProfileList(regulatoryRequest, fetchDto, profileList);
 
 			if (profileList.isEmpty()) {
 				masterData.setAmlRfiResponseList(null);
@@ -108,6 +92,27 @@ public class FetchUserAmlRfi implements FetchUserService {
 
 	}
 	
+	private void updateProfileList(List<RegulatoryRequest> regulatoryRequest, FetchDto fetchDto, List<CustomerProfile> profileList) {
+		if (!regulatoryRequest.isEmpty()) {
+			for (RegulatoryRequest requestDetails : regulatoryRequest) {
+				CustomerProfile profile = Optional
+						.ofNullable(profileRepo.findByCustomerId(requestDetails.getCustomerId()))
+						.orElse(null);
+				if (profile != null) {
+					if (UserType.ORGANIZATION.equals(fetchDto.getUserType())) {
+						if (UserType.ORGANIZATION.equals(profile.getUserType()))
+							profileList.add(profile);
+					} else if (UserType.CUSTOMER.equals(fetchDto.getUserType())) {
+						if (UserType.CUSTOMER.equals(profile.getUserType()))
+							profileList.add(profile);
+					} else
+						profileList.add(profile);
+				}
+			}
+		}
+		
+	}
+
 	private boolean nationalityCheckForRfiDetails(Long requestId, String profileNationality, String requestNationality,
 			String api) {
 

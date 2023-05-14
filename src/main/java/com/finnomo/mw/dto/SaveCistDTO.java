@@ -1,8 +1,5 @@
 package com.finnomo.mw.dto;
 
-import java.io.Serializable;
-import java.util.List;
-
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -10,15 +7,13 @@ import lombok.ToString;
 @Getter
 @Setter
 @ToString
-public class SaveCistDTO implements Serializable {
-
+public class SaveCistDTO {
 	private static final long serialVersionUID = -1787545923690413486L;
-	private CustomerTicketDTO customer;
+	private String customerId;
 	private String requesterUserType;
 	private String ticketCategory;
 	private String requestSubject;
 	private String requestDescription;
-	private List<TicketAttachmentDTO> ticketAttachments;
 	private String ticketStatus;
 	private String ticketPriority;
 	private Long dueByDate;
@@ -43,5 +38,7 @@ public class SaveCistDTO implements Serializable {
 	private String techUserRole;
 	private String param;
 	private String categoryType;
-	private OrganizationTicketDetails organizationDetails;
+	private String orgId;
+	private String ticketData;
+	private String agentLevelDataId;
 }

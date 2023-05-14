@@ -6,7 +6,7 @@ import static com.finnomo.mw.repo.CustomerKycRepository.KYC_TICKET_ID;
 import static com.finnomo.mw.repo.CustomerKycRepository.TICKET_TYPE;
 
 import java.sql.Timestamp;
-import java.util.Date;
+import java.sql.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -28,8 +28,6 @@ import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.IdDetail;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.SaveCistDTO;
-import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.UpdateKycDataDto;
 import com.finnomo.mw.dto.UpdateKycDto;
 import com.finnomo.mw.dto.UpdateKycMasterDto;
@@ -85,8 +83,6 @@ public class KycServiceImpl implements KycService {
 	private AgentTypeFactory agentTypeFactory;
 	@Autowired
 	private EventLockService eventLockService;
-	@Autowired
-	private TicketService ticketService;
 
 	@Value("${brand.name}")
 	private String brandName;
@@ -117,7 +113,7 @@ public class KycServiceImpl implements KycService {
 		Map<String, Object> profileUpdates = new HashMap<>();
 		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstant.PENDING_CODE);
 		if (Channel.APP.equals(channel) || (agentType != null && agentType.isRequestCompleted(updateKycDto))) {
-			updateKycByCase(request, updateKycDto, masterDto, profileUpdates, kycUpdates);
+			updateKycByCase(updateKycDto, masterDto, profileUpdates, kycUpdates);
 			log.info("Resubmit Request updated");
 
 			responseDTO = sendNotification(request, updateKycDto, masterDto);
@@ -133,13 +129,13 @@ public class KycServiceImpl implements KycService {
 	private void validateUpdateKycRequest(HttpServletRequest request, UpdateKycDto updateKycDto,
 			UpdateKycMasterDto masterDto) {
 
-		validateCustomerProfile(request, updateKycDto.getCustomerId(), updateKycDto.getUserType(), masterDto);
+		validateCustomerProfile(updateKycDto.getCustomerId(), updateKycDto.getUserType(), masterDto);
 		validateCustomerKyc(request, updateKycDto, masterDto);
 		validateResidentIdType(updateKycDto);
 		validateAsPerOperationType(request, updateKycDto, masterDto);
 	}
 
-	private void validateCustomerProfile(HttpServletRequest request, Long customerId, UserType userType,
+	private void validateCustomerProfile(Long customerId, UserType userType,
 			UpdateKycMasterDto masterDto) {
 
 		CustomerProfile profile = customerProfileRepository.findByCustomerIdAndUserType(customerId, userType);
@@ -211,16 +207,16 @@ public class KycServiceImpl implements KycService {
 
 	private Long getResubmitTicket(HttpServletRequest request, UpdateKycDto updateKycDto,
 			UpdateKycMasterDto masterDto) {
-		SaveCistDTO saveCistDTO = ticketService.createTicketRequest(null, updateKycDto.getCustomerId(),
-				ApplicationConstants.RESUBMIT_KYC, "RESUBMIT KYC", "RESUBMIT KYC VIA ", masterDto.getCustomerProfile(),
-				request.getRequestURI());
-		ResponseDTO responseDTO = ticketService.callTicketingSystem(null, updateKycDto.getCustomerId(),
-				request.getRequestURI(), saveCistDTO);
-
-		if (responseDTO.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) {
-			SaveTicketResponse saveTicketResponse = webClient.getFirstInstance(responseDTO, SaveTicketResponse.class);
-			return saveTicketResponse.getTicketId();
-		}
+//		SaveCistDTO saveCistDTO = ticketService.createTicketRequest(null, updateKycDto.getCustomerId(),
+//				ApplicationConstants.RESUBMIT_KYC, "RESUBMIT KYC", "RESUBMIT KYC VIA ", masterDto.getCustomerProfile(),
+//				request.getRequestURI());
+//		ResponseDTO responseDTO = ticketService.callTicketingSystem(null, updateKycDto.getCustomerId(),
+//				request.getRequestURI(), saveCistDTO);
+//
+//		if (responseDTO.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) {
+//			SaveTicketResponse saveTicketResponse = webClient.getFirstInstance(responseDTO, SaveTicketResponse.class);
+//			return saveTicketResponse.getTicketId();
+//		}
 		return null;
 	}
 
@@ -243,7 +239,7 @@ public class KycServiceImpl implements KycService {
 		updateKycDto.getIdType().validateSignature(updateKycDto.getIdDetail());
 	}
 
-	private void updateKycByCase(HttpServletRequest request, UpdateKycDto updateKycDto, UpdateKycMasterDto masterDto,
+	private void updateKycByCase( UpdateKycDto updateKycDto, UpdateKycMasterDto masterDto,
 			Map<String, Object> profileUpdates, Map<String, Object> kycUpdates) {
 		CustomerKyc kycInstance = masterDto.getCustomerKyc();
 		CustomerProfile profileInstance = masterDto.getCustomerProfile();
@@ -387,7 +383,7 @@ public class KycServiceImpl implements KycService {
 
 		UpdateKycMasterDto masterDto = new UpdateKycMasterDto();
 		Long customerId = updateKycDataDto.getCustomerId();
-		validateCustomerProfile(request, customerId, updateKycDataDto.getUserType(), masterDto);
+		validateCustomerProfile(customerId, updateKycDataDto.getUserType(), masterDto);
 		CustomerKyc customerKyc = customerKycRepository.findFirstByCustomerIdOrderByCreationDateTimeDesc(customerId);
 		ValidatorUtility.isNotNull(customerKyc, ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		if (customerKyc.getIsEnabled() == null || Boolean.FALSE.equals(customerKyc.getIsEnabled())) {

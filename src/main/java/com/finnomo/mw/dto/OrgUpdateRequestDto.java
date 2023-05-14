@@ -1,5 +1,6 @@
 package com.finnomo.mw.dto;
 
+import com.finnomo.mw.enums.AccountType;
 import com.finnomo.mw.model.OrganizationDetails.SettlementOption;
 
 import lombok.AllArgsConstructor;
@@ -25,17 +26,24 @@ public class OrgUpdateRequestDto {
 	private String vatRegNo;
 	private String vatStatus;
 	private String noOfBranches;
-	private String crExpiry;
 	private SettlementOption settlementOption;
 	private String commissionType;
-	private String ccEstablishmentNumber;
 	private String tradeName;
 	private String autoStoreClearance;
 	private Double cutoffBalance;
 	
-	private String crNo;
-	
 	private String orgName;
 	private String agentCode;
+	private String longitude;
+    private String latitude;
+    private String appLanguage;
+    private Boolean isTxnEmailNotificationEnabled;
+    private Boolean isNotificationEnabled;
 
+	private String crNo;
+	private String crExpiry;
+    private String ccExpiry;
+	private String ccEstablishmentNumber;
+
+	private AccountType accountType;
 }

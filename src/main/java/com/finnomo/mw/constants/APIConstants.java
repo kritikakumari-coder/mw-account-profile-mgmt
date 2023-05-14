@@ -1,3 +1,5 @@
+
+
 package com.finnomo.mw.constants;
 
 /**
@@ -11,6 +13,7 @@ public final class APIConstants {
 		// no-op
 	}
 
+	public static final String SIGNUP = "/signup";
 	public static final String API_VERSIONING = "/v1";
 	public static final String ACCOUNT = "/account";
 	public static final String CLAIM_QUESTIONS = "/claim-questions";
@@ -18,6 +21,7 @@ public final class APIConstants {
 	public static final String CLAIM_ACCOUNT = "/claim";
 	public static final String SEARCH = "/search";
 	public static final String UPDATE = "/update";
+	public static final String DELETE = "/delete";
 	public static final String CUSTOMER = "/customer";
 	public static final String ORGANIZATION = "/organization";
 	public static final String STORE = "/store";
@@ -29,6 +33,8 @@ public final class APIConstants {
 	public static final String ORG_DETAIL = "/org-detail";
 	public static final String SUB_KYC = "/sub-kyc";
 	public static final String SIGNATORY = "/signatory";
+	public static final String BANK = "/bank";
+	public static final String FUNCTIONALITY = "/functionality";
 
 	public static final String UPDATE_MOBILE_EMAIL = "/update-mobile-email";
 
@@ -64,9 +70,18 @@ public final class APIConstants {
 	public static final String GET_CUSTOMER_AGENT_CODE_LIST = "/agents";
 	public static final String WALLET = "/wallet";
 	public static final String AGENTS = "/agents";
+	public static final String DATA = "/data";
 	public static final String ADDITIONAL_FIELDS = "/additional-fields";
+	public static final String ENABLE_DISABLE_BIO_DETAILS = "/biometric";
 	
 	public static final String WALLET_DETAILS = "/wallet-details";
 	public static final String KYC_LIST = "/kyc-list";
+	public static final String EMAIL = "/email";
+	
+	public static final String STORES = "/store";
+	public static final String SAVE = "/save";
+	
+	public static final String TYPE = "/type";
+	public static final String UPDATE_AGENT_DETAILS = "/updateAgentDetails";
 
 }

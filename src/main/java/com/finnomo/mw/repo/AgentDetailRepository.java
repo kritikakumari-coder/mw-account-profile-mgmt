@@ -33,6 +33,7 @@ public class AgentDetailRepository {
 	private static final String ORGANIZATION_ID = "organizationId";
 	private static final String CUSTOMER_ID = "customerId";
 	private static final String AGENT_DETAIL_ID = "agentDetailId";
+	private static final String AGENT_ROLE = "agentRole";
 
 	public AgentDetail findByAgentId(Long agentDetailId) {
 		List<SearchCriteria> criterias = Arrays
@@ -92,13 +93,29 @@ public class AgentDetailRepository {
 		}
 		return webClient.updateCore(CoreAPIConstants.AGENT_DETAIL.concat(agentCode), updateParamMap);
 	}
-	
-	public AgentDetail findFirstByOrganisationIdAndEmailId(Long organizationId,
-			String email) {
+
+	public AgentDetail findFirstByOrganisationIdAndEmailId(Long organizationId, String email) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ORGANIZATION_ID, organizationId, SearchOperation.EQUAL),
 				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL));
 
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
+
+		return webClient.getFirstInstance(responseDto, AgentDetail.class);
+	}
+
+	public List<AgentDetail> findAllByOrganizationId(String orgId) {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL));
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
+
+		return webClient.getInstances(responseDto, AgentDetail.class);
+	}
+
+	public AgentDetail findByOrganizationIdAndAgentRoleLike(String orgId, String agentRole) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL),
+				new SearchCriteria(AGENT_ROLE, agentRole, SearchOperation.MATCH_IGNORE_CASE));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);

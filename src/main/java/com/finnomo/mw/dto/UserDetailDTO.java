@@ -20,9 +20,6 @@ import lombok.ToString;
 @AllArgsConstructor
 public class UserDetailDTO {
 
-//	@ApiModelProperty(value = "customerId", required = true)
-//	private Long customerId;
-
 	@JsonProperty(value = "email", required = true)
 	private String email;
 

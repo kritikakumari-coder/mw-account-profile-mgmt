@@ -1,6 +1,7 @@
 package com.finnomo.mw.repo;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -51,6 +53,20 @@ public class CustomerKycRepository {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
 				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
+				Utility.getSortParam(CREATION_DATE_TIME, Direction.DESC));
+
+		return webClient.getFirstInstance(responseDto, CustomerKyc.class);
+
+	}
+
+	public CustomerKyc findFirstByCustomerIdAndKycStatusOrderByCreationDateTimeDesc(Long customerId,
+			KycStatus kycStatus) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL),
+				new SearchCriteria(KYC_STATUS, kycStatus, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getSortParam(CREATION_DATE_TIME, Direction.DESC));
@@ -121,12 +137,19 @@ public class CustomerKycRepository {
 				CustomerKyc.class);
 	}
 
-	public ResponseDTO findAllByUserTypeAndTicketIdNotNull(UserType userType, Pageable pageable) {
+	public ResponseDTO findAllByUserTypeAndTicketIdOrMobileOrName(UserType userType,String ticketId, Pageable pageable) {
 
-		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL)
-//				,new SearchCriteria(KYC_TICKET_ID, null, SearchOperation.NOT_EQUAL)
-				);
+		List<SearchCriteria> criterias = new ArrayList<>();
+		if(ticketId != null) {
+			criterias = Arrays
+					.asList(new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
+							new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, ticketId, SearchOperation.EQUAL),
+							new SearchCriteria(true,ApplicationConstants.MOBILE, ticketId, SearchOperation.EQUAL),
+							new SearchCriteria(true,ApplicationConstants.FIRST_NAME, ticketId, SearchOperation.EQUAL));
+		}else {
+			criterias = Arrays
+					.asList(new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL));
+		}		
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getPageableParams(pageable));
 	}
@@ -135,7 +158,6 @@ public class CustomerKycRepository {
 			Timestamp startDateTime, Timestamp endDateTime, Pageable pageable) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
-//				new SearchCriteria(KYC_TICKET_ID, null, SearchOperation.NOT_EQUAL),
 				new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
 				new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL));
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,

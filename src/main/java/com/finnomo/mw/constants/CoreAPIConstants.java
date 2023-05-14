@@ -9,6 +9,10 @@ public class CoreAPIConstants {
 	private CoreAPIConstants() {
 	}
 
+	public static final String SAVE_TICKET = "/create";
+	public static final String UPDATE_TICKET = "/update";
+
+	public static final String SAVE_AGENT_DATA = "/agent-level-data";
 	public static final String PATH_VARIABLE_ID = "{id}";
 	public static final String CUSTOMER_PROFILE = "/customer/profile/";
 	public static final String CUSTOMER_KYC = "/customer/kyc/";
@@ -57,16 +61,24 @@ public class CoreAPIConstants {
 	public static final String DEREGISTER_ORGANIZATION = "/deregister/organization/";
 	public static final String DEREGISTER_STORE = "/deregister/store/";
 
-	public static final String ORGANISATION_BANK = "/organisation-bank/";
 	public static final String SAVE_CUSTOMER = "/customer/signup/";
 	public static final String TICKET = "/ticket";
 	public static final String SEARCH_TICKET = "/searchTicket";
-	
+
 	public static final String SAVE_MERCHANT = "/merchant-signup/";
 
 	public static final String ORG_SECTOR = "/organization-sector/";
 	public static final String ORG_BANK = "/organization-bank/";
 	public static final String ORG_SERVICES_CONFIG = "/organization-service-config/";
-	public static final String ORGANIZATION_BANK = "/organization-bank/";
+	public static final String ORGANIZATION_BANK = "/org-bank/";
+	public static final String EMAIL_VERIFY_REQUEST = "/email-verify-request";
+	public static final String SLASH = "/";
+	public static final String ADDRESS = "/address";
+	public static final String AGENT_ACCESS_RIGHTS = "/agent-access/";
+	
+	public static final String MERCHANT_UPGRADE = "/organization/upgrade";
+	
+	public static final String AGENT_ACCESS = "/agent-access/";
+	public static final String CUSTOMER_VENDOR = "/customer-vendor/";
 
 }

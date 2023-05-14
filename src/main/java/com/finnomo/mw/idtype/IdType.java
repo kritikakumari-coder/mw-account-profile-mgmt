@@ -11,13 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.finnomo.mw.dto.IdDetail;
 import com.finnomo.mw.service.EventLockService;
 
-import lombok.extern.slf4j.Slf4j;
-
 /**
  * @author sagar.kalra
  */
 
-@Slf4j
 public abstract class IdType {
 
 	@Autowired
