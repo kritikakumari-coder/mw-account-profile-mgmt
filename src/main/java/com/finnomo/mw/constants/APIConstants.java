@@ -1,3 +1,5 @@
+
+
 package com.finnomo.mw.constants;
 
 /**
@@ -19,6 +21,7 @@ public final class APIConstants {
 	public static final String CLAIM_ACCOUNT = "/claim";
 	public static final String SEARCH = "/search";
 	public static final String UPDATE = "/update";
+	public static final String DELETE = "/delete";
 	public static final String CUSTOMER = "/customer";
 	public static final String ORGANIZATION = "/organization";
 	public static final String STORE = "/store";
@@ -77,5 +80,6 @@ public final class APIConstants {
 	public static final String SAVE = "/save";
 	
 	public static final String TYPE = "/type";
+	public static final String UPDATE_AGENT_DETAILS = "/updateAgentDetails";
 
 }
