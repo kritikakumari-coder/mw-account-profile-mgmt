@@ -17,18 +17,16 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AdditionalFieldsDTO;
 import com.finnomo.mw.dto.CustomerProfileCompletionDTO;
-import com.finnomo.mw.dto.OrganizationAdditionalFieldsDTO;
+import com.finnomo.mw.dto.CustomerSearchMasterDataObject;
 import com.finnomo.mw.dto.SearchMasterDataObject;
 import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.ResidentIdType;
-import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields;
-import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.WalletData;
 import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
@@ -44,7 +42,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
-public class SearchUserAdditionalFields implements SearchUserService {
+public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	@Autowired
 	private AddressRepository addressRepository;
@@ -79,15 +77,6 @@ public class SearchUserAdditionalFields implements SearchUserService {
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 		try {
 
-			if (profile.getUserType().equals(UserType.ORGANIZATION)) {
-				OrganizationDetails orgDetails = organizationDetailsRepository.findByOrgId(profile.getCustomerId());
-				OrganizationAdditionalFieldsDTO organizationAdditionalFieldsDTO = null;
-
-				organizationAdditionalFieldsDTO = OrganizationAdditionalFieldsDTO.builder()
-						.cr_expiry(orgDetails.getCrExpiry()).build();
-				masterData.setOrganizationAdditionalFields(organizationAdditionalFieldsDTO);
-				return;
-			}
 			Boolean isRfiRequired = false;
 			String rfiMessage = "";
 			Boolean isBiometricEnabled = false;
@@ -125,7 +114,10 @@ public class SearchUserAdditionalFields implements SearchUserService {
 
 			setExpiryStatus(profile, additionalFieldsDTO);
 			setKycRejectionParams(profile, additionalFieldsDTO);
-			masterData.setAdditionalFields(additionalFieldsDTO);
+			CustomerSearchMasterDataObject customerSearchMasterDataObject = SearchMasterDataObject
+					.getCustomerMasterDataObject(masterData);
+
+			customerSearchMasterDataObject.setAdditionalFields(additionalFieldsDTO);
 		} catch (Exception e) {
 			log.error("Exception occured:{}", e);
 		}
@@ -140,11 +132,12 @@ public class SearchUserAdditionalFields implements SearchUserService {
 			return;
 		Object[] args = { profile.getResidentIdType() };
 		if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
-			if(profile.getQatarVisaExpiryDate()==null || profile.getPassPortExpiryDate()==null) return;
+			if (profile.getQatarVisaExpiryDate() == null || profile.getPassPortExpiryDate() == null)
+				return;
 			additionalFieldsDTO.setIdExpiry(profile.getPassPortExpiryDate());
-			Long daysCount =DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
-			
-			if (daysCount>=gracePeriod) {
+			Long daysCount = DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
+
+			if (daysCount >= gracePeriod) {
 				additionalFieldsDTO.setRidExpiryStatus(0);
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_STATUS,
 						new Object[] { customerKyc.getKycStatus() }));

@@ -34,5 +34,6 @@ public class OrganizationSearchMasterDataObject extends SearchMasterDataObject {
 	private CustomerAddressDTO addressOfHQ;
 
 	private CustomerAddressDTO addressOfEst;
+	private OrganizationAdditionalFieldsDTO organizationAdditionalFields;
 
 }

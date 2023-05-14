@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerKyc;
+import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields;
 import com.finnomo.mw.model.CustomerVendorProfile;
 
@@ -27,6 +28,8 @@ import lombok.Setter;
 @JsonInclude(Include.NON_NULL)
 public class SearchMasterDataObject {
 
+	private CustomerProfile customerProfile;
+
 	private CustomerKyc customerKyc;
 
 	private List<CustomerAddressDTO> customerAddresses;
@@ -35,11 +38,7 @@ public class SearchMasterDataObject {
 
 	private List<CustomerRFIFields> rfiFields;
 
-	private AdditionalFieldsDTO additionalFields;
-
 	private CustomerVendorProfile customerVendorProfile;
-	
-	private OrganizationAdditionalFieldsDTO organizationAdditionalFields; 
 
 	public static SearchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		SearchMasterDataObject masterDataObject = null;
@@ -54,6 +53,18 @@ public class SearchMasterDataObject {
 			break;
 		}
 		return masterDataObject;
+	}
+
+	public static String getResponseKey(UserType userType) {
+		switch (userType) {
+		case CUSTOMER:
+			return "customerList";
+		case ORGANIZATION:
+			return "organizationList";
+		default:
+			break;
+		}
+		return null;
 	}
 
 	public static CustomerSearchMasterDataObject getCustomerMasterDataObject(

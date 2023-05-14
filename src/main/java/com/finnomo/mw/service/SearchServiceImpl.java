@@ -117,9 +117,9 @@ public class SearchServiceImpl implements SearchService {
 			}
 			masterDataList.add(masterData);
 		}
-		Map<String, Object> hm = new HashMap<>();
-		hm.put("customerList", masterDataList);
-		responseDto.setData(hm);
+		Map<String, Object> responseMap = new HashMap<>();
+		responseMap.put(SearchMasterDataObject.getResponseKey(userType), masterDataList);
+		responseDto.setData(responseMap);
 		return responseDto;
 	}
 
@@ -220,8 +220,8 @@ public class SearchServiceImpl implements SearchService {
 				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(
 						searchDto.getUserType(), startDateTime, endDateTime, pageable);
 			} else {
-				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNull(searchDto.getUserType(),
-						pageable);
+				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(searchDto.getUserType(),
+						searchDto.getTicketIdOrMobileOrName(), pageable);
 			}
 			userKycList = webClient.getInstances(responseDto, CustomerKyc.class);
 		} catch (BaseException e) {
@@ -247,7 +247,7 @@ public class SearchServiceImpl implements SearchService {
 				}
 				if (userProfile == null) {
 					// Skip this entry for no customer present on system
-					continue;
+					userProfile = new CustomerProfile();
 				}
 				UserKycListData kycListData = new UserKycListData(customerKyc, userProfile);
 				userKycListData.add(kycListData);
