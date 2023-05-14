@@ -37,6 +37,14 @@ public class SearchUserFactory {
 	private SearchUserOrgAdditionalFields searchUserOrgAdditionalFields;
 	@Autowired
 	private SearchUserVendorProfile searchUserVendorProfile;
+	@Autowired
+	private SearchUserOrgBank searchUserOrgBank;
+	@Autowired
+	private SearchUserOrgAgentCode searchUserOrgAgentCode;
+	@Autowired
+	private SearchUserAgentDetails searchUserAgentDetails;
+	@Autowired
+	private SearchUserOrgFunctionality searchUserOrgFunctionality;
 
 	public SearchUserService getInstance(SearchUserEnum searchUserEnum) {
 		SearchUserService userService = null;
@@ -75,6 +83,17 @@ public class SearchUserFactory {
 		case VENDOR:
 			userService = searchUserVendorProfile;
 			break;
+		case ORG_BANK:
+			userService = searchUserOrgBank;
+			break;
+		case AGENT_CODE:
+			userService = searchUserOrgAgentCode;
+			break;
+		case AGENT_DETAIL:
+			userService = searchUserAgentDetails;
+			break;
+		case FUNCTIONALITY:
+			userService = searchUserOrgFunctionality;
 		default:
 			break;
 		}

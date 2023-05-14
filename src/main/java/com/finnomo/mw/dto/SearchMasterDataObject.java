@@ -28,17 +28,7 @@ import lombok.Setter;
 @JsonInclude(Include.NON_NULL)
 public class SearchMasterDataObject {
 
-	private CustomerProfile customerProfile;
-
-	private CustomerKyc customerKyc;
-
-	private List<CustomerAddressDTO> customerAddresses;
-
-	private EventLockDataObject customerLockGrid;
-
 	private List<CustomerRFIFields> rfiFields;
-
-	private CustomerVendorProfile customerVendorProfile;
 
 	public static SearchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		SearchMasterDataObject masterDataObject = null;

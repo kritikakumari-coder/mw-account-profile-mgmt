@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.dto.CustomerAddressDTO;
+import com.finnomo.mw.dto.CustomerSearchMasterDataObject;
 import com.finnomo.mw.dto.OrganizationSearchMasterDataObject;
 import com.finnomo.mw.dto.SearchMasterDataObject;
 import com.finnomo.mw.enums.UserType;
@@ -33,16 +34,19 @@ public class SearchUserAddress implements SearchUserService {
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 
-		List<Address> addresses = addressRepository.findAllByCustomerIdAndUserType(profile.getCustomerId(),profile.getUserType());
+		List<Address> addresses = addressRepository.findAllByCustomerIdAndUserType(profile.getCustomerId(),
+				profile.getUserType());
 		List<CustomerAddressDTO> customerAddress = addresses.stream().map(this::buildCustomerAddress)
 				.collect(Collectors.toList());
-		if(profile.getUserType().equals(UserType.ORGANIZATION) && CollectionUtils.isNotEmpty(customerAddress)) {
+		if (profile.getUserType().equals(UserType.ORGANIZATION) && CollectionUtils.isNotEmpty(customerAddress)) {
 			OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
 					.getOrganizationMasterDataObject(masterData);
-			setOrgAddress(customerAddress,organizationSearchMasterDataObject);
+			setOrgAddress(customerAddress, organizationSearchMasterDataObject);
+		} else {
+			CustomerSearchMasterDataObject customerSearchMasterDataObject = SearchMasterDataObject
+					.getCustomerMasterDataObject(masterData);
+			customerSearchMasterDataObject.setCustomerAddresses(customerAddress);
 		}
-		else
-			masterData.setCustomerAddresses(customerAddress);
 		log.info("address setted for customerId: ", profile.getCustomerId());
 	}
 
@@ -54,10 +58,14 @@ public class SearchUserAddress implements SearchUserService {
 				.unitNumber(address.getUnitNumber()).zoneNumber(address.getZoneNumber()).build();
 
 	}
-	private void setOrgAddress(List<CustomerAddressDTO> customerAddress, OrganizationSearchMasterDataObject masterData) {
-		for(CustomerAddressDTO address : customerAddress) {
-			if(address.getCustomerAddressType().equals(AddressTypeEnum.PRIMARY))  masterData.setAddressOfEst(address);
-			else masterData.setAddressOfHQ(address);
+
+	private void setOrgAddress(List<CustomerAddressDTO> customerAddress,
+			OrganizationSearchMasterDataObject masterData) {
+		for (CustomerAddressDTO address : customerAddress) {
+			if (address.getCustomerAddressType().equals(AddressTypeEnum.PRIMARY))
+				masterData.setAddressOfEst(address);
+			else
+				masterData.setAddressOfHQ(address);
 		}
 	}
 

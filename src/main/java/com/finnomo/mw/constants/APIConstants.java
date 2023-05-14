@@ -33,6 +33,8 @@ public final class APIConstants {
 	public static final String ORG_DETAIL = "/org-detail";
 	public static final String SUB_KYC = "/sub-kyc";
 	public static final String SIGNATORY = "/signatory";
+	public static final String BANK = "/bank";
+	public static final String FUNCTIONALITY = "/functionality";
 
 	public static final String UPDATE_MOBILE_EMAIL = "/update-mobile-email";
 

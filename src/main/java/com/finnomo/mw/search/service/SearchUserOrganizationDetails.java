@@ -65,7 +65,7 @@ public class SearchUserOrganizationDetails implements SearchUserService {
 		searchOrganizationDetailDto.setIsNotificationEnabled(profile.getIsNotificationEnabled());
 		searchOrganizationDetailDto.setAppLanguage(profile.getAppLanguage());
 
-		organizationSearchMasterDataObject.setOrganizationDetails(searchOrganizationDetailDto);
+		organizationSearchMasterDataObject.setOrgDetails(searchOrganizationDetailDto);
 		log.info("Org Details setted for customerId: ", profile.getCustomerId());
 	}
 
