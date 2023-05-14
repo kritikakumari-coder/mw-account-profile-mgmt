@@ -237,7 +237,6 @@ public class SearchServiceImpl implements SearchService {
 
 		List<UserKycListData> userKycListData = new ArrayList<>();
 		for (CustomerKyc customerKyc : userKycList) {
-			if (customerKyc.getKycTicketId() != null) {
 				CustomerProfile userProfile = null;
 				try {
 					userProfile = customerProfileRepository.findByCustomerId(customerKyc.getCustomerId());
@@ -251,7 +250,6 @@ public class SearchServiceImpl implements SearchService {
 				}
 				UserKycListData kycListData = new UserKycListData(customerKyc, userProfile);
 				userKycListData.add(kycListData);
-			}
 		}
 		userKycPagingDTO.setKycList(userKycListData);
 		userKycPagingDTO.setPageData(responseDto.getPageData());

@@ -159,6 +159,7 @@ public class ApplicationConstants {
 	public static final String AUTO_REJECTED = "SYSTEM REJECTED";
 	public static final String SUCCESS = "SUCCESS";
 	public static final String IS_ENABLED = "isEnabled";
+	public static final String IS_DELETED = "isDeleted";
 	public static final String LOG_PREFIX_EXCEPTION = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->> exception occured at ";
 	public static final String MODULE = "module";
 	public static final String RECORD_ID = "recordId";
