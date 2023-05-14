@@ -9,6 +9,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
@@ -142,7 +143,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 		
 		log.info("starting to delete agent profile");
 		List<String> agentIds = agentUpdateDto.getAgentIds();
-		if(agentIds.size() == 0) {
+		if(CollectionUtils.isEmpty(agentIds)) {
 			log.info("no agentIds in the request");
 			return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}

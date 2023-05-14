@@ -94,6 +94,7 @@ public class SearchUserFactory {
 			break;
 		case FUNCTIONALITY:
 			userService = searchUserOrgFunctionality;
+			break;
 		default:
 			break;
 		}
