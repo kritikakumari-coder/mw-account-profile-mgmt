@@ -123,8 +123,7 @@ public class CustomerSearchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("searchCustomerWallet started-> request: {}", searchDto);
 		setCustomerUserType(searchDto);
-		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, pageable,
-				SearchUserEnum.WALLET);
+		ResponseDTO responseDto = searchService.searchWalletDetails(request, searchDto, pageable);
 
 		log.info("searchCustomerWallet completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
