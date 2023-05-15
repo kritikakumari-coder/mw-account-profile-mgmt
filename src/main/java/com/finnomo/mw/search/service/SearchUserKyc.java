@@ -39,7 +39,7 @@ public class SearchUserKyc implements SearchUserService {
 					.getCustomerMasterDataObject(masterData);
 			customerSearchMasterDataObject.setCustomerKyc(customerKyc);
 		}
-		log.info("Kyc setted for customerId: ", profile.getCustomerId());
+		log.info("Kyc setted for customerId: {}", profile.getCustomerId());
 	}
 
 }
