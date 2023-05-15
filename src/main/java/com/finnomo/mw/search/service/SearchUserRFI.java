@@ -1,6 +1,7 @@
 package com.finnomo.mw.search.service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -31,11 +32,12 @@ public class SearchUserRFI implements SearchUserService {
 		log.info("finding rfi fields for customerId: {}", profile.getCustomerId());
 		List<CustomerRFIFields> rfiFields = customerRFIFieldsRepository
 				.findAllByCustomerIdAndIsActive(profile.getCustomerId(), true);
-		rfiFields = rfiFields.stream().filter(f -> f.getRfiFieldValue() == null).toList();
+		rfiFields = rfiFields.stream().filter(f -> f.getRfiFieldValue() == null).collect(Collectors.toList());
 		SearchRFIResponseDto rfiResponseDto = new SearchRFIResponseDto(null, Boolean.FALSE);
 		if (CollectionUtils.isNotEmpty(rfiFields)) {
 			log.info("null rfi fields found for customerId: {}", profile.getCustomerId());
-			rfiResponseDto.setFields(rfiFields.stream().map(CustomerRFIFields::getRfiFieldName).toList());
+			rfiResponseDto
+					.setFields(rfiFields.stream().map(CustomerRFIFields::getRfiFieldName).collect(Collectors.toList()));
 			rfiResponseDto.setIsRfiRequired(Boolean.TRUE);
 		}
 
