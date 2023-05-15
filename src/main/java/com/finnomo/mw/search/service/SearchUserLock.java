@@ -40,9 +40,10 @@ public class SearchUserLock implements SearchUserService {
 
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
+		CustomerKyc kyc = getKyc(profile, masterData);
 
-		CustomerKyc kyc = customerKycRepository
-				.findFirstByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
+		if (kyc == null)
+			kyc = customerKycRepository.findFirstByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
 
 		if (kyc == null) {
 			log.info("No KYC found found for customerId: {}", profile.getCustomerId());
@@ -91,6 +92,18 @@ public class SearchUserLock implements SearchUserService {
 			customerSearchMasterDataObject.setCustomerLockGrid(eventLock);
 		}
 		log.info("Lock setted for customerId: ", profile.getCustomerId());
+	}
+
+	private CustomerKyc getKyc(CustomerProfile profile, SearchMasterDataObject masterData) {
+		if (UserType.ORGANIZATION.equals(profile.getUserType())) {
+			OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
+					.getOrganizationMasterDataObject(masterData);
+			return organizationSearchMasterDataObject.getOrgKyc();
+		} else {
+			CustomerSearchMasterDataObject customerSearchMasterDataObject = SearchMasterDataObject
+					.getCustomerMasterDataObject(masterData);
+			return customerSearchMasterDataObject.getCustomerKyc();
+		}
 	}
 
 	private boolean validateEventLock(EventLockDataObject eventLock, LockingGrid grid) {

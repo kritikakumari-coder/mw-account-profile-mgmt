@@ -1,14 +1,8 @@
 package com.finnomo.mw.dto;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.finnomo.mw.enums.UserType;
-import com.finnomo.mw.model.CustomerKyc;
-import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.CustomerRFIFields;
-import com.finnomo.mw.model.CustomerVendorProfile;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,7 +22,7 @@ import lombok.Setter;
 @JsonInclude(Include.NON_NULL)
 public class SearchMasterDataObject {
 
-	private List<CustomerRFIFields> rfiFields;
+	private SearchRFIResponseDto rfiResponseDto;
 
 	public static SearchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		SearchMasterDataObject masterDataObject = null;

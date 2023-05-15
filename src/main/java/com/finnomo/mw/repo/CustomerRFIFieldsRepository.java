@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
@@ -14,7 +14,7 @@ import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
 import com.finnomo.mw.util.WebClientUtility;
 
-@Component
+@Service
 public class CustomerRFIFieldsRepository {
 
 	@Autowired
@@ -22,7 +22,7 @@ public class CustomerRFIFieldsRepository {
 
 	private static final String IS_ACTIVE = "isActive";
 
-	public List<CustomerRFIFields> findAllByCustomerIdAndIsActiveAndRfiFieldValueIsNull(Long customerId,
+	public List<CustomerRFIFields> findAllByCustomerIdAndIsActive(Long customerId,
 			boolean isActive) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),

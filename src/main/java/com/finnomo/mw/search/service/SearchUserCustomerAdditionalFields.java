@@ -70,9 +70,6 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 	@Value("${passport.kyc.grace.period}")
 	private Integer passportGracePeriod;
 
-	@Autowired
-	private OrganizationDetailsRepository organizationDetailsRepository;
-
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 		try {
@@ -89,7 +86,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			isBiometricEnabled = customerAuth != null ? customerAuth.getIsBiometricEnabled() : Boolean.FALSE;
 			List<Address> customerAddressLst = addressRepository.findAllByCustomerId(customerId);
 			List<CustomerRFIFields> rfiFields = customerRFIFieldsRepository
-					.findAllByCustomerIdAndIsActiveAndRfiFieldValueIsNull(customerId, true);
+					.findAllByCustomerIdAndIsActive(customerId, true);
 			Date dateOfBirth = profile.getDateOfBirth();
 			StringBuilder sb = new StringBuilder();
 			if (!CollectionUtils.isEmpty(rfiFields)) {
