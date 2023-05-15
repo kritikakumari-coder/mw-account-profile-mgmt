@@ -280,10 +280,17 @@ public class SearchServiceImpl implements SearchService {
 		List<CustomerWallet> wallets = new ArrayList<>();
 		for (CustomerProfile profile : profiles) {
 			try {
-				wallets.add(searchUserWallet.search(profile));
+				CustomerWallet customerWallet = searchUserWallet.search(profile);
+				if (customerWallet != null)
+					wallets.add(customerWallet);
 			} catch (BaseException | ValidationException e) {
 				log.info("Exception in CORE, message: {}", e.getMessage());
 			}
+		}
+
+		if (CollectionUtils.isEmpty(wallets)) {
+			log.info("No wallets exists for Request: {}", searchDto);
+			return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
 
 		Object data = null;
