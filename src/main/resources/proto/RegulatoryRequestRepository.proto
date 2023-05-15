@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package com.finnomo.mw.grpc.config;
+
+message RegulatoryRequest{
+    optional string customerId = 1;
+    optional string registration = 2;
+    optional bool rfiFlag = 3;
+    optional string action = 4;
+    optional string requestDto = 5;
+}
+
+message RegulatoryResponse{
+    int32 status = 1;
+    optional string regulatoryRequest = 2;
+    repeated string regulatoryRequestList = 3;
+}
+
+service RegulatoryRequestRepositoryService{
+    rpc findFirstByCustomerIdAndAction(RegulatoryRequest) returns (RegulatoryResponse);
+    rpc findAllByRfiFlag(RegulatoryRequest) returns (RegulatoryResponse);
+    rpc findFirstByCustomerIdAndActionAndRegulatoryRequestType(RegulatoryRequest) returns (RegulatoryResponse);
+    rpc findByCustomerIdAndAction(RegulatoryRequest) returns (RegulatoryResponse);
+    rpc save(RegulatoryRequest) returns (RegulatoryResponse);
+    rpc saveAndFlush(RegulatoryRequest) returns (RegulatoryResponse);
+}
+
