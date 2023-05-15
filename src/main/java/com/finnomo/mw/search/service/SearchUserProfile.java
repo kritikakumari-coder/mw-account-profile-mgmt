@@ -31,7 +31,7 @@ public class SearchUserProfile implements SearchUserService {
 					.getCustomerMasterDataObject(masterData);
 			customerSearchMasterDataObject.setCustomerProfile(profile);
 		}
-		log.info("profile setted for customerId: ", profile.getCustomerId());
+		log.info("profile setted for customerId: {}", profile.getCustomerId());
 	}
 
 }
