@@ -38,7 +38,7 @@ public class SearchUserAddress implements SearchUserService {
 				profile.getUserType());
 		List<CustomerAddressDTO> customerAddress = addresses.stream().map(this::buildCustomerAddress)
 				.collect(Collectors.toList());
-		if (profile.getUserType().equals(UserType.ORGANIZATION) && CollectionUtils.isNotEmpty(customerAddress)) {
+		if (profile.getUserType().equals(UserType.ORGANIZATION)) {
 			OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
 					.getOrganizationMasterDataObject(masterData);
 			setOrgAddress(customerAddress, organizationSearchMasterDataObject);
@@ -47,7 +47,7 @@ public class SearchUserAddress implements SearchUserService {
 					.getCustomerMasterDataObject(masterData);
 			customerSearchMasterDataObject.setCustomerAddresses(customerAddress);
 		}
-		log.info("address setted for customerId: ", profile.getCustomerId());
+		log.info("address setted for customerId: {}", profile.getCustomerId());
 	}
 
 	public CustomerAddressDTO buildCustomerAddress(Address address) {

@@ -1,5 +1,6 @@
 package com.finnomo.mw.exception;
 
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,28 +25,28 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(value = ValidationException.class)
 	public ResponseEntity<ResponseDTO> handleProfileException(ValidationException e) {
-		log.info("Onboard Exception: {}", e.getCode());
+		log.info("Onboard Exception: {}", ExceptionUtils.getStackTrace(e));
 		ResponseDTO responseDTO = responseDTOBuilder.build(e.getCode(), e.getData(), e.getArgs());
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
 	@ExceptionHandler(value = WebClientException.class)
 	public ResponseEntity<ResponseDTO> handleWebClientException(WebClientException e) {
-		log.info("WebClientException: {}", e.getMessage());
+		log.info("WebClientException: {}", ExceptionUtils.getStackTrace(e));
 		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE, e.getMessage());
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
 	@ExceptionHandler(value = Exception.class)
 	public ResponseEntity<ResponseDTO> handleProfileException(Exception e) {
-		log.info("Exception: {}", e.getMessage());
+		log.info("Exception: {}", ExceptionUtils.getStackTrace(e));
 		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE, e.getMessage());
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
 	@ExceptionHandler(value = OnboardException.class)
 	public ResponseEntity<ResponseDTO> handleProfileException(OnboardException e) {
-		log.info("Onboard Exception: {}", e.getCode());
+		log.info("Onboard Exception: {}", ExceptionUtils.getStackTrace(e));
 		ResponseDTO responseDTO = responseDTOBuilder.build(e.getCode(), e.getData(), e.getArgs());
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}

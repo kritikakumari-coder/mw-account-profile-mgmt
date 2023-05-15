@@ -164,8 +164,7 @@ public class OrganizationSearchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("searchOrganizationWallet started-> request: {}", searchDto);
 		setOrganizationUserType(searchDto);
-		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, pageable,
-				SearchUserEnum.WALLET);
+		ResponseDTO responseDto = searchService.searchWalletDetails(request, searchDto, pageable);
 
 		log.info("searchOrganizationWallet completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
