@@ -160,12 +160,27 @@ public class CustomerKycRepository {
 				Utility.getPageableParams(pageable));
 	}
 
-	public ResponseDTO findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(UserType userType,
-			Timestamp startDateTime, Timestamp endDateTime, Pageable pageable) {
-		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
-				new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
-				new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL));
+	public ResponseDTO findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(UserType userType
+			,String ticketId,Timestamp startDateTime, Timestamp endDateTime, Pageable pageable) {
+		List<SearchCriteria> criterias = new ArrayList<>();
+		if(ticketId != null) {
+			criterias = Arrays.asList(
+					new SearchCriteria(false,ApplicationConstants.KYC_TICKET_ID, ticketId, SearchOperation.EQUAL),
+					new SearchCriteria(true,ApplicationConstants.MOBILE, ticketId, SearchOperation.EQUAL),
+					new SearchCriteria(true,ApplicationConstants.FIRST_NAME, ticketId, SearchOperation.EQUAL),
+					new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
+					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
+					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
+					new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
+					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL));
+		}else {
+			criterias = Arrays.asList(
+					new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
+					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
+					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
+					new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
+					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL));
+		}
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getPageableParams(pageable));
 	}
