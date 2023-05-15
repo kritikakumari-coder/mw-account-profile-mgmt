@@ -154,7 +154,7 @@ public class CustomerSearchController {
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("searchCustomerKycList started-> request: {}", searchDto);
-		setCustomerUserType(searchDto);
+//		setCustomerUserType(searchDto);
 		ResponseDTO responseDto = searchService.searchSpecificDetail(request, searchDto, SearchUserEnum.KYC, pageable);
 		log.info("searchCustomerKycList completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
