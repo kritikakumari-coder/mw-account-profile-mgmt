@@ -2,6 +2,7 @@ package com.finnomo.mw.repo;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,8 +23,7 @@ public class CustomerRFIFieldsRepository {
 
 	private static final String IS_ACTIVE = "isActive";
 
-	public List<CustomerRFIFields> findAllByCustomerIdAndIsActive(Long customerId,
-			boolean isActive) {
+	public List<CustomerRFIFields> findAllByCustomerIdAndIsActive(Long customerId, boolean isActive) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
 				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.EQUAL));
@@ -32,5 +32,11 @@ public class CustomerRFIFieldsRepository {
 				null);
 
 		return webClient.getInstances(responseDto, CustomerRFIFields.class);
+	}
+
+	public List<CustomerRFIFields> findAllByCustomerIdAndIsActiveAndRfiFieldValueIsNull(Long customerId,
+			boolean isActive) {
+		List<CustomerRFIFields> customerRFIFields = findAllByCustomerIdAndIsActive(customerId, isActive);
+		return customerRFIFields.stream().filter(f -> f.getRfiFieldValue() == null).collect(Collectors.toList());
 	}
 }

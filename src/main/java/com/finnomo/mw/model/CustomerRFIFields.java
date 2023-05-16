@@ -2,7 +2,6 @@ package com.finnomo.mw.model;
 
 import java.sql.Timestamp;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.enums.UserType;
 
 import lombok.AllArgsConstructor;
@@ -31,8 +30,6 @@ public class CustomerRFIFields {
 	private RFIField rfiFieldName;
 	private String rfiFieldValue;
 	private Boolean isActive;
-	@JsonIgnore
 	private Timestamp creationDateTime;
-	@JsonIgnore
 	private Timestamp updateTimestamp;
 }

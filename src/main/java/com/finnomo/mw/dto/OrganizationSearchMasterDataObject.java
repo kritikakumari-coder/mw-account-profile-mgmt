@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.finnomo.mw.model.Agent;
 import com.finnomo.mw.model.AgentCodeConfig;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerKyc;
@@ -41,9 +40,9 @@ public class OrganizationSearchMasterDataObject extends SearchMasterDataObject {
 
 	private List<SubKyc> orgSubKYCList;
 
-	private List<Agent> signatories;
+	private List<SearchAgentResponseDto> signatories;
 
-	private Agent powerOfAttorney;
+	private SearchAgentResponseDto powerOfAttorney;
 
 	private CustomerAddressDTO addressOfHQ;
 
@@ -56,7 +55,7 @@ public class OrganizationSearchMasterDataObject extends SearchMasterDataObject {
 	private AgentCodeConfig agentCodeDetails;
 
 	private AgentDetail agentDetail;
-	
+
 	private OrgBOAccessFunctionalityDTO orgAccessFunctionalityDTO;
 
 }

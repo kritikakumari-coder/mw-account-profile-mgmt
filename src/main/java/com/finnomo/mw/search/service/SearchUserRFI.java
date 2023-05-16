@@ -31,8 +31,7 @@ public class SearchUserRFI implements SearchUserService {
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 		log.info("finding rfi fields for customerId: {}", profile.getCustomerId());
 		List<CustomerRFIFields> rfiFields = customerRFIFieldsRepository
-				.findAllByCustomerIdAndIsActive(profile.getCustomerId(), true);
-		rfiFields = rfiFields.stream().filter(f -> f.getRfiFieldValue() == null).collect(Collectors.toList());
+				.findAllByCustomerIdAndIsActiveAndRfiFieldValueIsNull(profile.getCustomerId(), true);
 		SearchRFIResponseDto rfiResponseDto = new SearchRFIResponseDto(null, Boolean.FALSE);
 		if (CollectionUtils.isNotEmpty(rfiFields)) {
 			log.info("null rfi fields found for customerId: {}", profile.getCustomerId());

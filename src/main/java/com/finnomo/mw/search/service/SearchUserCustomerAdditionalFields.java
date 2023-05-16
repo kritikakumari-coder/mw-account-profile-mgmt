@@ -86,7 +86,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			isBiometricEnabled = customerAuth != null ? customerAuth.getIsBiometricEnabled() : Boolean.FALSE;
 			List<Address> customerAddressLst = addressRepository.findAllByCustomerId(customerId);
 			List<CustomerRFIFields> rfiFields = customerRFIFieldsRepository
-					.findAllByCustomerIdAndIsActive(customerId, true);
+					.findAllByCustomerIdAndIsActiveAndRfiFieldValueIsNull(customerId, true);
 			Date dateOfBirth = profile.getDateOfBirth();
 			StringBuilder sb = new StringBuilder();
 			if (!CollectionUtils.isEmpty(rfiFields)) {
