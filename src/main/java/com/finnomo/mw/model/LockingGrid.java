@@ -14,6 +14,7 @@ import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Type;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import com.finnomo.mw.enums.LockEventType;
@@ -71,6 +72,10 @@ public class LockingGrid implements Serializable {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "aml_lock")
 	private AMLLock amlLock;
+	
+	@Column(name = "is_deleted", nullable = true, columnDefinition = "NUMBER(1, 0) DEFAULT 0", length = 1)
+	@Type(type = "org.hibernate.type.NumericBooleanType")
+	private boolean deleted;
 
 	@UpdateTimestamp
 	@Column(name = "update_timestamp", nullable = false)
