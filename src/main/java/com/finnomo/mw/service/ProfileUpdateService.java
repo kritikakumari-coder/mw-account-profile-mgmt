@@ -36,9 +36,11 @@ import com.finnomo.mw.dto.EmailVerifyRequestDTO;
 import com.finnomo.mw.dto.EnableDisableBioDTO;
 import com.finnomo.mw.dto.ProfileUpdateDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.Language;
 import com.finnomo.mw.enums.LanguagesEnum;
+import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerAuth;
@@ -125,7 +127,7 @@ public class ProfileUpdateService {
 			return responseDto;
 		}
 
-		responseDto = updateAddress(profileUpdateDTO.getCustomerAddress(), profile.getCustomerId());
+		responseDto = updateAddress(profileUpdateDTO.getCustomerAddress(), profile.getCustomerId(),request);
 		if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 			log.info("Address Update Fails");
 			return responseDto;
@@ -150,8 +152,9 @@ public class ProfileUpdateService {
 
 	}
 
-	private ResponseDTO updateAddress(List<CustomerAddressDTO> addresses, Long customerId) {
+	private ResponseDTO updateAddress(List<CustomerAddressDTO> addresses, Long customerId,HttpServletRequest request) {
 
+		UserType userType = Utility.getUserType(request);
 		try {
 			if (CollectionUtils.isEmpty(addresses))
 				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
@@ -169,7 +172,7 @@ public class ProfileUpdateService {
 							.city(address.getCustomerCity()).houseNo(address.getCustomerBuildingName())
 							.zoneNumber(address.getZoneNumber()).streetNumber(address.getCustomerStreet())
 							.unitNumber(address.getUnitNumber()).country(address.getCountry())
-							.addressType(address.getCustomerAddressType()).build();
+							.addressType(address.getCustomerAddressType()).userType(AddressUserType.valueOf(userType.name())).build();
 					addressRepository.save(newAddress);
 
 				}

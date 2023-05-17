@@ -1,5 +1,6 @@
 package com.finnomo.mw.repo;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.dto.AddressDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
@@ -31,6 +33,12 @@ public class AddressRepository {
 	public static final String HOUSE_NO = "houseNo";
 	public static final String PIN_CODE = "pinCode";
 	public static final String COUNTRY = "country";
+	
+	private static final String ADDRESS_TYPE = "addressType";
+	private static final String USER_TYPE = "userType";
+
+	private static final String SIGNATORY_ID = "id";
+
 
 
 	public List<Address> findAllByCustomerId(Long customerId) {
@@ -96,6 +104,16 @@ public class AddressRepository {
 	public Address update(Map<String, Object> addressMap ,Long id) {
 		return webClient.updateCore(CoreAPIConstants.CUSTOMER_ADDRESS + id, addressMap, Address.class);
 
+	}
+	
+	public Address findFirstByCustomerIdAndCustomerAddressTypeAndUserType(Long signatoryId, AddressTypeEnum addressType, AddressUserType userType) {
+
+		List<SearchCriteria> params = new ArrayList<>();
+		params.add(new SearchCriteria(SIGNATORY_ID, signatoryId, SearchOperation.EQUAL));
+		params.add(new SearchCriteria(ADDRESS_TYPE, addressType, SearchOperation.EQUAL));
+		params.add(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL));
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_ADDRESS , params, null);
+		return webClient.getFirstInstance(responseDTO, Address.class);
 	}
 
 
