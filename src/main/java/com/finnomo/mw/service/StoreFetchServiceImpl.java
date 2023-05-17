@@ -43,14 +43,19 @@ public class StoreFetchServiceImpl implements FetchUserService{
 
 		Long requestId = Utility.getRequestId(request);
 		ResponseDTO response = null;
-		log.info("Fetching store details for requestId : {}, org mobile : {}, and userType : {}", requestId,
-				fetchDto.getMobile(), fetchDto.getUserType());
+		log.info("Fetching store details for requestId : {}, org mobile : {}, and userType : {} , customerId : {} ", requestId,
+				fetchDto.getMobile(), fetchDto.getUserType(),fetchDto.getOrganizationId());
 
 		List<Store> allStores = new ArrayList<>();
 		OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
 				.getOrganizationMasterDataObject(masterData);
-
-		CustomerProfile orgProfile = customerProfileRepo.findByMobile(fetchDto.getMobile());
+		CustomerProfile orgProfile = null;
+		if(fetchDto.getOrganizationId()!=null) {
+			orgProfile = customerProfileRepo.findByCustomerId(requestId);
+		}
+		else if(fetchDto.getMobile()!=null) {
+			orgProfile = customerProfileRepo.findByMobile(fetchDto.getMobile());
+		}
 
 		response = validateProfile(orgProfile);
 		if (response.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
