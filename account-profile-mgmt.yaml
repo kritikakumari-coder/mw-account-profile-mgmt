@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: account-profile-mgmt
-        image: acripaydev.azurecr.io/mw-account-profile-mgmt:image004
+        image: acripaydev.azurecr.io/mw-account-profile-mgmt:image06
         resources:
           requests:
             cpu: "0.5"
@@ -30,6 +30,7 @@ spec:
        
         ports:
         - containerPort: 9001
+        - containerPort: 9060
         env:
         - name: DB_DRIVER
           value: oracle.jdbc.driver.OracleDriver
