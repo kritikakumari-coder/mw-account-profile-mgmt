@@ -59,11 +59,11 @@ public class StoreFetchServiceImpl implements FetchUserService{
 		}
 		log.info("RequestId :{} , Organization Id : {} ", requestId, orgProfile.getReferenceId());
 
-		if (Boolean.FALSE
-				.equals(nationalityCheck(requestId, orgProfile.getCustomerNationality(), fetchDto.getNationality()))) {
-			orgMasterDataObject.setStoreList(null);
-			throw new ValidationException(ResponseCodeConstant.INVALID_NATIONALITY);
-		}
+//		if (Boolean.FALSE
+//				.equals(nationalityCheck(requestId, orgProfile.getCustomerNationality(), fetchDto.getNationality()))) {
+//			orgMasterDataObject.setStoreList(null);
+//			throw new ValidationException(ResponseCodeConstant.INVALID_NATIONALITY);
+//		}
 
 		List<CustomerProfile> storeList = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(), UserType.STORE);
 		log.info("RequestId :{} , Store List : {} ", requestId, storeList.size());

@@ -18,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.CustomerProfilePagingDTO;
 import com.finnomo.mw.dto.CustomerSearchWalletResponseDto;
@@ -27,6 +28,7 @@ import com.finnomo.mw.dto.SearchDto;
 import com.finnomo.mw.dto.SearchMasterDataObject;
 import com.finnomo.mw.dto.UserKycListData;
 import com.finnomo.mw.dto.UserKycListPagingData;
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.BaseException;
@@ -41,6 +43,7 @@ import com.finnomo.mw.search.service.SearchUserService;
 import com.finnomo.mw.search.service.SearchUserWallet;
 import com.finnomo.mw.util.JourneyCodeUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
+import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
 
 import io.jsonwebtoken.lang.Collections;
@@ -98,6 +101,14 @@ public class SearchServiceImpl implements SearchService {
 		}
 		UserType userType = searchDto.getUserType();
 		ResponseDTO responseDto = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+		List<Long> customerIds = searchDto.getCustomerIds();
+		if (Channel.APP.equals(Utility.getChannel(request))
+				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID))) {
+			customerIds.clear();
+			customerIds.add(Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID)));
+			searchDto.setCustomerIds(customerIds);
+
+		}
 		CustomerProfilePagingDTO customerProfilePagingDTO = getProfiles(searchDto, pageable);
 		responseDto.setPageData(customerProfilePagingDTO.getPageData());
 		List<CustomerProfile> profiles = customerProfilePagingDTO.getProfiles();

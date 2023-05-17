@@ -46,4 +46,6 @@ public class OrgUpdateRequestDto {
 	private String ccEstablishmentNumber;
 
 	private AccountType accountType;
+	private String storeClearanceFrequency;
+
 }

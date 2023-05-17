@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import com.finnomo.mw.model.Address;
 
 import lombok.AllArgsConstructor;
@@ -18,4 +20,6 @@ public class OrgUpdateDetailDto extends OrgUpdateDto {
 	private OrgUpdateRequestDto updateDetails;
 	private Address addressOfEst;
 	private Address addressOfHq;
+	List<SignatoryUpdateModel> signatories;
+	private SignatoryUpdateModel powerOfAttorney;
 }

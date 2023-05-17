@@ -23,4 +23,5 @@ import lombok.ToString;
 public class EmailDto {
 	private Long customerId;
 	private String email;
+	private String mobile;
 }
