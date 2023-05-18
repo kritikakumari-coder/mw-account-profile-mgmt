@@ -19,6 +19,7 @@ import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.Store;
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.fetch.service.FetchUserService;
@@ -31,8 +32,8 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
-public class StoreFetchServiceImpl implements FetchUserService{
-	
+public class StoreFetchServiceImpl implements FetchUserService {
+
 	@Autowired
 	private CustomerProfileRepository customerProfileRepo;
 	@Autowired
@@ -43,17 +44,16 @@ public class StoreFetchServiceImpl implements FetchUserService{
 
 		Long requestId = Utility.getRequestId(request);
 		ResponseDTO response = null;
-		log.info("Fetching store details for requestId : {}, org mobile : {}, and userType : {} , customerId : {} ", requestId,
-				fetchDto.getMobile(), fetchDto.getUserType(),fetchDto.getOrganizationId());
+		log.info("Fetching store details for requestId : {}, org mobile : {}, and userType : {} , customerId : {} ",
+				requestId, fetchDto.getMobile(), fetchDto.getUserType(), fetchDto.getOrganizationId());
 
 		List<Store> allStores = new ArrayList<>();
 		OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
 				.getOrganizationMasterDataObject(masterData);
 		CustomerProfile orgProfile = null;
-		if(fetchDto.getOrganizationId()!=null) {
+		if (fetchDto.getOrganizationId() != null) {
 			orgProfile = customerProfileRepo.findByCustomerId(requestId);
-		}
-		else if(fetchDto.getMobile()!=null) {
+		} else if (fetchDto.getMobile() != null) {
 			orgProfile = customerProfileRepo.findByMobile(fetchDto.getMobile());
 		}
 
@@ -70,7 +70,8 @@ public class StoreFetchServiceImpl implements FetchUserService{
 //			throw new ValidationException(ResponseCodeConstant.INVALID_NATIONALITY);
 //		}
 
-		List<CustomerProfile> storeList = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(), UserType.STORE);
+		List<CustomerProfile> storeList = customerProfileRepo
+				.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(), UserType.STORE);
 		log.info("RequestId :{} , Store List : {} ", requestId, storeList.size());
 
 		if (storeList.isEmpty()) {
@@ -88,20 +89,32 @@ public class StoreFetchServiceImpl implements FetchUserService{
 				storeList = storeList.stream()
 						.filter(x -> x != null && fetchDto.getStoreUniqueId().equalsIgnoreCase(x.getReferenceId()))
 						.collect(Collectors.toList());
-			
-			for (CustomerProfile profile : storeList) {
-				if (Boolean.TRUE.equals(profile.getIsEnabled())) {
-					allStores.add(Store.builder().customerProfile(profile).customerAddressLst(customerAddressRepository.findAllByCustomerId(profile.getCustomerId())).build());
+			if (Channel.APP.equals(Utility.getChannel(request))) {
+				log.info("RequestId:{} , OrganizationId: {}, channel {} ", requestId, orgProfile.getCustomerId(),
+						Channel.APP.name());
+				allStores = storeList.stream().filter(x -> x.getIsEnabled().equals(Boolean.TRUE))
+						.map(x -> Store.builder().storeName(x.getFullName()).storeId(x.getReferenceId()).build())
+						.collect(Collectors.toList());
+			} else {
+				for (CustomerProfile profile : storeList) {
+					if (Boolean.TRUE.equals(profile.getIsEnabled())) {
+						allStores.add(Store.builder().customerProfile(profile)
+								.customerAddressLst(
+										customerAddressRepository.findAllByCustomerId(profile.getCustomerId()))
+								.build());
+					}
 				}
 			}
-			log.info("RequestId:{} , OrganizationId: {}, Fetched Store List {} ", requestId, orgProfile.getCustomerId(), allStores);
-			
+
+			log.info("RequestId:{} , OrganizationId: {}, Fetched Store List {} ", requestId, orgProfile.getCustomerId(),
+					allStores);
+
 		} catch (Exception e) {
 			log.info(
 					"Error encountered in fetchOrganisationAccessFunctionalities for organisation Mobile number : {} , exception :{} ",
 					fetchDto.getMobile(), e.getMessage());
 		}
-		
+
 		if (allStores.isEmpty()) {
 			orgMasterDataObject.setStoreList(allStores);
 			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
@@ -110,25 +123,25 @@ public class StoreFetchServiceImpl implements FetchUserService{
 			log.info("RequestId:{} , Fetched Store List, Response :{} ", requestId, orgMasterDataObject);
 		}
 	}
-	
+
 	private Boolean nationalityCheck(Long requestId, String profileNationality, String requestNationality) {
-		if(profileNationality == null) {
+		if (profileNationality == null) {
 			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.MISMATCH_NATIONALITY_REQUEST_CUSTOMER,
-					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null, requestNationality,
-					profileNationality);
+					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null,
+					requestNationality, profileNationality);
 			return false;
 		}
 
 		if (!("ALL".equalsIgnoreCase(requestNationality)) && !profileNationality.equalsIgnoreCase(requestNationality)) {
 			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.MISMATCH_NATIONALITY_REQUEST_CUSTOMER,
-					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null, requestNationality,
-					profileNationality);
+					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null,
+					requestNationality, profileNationality);
 			return false;
 		}
 
 		return true;
 	}
-	
+
 	private ResponseDTO validateProfile(CustomerProfile profile) {
 		if (profile != null && profile.getIsEnabled())
 			return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).data(profile).build();
