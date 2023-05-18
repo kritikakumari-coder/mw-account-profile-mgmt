@@ -21,5 +21,6 @@ public class SearchRFIResponseDto {
 	
 	private List<RFIField> fields;
 	private Boolean isRfiRequired;
+	private String rfiMessage;
 
 }
