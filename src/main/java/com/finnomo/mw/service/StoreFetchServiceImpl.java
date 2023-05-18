@@ -52,7 +52,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 				.getOrganizationMasterDataObject(masterData);
 		CustomerProfile orgProfile = null;
 		if (fetchDto.getOrganizationId() != null) {
-			orgProfile = customerProfileRepo.findByCustomerId(requestId);
+			orgProfile = customerProfileRepo.findByCustomerId(Long.valueOf(fetchDto.getOrganizationId()));
 		} else if (fetchDto.getMobile() != null) {
 			orgProfile = customerProfileRepo.findByMobile(fetchDto.getMobile());
 		}
