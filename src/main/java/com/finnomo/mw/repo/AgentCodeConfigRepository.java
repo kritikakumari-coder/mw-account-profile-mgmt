@@ -18,5 +18,7 @@ public interface AgentCodeConfigRepository extends JpaRepository<AgentCodeConfig
 	List<AgentCodeConfig> findByAgentTypeOrderByAgentCode(AgentType agentType);
 
 	AgentCodeConfig findByAgentCodeIgnoreCaseAndAgentType(String agentCode, AgentType agentType);
+	
+	List<AgentCodeConfig> findByAgentType(AgentType agentType);
 
 }

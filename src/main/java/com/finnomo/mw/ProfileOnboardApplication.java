@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import com.finnomo.mw.grpc.controller.AgentCodeConfigController;
 import com.finnomo.mw.service.ClaimAccountServiceImpl;
 import com.finnomo.mw.service.DelinkCustomerAccountServiceImpl;
 
@@ -30,6 +31,15 @@ public class ProfileOnboardApplication {
 
 	@Value("${profile.grpc.port}")
 	String port;
+	
+	@Autowired
+	private ClaimAccountServiceImpl claimAccountServiceImpl;
+
+	@Autowired
+	private DelinkCustomerAccountServiceImpl delinkCustomerAccountService;
+	
+	@Autowired
+	private AgentCodeConfigController agentCodeConfig;
 
 	public static void main(String[] args) {
 		SpringApplication.run(ProfileOnboardApplication.class, args);
@@ -42,17 +52,13 @@ public class ProfileOnboardApplication {
 
 	}
 
-	@Autowired
-	private ClaimAccountServiceImpl claimAccountServiceImpl;
 
-	@Autowired
-	private DelinkCustomerAccountServiceImpl delinkCustomerAccountService;
 
 	@Bean
 	public void grpc() {
 		log.info("Starting grpc server from main");
 		Server server = ServerBuilder.forPort(Integer.parseInt(port)).addService(claimAccountServiceImpl)
-				.addService(delinkCustomerAccountService).build();
+				.addService(delinkCustomerAccountService).addService(agentCodeConfig).build();
 
 		try {
 			server.start();
