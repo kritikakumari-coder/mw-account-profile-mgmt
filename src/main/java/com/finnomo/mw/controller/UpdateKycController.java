@@ -14,6 +14,8 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.UpdateKycDto;
 import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.model.JourneyCustomerIdMapping;
+import com.finnomo.mw.repo.JourneyCustomerIdMappingRepository;
 import com.finnomo.mw.service.KycService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -40,4 +42,15 @@ public class UpdateKycController {
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
+	
+	
+	@Autowired
+	private JourneyCustomerIdMappingRepository repo;
+	
+	@PostMapping("/test")
+	public JourneyCustomerIdMapping test(HttpServletRequest request,
+			@RequestBody JourneyCustomerIdMapping updateKycDto) {
+		log.debug("Testing registration connectivity");
+		return repo.findByJourneyCode(updateKycDto.getJourneyCode());
+	}
 }
