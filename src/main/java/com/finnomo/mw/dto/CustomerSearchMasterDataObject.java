@@ -1,8 +1,12 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.CustomerVendorProfile;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -21,5 +25,15 @@ import lombok.Setter;
 public class CustomerSearchMasterDataObject extends SearchMasterDataObject {
 
 	private CustomerProfile customerProfile;
+
+	private CustomerKyc customerKyc;
+
+	private List<CustomerAddressDTO> customerAddresses;
+
+	private EventLockDataObject customerLockGrid;
+
+	private CustomerVendorProfile customerVendorProfile;
+
+	private AdditionalFieldsDTO additionalFields;
 
 }

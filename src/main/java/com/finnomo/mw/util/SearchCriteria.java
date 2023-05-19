@@ -3,22 +3,20 @@ package com.finnomo.mw.util;
 import java.io.IOException;
 import java.io.Serializable;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
 /**
  * @author biswa.sahoo
  */
 
-@Getter
-@Setter
+@Data
 public class SearchCriteria implements Serializable {
 
 	private static final long serialVersionUID = -5641394827240103641L;
 
 	public enum SearchOperation {
 		GREATER_THAN, LESS_THAN, GREATER_THAN_EQUAL, LESS_THAN_EQUAL, NOT_EQUAL, EQUAL, MATCH, MATCH_START, MATCH_END,
-		IN, NOT_IN, CONTAINS, ENDS_WITH, START_WITH, EQUAL_IGNORE_CASE, MATCH_IGNORE_CASE;
+		IN, NOT_IN, CONTAINS, ENDS_WITH, START_WITH, EQUAL_IGNORE_CASE, MATCH_IGNORE_CASE,NOT_NULL;
 
 		public static final String OR_PREDICATE_FLAG = "'";
 		public static final String ZERO_OR_MORE_REGEX = "*";

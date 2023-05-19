@@ -43,6 +43,17 @@ public class OrganisationBankRepository {
 		return webClient.getFirstInstance(responseDTO, CLASS);
 	}
 
+	public List<OrganisationBeneficiaryBank> findAllByOrganisationCodeAndIsActive(Long customerId, boolean value) {
+
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ORGANIZATION_CODE, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_ACTIVE, value, SearchOperation.EQUAL));
+
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
+
+		return webClient.getInstances(responseDTO, CLASS);
+	}
+
 	public OrganisationBeneficiaryBank save(OrganisationBeneficiaryBank organisationBeneficiaryBank) {
 		return webClient.saveCore(URL, organisationBeneficiaryBank, CLASS);
 	}

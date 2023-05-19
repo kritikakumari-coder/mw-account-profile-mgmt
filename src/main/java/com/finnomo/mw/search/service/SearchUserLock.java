@@ -8,10 +8,13 @@ import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.dto.CustomerSearchMasterDataObject;
 import com.finnomo.mw.dto.EventLockDataObject;
+import com.finnomo.mw.dto.OrganizationSearchMasterDataObject;
 import com.finnomo.mw.dto.SearchMasterDataObject;
 import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.LockEventType;
+import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.LockingGrid;
@@ -37,9 +40,10 @@ public class SearchUserLock implements SearchUserService {
 
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
+		CustomerKyc kyc = getKyc(profile, masterData);
 
-		CustomerKyc kyc = customerKycRepository
-				.findFirstByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
+		if (kyc == null)
+			kyc = customerKycRepository.findFirstByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
 
 		if (kyc == null) {
 			log.info("No KYC found found for customerId: {}", profile.getCustomerId());
@@ -78,8 +82,28 @@ public class SearchUserLock implements SearchUserService {
 		}
 		eventLock.setLockList(eventLst);
 
-		masterData.setCustomerLockGrid(eventLock);
+		if (UserType.ORGANIZATION.equals(profile.getUserType())) {
+			OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
+					.getOrganizationMasterDataObject(masterData);
+			organizationSearchMasterDataObject.setOrgLockGrid(eventLock);
+		} else {
+			CustomerSearchMasterDataObject customerSearchMasterDataObject = SearchMasterDataObject
+					.getCustomerMasterDataObject(masterData);
+			customerSearchMasterDataObject.setCustomerLockGrid(eventLock);
+		}
 		log.info("Lock setted for customerId: ", profile.getCustomerId());
+	}
+
+	private CustomerKyc getKyc(CustomerProfile profile, SearchMasterDataObject masterData) {
+		if (UserType.ORGANIZATION.equals(profile.getUserType())) {
+			OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
+					.getOrganizationMasterDataObject(masterData);
+			return organizationSearchMasterDataObject.getOrgKyc();
+		} else {
+			CustomerSearchMasterDataObject customerSearchMasterDataObject = SearchMasterDataObject
+					.getCustomerMasterDataObject(masterData);
+			return customerSearchMasterDataObject.getCustomerKyc();
+		}
 	}
 
 	private boolean validateEventLock(EventLockDataObject eventLock, LockingGrid grid) {

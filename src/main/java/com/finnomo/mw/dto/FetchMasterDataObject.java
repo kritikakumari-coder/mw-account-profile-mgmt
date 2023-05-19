@@ -20,12 +20,11 @@ import lombok.Setter;
 @AllArgsConstructor
 @JsonInclude(Include.NON_NULL)
 public class FetchMasterDataObject {
-	
 
 	private Double balance;
 	List<AmlRfiResponseDataDTO> amlRfiResponseList;
 	private List<AgentDetail> agentDetail;
-	
+
 	public static FetchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		FetchMasterDataObject masterDataObject = null;
 		switch (userType) {

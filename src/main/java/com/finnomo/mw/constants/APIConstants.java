@@ -1,3 +1,5 @@
+
+
 package com.finnomo.mw.constants;
 
 /**
@@ -19,6 +21,7 @@ public final class APIConstants {
 	public static final String CLAIM_ACCOUNT = "/claim";
 	public static final String SEARCH = "/search";
 	public static final String UPDATE = "/update";
+	public static final String DELETE = "/delete";
 	public static final String CUSTOMER = "/customer";
 	public static final String ORGANIZATION = "/organization";
 	public static final String STORE = "/store";
@@ -30,6 +33,8 @@ public final class APIConstants {
 	public static final String ORG_DETAIL = "/org-detail";
 	public static final String SUB_KYC = "/sub-kyc";
 	public static final String SIGNATORY = "/signatory";
+	public static final String BANK = "/bank";
+	public static final String FUNCTIONALITY = "/functionality";
 
 	public static final String UPDATE_MOBILE_EMAIL = "/update-mobile-email";
 
@@ -71,10 +76,14 @@ public final class APIConstants {
 	
 	public static final String WALLET_DETAILS = "/wallet-details";
 	public static final String KYC_LIST = "/kyc-list";
+	public static final String EMAIL_MOBILE = "/email-mobile";
 	public static final String EMAIL = "/email";
+
 	
 	public static final String STORES = "/store";
 	public static final String SAVE = "/save";
-
+	
+	public static final String TYPE = "/type";
+	public static final String UPDATE_AGENT_DETAILS = "/updateAgentDetails";
 
 }

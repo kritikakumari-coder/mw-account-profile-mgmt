@@ -19,6 +19,7 @@ public class OrgBOAccessFunctionalityDTO {
 	private Boolean cashOut;
 	private Boolean organizationRegistration;
 	private Boolean customerRegistration;
+	private Boolean digitalCapabilities;
 	private String ticketStatus;
 
 }
