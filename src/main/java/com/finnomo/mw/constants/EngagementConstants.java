@@ -3,7 +3,7 @@ package com.finnomo.mw.constants;
 public class EngagementConstants {
 
 	public static final String BRAND_NAME = "brandName";
-	public static final String URL = "<url>";
+	public static final String URL = "url";
 	public static final String CUST_NAME = "<customerName>";
 	public static final String EMAIL_LINK_VERIFICATION_BODY = "817";
 	public static final String MESSAGE_LINK_VERIFICATION_BODY = "818";
@@ -31,13 +31,13 @@ public class EngagementConstants {
 	public static final String REJECTED_STORE_CREATION = "11002";
 	public static final String SUCCESS_ORGANIZATION_CREATION = "11044";
 	public static final String MOI_VALIDATION_FAIL_CODE = "6904";
-	
+
 	public static final String REGISTRATION_SUCCESS_CODE = "300";
 	public static final String UPDATE_KYC_FAILURE_CODE = "370";
-	
+
 	public static final String KYC_TYPE = "kycType";
 	public static final String REJECTION_REASON = "rejectionReason";
-	
+
 	public static final String UPGRADE_MERCHANT = "1234";
 	public static final String MODULE = "module";
 
