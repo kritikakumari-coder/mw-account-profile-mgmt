@@ -1,9 +1,6 @@
 package com.finnomo.mw.service;
 
-import java.rmi.RemoteException;
-import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -29,7 +26,6 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CustomerPartyConstants;
 import com.finnomo.mw.dto.CustomerPartyList;
-import com.finnomo.mw.dto.RidDetailsDTO;
 import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.model.ApiConfig;
@@ -37,21 +33,8 @@ import com.finnomo.mw.model.ServiceResponseAndDataModel;
 import com.finnomo.mw.repo.ApiConfigRepository;
 import com.finnomo.mw.repo.RequestResponseLoggerRepository;
 import com.finnomo.mw.util.IdGeneration;
-import com.finnomo.mw.util.SoapParsingUtils;
 import com.finnomo.mw.util.Utility;
-import com.one97.mobilemoney.soap.data.objects.CustomerPartyInterfaceSOAP11HTTPBindingQSServiceStub;
-import com.one97.mobilemoney.soap.data.objects.VodafoneFault;
-import com.vodafone.group.schema.common.v1.LogicalOperatorCodeType;
-import com.vodafone.group.schema.common.v1.QueryExpressionType;
-import com.vodafone.group.schema.common.v1.QueryOperatorCodeType;
-import com.vodafone.group.schema.common.v1.QueryType.Criteria;
-import com.vodafone.group.schema.common.v1.QueryType.Criteria.QueryExpression;
-import com.vodafone.group.schema.common.v1.ValueExpressionType;
-import com.vodafone.group.schema.vbm.customer.customer_party.v1.GetCustomerPartyListVBMRequestDocument;
-import com.vodafone.group.schema.vbm.customer.customer_party.v1.GetCustomerPartyListVBMRequestType;
-import com.vodafone.group.schema.vbm.customer.customer_party.v1.GetCustomerPartyListVBMResponseDocument;
 
-import _2.corecomponenttype.standard.documentation.uncefact.unece.un.TextType;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -86,59 +69,9 @@ public class QIDSoapServiceImpl implements QIDSoapService {
 				.requestIp(requestIp).requestType(ActionType.VERIFY_QID.name()).channel(channel)
 				.deviceIdentifier(deviceID).conversationID(cvnId).rid(qid).ridType(ridType).build();
 
-		serviceResponseAndDataModel = getMoiDetails(requestVO);
+		//serviceResponseAndDataModel = getMoiDetails(requestVO);
 		return new ResponseEntity<>(serviceResponseAndDataModel, HttpStatus.OK);
 
-	}
-
-	public ServiceResponseAndDataModel getMoiDetails(CustomerPartyList requestVO) {
-
-		CustomerPartyInterfaceSOAP11HTTPBindingQSServiceStub stub = getStub(requestVO.getChargingURL().trim());
-
-		ServiceClient sc = stub._getServiceClient();
-
-		setCustomerPartyRequestOptions(requestVO, sc);
-
-		createCustomerPartyVBMSoapHeader(requestVO, sc);
-
-		GetCustomerPartyListVBMRequestDocument reqDoc = getCustomerPartyVBMRequestDocumentSoapBody(requestVO);
-		ServiceResponseAndDataModel responseModel = null;
-		Timestamp requestDateTime = null;
-		Timestamp responseDateTime = null;
-		String responseSoapHeader = null;
-		try {
-			requestDateTime = new Timestamp(new Date().getTime());
-			GetCustomerPartyListVBMResponseDocument responseDocument = stub.getCustomerPartyList(reqDoc, null, null,
-					null, null, null);
-			responseDateTime = new Timestamp(new Date().getTime());
-			responseSoapHeader = stub.getResponseSoapHeader();
-
-			responseModel = SoapParsingUtils.parseResponse(responseSoapHeader);
-			responseModel.setApiRequestdateTime(requestDateTime);
-			responseModel.setApiResponsedateTime(responseDateTime);
-
-			if (responseModel.getReasonCode().equalsIgnoreCase(CustomerPartyConstants.SUCCESS)) {
-				RidDetailsDTO ridDetails = SoapParsingUtils.getDataObjectFromResponse(responseDocument);
-				responseModel.setRidDetails(ridDetails);
-			}
-		} catch (RemoteException | VodafoneFault fault) {
-			responseModel = new ServiceResponseAndDataModel();
-			responseModel.setReasonCode(CustomerPartyConstants.FAIL_REASON_CODE);
-			responseModel.setMessage(fault.getMessage());
-			responseModel.setCorrelation(requestVO.getConversationID());
-			responseModel.setApiRequestdateTime(requestDateTime);
-			responseModel.setApiResponsedateTime(responseDateTime);
-		} finally {
-			SoapParsingUtils.cleanUPStub(stub, null);
-		}
-		boolean status = SoapParsingUtils.saveSoapRequestResponse(stub, requestVO, responseModel,
-				mwRequestResponseRepository, ActionType.MOI_VALIDATION);
-		log.info("Request Response Logger Saving :{}", status);
-		return responseModel;
-	}
-
-	private CustomerPartyInterfaceSOAP11HTTPBindingQSServiceStub getStub(String endPointUrl) {
-		return VFQatarCustomerPartyStub.getInstance().geCustomerPartyStub(endPointUrl);
 	}
 
 	private static void setCustomerPartyRequestOptions(CustomerPartyList requestVO, ServiceClient sc) {
@@ -208,43 +141,6 @@ public class QIDSoapServiceImpl implements QIDSoapService {
 		sourceRoot.addChild(sourceChild2);
 		sc.addHeader(sourceRoot);
 
-	}
-
-	private static GetCustomerPartyListVBMRequestDocument getCustomerPartyVBMRequestDocumentSoapBody(
-			CustomerPartyList requestVO) {
-
-		GetCustomerPartyListVBMRequestDocument getReqDoc = GetCustomerPartyListVBMRequestDocument.Factory.newInstance();
-
-		GetCustomerPartyListVBMRequestType reqType = GetCustomerPartyListVBMRequestType.Factory.newInstance();
-		Criteria criteria = Criteria.Factory.newInstance();
-		QueryExpression outqueryExpression = QueryExpression.Factory.newInstance();
-
-		QueryExpressionType innerQueryExpression = QueryExpressionType.Factory.newInstance();
-		innerQueryExpression.setLogicalOperatorCode(LogicalOperatorCodeType.AND);
-
-		ValueExpressionType type = ValueExpressionType.Factory.newInstance();
-		type.setQueryOperatorCode(QueryOperatorCodeType.EQUALS);
-		type.setPath(CustomerPartyConstants.TYPE_PATH);
-		TextType typeData = TextType.Factory.newInstance();
-		typeData.setStringValue(requestVO.getRidType().toString());
-		TextType[] ridType = { typeData };
-		type.setValueArray(ridType);
-
-		ValueExpressionType idNo = ValueExpressionType.Factory.newInstance();
-		idNo.setQueryOperatorCode(QueryOperatorCodeType.EQUALS);
-		idNo.setPath(CustomerPartyConstants.ID_PATH);
-		TextType idData = TextType.Factory.newInstance();
-		idData.setStringValue(requestVO.getRid());
-		TextType[] rid = { idData };
-		idNo.setValueArray(rid);
-
-		ValueExpressionType[] valueArray = { type, idNo };
-		innerQueryExpression.setValueExpressionArray(valueArray);
-		outqueryExpression.setQueryExpression(innerQueryExpression);
-		criteria.setQueryExpression(outqueryExpression);
-		reqType.setCriteria(criteria);
-		getReqDoc.setGetCustomerPartyListVBMRequest(reqType);
-		return getReqDoc;
 	}
 
 }
