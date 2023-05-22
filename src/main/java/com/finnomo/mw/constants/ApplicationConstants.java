@@ -130,6 +130,11 @@ public class ApplicationConstants {
 	public static final String RESUBMIT_KYC = "RESUBMIT";
 	public static final String ORGANISATION_ID = "organizationId";
 	public static final String AGENT_NAME = "agentName";
+	public static final String AGENT_ROLE = "agentRole";
+	public static final String AGENT_LEVEL = "agentLevel";
+	public static final String AGENT_ADDITIONAL_NAME = "additionalName";
+	public static final String STORE_ID = "storeId";
+	public static final String CREATED_BY = "createdBy";
 	public static final String TOTAL_COUNT = "totalCount";
 	public static final String NO_DATA_FOUND = "No Data Found";
 	public static final String START_DATE = "created_on";
@@ -154,6 +159,7 @@ public class ApplicationConstants {
 	public static final String AUTO_REJECTED = "SYSTEM REJECTED";
 	public static final String SUCCESS = "SUCCESS";
 	public static final String IS_ENABLED = "isEnabled";
+	public static final String IS_DELETED = "isDeleted";
 	public static final String LOG_PREFIX_EXCEPTION = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->> exception occured at ";
 	public static final String MODULE = "module";
 	public static final String RECORD_ID = "recordId";
@@ -182,5 +188,9 @@ public class ApplicationConstants {
 	public static final String PENDING_STATUS = "PENDING";
 	public static final String L1_USER_TYPE = "MAKER";
 	public static final String L2_USER_TYPE = "CHECKER";
+	
+	public static final String KYC_TICKET_ID = "kycTicketId";
+	public static final String FIRST_NAME = "firstName";
+
 
 }

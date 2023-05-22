@@ -33,11 +33,19 @@ public class MerchantCoreMasterData {
 	private CustomerProfile customerProfile;
 	private OrganisationBeneficiaryBank orgBeneficiaryBank;
 	private UserDetail userDetail;
+	private List<SignatoryModel> signatories;
+	private SignatoryModel powerOfAttorney;
 
 	public void addOrgAddress(Address address) {
 		if (this.orgAddress == null)
 			orgAddress = new ArrayList<>();
 		this.orgAddress.add(address);
 	}
+	public void addSignatory(SignatoryModel signatoryModel) {
+		if (this.signatories == null)
+			signatories = new ArrayList<>();
+		this.signatories.add(signatoryModel);
+	}
+
 
 }

@@ -12,10 +12,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.BaseException;
@@ -26,6 +28,7 @@ import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerWallet;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
+import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -63,6 +66,12 @@ public class FetchServiceImpl implements FetchService {
 		UserType userType = fetchDto.getUserType();
 		ResponseDTO responseDto = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		FetchMasterDataObject masterData = FetchMasterDataObject.getResponseMasterDataObject(userType);
+		if (Channel.APP.equals(Utility.getChannel(request))
+				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID))) {
+			fetchDto.setOrganizationId(request.getHeader(ApplicationConstants.CUSTOMER_ID));
+			log.info("Fetching for customerid : {} from header ", fetchDto.getOrganizationId());
+		}
+			
 		for (SearchUserEnum searchUserEnum : searches) {
 			FetchUserService fetchUserService = fetchUserFactory.getInstance(searchUserEnum);
 			if (fetchUserService == null) {

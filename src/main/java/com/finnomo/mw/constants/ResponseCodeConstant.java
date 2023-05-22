@@ -134,7 +134,7 @@ public final class ResponseCodeConstant {
 	
 	public static final String ID_IS_EXPIRED = "16003";
 	public static final String ID_IS_ABOUT_EXPIRE = "16004";
-	public static final String KYC_PENDING = "16005";
+	public static final String KYC_STATUS = "16005";
 
 	
 	public static final Integer ERROR_CREATION_AT_TICKETING_SYSTEM = 4017;
@@ -145,4 +145,8 @@ public final class ResponseCodeConstant {
 	
 	public static final int PROFILE_DOES_NOT_EXIST_CODE = 4102;
 	public static final int MERCHANT_UPGRADE_SUCCESS = 20022;
+	
+	public static final String RFI_MESSAGE_ORG = "5256";
+	public static final String RFI_ORG_MESSAGE_TITLE = "19051";
+	public static final String RFI_AGENT_MESSAGE_TITLE = "19052";
 }

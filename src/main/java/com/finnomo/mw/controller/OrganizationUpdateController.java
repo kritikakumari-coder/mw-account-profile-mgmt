@@ -17,17 +17,24 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.EmailDto;
+import com.finnomo.mw.dto.EnableDisableBioDTO;
 import com.finnomo.mw.dto.MerchantUpgradeDto;
 import com.finnomo.mw.dto.OrgUpdateBankDto;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateFunctionalityDto;
+import com.finnomo.mw.dto.ProfileUpdateDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.service.MerchantUpgradeService;
 import com.finnomo.mw.service.OrgUpdateService;
 import com.finnomo.mw.service.ProfileUpdateService;
 
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -41,10 +48,10 @@ public class OrganizationUpdateController {
 
 	@Autowired
 	private OrgUpdateService orgUpdateService;
-	
+
 	@Autowired
 	private ProfileUpdateService profileUpdateService;
-	
+
 	@Autowired
 	private MerchantUpgradeService merchantUpgradeService;
 
@@ -54,8 +61,9 @@ public class OrganizationUpdateController {
 		log.info("orgDetailUpdate() started at: {} with request: {}", LocalDateTime.now(), orgUpdateDetailDto);
 		ResponseDTO responseDto = null;
 		orgUpdateDetailDto.setRequestType(BORequestType.UPDATE_ORG_DETAIL);
-		if(orgUpdateDetailDto.getUpdateDetails().getAccountType() != null) {
-			log.info("AccountType updation started for AccountType : {}", orgUpdateDetailDto.getUpdateDetails().getAccountType());
+		if (orgUpdateDetailDto.getUpdateDetails().getAccountType() != null) {
+			log.info("AccountType updation started for AccountType : {}",
+					orgUpdateDetailDto.getUpdateDetails().getAccountType());
 			responseDto = orgUpdateService.orgUpdateAccountType(request, orgUpdateDetailDto);
 		} else {
 			log.info("orgDetailUpdate() started at: {} with request: {}", LocalDateTime.now(), responseDto);
@@ -85,15 +93,36 @@ public class OrganizationUpdateController {
 		log.info("orgFunctionalityUpdate() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
 	}
-	
-	@PostMapping(value = APIConstants.EMAIL)
-	public ResponseEntity<Object> updateOrgEmail(HttpServletRequest request,
-			@Valid @RequestBody EmailDto emailDto) {
+
+	@PostMapping(value = APIConstants.EMAIL_MOBILE)
+	public ResponseEntity<Object> updateOrgEmail(HttpServletRequest request, @Valid @RequestBody EmailDto emailDto) {
 		log.info("updateOrgEmail() started at: {} with request: {}", LocalDateTime.now(), emailDto);
 		String api = request.getRequestURI();
-		ResponseDTO responseDto = profileUpdateService.update(api, request, emailDto);
+		ResponseDTO responseDto = null;
+		if (emailDto.getMobile() != null) {
+			log.info("updating mobile: {}", emailDto.getMobile());
+			ProfileUpdateDTO mobileDTO = ProfileUpdateDTO.builder().mobile(emailDto.getMobile()).build();
+			responseDto = profileUpdateService.update(request, mobileDTO);
+		} else
+			responseDto = profileUpdateService.update(api, request, emailDto);
 		log.info("updateOrgEmail() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
+	}
+
+	@PostMapping(value = { APIConstants.ENABLE_DISABLE_BIO_DETAILS })
+	@ApiOperation(value = "This API is used to Update the user Bio details in Mobile Money application. This api invalidates token on success response. So callee must manually logout user to continue")
+	@ApiResponses({
+			@ApiResponse(code = ResponseCodeConstant.BIOMETRIC_SUCCESS_CODE, message = "SUCCESS", response = ResponseDTO.class),
+			@ApiResponse(code = 4001, message = "FAILURE", response = ResponseDTO.class),
+			@ApiResponse(code = 5000, message = "EXCEPTION", response = ResponseDTO.class) })
+	public ResponseEntity<Object> enableDisableBoiMatrix(HttpServletRequest request,
+			@Valid @RequestBody EnableDisableBioDTO dto) {
+		String api = APIConstants.ENABLE_DISABLE_BIO_DETAILS;
+		log.info(ApplicationConstants.LOG_PREFIX + ", Enable Disable Bio", api, null, null);
+		ResponseEntity<Object> responseObject = profileUpdateService.enableDisableBioDetails(request, dto);
+		log.info(ApplicationConstants.LOG_PREFIX + ApplicationConstants.COMPLETED_LOG_PREFIX, api, null, null,
+				responseObject);
+		return responseObject;
 	}
 
 	@PostMapping(value = APIConstants.TYPE, produces = MediaType.APPLICATION_JSON_VALUE)

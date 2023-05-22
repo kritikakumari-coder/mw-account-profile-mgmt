@@ -74,6 +74,9 @@ public class ProfileUpdateDTO {
 	@ApiModelProperty(value = "isRfiUpdate", required = false)
 	private Boolean isRfiUpdate;
 	
+	//consumed via diff api
+	private String mobile;
+	
 		
 
 	

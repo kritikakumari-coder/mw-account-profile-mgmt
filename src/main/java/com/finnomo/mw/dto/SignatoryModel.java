@@ -1,0 +1,63 @@
+package com.finnomo.mw.dto;
+
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.finnomo.mw.enums.ResidentIdType;
+import com.finnomo.mw.model.Address;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
+/**
+ * @author sagar.kalra
+ */
+@Getter
+@Setter
+@Builder(toBuilder = true)
+@ToString
+@AllArgsConstructor
+@NoArgsConstructor
+public class SignatoryModel {
+
+	public enum SignatoryUserType {
+		POWER_OF_ATTORNEY, SIGNATORY;
+	}
+
+	private Long id;
+	private String organizationId;
+	private String name;
+	private ResidentIdType idType;
+	private String idNumber;
+	private Timestamp idExpiry;
+	private String visaNumber;
+	private Timestamp visaExpiry;
+	private String nationality;
+	private Timestamp dob;
+	private String attachment;
+	private String rfiFlagSignatory;
+	private String rfiOtherNames;
+	private String rfiCountryOfBirth;
+	private String rfiCountryOfResidence;
+	private String rfiCountryOfStudy;
+	private String rfiProfession;
+	private String amlStatus;
+	private SignatoryUserType userType;
+	private Timestamp createdTimestamp;
+	private Timestamp updatedTimestamp;
+	private List<Address> addresses;
+	private List<String> imageIds;
+
+	
+	public void addAddress(Address address) {
+		if(this.addresses==null)
+			this.addresses= new ArrayList<>();
+		this.addresses.add(address);
+	}
+
+}

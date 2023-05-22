@@ -70,7 +70,7 @@ public class CoreAPIConstants {
 	public static final String ORG_SECTOR = "/organization-sector/";
 	public static final String ORG_BANK = "/organization-bank/";
 	public static final String ORG_SERVICES_CONFIG = "/organization-service-config/";
-	public static final String ORGANIZATION_BANK = "/organization-bank/";
+	public static final String ORGANIZATION_BANK = "/org-bank/";
 	public static final String EMAIL_VERIFY_REQUEST = "/email-verify-request";
 	public static final String SLASH = "/";
 	public static final String ADDRESS = "/address";
@@ -79,5 +79,6 @@ public class CoreAPIConstants {
 	public static final String MERCHANT_UPGRADE = "/organization/upgrade";
 	
 	public static final String AGENT_ACCESS = "/agent-access/";
+	public static final String CUSTOMER_VENDOR = "/customer-vendor/";
 
 }

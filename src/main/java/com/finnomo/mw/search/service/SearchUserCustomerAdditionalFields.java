@@ -2,7 +2,6 @@ package com.finnomo.mw.search.service;
 
 import java.lang.reflect.Field;
 import java.sql.Date;
-import java.sql.Timestamp;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -18,6 +17,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AdditionalFieldsDTO;
 import com.finnomo.mw.dto.CustomerProfileCompletionDTO;
+import com.finnomo.mw.dto.CustomerSearchMasterDataObject;
 import com.finnomo.mw.dto.SearchMasterDataObject;
 import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.ResidentIdType;
@@ -32,6 +32,7 @@ import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerRFIFieldsRepository;
+import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.WalletDataRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.MessageService;
@@ -41,7 +42,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
-public class SearchUserAdditionalFields implements SearchUserService {
+public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	@Autowired
 	private AddressRepository addressRepository;
@@ -72,6 +73,7 @@ public class SearchUserAdditionalFields implements SearchUserService {
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 		try {
+
 			Boolean isRfiRequired = false;
 			String rfiMessage = "";
 			Boolean isBiometricEnabled = false;
@@ -106,61 +108,74 @@ public class SearchUserAdditionalFields implements SearchUserService {
 					.profileCompletionIndex(getProfileCompletionDetails(request, APIConstants.ADDITIONAL_FIELDS,
 							profile, customerAddressLst))
 					.walletLimit(walletLimit).rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
-			setKycRejectionParams(profile, additionalFieldsDTO);
+
 			setExpiryStatus(profile, additionalFieldsDTO);
-			masterData.setAdditionalFields(additionalFieldsDTO);
+			setKycRejectionParams(profile, additionalFieldsDTO);
+			CustomerSearchMasterDataObject customerSearchMasterDataObject = SearchMasterDataObject
+					.getCustomerMasterDataObject(masterData);
+
+			customerSearchMasterDataObject.setAdditionalFields(additionalFieldsDTO);
 		} catch (Exception e) {
 			log.error("Exception occured:{}", e);
 		}
 	}
 
 	private void setExpiryStatus(CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
-
 		Long customerId = profile.getCustomerId();
 		Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
 		CustomerKyc customerKyc = customerKycRepository
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
 		if (customerKyc == null)
 			return;
-		Object[] args = {profile.getResidentIdType()};
+		Object[] args = { profile.getResidentIdType() };
 		if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
-			if(profile.getQatarVisaExpiryDate()==null || profile.getPassPortExpiryDate()==null) return;
-			additionalFieldsDTO.setIdExpiry(profile.getQatarVisaExpiryDate());
-			
-			if (!validateIdExpiry(profile.getPassPortExpiryDate(), 0)) {
+			if (profile.getQatarVisaExpiryDate() == null || profile.getPassPortExpiryDate() == null)
+				return;
+			additionalFieldsDTO.setIdExpiry(profile.getPassPortExpiryDate());
+			Long daysCount = DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
+
+			if (daysCount >= gracePeriod) {
 				additionalFieldsDTO.setRidExpiryStatus(0);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_PENDING));
-			} else if (!validateIdExpiry(profile.getPassPortExpiryDate(), gracePeriod)) {
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_STATUS,
+						new Object[] { customerKyc.getKycStatus() }));
+			} else if (daysCount > 0) {
 				additionalFieldsDTO.setRidExpiryStatus(1);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE,args));
+				additionalFieldsDTO.setExpiryStatusMessage(
+						messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE, args));
 
 			} else {
-				additionalFieldsDTO.setRidExpiryStatus(1);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,args));
+				additionalFieldsDTO.setRidExpiryStatus(2);
+				additionalFieldsDTO
+						.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED, args));
 			}
-			if(validateIdExpiry(profile.getQatarVisaExpiryDate(), 0)) {
+			if (DateUtility.getidExpiringDays(profile.getQatarVisaExpiryDate()) < 0) {
 				additionalFieldsDTO.setVisaExpiryStatus(2);
-				Object[] visa = {"VISA"};
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,visa));
-			}
-			else {
+				Object[] visa = { "VISA" };
+				if (additionalFieldsDTO.getRidExpiryStatus() != 2)
+					additionalFieldsDTO.setExpiryStatusMessage(
+							messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED, visa));
+			} else {
 				additionalFieldsDTO.setVisaExpiryStatus(0);
 			}
-			additionalFieldsDTO.setVisaExpiryStatus( validateIdExpiry(profile.getQatarVisaExpiryDate(), 0) ? 2 : 0);
-			
+
 		} else {
-			if(customerKyc.getRidExpiryDate()==null) return;
+			if (customerKyc.getRidExpiryDate() == null)
+				return;
 			additionalFieldsDTO.setIdExpiry(customerKyc.getRidExpiryDate());
-			if (!validateIdExpiry(customerKyc.getRidExpiryDate(), 0)) {
+			Long daysCount = DateUtility.getidExpiringDays(customerKyc.getRidExpiryDate());
+			if (daysCount >= gracePeriod) {
 				additionalFieldsDTO.setRidExpiryStatus(0);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_PENDING));
-			} else if (!validateIdExpiry(customerKyc.getRidExpiryDate(), gracePeriod)) {
+				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_STATUS,
+						new Object[] { customerKyc.getKycStatus() }));
+			} else if (daysCount > 0) {
 				additionalFieldsDTO.setRidExpiryStatus(1);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE,args));
+				additionalFieldsDTO.setExpiryStatusMessage(
+						messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE, args));
 
 			} else {
-				additionalFieldsDTO.setRidExpiryStatus(1);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED,args));
+				additionalFieldsDTO.setRidExpiryStatus(2);
+				additionalFieldsDTO
+						.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED, args));
 			}
 		}
 
@@ -177,15 +192,6 @@ public class SearchUserAdditionalFields implements SearchUserService {
 		default:
 			return 0;
 		}
-
-	}
-
-	protected boolean validateIdExpiry(Date expiryDate, Integer kycGracePeriod) {
-		// validateIDExpiry
-		Long expDate = DateUtility.getLongFromSQLDate(expiryDate);
-		Timestamp dayPast = DateUtility.getTimeStampFromDayCount(kycGracePeriod * -1);
-		Timestamp ridExpiryDate = new Timestamp(expDate);
-		return ridExpiryDate.before(dayPast);
 
 	}
 
@@ -261,7 +267,6 @@ public class SearchUserAdditionalFields implements SearchUserService {
 			} else {
 //				// Three time failure or resident id type is passport
 				additionalFieldsDTO.setCanKYCbeResubmittedViaApp(false);
-
 
 				additionalFieldsDTO.setKycRejectionMessage(
 						messageService.getMessage((ResponseCodeConstant.REJECTED_KYC_CANNOT_BE_RESUBMITTED_VIA_APP)));

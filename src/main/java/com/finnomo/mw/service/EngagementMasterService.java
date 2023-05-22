@@ -86,7 +86,7 @@ public class EngagementMasterService {
 						.email(profile.getEmail()).keyCode(codeConstant + EngagementConstants.EMAIL_TEXT)
 						.requestId(requestId).parameterMap(new HashMap<>(parameterMap))
 						.language(language != null ? language : LanguagesEnum.en).build();
-				emailQueueService.addNotificationRequest(profile, emailTokenValidity, language);
+				emailQueueService.addNotificationRequest(profile, emailTokenValidity, language, parameterMap);
 				log.info("RequestId:{} , Email Code: {}, Email Text:{}, Email Added to Queue ", requestId, codeConstant,
 						notificationWrapper);
 

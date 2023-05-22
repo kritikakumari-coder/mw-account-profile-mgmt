@@ -34,6 +34,7 @@ public class SearchDto implements Serializable {
 	
 	private String journeyCode;
 	
+	
 	public void addCustomerId(Long id) {
 		if(this.customerIds == null)
 			this.customerIds = new ArrayList<>();

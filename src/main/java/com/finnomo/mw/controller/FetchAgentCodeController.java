@@ -6,8 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +21,7 @@ import com.finnomo.mw.dto.AgentCodeConfigDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.model.AgentCodeConfig.AgentType;
 import com.finnomo.mw.service.AgentCodeConfigService;
+import com.finnomo.mw.service.AgentFetchServiceImpl;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -29,6 +32,9 @@ public class FetchAgentCodeController {
 
 	@Autowired
 	private AgentCodeConfigService agentCodeConfigService;
+	
+	@Autowired
+	private AgentFetchServiceImpl agentFetchService;
 
 	@GetMapping(value = APIConstants.FETCH)
 	public ResponseEntity<ResponseDTO> fetchAgentCodeList(HttpServletRequest request, @RequestParam AgentType agentType,
@@ -55,6 +61,14 @@ public class FetchAgentCodeController {
 		ResponseDTO responseDTO = agentCodeConfigService.saveAgentCodeConfig(request, agentCodeConfigDto);
 		log.info("saveAgentCodeConfig completed: {}", responseDTO);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+	}
+	
+	@GetMapping(value = "/{agentId}", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Object> fetchAgentDetails(HttpServletRequest request,
+			@PathVariable String agentId) {
+		log.info("Fetching agent data with agentId : {}", agentId);
+		ResponseDTO responseDto = agentFetchService.getAgentDetails(request, agentId, APIConstants.DATA);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
 }

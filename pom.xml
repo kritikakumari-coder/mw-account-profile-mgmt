@@ -24,19 +24,15 @@
 			<artifactId>grpc-netty-shaded</artifactId>
 			<scope>runtime</scope>
 		</dependency>
-		<dependency>
-			<groupId>io.grpc</groupId>
-			<artifactId>grpc-protobuf</artifactId>
-		</dependency>
+
 		<dependency>
 			<groupId>com.google.protobuf</groupId>
 			<artifactId>protobuf-java-util</artifactId>
 			<version>3.21.12</version> <!--$NO-MVN-MAN-VER$-->
 		</dependency>
 		<dependency>
-			<groupId>com.google.code.gson</groupId>
-			<artifactId>gson</artifactId>
-			<version>2.9.0</version> <!--$NO-MVN-MAN-VER$--> <!-- prevent downgrade via protobuf-java-util -->
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
 		</dependency>
 
 		<dependency>
@@ -210,9 +206,17 @@
     		<systemPath>/home/devopsagent/agent_tools/_work/2/s/CustomerParty-1.1.jar</systemPath> -->
 		</dependency>
 
+
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
-			<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+			<artifactId>spring-cloud-starter-netflix-hystrix</artifactId>
+		</dependency>
+		<dependency>
+
+			<groupId>org.springframework.cloud</groupId>
+
+			<artifactId>spring-cloud-starter-netflix-hystrix-dashboard</artifactId>
+
 		</dependency>
 
 	</dependencies>

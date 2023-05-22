@@ -41,9 +41,10 @@ public class EmailQueueService {
 	}
 	
 	public void addNotificationRequest( CustomerProfile customerProfile,
-			 Integer emailTokenValidity, LanguagesEnum language) {
+			 Integer emailTokenValidity, LanguagesEnum language, Map<String,String> map) {
 		log.info("Adding email to queue");
 		Map<String, Object> additionalData = new HashMap<>();
+		additionalData.put(EngagementConstants.URL, map.get(EngagementConstants.URL));
 		additionalData.put(ApplicationConstants.UPDATE_PERIOD, emailTokenValidity);
 		QueueDTO reqQueue = new QueueDTO();
 		reqQueue.setCustomerId(customerProfile.getCustomerId());

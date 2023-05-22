@@ -596,4 +596,14 @@ public class DateUtility {
 		}
 		return false;
 	}
+	public static Long getidExpiringDays(Date expiry) {
+
+		LocalDate currentDate = LocalDate.now();
+		LocalDate expiryDate =LocalDate.parse(getDateTimeFromPattern(expiry, DateUtility.YYYY_MM_DD));
+		return ChronoUnit.DAYS.between(currentDate, expiryDate);
+	}
+	public static boolean isLongDateValid(Long date) {
+		return date != null && !Long.valueOf(0).equals(date);
+	}
+
 }
