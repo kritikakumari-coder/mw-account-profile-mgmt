@@ -114,5 +114,22 @@ public class AgentFetchServiceImpl implements FetchUserService {
 			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
 	}
+	
+	public ResponseDTO getAgentDetails(HttpServletRequest request, String agentId, String api) {
+		Long requestId = Utility.getRequestId(request);
+		try {
+			log.info("Fetching agent id for request id : {}", requestId);
+			AgentDetail data = agentDetailsRepo.findByAgentId(Long.valueOf(agentId));
+			if(data == null) {
+				log.info("No agent details for agent ID : {}\", agentId");
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			}
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, data);
+		}
+		catch(Exception e) {
+			log.error("Error occured while fetching agent details for agent ID : {}", agentId);
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
+	}
 
 }
