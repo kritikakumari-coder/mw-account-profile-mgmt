@@ -20,6 +20,7 @@ public class OrgUpdateDetailDto extends OrgUpdateDto {
 	private OrgUpdateRequestDto updateDetails;
 	private Address addressOfEst;
 	private Address addressOfHq;
-	List<SignatoryUpdateModel> signatories;
+	private List<SignatoryUpdateModel> signatories;
 	private SignatoryUpdateModel powerOfAttorney;
+	private List<String> imageIds;
 }

@@ -149,4 +149,7 @@ public final class ResponseCodeConstant {
 	public static final String RFI_MESSAGE_ORG = "5256";
 	public static final String RFI_ORG_MESSAGE_TITLE = "19051";
 	public static final String RFI_AGENT_MESSAGE_TITLE = "19052";
+	
+	public static final int PROVIDE_IMAGES = 1234;
+	public static final int ATTACHMENT_IMAGE_DOESNT_EXISTS = 4026;
 }
