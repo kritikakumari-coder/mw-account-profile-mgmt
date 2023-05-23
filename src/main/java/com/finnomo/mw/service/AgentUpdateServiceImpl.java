@@ -121,7 +121,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 
 	AgentDetail setUpdateValues(AgentUpdateReqDTO updateValues, AgentDetail profile) {
 
-		profile.setAgentLevel(!StringUtils.isEmpty(updateValues.getAgentLevel().name()) ? updateValues.getAgentLevel() : profile.getAgentLevel());
+		profile.setAgentLevel(updateValues.getAgentLevel() != null && !StringUtils.isEmpty(updateValues.getAgentLevel().name()) ? updateValues.getAgentLevel() : profile.getAgentLevel());
 		profile.setAgentRole(!StringUtils.isEmpty(updateValues.getAgentType()) ? updateValues.getAgentType() : profile.getAgentRole());
 		profile.setEmail(
 				!StringUtils.isEmpty(updateValues.getEmailId()) ? updateValues.getEmailId() : profile.getEmail());
