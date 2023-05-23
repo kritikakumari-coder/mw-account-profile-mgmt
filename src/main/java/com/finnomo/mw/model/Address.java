@@ -41,9 +41,8 @@ public class Address {
 	private Long customerId;
 	private Boolean isDeleted;
 	private AddressUserType userType;
-	
-	private String town;
-	
+	private Long signatoryId;
+	private String town;	
 	private String buildingNumber;
 	
 

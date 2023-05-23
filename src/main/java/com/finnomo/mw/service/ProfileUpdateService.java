@@ -36,6 +36,7 @@ import com.finnomo.mw.dto.EmailVerifyRequestDTO;
 import com.finnomo.mw.dto.EnableDisableBioDTO;
 import com.finnomo.mw.dto.ProfileUpdateDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.Language;
@@ -43,8 +44,10 @@ import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
+import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.CustomerRFIFields.RFIField;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
@@ -93,7 +96,10 @@ public class ProfileUpdateService {
 	private NotificationQueueService notificationService;
 
 	@Autowired
-	AddressRepository addressRepository;
+	private AddressRepository addressRepository;
+
+	@Autowired
+	private RfiService rfiService;
 
 	@Value("${security.signing-key}")
 	private String secret;
@@ -127,13 +133,55 @@ public class ProfileUpdateService {
 			return responseDto;
 		}
 
-		responseDto = updateAddress(profileUpdateDTO.getCustomerAddress(), profile.getCustomerId(),request);
+		responseDto = updateAddress(profileUpdateDTO.getCustomerAddress(), profile.getCustomerId(), request);
 		if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 			log.info("Address Update Fails");
 			return responseDto;
 		}
 
+		if (Boolean.TRUE.equals(profileUpdateDTO.getIsRfiUpdate())) {
+			log.info("updating RFI for: {}", customerId);
+			responseDto = updateRfiDetails(request, profileUpdateDTO, customerId);
+			if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+				log.info("rfi Update Fails, for: {}", customerId);
+				return responseDto;
+			}
+		}
 		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+	}
+
+	private ResponseDTO updateRfiDetails(HttpServletRequest request, ProfileUpdateDTO profileUpdateDTO,
+			Long customerId) {
+		Map<RFIField, String> map = new HashMap<>();
+		if (profileUpdateDTO.getProfession() != null)
+			map.put(RFIField.RFI_PROFESSION, profileUpdateDTO.getProfession());
+		if (profileUpdateDTO.getPlaceOfBirth() != null)
+			map.put(RFIField.RFI_PLACEOFBIRTH, profileUpdateDTO.getPlaceOfBirth());
+		if (profileUpdateDTO.getCountryOfResidence() != null)
+			map.put(RFIField.RFI_ADDR_COUNTRY, profileUpdateDTO.getCountryOfResidence());
+		if (profileUpdateDTO.getCountryOfStudy() != null)
+			map.put(RFIField.RFI_COUNTRYOFSTUDY, profileUpdateDTO.getCountryOfStudy());
+		if (profileUpdateDTO.getSourceOfFunds() != null)
+			map.put(RFIField.RFI_SOURCEOFFUND, profileUpdateDTO.getSourceOfFunds());
+		if (profileUpdateDTO.getAdditionalName() != null)
+			map.put(RFIField.RFI_ADDITIONALNAMES, profileUpdateDTO.getAdditionalName());
+
+		if (profileUpdateDTO.getCustomerAddress() != null) {
+			for (CustomerAddressDTO address : profileUpdateDTO.getCustomerAddress()) {
+				if (address.getCustomerAddressType().equals(AddressTypeEnum.SECONDARY)) {
+					if (address.getZoneNumber() != null)
+						map.put(RFIField.RFI_ADDR_ZONENUMBER, address.getZoneNumber());
+					if (address.getCustomerBuildingName() != null)
+						map.put(RFIField.RFI_ADDR_BUILDINGNUMBER, address.getCustomerBuildingName());
+					if (address.getCustomerStreet() != null)
+						map.put(RFIField.RFI_ADDR_STREETNUMBER, address.getCustomerStreet());
+					if (address.getUnitNumber() != null)
+						map.put(RFIField.RFI_ADDR_UNITNUMBER, address.getUnitNumber());
+				}
+			}
+		}
+
+		return rfiService.updateRfi(request, customerId, map, ActionType.CUSTOMERONBOARD);
 	}
 
 	private ResponseDTO updateProfile(ProfileUpdateDTO profileUpdateDTO, CustomerProfile profile) {
@@ -152,7 +200,7 @@ public class ProfileUpdateService {
 
 	}
 
-	private ResponseDTO updateAddress(List<CustomerAddressDTO> addresses, Long customerId,HttpServletRequest request) {
+	private ResponseDTO updateAddress(List<CustomerAddressDTO> addresses, Long customerId, HttpServletRequest request) {
 
 		UserType userType = Utility.getUserType(request);
 		try {
@@ -172,7 +220,8 @@ public class ProfileUpdateService {
 							.city(address.getCustomerCity()).houseNo(address.getCustomerBuildingName())
 							.zoneNumber(address.getZoneNumber()).streetNumber(address.getCustomerStreet())
 							.unitNumber(address.getUnitNumber()).country(address.getCountry())
-							.addressType(address.getCustomerAddressType()).userType(AddressUserType.valueOf(userType.name())).build();
+							.addressType(address.getCustomerAddressType())
+							.userType(AddressUserType.valueOf(userType.name())).build();
 					addressRepository.save(newAddress);
 
 				}
@@ -236,10 +285,10 @@ public class ProfileUpdateService {
 			UserDetail userDetail = null;
 			boolean status = true;
 			String username = Utility.fetchUserName(request);
-			if(StringUtils.isNotBlank(username)) {
-				userDetail = userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(
-						customerId, username, customerId, username);
-			}else {
+			if (StringUtils.isNotBlank(username)) {
+				userDetail = userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(customerId,
+						username, customerId, username);
+			} else {
 				userDetail = userDetailRepository.findFirstByCustomerId(customerId);
 			}
 			if (userDetail == null) {

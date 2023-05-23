@@ -2,6 +2,7 @@ package com.finnomo.mw.service;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -42,6 +43,10 @@ public class UpdateOrgBankRequestService extends BORequest {
 		validateCustomerProfile(orgUpdateDto, UserType.ORGANIZATION);
 		orgUpdateBankDto.setOrgDetails(validateOrganizationDetails(orgUpdateDto.getCustomerId()));
 		validateBank(orgUpdateBankDto);
+		if (CollectionUtils.isNotEmpty(orgUpdateBankDto.getImageIds())) {
+			log.info("validating images");
+			imageService.validateImages(orgUpdateBankDto.getImageIds());
+		}
 	}
 
 	private void validateBank(OrgUpdateBankDto orgUpdateBankDto) {
@@ -69,6 +74,12 @@ public class UpdateOrgBankRequestService extends BORequest {
 		OrgUpdateBankDto orgUpdateBankDto = getDTO(orgUpdateDto);
 		OrganisationBeneficiaryBank orgBank = orgUpdateBankDto.getOrgBank();
 		NonNullBeanUtil.copyProperties(orgUpdateBankDto.getUpdateBank(), orgBank);
+
+		if (CollectionUtils.isNotEmpty(orgUpdateBankDto.getImageIds())) {
+			log.info("mapping imageIds");
+			imageService.saveCustomerImages(orgUpdateBankDto.getCustomerId(), orgUpdateBankDto.getImageIds());
+		}
+
 		organisationBankRepository.save(orgBank);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);

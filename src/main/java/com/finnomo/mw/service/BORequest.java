@@ -14,7 +14,6 @@ import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
-import com.finnomo.mw.repo.ImageRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 
@@ -43,10 +42,10 @@ public abstract class BORequest {
 	protected ResponseDTOBuilder responseDTOBuilder;
 
 	@Autowired
-	protected ImageRepository imageRepository;
-
-	@Autowired
 	protected EventLockService eventLockService;
+	
+	@Autowired
+	protected ImageService imageService;
 
 	protected void validateCustomerProfile(OrgUpdateDto orgUpdateDto, UserType userType) {
 		validateId(orgUpdateDto.getCustomerId());

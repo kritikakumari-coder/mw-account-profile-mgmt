@@ -56,6 +56,8 @@ public class SignatoryUpdateModel {
 	private String rfiFields;
 
 	private String signatoryId;
+	
+	private String profession;
 
 	private List<String> signatoryImageIds;
 	

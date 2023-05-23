@@ -47,5 +47,12 @@ public class OrgUpdateRequestDto {
 
 	private AccountType accountType;
 	private String storeClearanceFrequency;
+	private Boolean isRfiRequired;
+	
+	private Long estDate;
+	private String estRemarks;
+	private String overseasBranch;
+	private String paDeclaration;
+	private String placeOfEst;
 
 }
