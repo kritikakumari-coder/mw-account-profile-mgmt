@@ -165,7 +165,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 //				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 //			}
 			Map<String, Object> updateParamMap = new HashMap<>();
-			updateParamMap.put("deleted", 1);
+			updateParamMap.put("isDeleted", 1);
 			try {
 				updateResponse = agentDetailRepository.updateAgentProfile(agentDetail.getAgentDetailId().toString(),
 						updateParamMap);
