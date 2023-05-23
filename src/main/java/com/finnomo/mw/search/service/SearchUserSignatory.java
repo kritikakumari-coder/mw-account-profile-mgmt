@@ -47,6 +47,7 @@ public class SearchUserSignatory implements SearchUserService {
 	@Autowired
 	private AddressRepository addressRepository;
 
+	@Autowired
 	private SearchRfiService searchRfiService;
 
 	@Autowired
@@ -71,12 +72,12 @@ public class SearchUserSignatory implements SearchUserService {
 			List<SearchAgentResponseDto> searchAgentResponseDtos = new ArrayList<>();
 			for (Agent agent : signatories) {
 				SearchAgentResponseDto currAgent = getSearchAgentResponseDto(agent,profile);
-//				List<Address> address = addressRepository.findFirstByAgentIdAndUserType(agent.getId(),
-//						AddressUserType.SIGNATORY);	
-//				if (CollectionUtils.isNotEmpty(address)) {
-//					List<CustomerAddressDTO> modifiedAddress = buildCustomerAddress(address);
-//					setSignatoryAddress(modifiedAddress,currAgent);
-//				}
+				List<Address> address = addressRepository.findFirstByAgentIdAndUserType(agent.getId(),
+						AddressUserType.SIGNATORY);	
+				if (CollectionUtils.isNotEmpty(address)) {
+					List<CustomerAddressDTO> modifiedAddress = buildCustomerAddress(address);
+					setSignatoryAddress(modifiedAddress,currAgent);
+				}
 				searchAgentResponseDtos.add(currAgent);
 			}
 			organizationSearchMasterDataObject.setSignatories(searchAgentResponseDtos);
@@ -89,12 +90,12 @@ public class SearchUserSignatory implements SearchUserService {
 		if (powerOfAttorney != null) {
 			log.info("powerOfAttorney is not null for customerID: {}", profile.getCustomerId());
 			SearchAgentResponseDto currAgent = getSearchAgentResponseDto(powerOfAttorney,profile);
-//			List<Address> address = addressRepository.findFirstByAgentIdAndUserType(powerOfAttorney.getId(),
-//					AddressUserType.POWER_OF_ATTORNEY);	
-//			if (CollectionUtils.isNotEmpty(address)) {
-//				List<CustomerAddressDTO> modifiedAddress = buildCustomerAddress(address);
-//				setSignatoryAddress(modifiedAddress,currAgent);
-//			}
+			List<Address> address = addressRepository.findFirstByAgentIdAndUserType(powerOfAttorney.getId(),
+					AddressUserType.POWER_OF_ATTORNEY);	
+			if (CollectionUtils.isNotEmpty(address)) {
+				List<CustomerAddressDTO> modifiedAddress = buildCustomerAddress(address);
+				setSignatoryAddress(modifiedAddress,currAgent);
+			}
 			organizationSearchMasterDataObject.setPowerOfAttorney(currAgent);
 		}
 
