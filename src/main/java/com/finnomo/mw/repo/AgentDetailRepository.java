@@ -34,6 +34,7 @@ public class AgentDetailRepository {
 	private static final String CUSTOMER_ID = "customerId";
 	private static final String AGENT_DETAIL_ID = "agentDetailId";
 	private static final String AGENT_ROLE = "agentRole";
+	private static final String IS_DELETED = "agentRole";
 
 	public AgentDetail findByAgentId(Long agentDetailId) {
 		List<SearchCriteria> criterias = Arrays
@@ -97,7 +98,8 @@ public class AgentDetailRepository {
 	public AgentDetail findFirstByOrganisationIdAndEmailId(Long organizationId, String email) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ORGANIZATION_ID, organizationId, SearchOperation.EQUAL),
-				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL));
+				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
