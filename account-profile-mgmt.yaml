@@ -16,13 +16,7 @@ spec:
       containers:
       - name: account-profile-mgmt
         image: acripaydev.azurecr.io/mw-account-profile-mgmt:image9593
-        resources:
-          requests:
-            cpu: "0.5"
-            memory: "800M"
-          limits:
-            cpu: "2"
-            memory: "3Gi"
+        
      
         
         
