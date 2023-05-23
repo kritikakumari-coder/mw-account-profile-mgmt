@@ -39,6 +39,8 @@ public class SearchAgentResponseDto {
 	private Timestamp updatedTimestamp;
 	private List<RFIField> fields;
 	private Boolean isRfiRequired;
+	private CustomerAddressDTO currentAddress;
+	private CustomerAddressDTO permanentAddress;
 
 	public SearchAgentResponseDto(Boolean isRfiRequired) {
 		this.isRfiRequired = isRfiRequired;
