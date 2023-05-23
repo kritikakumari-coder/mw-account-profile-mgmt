@@ -45,4 +45,5 @@ public class SearchAgentResponseDto {
 	public SearchAgentResponseDto(Boolean isRfiRequired) {
 		this.isRfiRequired = isRfiRequired;
 	}
+	private SearchRFIResponseDto rfiDetails;
 }

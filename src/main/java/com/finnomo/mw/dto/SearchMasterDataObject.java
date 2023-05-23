@@ -22,7 +22,7 @@ import lombok.Setter;
 @JsonInclude(Include.NON_NULL)
 public class SearchMasterDataObject {
 
-	private SearchRFIResponseDto rfiResponseDto;
+	private SearchRFIResponseDto rfiDetails;
 
 	public static SearchMasterDataObject getResponseMasterDataObject(UserType userType) {
 		SearchMasterDataObject masterDataObject = null;

@@ -19,10 +19,12 @@ import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.Store;
+import com.finnomo.mw.dto.StoreFetch;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.fetch.service.FetchUserService;
+import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
@@ -147,6 +149,25 @@ public class StoreFetchServiceImpl implements FetchUserService {
 			return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).data(profile).build();
 		else
 			return ResponseDTO.builder().statusCode(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE).build();
+	}
+
+	public ResponseDTO fetchStoreById(Long id) {
+		CustomerProfile profile = customerProfileRepo.findByCustomerId(id);
+		if(profile == null) {
+				log.info(ApplicationConstants.LOG_PREFIX + "store not found for id {}",id);
+				return ResponseDTO.builder().statusCode(ResponseCodeConstant.NO_DATA_FOUND_CODE).build();
+		}
+		Address address = customerAddressRepository.findFirstByCustomerId(id);
+		if(address == null) {
+			log.info(ApplicationConstants.LOG_PREFIX + "address not found for id {}",id);
+		}
+		String location = address == null? null : address.getCity();
+		StoreFetch store = StoreFetch.builder().isActive(profile.getIsEnabled()).isDeleted(profile.isDeleted()).level(null)
+				.mobile(profile.getMobile()).storeEmailId(profile.getEmail()).storeId(id)
+				.storeLocation(location).storeName(profile.getFirstName())
+				.storeType(profile.getUserSubType().name()).build();
+
+		return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).data(store).build();
 	}
 
 }

@@ -18,7 +18,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
-import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.CustomerProfilePagingDTO;
 import com.finnomo.mw.dto.CustomerSearchWalletResponseDto;
@@ -101,14 +100,8 @@ public class SearchServiceImpl implements SearchService {
 		}
 		UserType userType = searchDto.getUserType();
 		ResponseDTO responseDto = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
-		List<Long> customerIds = searchDto.getCustomerIds();
-		if (Channel.APP.equals(Utility.getChannel(request))
-				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID))) {
-			customerIds.clear();
-			customerIds.add(Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID)));
-			searchDto.setCustomerIds(customerIds);
-
-		}
+		log.info("adding customerId if from app");
+		setAppCustomerId(request, searchDto);
 		CustomerProfilePagingDTO customerProfilePagingDTO = getProfiles(searchDto, pageable);
 		responseDto.setPageData(customerProfilePagingDTO.getPageData());
 		List<CustomerProfile> profiles = customerProfilePagingDTO.getProfiles();
@@ -139,6 +132,14 @@ public class SearchServiceImpl implements SearchService {
 		responseMap.put(SearchMasterDataObject.getResponseKey(userType), masterDataList);
 		responseDto.setData(responseMap);
 		return responseDto;
+	}
+
+	private void setAppCustomerId(HttpServletRequest request, SearchDto searchDto) {
+		Long customerId = Utility.getCustomerId(request);
+		if (Channel.APP.equals(Utility.getChannel(request)) && customerId != null) {
+			log.info("app login customerId: {}", customerId);
+			searchDto.setCustomerIds(Arrays.asList(customerId));
+		}
 	}
 
 	private CustomerProfilePagingDTO getProfiles(SearchDto searchDto, Pageable pageable) {
@@ -236,7 +237,8 @@ public class SearchServiceImpl implements SearchService {
 		try {
 			if (dateCheck) {
 				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(
-						searchDto.getUserType(),searchDto.getTicketIdOrMobileOrName(), startDateTime, endDateTime, pageable);
+						searchDto.getUserType(), searchDto.getTicketIdOrMobileOrName(), startDateTime, endDateTime,
+						pageable);
 			} else {
 				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(searchDto.getUserType(),
 						searchDto.getTicketIdOrMobileOrName(), pageable);

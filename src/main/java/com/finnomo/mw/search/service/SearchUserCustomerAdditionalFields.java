@@ -259,7 +259,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 					++failureCounter;
 			}
 
-			if (failureCounter != 3 && !profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
+			if (failureCounter != 3) {
 				additionalFieldsDTO.setCanKYCbeResubmittedViaApp(true);
 
 				additionalFieldsDTO.setKycRejectionMessage(
