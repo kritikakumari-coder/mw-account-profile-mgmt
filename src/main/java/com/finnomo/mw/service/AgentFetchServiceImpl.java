@@ -9,6 +9,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -19,6 +20,7 @@ import com.finnomo.mw.dto.AgentLevelDataResponseDTO;
 import com.finnomo.mw.dto.FetchAgentDTO;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
+import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.fetch.service.FetchUserService;
 import com.finnomo.mw.model.AgentDetail;
@@ -33,6 +35,7 @@ import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -62,16 +65,22 @@ public class AgentFetchServiceImpl implements FetchUserService {
 	private UserDetailRepository userDetailRepository;
 
 	@Autowired
-	OauthAccessTokenRepository oauthAccessTokenRepository;
+	private OauthAccessTokenRepository oauthAccessTokenRepository;
+
+	@Autowired
+	private WebClientUtility webClient;
 
 	@Override
-	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
+	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,
+			Pageable pageable) {
 		Long requestId = 0l;
 		try {
 			requestId = Utility.getRequestId(request);
 			Long customerId = Utility.getCustomerId(request);
 			log.info("Fetching agent details for requestId : {}, org id : {}, and email : {}", requestId, customerId,
 					fetchDto.getEmailId());
+			OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
+					.getOrganizationMasterDataObject(masterData);
 			OrganizationDetails orgDetail = null;
 			if ((customerId == null && !StringUtils.isEmpty(fetchDto.getEmailId()))) {
 				log.info("Fetching admin agent for org email : {}", fetchDto.getEmailId());
@@ -84,6 +93,7 @@ public class AgentFetchServiceImpl implements FetchUserService {
 			}
 
 			List<AgentDetail> agentDetailList = new ArrayList<>();
+			ResponseDTO responseDto = null;
 			if ((orgDetail != null && fetchDto.getEmailId() != null)
 					&& StringUtils.equals(fetchDto.getEmailId(), orgDetail.getNotificationEmail())) {
 				log.info("Fetching admin agent for org email : {} , notification email: {}", fetchDto.getEmailId(),
@@ -91,10 +101,13 @@ public class AgentFetchServiceImpl implements FetchUserService {
 				agentDetailList
 						.add(agentDetailsRepo.findFirstByOrganisationIdAndEmailId(customerId, fetchDto.getEmailId()));
 			} else if (orgDetail != null) {
-				agentDetailList.addAll(agentDetailsRepo.findAllByOrganizationId(String.valueOf(orgDetail.getOrgId())));
+				responseDto = agentDetailsRepo.findAllByOrganizationId(String.valueOf(orgDetail.getOrgId()),
+						pageable);
+				agentDetailList = webClient.getInstances(responseDto, AgentDetail.class);
 			}
 			addAdditionalParameters(agentDetailList);
-			masterData.setAgentDetail(agentDetailList);
+			orgMasterDataObject.setAgentDetail(agentDetailList);
+			orgMasterDataObject.setPageData(responseDto.getPageData());
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
 		}
@@ -103,13 +116,14 @@ public class AgentFetchServiceImpl implements FetchUserService {
 	private void addAdditionalParameters(List<AgentDetail> agentDetailList) {
 		if (CollectionUtils.isNotEmpty(agentDetailList)) {
 			for (AgentDetail agentdetail : agentDetailList) {
-				log.info("Fetching additional Details for agent with agentDetailId: {}",agentdetail.getAgentDetailId());
+				log.info("Fetching additional Details for agent with agentDetailId: {}",
+						agentdetail.getAgentDetailId());
 				Optional.ofNullable(userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(
 						agentdetail.getCustomerId(), agentdetail.getMobile(), agentdetail.getEmail()))
 						.ifPresent(agent -> {
 							Optional.ofNullable(customerAuthRepository.findByUserDetailId(agent.getUserDetailId()))
-									.ifPresent(auth -> agentdetail
-											.setAgentStatus(Boolean.TRUE.equals(auth.getIsEnabled()) ? "ACTIVE" : "INACTIVE"));
+									.ifPresent(auth -> agentdetail.setAgentStatus(
+											Boolean.TRUE.equals(auth.getIsEnabled()) ? "ACTIVE" : "INACTIVE"));
 							Optional.ofNullable(oauthAccessTokenRepository.findByUserId(agent.getUserDetailId()))
 									.ifPresent(session -> agentdetail.setLastLogin(session.getUpdateTimestamp()));
 

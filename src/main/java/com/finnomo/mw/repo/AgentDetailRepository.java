@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -15,6 +16,7 @@ import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
+import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
@@ -122,6 +124,14 @@ public class AgentDetailRepository {
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
+	}
+	public ResponseDTO findAllByOrganizationId(String orgId,Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL),
+						new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, Utility.getPageableParams(pageable));
+
+		 
 	}
 
 }
