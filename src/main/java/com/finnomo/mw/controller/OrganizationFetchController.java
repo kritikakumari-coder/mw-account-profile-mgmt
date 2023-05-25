@@ -39,7 +39,7 @@ public class OrganizationFetchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewUpdatedOrgDetails started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.UPDATED_ORG_DTLS);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.UPDATED_ORG_DTLS,pageable);
 
 		log.info("viewUpdatedOrgDetails completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -53,7 +53,7 @@ public class OrganizationFetchController {
 		log.info("viewUpdatedOrgBankDetails started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
 		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto,
-				SearchUserEnum.UPDATED_ORG_BANK_DTLS);
+				SearchUserEnum.UPDATED_ORG_BANK_DTLS,pageable);
 
 		log.info("viewUpdatedOrgBankDetails completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -66,7 +66,7 @@ public class OrganizationFetchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewOrgBalance started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.BALANCE);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.BALANCE,pageable);
 
 		log.info("viewOrgBalance completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -79,7 +79,7 @@ public class OrganizationFetchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewOrgAmlRfiData started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.AML_RFI);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.AML_RFI,pageable);
 
 		log.info("viewOrgAmlRfiData completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -92,7 +92,7 @@ public class OrganizationFetchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewOrgAccessRoles started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ACCESS_ROLES);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ACCESS_ROLES,pageable);
 
 		log.info("viewOrgAccessRole completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -105,7 +105,7 @@ public class OrganizationFetchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewOrgAccessFunctionalities started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_ACCESS_FUNC);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_ACCESS_FUNC,pageable);
 
 		log.info("viewOrgAccessFunctionalities completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -122,7 +122,7 @@ public class OrganizationFetchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewOrgAgentDetail started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_AGENT);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_AGENT,pageable);
 
 		log.info("viewOrgAgentDetail completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -134,7 +134,7 @@ public class OrganizationFetchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("fetchOrganizationSignatory started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto,SearchUserEnum.SIGNATORY);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto,SearchUserEnum.SIGNATORY,pageable);
 
 		log.info("fetchOrganizationSignatory completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -148,7 +148,7 @@ public class OrganizationFetchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("fetchOrganizationWallet started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.WALLET, pageable);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.WALLET);
 		log.info("fetchOrganizationWallet completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
@@ -162,7 +162,7 @@ public class OrganizationFetchController {
 		if (fetchDto.getUserType() == null) {
 			setOrganizationUserType(fetchDto);
 		}
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_STORE);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_STORE,pageable);
 
 		log.info("viewOrgStoreList completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);

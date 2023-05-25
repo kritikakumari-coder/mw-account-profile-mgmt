@@ -8,6 +8,7 @@ import java.util.Optional;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -42,7 +43,7 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 	private TicketDetailsRepository ticketDetailsRepository;
 
 	@Override
-	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
+	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,Pageable pageable) {
 		Long orgCode = fetchDto.getOrganizationId() ==null ? null :Long.valueOf(fetchDto.getOrganizationId());
 		Long ticketNumber = fetchDto.getTicketNumber()==null ? null :Long.valueOf(fetchDto.getTicketNumber());
 		try {

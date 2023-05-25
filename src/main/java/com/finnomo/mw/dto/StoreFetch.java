@@ -1,13 +1,5 @@
 package com.finnomo.mw.dto;
 
-import java.util.List;
-
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.finnomo.mw.dto.Store.StoreBuilder;
-import com.finnomo.mw.model.Address;
-import com.finnomo.mw.model.CustomerProfile;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -31,4 +23,9 @@ public class StoreFetch {
 	private Boolean isActive;
 	private String level;
 	private Boolean isDeleted;
+	private Boolean isStoreBalaceAlertEnabled;
+	private Double cutoffBalance;
+	private String createdagentId;
+	private String createdagentName;
+	private String storeLevel;
 }

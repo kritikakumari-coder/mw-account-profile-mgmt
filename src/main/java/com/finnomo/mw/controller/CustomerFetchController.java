@@ -75,7 +75,7 @@ public class CustomerFetchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("fetchCustomerWallet started-> request: {}", fetchDto);
 		setCustomerUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.WALLET, pageable);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.WALLET);
 		log.info("fetchCustomerWallet completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}

@@ -287,7 +287,7 @@ public class ProfileUpdateService {
 			String username = Utility.fetchUserName(request);
 			if (StringUtils.isNotBlank(username)) {
 				userDetail = userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(customerId,
-						username, customerId, username);
+						username,username);
 			} else {
 				userDetail = userDetailRepository.findFirstByCustomerId(customerId);
 			}
