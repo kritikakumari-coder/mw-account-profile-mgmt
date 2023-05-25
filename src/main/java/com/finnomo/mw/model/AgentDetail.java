@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 public class AgentDetail implements Serializable {
 
 	public enum AgentLevel {
-		L1, L2, BOTH;
+		L0, L1, L2, BOTH;
 	}
 
 	private static final long serialVersionUID = -7549265453831248834L;
@@ -41,4 +41,7 @@ public class AgentDetail implements Serializable {
 	private Timestamp createdOn;
 	@JsonIgnore
 	private Timestamp updateTimestamp;
+	private String agentStatus;
+	private Timestamp lastLogin;
+	private String storeName;
 }

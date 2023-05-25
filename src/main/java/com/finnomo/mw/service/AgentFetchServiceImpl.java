@@ -2,9 +2,11 @@ package com.finnomo.mw.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -24,8 +26,11 @@ import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
+import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.OauthAccessTokenRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 
@@ -50,6 +55,15 @@ public class AgentFetchServiceImpl implements FetchUserService {
 	@Autowired
 	private AgentLevelDataRepository agentLevelDataRepo;
 
+	@Autowired
+	private CustomerAuthRepository customerAuthRepository;
+
+	@Autowired
+	private UserDetailRepository userDetailRepository;
+
+	@Autowired
+	OauthAccessTokenRepository oauthAccessTokenRepository;
+
 	@Override
 	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
 		Long requestId = 0l;
@@ -72,16 +86,43 @@ public class AgentFetchServiceImpl implements FetchUserService {
 			List<AgentDetail> agentDetailList = new ArrayList<>();
 			if ((orgDetail != null && fetchDto.getEmailId() != null)
 					&& StringUtils.equals(fetchDto.getEmailId(), orgDetail.getNotificationEmail())) {
-				log.info("Fetching admin agent for org email : {} , notification email: {}", fetchDto.getEmailId(),orgDetail.getNotificationEmail());
+				log.info("Fetching admin agent for org email : {} , notification email: {}", fetchDto.getEmailId(),
+						orgDetail.getNotificationEmail());
 				agentDetailList
 						.add(agentDetailsRepo.findFirstByOrganisationIdAndEmailId(customerId, fetchDto.getEmailId()));
 			} else if (orgDetail != null) {
 				agentDetailList.addAll(agentDetailsRepo.findAllByOrganizationId(String.valueOf(orgDetail.getOrgId())));
 			}
+			addAdditionalParameters(agentDetailList);
 			masterData.setAgentDetail(agentDetailList);
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
 		}
+	}
+
+	private void addAdditionalParameters(List<AgentDetail> agentDetailList) {
+		if (CollectionUtils.isNotEmpty(agentDetailList)) {
+			for (AgentDetail agentdetail : agentDetailList) {
+				log.info("Fetching additional Details for agent with agentDetailId: {}",agentdetail.getAgentDetailId());
+				Optional.ofNullable(userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(
+						agentdetail.getCustomerId(), agentdetail.getMobile(), agentdetail.getEmail()))
+						.ifPresent(agent -> {
+							Optional.ofNullable(customerAuthRepository.findByUserDetailId(agent.getUserDetailId()))
+									.ifPresent(auth -> agentdetail
+											.setAgentStatus(Boolean.TRUE.equals(auth.getIsEnabled()) ? "ACTIVE" : "INACTIVE"));
+							Optional.ofNullable(oauthAccessTokenRepository.findByUserId(agent.getUserDetailId()))
+									.ifPresent(session -> agentdetail.setLastLogin(session.getUpdateTimestamp()));
+
+						});
+				if (agentdetail.getStoreId() != null) {
+					Optional.ofNullable(customerProfileRepo.findByCustomerId(agentdetail.getStoreId()))
+							.ifPresent(store -> agentdetail.setStoreName(store.getFullName()));
+				}
+
+			}
+
+		}
+
 	}
 
 	public ResponseDTO getAgentData(HttpServletRequest request, FetchAgentDTO agentDTO, String api) {
@@ -114,19 +155,18 @@ public class AgentFetchServiceImpl implements FetchUserService {
 			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
 	}
-	
+
 	public ResponseDTO getAgentDetails(HttpServletRequest request, String agentId, String api) {
 		Long requestId = Utility.getRequestId(request);
 		try {
 			log.info("Fetching agent id for request id : {}", requestId);
 			AgentDetail data = agentDetailsRepo.findByAgentId(Long.valueOf(agentId));
-			if(data == null) {
+			if (data == null) {
 				log.info("No agent details for agent ID : {}\", agentId");
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, data);
-		}
-		catch(Exception e) {
+		} catch (Exception e) {
 			log.error("Error occured while fetching agent details for agent ID : {}", agentId);
 			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
