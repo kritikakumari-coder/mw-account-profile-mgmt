@@ -23,9 +23,9 @@ import com.finnomo.mw.dto.ProfileUpdateDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.ProfileUpdateService;
 
-import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -41,6 +41,7 @@ public class CustomerUpdateController {
 	private ProfileUpdateService profileUpdateService;
 
 	@PostMapping(value = APIConstants.PROFILE)
+	@Operation(summary = "This API is used to update customer profile information")
 	public ResponseEntity<Object> update(HttpServletRequest request,
 			@Valid @RequestBody ProfileUpdateDTO profileUpdateDTO) {
 		log.info("update() started at: {} with request: {}", LocalDateTime.now(), profileUpdateDTO);
@@ -48,8 +49,9 @@ public class CustomerUpdateController {
 		log.info("update() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
 	}
-	
+
 	@PostMapping(value = APIConstants.EMAIL)
+	@Operation(summary = "This API is used to update customer email")
 	public ResponseEntity<Object> updateCustomerEmail(HttpServletRequest request,
 			@Valid @RequestBody EmailDto emailDto) {
 		log.info("updateCustomerEmail() started at: {} with request: {}", LocalDateTime.now(), emailDto);
@@ -58,9 +60,9 @@ public class CustomerUpdateController {
 		log.info("updateCustomerEmail() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
 	}
-	
+
 	@PostMapping(value = { APIConstants.ENABLE_DISABLE_BIO_DETAILS })
-	@ApiOperation(value = "This API is used to Update the user Bio details in Mobile Money application. This api invalidates token on success response. So callee must manually logout user to continue")
+	@Operation(summary = "This API is used to Update the user Bio details in Mobile Money application. This api invalidates token on success response. So callee must manually logout user to continue")
 	@ApiResponses({
 			@ApiResponse(code = ResponseCodeConstant.BIOMETRIC_SUCCESS_CODE, message = "SUCCESS", response = ResponseDTO.class),
 			@ApiResponse(code = 4001, message = "FAILURE", response = ResponseDTO.class),

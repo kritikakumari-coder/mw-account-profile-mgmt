@@ -22,6 +22,7 @@ import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.service.FetchService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
@@ -33,79 +34,88 @@ public class OrganizationFetchController {
 	private FetchService fetchService;
 
 	@PostMapping(value = APIConstants.UPDATED_ORG_DETAILS, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> viewUpdatedOrgDetails(HttpServletRequest request,
+	@Operation(summary = "This API is used to fetch updated org details")
+	public ResponseEntity<ResponseDTO> viewUpdatedOrgDetails(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewUpdatedOrgDetails started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.UPDATED_ORG_DTLS,pageable);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.UPDATED_ORG_DTLS,
+				pageable);
 
 		log.info("viewUpdatedOrgDetails completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
 	@PostMapping(value = APIConstants.UPDATED_ORG_BANK_DETAILS, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> viewUpdatedOrgBankDetails(HttpServletRequest request,
+	@Operation(summary = "This API is used to fetch updated org bank details")
+	public ResponseEntity<ResponseDTO> viewUpdatedOrgBankDetails(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewUpdatedOrgBankDetails started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
 		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto,
-				SearchUserEnum.UPDATED_ORG_BANK_DTLS,pageable);
+				SearchUserEnum.UPDATED_ORG_BANK_DTLS, pageable);
 
 		log.info("viewUpdatedOrgBankDetails completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
 	@PostMapping(value = APIConstants.BALANCE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> viewOrgBalance(HttpServletRequest request,
+	@Operation(summary = "This API is used to fetch balance")
+	public ResponseEntity<ResponseDTO> viewOrgBalance(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewOrgBalance started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.BALANCE,pageable);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.BALANCE, pageable);
 
 		log.info("viewOrgBalance completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
 	@PostMapping(value = APIConstants.AML_RFI, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> viewOrgAmlRfiData(HttpServletRequest request,
+	@Operation(summary = "This API is used to fetch AML RFI details")
+	public ResponseEntity<ResponseDTO> viewOrgAmlRfiData(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewOrgAmlRfiData started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.AML_RFI,pageable);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.AML_RFI, pageable);
 
 		log.info("viewOrgAmlRfiData completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
-	
+
 	@PostMapping(value = APIConstants.ACCESS_ROLES, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> viewOrgAccessRoles(HttpServletRequest request,
+	@Operation(summary = "This API is used to fetch access roles")
+	public ResponseEntity<ResponseDTO> viewOrgAccessRoles(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewOrgAccessRoles started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ACCESS_ROLES,pageable);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ACCESS_ROLES,
+				pageable);
 
 		log.info("viewOrgAccessRole completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
-	
+
 	@PostMapping(value = APIConstants.ORG_ACCESS_FUNC, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> viewOrgAccessFunctionalities(HttpServletRequest request,
+	@Operation(summary = "This API is used to fetch org access functionality")
+	public ResponseEntity<ResponseDTO> viewOrgAccessFunctionalities(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewOrgAccessFunctionalities started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_ACCESS_FUNC,pageable);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_ACCESS_FUNC,
+				pageable);
 
 		log.info("viewOrgAccessFunctionalities completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -114,35 +124,40 @@ public class OrganizationFetchController {
 	private void setOrganizationUserType(FetchDto fetchDto) {
 		fetchDto.setUserType(UserType.ORGANIZATION);
 	}
-	
+
 	@PostMapping(value = APIConstants.AGENTS, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> viewOrgAgentDetail(HttpServletRequest request,
+	@Operation(summary = "This API is used to fetch org agents")
+	public ResponseEntity<ResponseDTO> viewOrgAgentDetail(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewOrgAgentDetail started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_AGENT,pageable);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_AGENT,
+				pageable);
 
 		log.info("viewOrgAgentDetail completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
+
 	@PostMapping(value = APIConstants.SIGNATORY, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> fetchOrganizationSignatory(HttpServletRequest request,
+	@Operation(summary = "This API is used to fetch org signatory")
+	public ResponseEntity<ResponseDTO> fetchOrganizationSignatory(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("fetchOrganizationSignatory started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto,SearchUserEnum.SIGNATORY,pageable);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.SIGNATORY,
+				pageable);
 
 		log.info("fetchOrganizationSignatory completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
-	
-	
+
 	@PostMapping(value = APIConstants.WALLET_DETAILS, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> fetchOrganizationWallet(HttpServletRequest request,
+	@Operation(summary = "This API is used to fetch wallet details")
+	public ResponseEntity<ResponseDTO> fetchOrganizationWallet(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
@@ -152,9 +167,10 @@ public class OrganizationFetchController {
 		log.info("fetchOrganizationWallet completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
-	
-	@PostMapping (value = APIConstants.STORES, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> viewOrgStoreList(HttpServletRequest request,
+
+	@PostMapping(value = APIConstants.STORES, produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary = "This API is used to fetch stores")
+	public ResponseEntity<ResponseDTO> viewOrgStoreList(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
@@ -162,7 +178,8 @@ public class OrganizationFetchController {
 		if (fetchDto.getUserType() == null) {
 			setOrganizationUserType(fetchDto);
 		}
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_STORE,pageable);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_STORE,
+				pageable);
 
 		log.info("viewOrgStoreList completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);

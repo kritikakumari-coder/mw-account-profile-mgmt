@@ -13,6 +13,7 @@ import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 
 import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,48 +29,49 @@ import lombok.ToString;
 @Builder
 public class ClaimAccountDTO {
 
-	@ApiModelProperty(value = "type of resident id, Send : QID For QatarId "
-			+ "and PASSPORT for Passport", required = true)
+	@Schema(description = "type of resident id, Send : QID For QatarId " + "and PASSPORT for Passport", required = true)
 	private ResidentIdType ridType;
 
 	@NotNull
 	@NotBlank
 	@NotEmpty
-	@ApiModelProperty(value = "resident id", required = true)
+	@Schema(description = "resident id", required = true)
 	private String rid;
 
 	@NotNull
 	@NotBlank
 	@NotEmpty
-	@ApiModelProperty(value = "updated mobile number", required = true)
+	@Schema(description = "updated mobile number", required = true)
 	private String updateMobileNo;
 	@ApiModelProperty(value = "registered customer mobile {encrypted}", required = true, example = "")
 	private String mobile;
 
-	@ApiModelProperty(value = "approver reason", required = true)
+	@Schema(description = "approver reason", required = true)
 	@NotEmpty
 	@NotBlank
 	@NotNull
 	private String approveReason;
 
-	@ApiModelProperty(value = "approval status", required = true)
+	@Schema(description = "approval status", required = true)
 	@NotNull
 	private ApprovalStatus approveStatus;
 
-	@ApiModelProperty(value = "approver comment", required = true)
+	@Schema(description = "approver comment", required = true)
 	@NotEmpty
 	@NotBlank
 	@NotNull
 	private String approveComment;
 
-	@ApiModelProperty(value = "request type", required = true)
+	@Schema(description = "request type", required = true)
 	@NotNull
 	private BORequestType requestType;
 
+	@Schema(description = "This is image ids field")
 	private List<String> imageIds;
 
+	@Schema(description = "This is user type field")
 	private UserType userType;
-	@ApiModelProperty(value = "VF_ORGANIZATION, CICO_MERCHANT, CICO_ATM_MERCHANT, SMALL_SHOP_MERCHANT, UTILITY_MERCHANT, B2C_MERCHANT, SELF, LFR_MERCHANT,DIGITAL_PARTNER", required = true)
+	@Schema(description = "VF_ORGANIZATION, CICO_MERCHANT, CICO_ATM_MERCHANT, SMALL_SHOP_MERCHANT, UTILITY_MERCHANT, B2C_MERCHANT, SELF, LFR_MERCHANT,DIGITAL_PARTNER", required = true)
 	private UserSubType userSubType;
 
 }

@@ -3,6 +3,7 @@ package com.finnomo.mw.dto;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
 
 import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Data;
 
@@ -14,28 +15,28 @@ import lombok.Data;
 @Builder
 public class CustomerAddressDTO {
 
-	@ApiModelProperty(value = "pin code", required = false)
+	@Schema(description = "This is pin code field", required = false)
 	private String customerPinCode;
 
-	@ApiModelProperty(value = "city", required = false)
+	@Schema(description = "This is city field", required = false)
 	private String customerCity;
 
-	@ApiModelProperty(value = "customerBuildingName", required = false)
+	@Schema(description = "This is customerBuildingName field", required = false)
 	private String customerBuildingName;
 
-	@ApiModelProperty(value = "zoneNumber", required = false)
+	@Schema(description = "This is zoneNumber field", required = false)
 	private String zoneNumber;
 
-	@ApiModelProperty(value = "street", required = false)
+	@Schema(description = "This is street field", required = false)
 	private String customerStreet;
 
-	@ApiModelProperty(value = "unitNumber", required = false)
+	@Schema(description = "This is unitNumber field", required = false)
 	private String unitNumber;
 
-	@ApiModelProperty(value = "country", required = false)
+	@Schema(description = "This is country field", required = false)
 	private String country;
 
-	@ApiModelProperty(value = "address type", required = true)
+	@Schema(description = "This is address type field", required = true)
 	private AddressTypeEnum customerAddressType;
 
 }

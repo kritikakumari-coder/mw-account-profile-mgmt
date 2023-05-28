@@ -10,6 +10,7 @@ import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.UserDetail;
 
 import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -20,18 +21,19 @@ import lombok.ToString;
 public class MerchantUpgradeDto {
 
 //	from frontend request
-	@ApiModelProperty(value = "customerId")
+	@Schema(description = "This is organization code field")
 	private Long customerId;
 
 	@ApiModelProperty(value = "addressOfHQ")
 	@NotNull
+	@Schema(description = "This is address of Hq field", required = true)
 	private Address addressOfHQ;
 
 	@JsonIgnore
 	private Boolean isAutoApproved;
 	@JsonIgnore
 	private BORequestType requestType;
-	
+
 	@JsonIgnore
 	private CustomerProfile customerProfile;
 	@JsonIgnore

@@ -25,6 +25,7 @@ import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.service.FetchService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -39,7 +40,8 @@ public class CustomerFetchController {
 	private FetchService fetchService;
 
 	@PostMapping(value = APIConstants.BALANCE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> viewCustomerBalance(HttpServletRequest request,
+	@Operation(summary = "This API is used to fetch customer balance")
+	public ResponseEntity<ResponseDTO> viewCustomerBalance(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
@@ -52,7 +54,8 @@ public class CustomerFetchController {
 	}
 
 	@PostMapping(value = APIConstants.AML_RFI, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> viewCustomerAmlRfiData(HttpServletRequest request,
+	@Operation(summary = "This API is used to fetch customer aml RFI")
+	public ResponseEntity<ResponseDTO> viewCustomerAmlRfiData(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
@@ -67,9 +70,10 @@ public class CustomerFetchController {
 	private void setCustomerUserType(FetchDto fetchDto) {
 		fetchDto.setUserType(UserType.CUSTOMER);
 	}
-	
+
 	@PostMapping(value = APIConstants.WALLET_DETAILS, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> fetchCustomerWallet(HttpServletRequest request,
+	@Operation(summary = "This API is used to fetch customer wallet details")
+	public ResponseEntity<ResponseDTO> fetchCustomerWallet(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {

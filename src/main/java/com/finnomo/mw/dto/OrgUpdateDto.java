@@ -5,6 +5,7 @@ import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganizationDetails;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,6 +13,7 @@ import lombok.Setter;
 @Setter
 public class OrgUpdateDto {
 
+	@Schema(description = "This is organization code for org field")
 	private Long customerId;
 
 	@JsonIgnore
