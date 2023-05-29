@@ -2,11 +2,14 @@ package com.finnomo.mw.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -17,6 +20,7 @@ import com.finnomo.mw.dto.AgentLevelDataResponseDTO;
 import com.finnomo.mw.dto.FetchAgentDTO;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
+import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.fetch.service.FetchUserService;
 import com.finnomo.mw.model.AgentDetail;
@@ -24,66 +28,117 @@ import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
+import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.OauthAccessTokenRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
 public class AgentFetchServiceImpl implements FetchUserService {
-	
+
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
-	
+
 	@Autowired
 	private OrganizationDetailsRepository organizationDetailsRepo;
-	
+
 	@Autowired
 	private AgentDetailRepository agentDetailsRepo;
-	
+
 	@Autowired
 	private CustomerProfileRepository customerProfileRepo;
-	
+
 	@Autowired
 	private AgentLevelDataRepository agentLevelDataRepo;
-	
+
+	@Autowired
+	private CustomerAuthRepository customerAuthRepository;
+
+	@Autowired
+	private UserDetailRepository userDetailRepository;
+
+	@Autowired
+	private OauthAccessTokenRepository oauthAccessTokenRepository;
+
+	@Autowired
+	private WebClientUtility webClient;
 
 	@Override
-	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
+	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,
+			Pageable pageable) {
 		Long requestId = 0l;
 		try {
 			requestId = Utility.getRequestId(request);
 			Long customerId = Utility.getCustomerId(request);
-			log.info("Fetching agent details for requestId : {}, org id : {}, and email : {}", requestId,
-					customerId, fetchDto.getEmailId());
+			log.info("Fetching agent details for requestId : {}, org id : {}, and email : {}", requestId, customerId,
+					fetchDto.getEmailId());
+			OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
+					.getOrganizationMasterDataObject(masterData);
 			OrganizationDetails orgDetail = null;
-			if ((customerId==null && !StringUtils.isEmpty(fetchDto.getEmailId()))) {
+			if ((customerId == null && !StringUtils.isEmpty(fetchDto.getEmailId()))) {
 				log.info("Fetching admin agent for org email : {}", fetchDto.getEmailId());
 				orgDetail = organizationDetailsRepo.findByEmailId(fetchDto.getEmailId());
-			}
-			else {
+			} else {
 				orgDetail = organizationDetailsRepo.findByOrgId(customerId);
 			}
 			if (orgDetail == null) {
 				log.error("No organization found with org id : {}", customerId);
 			}
-			
+
 			List<AgentDetail> agentDetailList = new ArrayList<>();
-			if(orgDetail !=null && !fetchDto.getEmailId().equals(orgDetail.getNotificationEmail())) {
-				agentDetailList.add(agentDetailsRepo.findFirstByOrganisationIdAndEmailId(customerId, fetchDto.getEmailId()));
+			ResponseDTO responseDto = null;
+			if ((orgDetail != null && fetchDto.getEmailId() != null)
+					&& StringUtils.equals(fetchDto.getEmailId(), orgDetail.getNotificationEmail())) {
+				log.info("Fetching admin agent for org email : {} , notification email: {}", fetchDto.getEmailId(),
+						orgDetail.getNotificationEmail());
+				agentDetailList
+						.add(agentDetailsRepo.findFirstByOrganisationIdAndEmailId(customerId, fetchDto.getEmailId()));
+			} else if (orgDetail != null) {
+				responseDto = agentDetailsRepo.findAllByOrganizationId(String.valueOf(orgDetail.getOrgId()),
+						pageable);
+				agentDetailList = webClient.getInstances(responseDto, AgentDetail.class);
 			}
-			else if (orgDetail != null){
-				agentDetailList.addAll(agentDetailsRepo.findAllByOrganizationId(String.valueOf(orgDetail.getOrgId())));
-			}
-			masterData.setAgentDetail(agentDetailList);
+			addAdditionalParameters(agentDetailList);
+			orgMasterDataObject.setAgentDetail(agentDetailList);
+			orgMasterDataObject.setPageData(responseDto.getPageData());
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
 		}
 	}
-	
+
+	private void addAdditionalParameters(List<AgentDetail> agentDetailList) {
+		if (CollectionUtils.isNotEmpty(agentDetailList)) {
+			for (AgentDetail agentdetail : agentDetailList) {
+				log.info("Fetching additional Details for agent with agentDetailId: {}",
+						agentdetail.getAgentDetailId());
+				Optional.ofNullable(userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(
+						agentdetail.getCustomerId(), agentdetail.getMobile(), agentdetail.getEmail()))
+						.ifPresent(agent -> {
+							Optional.ofNullable(customerAuthRepository.findByUserDetailId(agent.getUserDetailId()))
+									.ifPresent(auth -> agentdetail.setAgentStatus(
+											Boolean.TRUE.equals(auth.getIsEnabled()) ? "ACTIVE" : "INACTIVE"));
+							Optional.ofNullable(oauthAccessTokenRepository.findByUserId(agent.getUserDetailId()))
+									.ifPresent(session -> agentdetail.setLastLogin(session.getUpdateTimestamp()));
+
+						});
+				if (agentdetail.getStoreId() != null) {
+					Optional.ofNullable(customerProfileRepo.findByCustomerId(agentdetail.getStoreId()))
+							.ifPresent(store -> agentdetail.setStoreName(store.getFullName()));
+				}
+
+			}
+
+		}
+
+	}
+
 	public ResponseDTO getAgentData(HttpServletRequest request, FetchAgentDTO agentDTO, String api) {
 		Long requestId = Utility.getRequestId(request);
 		try {
@@ -95,7 +150,6 @@ public class AgentFetchServiceImpl implements FetchUserService {
 			if (profile == null)
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
 
-
 			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.REQUEST_LOG_SAVED_FOR_MOBILE, api, requestId,
 					profile.getCustomerProfileId());
 
@@ -105,9 +159,9 @@ public class AgentFetchServiceImpl implements FetchUserService {
 
 			if (agentLevelData == null)
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-			
+
 			AgentLevelDataResponseDTO agentData = AgentLevelDataResponseDTO.builder().agentData(agentLevelData).build();
-			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE,agentData);
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, agentData);
 
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + LoggerConstants.UPDATING_KYC_DATA_ENCOUNTERED_ERRORS, api,
@@ -116,5 +170,20 @@ public class AgentFetchServiceImpl implements FetchUserService {
 		}
 	}
 
+	public ResponseDTO getAgentDetails(HttpServletRequest request, String agentId, String api) {
+		Long requestId = Utility.getRequestId(request);
+		try {
+			log.info("Fetching agent id for request id : {}", requestId);
+			AgentDetail data = agentDetailsRepo.findByAgentId(Long.valueOf(agentId));
+			if (data == null) {
+				log.info("No agent details for agent ID : {}\", agentId");
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			}
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, data);
+		} catch (Exception e) {
+			log.error("Error occured while fetching agent details for agent ID : {}", agentId);
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
+	}
 
 }

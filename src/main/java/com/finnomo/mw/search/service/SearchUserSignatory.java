@@ -14,15 +14,20 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.OrganizationSearchMasterDataObject;
 import com.finnomo.mw.dto.SearchAgentResponseDto;
 import com.finnomo.mw.dto.SearchMasterDataObject;
 import com.finnomo.mw.dto.SearchRFIResponseDto;
+import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.enums.LanguagesEnum;
+import com.finnomo.mw.model.Address;
+import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.Agent;
 import com.finnomo.mw.model.Agent.SignatoryUserType;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields.RFIField;
+import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.AgentRepository;
 import com.finnomo.mw.util.MessageService;
 import com.finnomo.mw.util.Utility;
@@ -38,6 +43,9 @@ public class SearchUserSignatory implements SearchUserService {
 
 	@Autowired
 	private AgentRepository agentRepository;
+	
+	@Autowired
+	private AddressRepository addressRepository;
 
 	@Autowired
 	private SearchRfiService searchRfiService;
@@ -62,8 +70,16 @@ public class SearchUserSignatory implements SearchUserService {
 		if (CollectionUtils.isNotEmpty(signatories)) {
 			log.info("signatories is not empty for customerID: {}", profile.getCustomerId());
 			List<SearchAgentResponseDto> searchAgentResponseDtos = new ArrayList<>();
-			for (Agent agent : signatories)
-				searchAgentResponseDtos.add(getSearchAgentResponseDto(agent, profile));
+			for (Agent agent : signatories) {
+				SearchAgentResponseDto currAgent = getSearchAgentResponseDto(agent,profile);
+				List<Address> address = addressRepository.findFirstByAgentIdAndUserType(agent.getId(),
+						AddressUserType.SIGNATORY);	
+				if (CollectionUtils.isNotEmpty(address)) {
+					List<CustomerAddressDTO> modifiedAddress = buildCustomerAddress(address);
+					setSignatoryAddress(modifiedAddress,currAgent);
+				}
+				searchAgentResponseDtos.add(currAgent);
+			}
 			organizationSearchMasterDataObject.setSignatories(searchAgentResponseDtos);
 		}
 
@@ -73,7 +89,14 @@ public class SearchUserSignatory implements SearchUserService {
 		log.info("powerOfAttorney fetched for customerId: {}", profile.getCustomerId());
 		if (powerOfAttorney != null) {
 			log.info("powerOfAttorney is not null for customerID: {}", profile.getCustomerId());
-			organizationSearchMasterDataObject.setPowerOfAttorney(getSearchAgentResponseDto(powerOfAttorney, profile));
+			SearchAgentResponseDto currAgent = getSearchAgentResponseDto(powerOfAttorney,profile);
+			List<Address> address = addressRepository.findFirstByAgentIdAndUserType(powerOfAttorney.getId(),
+					AddressUserType.POWER_OF_ATTORNEY);	
+			if (CollectionUtils.isNotEmpty(address)) {
+				List<CustomerAddressDTO> modifiedAddress = buildCustomerAddress(address);
+				setSignatoryAddress(modifiedAddress,currAgent);
+			}
+			organizationSearchMasterDataObject.setPowerOfAttorney(currAgent);
 		}
 
 		log.info("signatories setted for customerId: {}", profile.getCustomerId());
@@ -91,6 +114,29 @@ public class SearchUserSignatory implements SearchUserService {
 		searchAgentResponseDto.setRfiDetails(rfiDetails);
 		return searchAgentResponseDto;
 	}
+	private void setSignatoryAddress(List<CustomerAddressDTO> customerAddress,
+			SearchAgentResponseDto currAgent) {
+		for (CustomerAddressDTO address : customerAddress) {
+			if (address.getCustomerAddressType().equals(AddressTypeEnum.PRIMARY))
+				currAgent.setPermanentAddress(address);
+			else
+				currAgent.setCurrentAddress(address);
+		}
+	}
+	public List<CustomerAddressDTO> buildCustomerAddress(List<Address> addresses) {
+		log.info("Updating address for agents");
+		List<CustomerAddressDTO> response = new ArrayList<>();
+		for(Address address :addresses) {
+			response.add(CustomerAddressDTO.builder().country(address.getCountry()).customerAddressType(address.getAddressType())
+				.customerBuildingName(address.getHouseNo()).customerCity(address.getCity())
+				.customerPinCode(address.getPinCode()).customerStreet(address.getStreetNumber())
+				.unitNumber(address.getUnitNumber()).zoneNumber(address.getZoneNumber()).build());
+		}
+
+		return response;
+
+	}
+
 
 	private String getMessage(CustomerProfile profile, List<RFIField> fields, Agent agent) {
 		StringBuilder sb = new StringBuilder();

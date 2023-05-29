@@ -6,6 +6,8 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.springframework.data.domain.Pageable;
+
 import com.finnomo.mw.dto.AmlRfiResponseDataDTO;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
@@ -14,7 +16,7 @@ import com.finnomo.mw.model.CustomerProfile;
 
 public interface FetchUserService {
 
-	void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData);
+	void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData, Pageable pageable);
 
 	default boolean isCustomerQATARI(String customerTxnCountryName) {
 		return ("QATAR".equalsIgnoreCase(customerTxnCountryName) || "QATARI".equalsIgnoreCase(customerTxnCountryName));

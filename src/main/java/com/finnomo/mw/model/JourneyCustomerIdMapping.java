@@ -23,7 +23,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "journey_customer_mapping")
+@Table(name = "mw_journey_customer_mapping")
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

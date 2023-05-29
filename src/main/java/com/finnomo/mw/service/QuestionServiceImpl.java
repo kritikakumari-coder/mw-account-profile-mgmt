@@ -7,8 +7,6 @@ import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -62,8 +60,7 @@ public class QuestionServiceImpl implements QuestionService {
 	private static final Integer MIN_CORRECT_ANSWER_REQUIRED = 3;
 
 	@Override
-	public ResponseEntity<Object> fetchQuestions(HttpServletRequest request, MsisdnDetailsDTO msisdnDetailsDTO,
-			String api) {
+	public ResponseDTO fetchQuestions(HttpServletRequest request, MsisdnDetailsDTO msisdnDetailsDTO, String api) {
 		try {
 			Long requestId = Utility.getRequestId(request);
 			log.info(ApplicationConstants.LOG_PREFIX + " , fetching questions ", api, requestId, null);
@@ -72,8 +69,7 @@ public class QuestionServiceImpl implements QuestionService {
 
 			if (questions == null || questions.isEmpty()) {
 				log.info(ApplicationConstants.LOG_PREFIX + ", no question found", api, requestId, null);
-				return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE),
-						HttpStatus.OK);
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
 
 			CustomerProfile profile = null;
@@ -97,12 +93,10 @@ public class QuestionServiceImpl implements QuestionService {
 
 			log.info(ApplicationConstants.LOG_PREFIX + ", questions Size : {}", api, requestId, null,
 					questionsDTO.size());
-			return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, questionsDTO),
-					HttpStatus.OK);
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, questionsDTO);
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + LoggerConstants.ERROR_OCCURED, api, null, null, e.getMessage());
-			return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE),
-					HttpStatus.EXPECTATION_FAILED);
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
 	}
 
@@ -132,10 +126,8 @@ public class QuestionServiceImpl implements QuestionService {
 		return address == null ? NA : address.getPinCode();
 	}
 
-
 	@Override
-	public ResponseEntity<Object> submitAnswers(HttpServletRequest request, SubmitAnswersDTO submitAnswersDTO,
-			String api) {
+	public ResponseDTO submitAnswers(HttpServletRequest request, SubmitAnswersDTO submitAnswersDTO, String api) {
 		ResponseDTO responseDTO = null;
 		try {
 			Long requestId = Utility.getRequestId(request);
@@ -144,7 +136,7 @@ public class QuestionServiceImpl implements QuestionService {
 
 			responseDTO = customerProfileService.findFirstProfileByMobile(requestId, submitAnswersDTO.getMobile());
 			if (responseDTO.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE)
-				return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+				return responseDTO;
 
 			CustomerProfile profile = (CustomerProfile) responseDTO.getData();
 			log.info("RequestId:{} , Profile ID: {} ", requestId, profile.getCustomerId());
@@ -174,14 +166,12 @@ public class QuestionServiceImpl implements QuestionService {
 			}
 
 			if (rightAnswer < MIN_CORRECT_ANSWER_REQUIRED)
-				return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstant.LESS_CORRECT_ANSWERS),
-						HttpStatus.OK);
+				return responseDTOBuilder.build(ResponseCodeConstant.LESS_CORRECT_ANSWERS);
 
-			return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE), HttpStatus.OK);
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + LoggerConstants.ERROR_OCCURED, api, null, null, e.getMessage());
-			return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE),
-					HttpStatus.EXPECTATION_FAILED);
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
 	}
 

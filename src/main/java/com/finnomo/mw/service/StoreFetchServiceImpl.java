@@ -2,12 +2,14 @@ package com.finnomo.mw.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import com.finnomo.mw.constants.APIConstants;
@@ -19,41 +21,58 @@ import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.Store;
+import com.finnomo.mw.dto.StoreFetch;
+import com.finnomo.mw.enums.BORequestType;
+import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.fetch.service.FetchUserService;
+import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.repo.AddressRepository;
+import com.finnomo.mw.repo.AgentLevelDataRepository;
+import com.finnomo.mw.repo.AlertConfigRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.CustomerWalletRepository;
 import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
-public class StoreFetchServiceImpl implements FetchUserService{
-	
+public class StoreFetchServiceImpl implements FetchUserService {
+
 	@Autowired
 	private CustomerProfileRepository customerProfileRepo;
 	@Autowired
 	private AddressRepository customerAddressRepository;
+	@Autowired
+	CustomerWalletRepository customerWalletRepository;
+	@Autowired
+	AgentLevelDataRepository agentLevelDataRepository;
+	@Autowired
+	private AlertConfigRepository alertConfigRepo;
+	@Autowired
+	private WebClientUtility webClient;
 
 	@Override
-	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
+	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,
+			Pageable pageable) {
 
 		Long requestId = Utility.getRequestId(request);
 		ResponseDTO response = null;
-		log.info("Fetching store details for requestId : {}, org mobile : {}, and userType : {} , customerId : {} ", requestId,
-				fetchDto.getMobile(), fetchDto.getUserType(),fetchDto.getOrganizationId());
+		log.info("Fetching store details for requestId : {}, org mobile : {}, and userType : {} , customerId : {} ",
+				requestId, fetchDto.getMobile(), fetchDto.getUserType(), fetchDto.getOrganizationId());
 
 		List<Store> allStores = new ArrayList<>();
 		OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
 				.getOrganizationMasterDataObject(masterData);
 		CustomerProfile orgProfile = null;
-		if(fetchDto.getOrganizationId()!=null) {
-			orgProfile = customerProfileRepo.findByCustomerId(requestId);
-		}
-		else if(fetchDto.getMobile()!=null) {
+		if (fetchDto.getOrganizationId() != null) {
+			orgProfile = customerProfileRepo.findByCustomerId(Long.valueOf(fetchDto.getOrganizationId()));
+		} else if (fetchDto.getMobile() != null) {
 			orgProfile = customerProfileRepo.findByMobile(fetchDto.getMobile());
 		}
 
@@ -70,7 +89,9 @@ public class StoreFetchServiceImpl implements FetchUserService{
 //			throw new ValidationException(ResponseCodeConstant.INVALID_NATIONALITY);
 //		}
 
-		List<CustomerProfile> storeList = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(), UserType.STORE);
+		ResponseDTO resp = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(),
+				UserType.STORE, pageable);
+		List<CustomerProfile> storeList = webClient.getInstances(resp, CustomerProfile.class);
 		log.info("RequestId :{} , Store List : {} ", requestId, storeList.size());
 
 		if (storeList.isEmpty()) {
@@ -88,52 +109,115 @@ public class StoreFetchServiceImpl implements FetchUserService{
 				storeList = storeList.stream()
 						.filter(x -> x != null && fetchDto.getStoreUniqueId().equalsIgnoreCase(x.getReferenceId()))
 						.collect(Collectors.toList());
-			
-			for (CustomerProfile profile : storeList) {
-				if (Boolean.TRUE.equals(profile.getIsEnabled())) {
-					allStores.add(Store.builder().customerProfile(profile).customerAddressLst(customerAddressRepository.findAllByCustomerId(profile.getCustomerId())).build());
+			if (Channel.APP.equals(Utility.getChannel(request))) {
+				log.info("RequestId:{} , OrganizationId: {}, channel {} ", requestId, orgProfile.getCustomerId(),
+						Channel.APP.name());
+				allStores = storeList.stream()
+						.map(x -> Store.builder().storeName(x.getFullName()).storeId(x.getReferenceId()).build())
+						.collect(Collectors.toList());
+			} else {
+				for (CustomerProfile profile : storeList) {
+
+					Address address = customerAddressRepository.findFirstByCustomerId(profile.getCustomerId());
+					if (address == null) {
+						log.info(ApplicationConstants.LOG_PREFIX + "address not found for id {}",
+								profile.getCustomerId());
+					}
+					String location = address == null ? null : address.getCity();
+					StoreFetch store = buildStoreResponse(profile, orgProfile);
+					store.setStoreLocation(location);
+					allStores.add(Store.builder().storeProfile(store).storeAddress(address).build());
+
 				}
 			}
-			log.info("RequestId:{} , OrganizationId: {}, Fetched Store List {} ", requestId, orgProfile.getCustomerId(), allStores);
-			
+
+			log.info("RequestId:{} , OrganizationId: {}, Fetched Store List {} ", requestId, orgProfile.getCustomerId(),
+					allStores);
+
 		} catch (Exception e) {
 			log.info(
 					"Error encountered in fetchOrganisationAccessFunctionalities for organisation Mobile number : {} , exception :{} ",
 					fetchDto.getMobile(), e.getMessage());
 		}
-		
+
 		if (allStores.isEmpty()) {
 			orgMasterDataObject.setStoreList(allStores);
 			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		} else {
 			orgMasterDataObject.setStoreList(allStores);
+			orgMasterDataObject.setPageData(resp.getPageData());
 			log.info("RequestId:{} , Fetched Store List, Response :{} ", requestId, orgMasterDataObject);
 		}
 	}
-	
+
+	private StoreFetch buildStoreResponse(CustomerProfile profile, CustomerProfile orgProfile) {
+
+		StoreFetch store = StoreFetch.builder().isActive(profile.getIsEnabled()).isDeleted(profile.isDeleted())
+				.level(null).mobile(profile.getMobile()).storeEmailId(profile.getEmail())
+				.storeId(profile.getCustomerId()).storeName(profile.getFullName())
+				.storeType(profile.getUserSubType().name()).storeLevel(profile.getStoreType()).build();
+		if (orgProfile.getUserSubType() == UserSubType.LFR_MERCHANT) {
+			Optional.ofNullable(customerWalletRepository.findByCustomerId(profile.getCustomerId()))
+					.ifPresent(wallet -> {
+						Optional.ofNullable(alertConfigRepo.findByWalletId(wallet.getCustomerWalletId()))
+								.ifPresent(alert -> {
+									store.setIsStoreBalaceAlertEnabled(alert.getIsActive());
+									store.setCutoffBalance(alert.getMinAmount());
+								});
+					});
+
+		}
+		Optional.ofNullable(agentLevelDataRepository.findAllByCustomerIdAndRecordIdAndModuleOrderByCreationDateTimeDesc(
+				orgProfile.getCustomerId(), String.valueOf(profile.getCustomerId()),
+				BORequestType.STORE_REGISTRATION_BO_AGENT)).ifPresent(leveldata -> {
+					store.setCreatedagentId(leveldata.getL1AgentId());
+					store.setCreatedagentName(leveldata.getL1AgentName());
+				});
+		return store;
+
+	}
+
 	private Boolean nationalityCheck(Long requestId, String profileNationality, String requestNationality) {
-		if(profileNationality == null) {
+		if (profileNationality == null) {
 			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.MISMATCH_NATIONALITY_REQUEST_CUSTOMER,
-					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null, requestNationality,
-					profileNationality);
+					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null,
+					requestNationality, profileNationality);
 			return false;
 		}
 
 		if (!("ALL".equalsIgnoreCase(requestNationality)) && !profileNationality.equalsIgnoreCase(requestNationality)) {
 			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.MISMATCH_NATIONALITY_REQUEST_CUSTOMER,
-					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null, requestNationality,
-					profileNationality);
+					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null,
+					requestNationality, profileNationality);
 			return false;
 		}
 
 		return true;
 	}
-	
+
 	private ResponseDTO validateProfile(CustomerProfile profile) {
 		if (profile != null && profile.getIsEnabled())
 			return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).data(profile).build();
 		else
 			return ResponseDTO.builder().statusCode(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE).build();
+	}
+
+	public ResponseDTO fetchStoreById(Long id) {
+		CustomerProfile profile = customerProfileRepo.findByCustomerId(id);
+		if (profile == null) {
+			log.info(ApplicationConstants.LOG_PREFIX + "store not found for id {}", id);
+			return ResponseDTO.builder().statusCode(ResponseCodeConstant.NO_DATA_FOUND_CODE).build();
+		}
+		Address address = customerAddressRepository.findFirstByCustomerId(profile.getCustomerId());
+		if (address == null) {
+			log.info(ApplicationConstants.LOG_PREFIX + "address not found for id {}", profile.getCustomerId());
+		}
+		String location = address == null ? null : address.getCity();
+		CustomerProfile orgProfile = customerProfileRepo.findByCustomerId(profile.getParentCustomerId());
+		StoreFetch store = buildStoreResponse(profile, orgProfile);
+		store.setStoreLocation(location);
+
+		return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).data(store).build();
 	}
 
 }

@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.APIConstants;
@@ -49,7 +50,7 @@ public class FetchUserAmlRfi implements FetchUserService {
 	CustomerKycRepository customerKycRepository;
 
 	@Override
-	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
+	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,Pageable pageable) {
 		final String api = APIConstants.AML_RFI;
 		try {
 			final Long requestId = Utility.getRequestId(request);

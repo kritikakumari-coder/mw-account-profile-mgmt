@@ -37,7 +37,7 @@ public class AddressRepository {
 	private static final String ADDRESS_TYPE = "addressType";
 	private static final String USER_TYPE = "userType";
 
-	private static final String SIGNATORY_ID = "id";
+	private static final String SIGNATORY_ID = "signatoryId";
 
 
 
@@ -114,6 +114,14 @@ public class AddressRepository {
 		params.add(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL));
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_ADDRESS , params, null);
 		return webClient.getFirstInstance(responseDTO, Address.class);
+	}
+	public List<Address> findFirstByAgentIdAndUserType(Long signatoryId, AddressUserType userType) {
+
+		List<SearchCriteria> params = new ArrayList<>();
+		params.add(new SearchCriteria(SIGNATORY_ID, signatoryId, SearchOperation.EQUAL));
+		params.add(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL));
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_ADDRESS , params, null);
+		return webClient.getInstances(responseDTO, Address.class);
 	}
 
 

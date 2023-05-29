@@ -346,7 +346,8 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 					} else {
 						ticketResponse = webClientUtility.getFirstInstance(resp, TicketResponseDTO.class);
 					}
-					return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, ticketResponse);
+					return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE,
+							new Object[] { String.valueOf(ticketResponse.getTicketId()) });
 				}
 			}
 
