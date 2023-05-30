@@ -101,7 +101,8 @@ public class OrganizationUpdateController {
 		ResponseDTO responseDto = null;
 		if (emailDto.getMobile() != null) {
 			log.info("updating mobile: {}", emailDto.getMobile());
-			ProfileUpdateDTO mobileDTO = ProfileUpdateDTO.builder().mobile(emailDto.getMobile()).build();
+			ProfileUpdateDTO mobileDTO = ProfileUpdateDTO.builder().mobile(emailDto.getMobile())
+					.customerId(emailDto.getCustomerId()).build();
 			responseDto = profileUpdateService.update(request, mobileDTO);
 		} else
 			responseDto = profileUpdateService.update(api, request, emailDto);
