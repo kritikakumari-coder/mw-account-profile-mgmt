@@ -1,6 +1,7 @@
 package com.finnomo.mw.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
 
 import lombok.AllArgsConstructor;
@@ -68,5 +69,8 @@ public class AddressDTO {
 
 	@JsonProperty(value = "cityId")
 	private String cityId;
+	
+	@JsonProperty(value = "userType")
+	private AddressUserType userType;
 
 }

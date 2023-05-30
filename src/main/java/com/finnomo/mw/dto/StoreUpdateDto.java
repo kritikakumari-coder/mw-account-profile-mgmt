@@ -28,9 +28,14 @@ public class StoreUpdateDto {
 	private UserSubType userSubType;
 	private String longitude;
 	private String latitude;
-	private AddressDTO address;
+	private CustomerAddressDTO address;
+	private String commercialRegistrationNumber;
+	private String merchantIdentifierParameter;
+	private Boolean isStoreBalaceAlertEnabled;
+	private Double cutoffBalance;
+	private String location;
 
 	@NotNull
-	private String storeId;
+	private Long storeId;
 
 }

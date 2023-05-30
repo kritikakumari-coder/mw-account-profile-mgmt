@@ -1,7 +1,5 @@
 package com.finnomo.mw.dto;
 
-import com.finnomo.mw.model.AgentDetail.AgentLevel;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -15,19 +13,14 @@ import lombok.Setter;
 @Builder
 public class AgentUpdateReqDTO {
 
-	private Long id;
-	private AgentLevel agentLevel;
-	private String agentType;
-    private String createTechUser;
+	private Long agentId;
+	private String agentRole;
     private String emailId;
-    private String firstName;
-    private String msisdn;
-    private String organisationId;
+    private String fullName;
+    private String mobile;
     private String siebelUsername;
-    private String storeId;
-    private String createdBy;
-    private String organizationCode;
-    private String dataAccess;
+    private Long storeId;
+    private String customerId;
 
 }
 
