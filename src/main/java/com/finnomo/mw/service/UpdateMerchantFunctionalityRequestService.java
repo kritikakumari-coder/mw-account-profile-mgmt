@@ -10,12 +10,12 @@ import com.finnomo.mw.dto.MerchantFunctionalityDTO;
 import com.finnomo.mw.dto.OrgUpdateDto;
 import com.finnomo.mw.dto.OrgUpdateFunctionalityDto;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.enums.TicketStatus;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.RolesAccessMapping;
 import com.finnomo.mw.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.util.NonNullBeanUtil;
+import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -41,11 +41,7 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		validateCustomerProfile(orgUpdateDto, UserType.ORGANIZATION);
 		orgUpdateFunctionalityDto.setOrgDetails(validateOrganizationDetails(orgUpdateFunctionalityDto.getCustomerId()));
 		RolesAccessMapping rolesAccessMapping = rolesAccessMappingRepository
-				.findByOrganizationCodeAndTicketStatus(orgUpdateFunctionalityDto.getCustomerId(), TicketStatus.PENDING);
-		if (rolesAccessMapping == null) {
-			log.info("Roles Access Mapping not present for : {}", orgUpdateFunctionalityDto.getCustomerId());
-			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-		}
+				.findByOrganizationCodeAndIsActive(orgUpdateFunctionalityDto.getCustomerId(), true);
 		orgUpdateFunctionalityDto.setRolesAccessMapping(rolesAccessMapping);
 	}
 
@@ -55,6 +51,16 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		OrgUpdateFunctionalityDto orgUpdateFunctionalityDto = getDTO(orgUpdateDto);
 		MerchantFunctionalityDTO functionality = orgUpdateFunctionalityDto.getFunctionality();
 		RolesAccessMapping rolesAccessMapping = orgUpdateFunctionalityDto.getRolesAccessMapping();
+		if (rolesAccessMapping == null) {
+			rolesAccessMapping = RolesAccessMapping.builder()
+					.organizationCode(orgUpdateFunctionalityDto.getCustomerId()).isActive(true).isAllowed(true)
+					.isAppLoginEnabled(true).channel(Utility.getChannel(request))
+					.userType(orgUpdateFunctionalityDto.getCustomerProfile().getUserType())
+					.orgSubType(Utility.valueOf(orgUpdateFunctionalityDto.getCustomerProfile().getUserSubType()))
+					.build();
+			log.info("roles access mapping not found for customerId: {}", orgUpdateFunctionalityDto.getCustomerId());
+		}
+
 		NonNullBeanUtil.copyProperties(functionality, rolesAccessMapping);
 		rolesAccessMappingRepository.save(rolesAccessMapping);
 

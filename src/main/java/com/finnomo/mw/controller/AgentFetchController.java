@@ -17,17 +17,19 @@ import com.finnomo.mw.dto.FetchAgentDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.AgentFetchServiceImpl;
 
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping(value = APIConstants.API_VERSIONING + APIConstants.FETCH + APIConstants.AGENT)
 @Slf4j
 public class AgentFetchController {
-	
+
 	@Autowired
 	private AgentFetchServiceImpl agentFetchService;
-	
+
 	@PostMapping(value = APIConstants.DATA, produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary = "This API is used to fetch agent Data")
 	public ResponseEntity<Object> fetchAgentData(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchAgentDTO fetchDto) {
 		log.info("Fetching agent data with mobile : {}", fetchDto.getMobile());

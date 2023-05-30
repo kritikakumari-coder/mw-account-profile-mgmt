@@ -15,19 +15,22 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.StoreFetchServiceImpl;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping(value = APIConstants.API_VERSIONING + APIConstants.STORE)
 @Slf4j
 public class StoreFetchController {
-	
+
 	@Autowired
 	private StoreFetchServiceImpl storeFetchService;
-	
+
 	@GetMapping(value = APIConstants.SLASH + APIConstants.PATH_VARIABLE_ID, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> fetchAgentData(HttpServletRequest request,
-			@PathVariable Long id) {
+	@Operation(summary = "This API is used to fetch Store data")
+	public ResponseEntity<ResponseDTO> fetchAgentData(HttpServletRequest request,
+			@Schema(description = "This is store id field") @PathVariable Long id) {
 		log.info("Fetching store data with id : {}", id);
 		ResponseDTO responseDto = storeFetchService.fetchStoreById(id);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);

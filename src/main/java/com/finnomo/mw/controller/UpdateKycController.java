@@ -16,6 +16,7 @@ import com.finnomo.mw.dto.UpdateKycDto;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.service.KycService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -31,6 +32,7 @@ public class UpdateKycController {
 	private KycService kycService;
 
 	@PostMapping(value = APIConstants.CUSTOMER)
+	@Operation(summary = "This API is used to update customer KYC")
 	public ResponseEntity<ResponseDTO> updateCustomerKyc(HttpServletRequest request,
 			@RequestBody UpdateKycDto updateKycDto) {
 		log.info("updateCustomerKyc() started with request: {}", updateKycDto);

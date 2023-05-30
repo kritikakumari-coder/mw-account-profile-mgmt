@@ -7,6 +7,7 @@ import javax.validation.constraints.NotNull;
 
 import com.finnomo.mw.enums.ApprovalStatus;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -18,11 +19,16 @@ public class SubmitAnswersDTO {
 
 	@NotNull
 	@NotEmpty
-	List<SubmitAnswerDTO> answers;
+	@Schema(description = "This is answers field")
+	private List<SubmitAnswerDTO> answers;
 
+	@Schema(description = "This is approve reason field")
 	private String approveReason;
+	@Schema(description = "This is approve status field")
 	private ApprovalStatus approveStatus;
+	@Schema(description = "This is approve comment field")
 	private String approveComment;
+	@Schema(description = "This is mobile field")
 	private String mobile;
 
 }
