@@ -28,6 +28,8 @@ import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.SearchService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
@@ -43,7 +45,8 @@ public class OrganizationSearchController {
 	}
 
 	@PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> searchOrganization(HttpServletRequest request,
+	@Operation(summary = "This API is used to search Organization on the basis of many filters", description = "This is a general search API, which in returns all searched fields")
+	public ResponseEntity<ResponseDTO> searchOrganization(HttpServletRequest request,
 			@Valid @RequestBody(required = true) SearchDto searchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
@@ -56,7 +59,8 @@ public class OrganizationSearchController {
 	}
 
 	@PostMapping(value = APIConstants.KYC_LIST, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> searchOrganizationKycList(HttpServletRequest request,
+	@Operation(summary = "This API is used to search Organization on the basis of many filters and return Kyc List")
+	public ResponseEntity<ResponseDTO> searchOrganizationKycList(HttpServletRequest request,
 			@Valid @RequestBody(required = true) SearchDto searchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
@@ -68,7 +72,8 @@ public class OrganizationSearchController {
 	}
 
 	@PostMapping(value = APIConstants.WALLET, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> searchOrganizationWallet(HttpServletRequest request,
+	@Operation(summary = "This API is used to search Organization on the basis of many filters and return wallet")
+	public ResponseEntity<ResponseDTO> searchOrganizationWallet(HttpServletRequest request,
 			@Valid @RequestBody(required = true) SearchDto searchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
@@ -81,7 +86,11 @@ public class OrganizationSearchController {
 	}
 
 	@PostMapping(value = "/{key}", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Object> searchOrganizationProfile(HttpServletRequest request, @PathVariable String key,
+	@Operation(summary = "This API is used to search Organization on the basis of many filters and return specific information requested")
+	public ResponseEntity<ResponseDTO> searchOrganizationProfile(HttpServletRequest request,
+			@Schema(description = "search specific detail", allowableValues = { "profile", "org-detail", "kyc",
+					"address", "rfi", "lock", "sub-kyc", "signatory", "bank", "agent", "agent-code",
+					"additional-fields", "functionality" }) @PathVariable String key,
 			@Valid @RequestBody(required = true) SearchDto searchDto,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {

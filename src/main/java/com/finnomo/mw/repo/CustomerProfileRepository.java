@@ -69,6 +69,7 @@ public class CustomerProfileRepository {
 	public static final String ACCOUNT_TYPE = "accountType";
 	public static final String EMAIL_VERIFICATION_DATE = "emailVerificationDate";
 	public static final String IS_EMAIL_VERIFIED = "isEmailVerified";
+	public static final String IS_ENABLED = "isEnabled";
 
 	public CustomerProfile findFirstByReferenceIdAndUserType(String referenceId, UserType userType) {
 		List<SearchCriteria> criterias = Arrays.asList(
@@ -261,6 +262,21 @@ public class CustomerProfileRepository {
 				null);
 
 		return webClient.getFirstInstance(responseDto, CustomerProfile.class);
+	}
+
+	public ResponseDTO findAllByParentCustomerIdAndUserType(Long customerId, UserType userType,
+			Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.PARENT_CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(IS_ENABLED, Boolean.TRUE, SearchOperation.EQUAL)
+				);
+			
+
+		return  webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+
+		
 	}
 
 }

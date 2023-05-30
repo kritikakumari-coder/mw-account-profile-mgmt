@@ -6,6 +6,7 @@ import javax.validation.constraints.NotNull;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -20,6 +21,7 @@ public class EnableDisableBioDTO {
 	@NotNull(message = "Bio Action Cannot null")
 	@NotEmpty(message = "Bio Action Cannot null")
 	@NotBlank(message = "Bio Action Cannot null")
+	@Schema(description = "This is action field", required = true, allowableValues = { "E", "N" }, example = "E")
 	private String action;
 
 }

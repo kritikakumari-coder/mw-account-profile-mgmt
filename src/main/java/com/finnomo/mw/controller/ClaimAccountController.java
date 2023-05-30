@@ -35,32 +35,32 @@ public class ClaimAccountController {
 
 	@PostMapping(value = { APIConstants.CLAIM_QUESTIONS })
 	@Operation(summary = SwaggerConstants.CLAIM_QUESTIONS_OPEN_API)
-	public ResponseEntity<Object> fetchQuestions(HttpServletRequest request,
+	public ResponseEntity<ResponseDTO> fetchQuestions(HttpServletRequest request,
 			@RequestBody MsisdnDetailsDTO msisdnDetailsDTO) {
 		String api = APIConstants.CLAIM_QUESTIONS;
 		log.info(ApplicationConstants.LOG_PREFIX + " , CLAIM_QUESTIONS", api, null, null);
-		ResponseEntity<Object> responseObject = questionService.fetchQuestions(request, msisdnDetailsDTO, api);
+		ResponseDTO responseDTO = questionService.fetchQuestions(request, msisdnDetailsDTO, api);
 		log.info(ApplicationConstants.LOG_PREFIX + ApplicationConstants.COMPLETED_LOG_PREFIX, api, null, null,
-				responseObject);
-		return responseObject;
+				responseDTO);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 
 	}
 
 	@PostMapping(value = { APIConstants.CLAIM_ANSWERS })
 	@Operation(summary = SwaggerConstants.CLAIM_ANSWER_OPEN_API)
-	public ResponseEntity<Object> submitAnswers(HttpServletRequest request,
+	public ResponseEntity<ResponseDTO> submitAnswers(HttpServletRequest request,
 			@Valid @RequestBody SubmitAnswersDTO submitAnswersDTO) {
 		String api = APIConstants.CLAIM_ANSWERS;
 		log.info(ApplicationConstants.LOG_PREFIX + " , SUBMIT_ANSWERS", api, null, null);
-		ResponseEntity<Object> responseObject = questionService.submitAnswers(request, submitAnswersDTO, api);
+		ResponseDTO responseDTO = questionService.submitAnswers(request, submitAnswersDTO, api);
 		log.info(ApplicationConstants.LOG_PREFIX + ApplicationConstants.COMPLETED_LOG_PREFIX, api, null, null,
-				responseObject);
-		return responseObject;
+				responseDTO);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
 	@PostMapping(value = { APIConstants.CLAIM_ACCOUNT })
 	@Operation(summary = SwaggerConstants.CLAIM_ACCOUNT_OPEN_API)
-	public ResponseEntity<Object> claimAccount(HttpServletRequest request,
+	public ResponseEntity<ResponseDTO> claimAccount(HttpServletRequest request,
 			@Valid @RequestBody ClaimAccountDTO claimAccountDTO) {
 		String api = APIConstants.CLAIM_ACCOUNT;
 		log.info(ApplicationConstants.LOG_PREFIX, api, null, null);

@@ -24,14 +24,14 @@ import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.TicketDetailsModel;
+import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
-import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.TicketDetailsRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
@@ -64,7 +64,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 	@Autowired
 	private AgentLevelDataRepository agentLevelDataRepository;
-	
+
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
 
@@ -93,7 +93,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 			log.info("checking for pending ticket");
 			SearchUserTicketDTO searchTicketDto = SearchUserTicketDTO.builder()
-					.categoryType(orgUpdateDto.getRequestType().name())
+					.ticketCategory(orgUpdateDto.getRequestType().name()).categoryType("ALL")
 					.ticketStatus(ApplicationConstants.PENDING_STATUS).customerId(orgUpdateDto.getCustomerId()).build();
 			List<TicketDetailsModel> tickets = ticketDetailsRepository.searchTickets(searchTicketDto);
 			if (!CollectionUtils.isEmpty(tickets)) {
@@ -196,18 +196,20 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 	@Override
 	public ResponseDTO orgUpdateAccountType(HttpServletRequest request, @Valid OrgUpdateDetailDto orgUpdateDetailDto) {
-		
+
 		Channel channel = Utility.getChannel(request);
 		if (Channel.APP.equals(channel))
 			orgUpdateDetailDto.setCustomerId(Utility.getCustomerId(request));
-		
-		log.info("Update accountType request : {} for the user : {}", orgUpdateDetailDto, orgUpdateDetailDto.getCustomerId());
+
+		log.info("Update accountType request : {} for the user : {}", orgUpdateDetailDto,
+				orgUpdateDetailDto.getCustomerId());
 		ValidatorUtility.isNotNull(orgUpdateDetailDto.getCustomerId(), ResponseCodeConstant.INVALID_REQUEST_CODE);
-		CustomerProfile profile = customerProfileRepository.findByCustomerIdAndUserType(orgUpdateDetailDto.getCustomerId(), UserType.ORGANIZATION);
-		
+		CustomerProfile profile = customerProfileRepository
+				.findByCustomerIdAndUserType(orgUpdateDetailDto.getCustomerId(), UserType.ORGANIZATION);
+
 		log.info("Validating profile data fetched : {} for the user : {}", profile, orgUpdateDetailDto.getCustomerId());
 		ValidatorUtility.isNotNull(profile, ResponseCodeConstant.NO_DATA_FOUND_CODE);
-		
+
 		Map<String, Object> profileMap = new HashMap<>();
 		profileMap.put(CustomerProfileRepository.ACCOUNT_TYPE, orgUpdateDetailDto.getUpdateDetails().getAccountType());
 		log.info("Profile data set to update AccountType {} ", profileMap);

@@ -38,14 +38,14 @@ public class UserDetailRepository {
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 
-	public UserDetail findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long customerId, String username, Long custId,
+	public UserDetail findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long customerId, String username,
 			String uName) {
 
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
-				new SearchCriteria(false, "userName", username, SearchOperation.MATCH),
-				new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, custId, SearchOperation.EQUAL),
-				new SearchCriteria(false, "userName", uName, SearchOperation.MATCH));
+				new SearchCriteria(false, "username", username, SearchOperation.MATCH),
+				new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(false, "username", uName, SearchOperation.MATCH));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.USER_DETAIL, criterias, null);
 

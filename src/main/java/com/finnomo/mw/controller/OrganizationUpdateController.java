@@ -32,9 +32,9 @@ import com.finnomo.mw.service.MerchantUpgradeService;
 import com.finnomo.mw.service.OrgUpdateService;
 import com.finnomo.mw.service.ProfileUpdateService;
 
-import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -56,6 +56,7 @@ public class OrganizationUpdateController {
 	private MerchantUpgradeService merchantUpgradeService;
 
 	@PostMapping(value = APIConstants.ORG_DETAIL_UPDATE)
+	@Operation(summary = "This API is used to update organization details")
 	public ResponseEntity<Object> orgDetailUpdate(HttpServletRequest request,
 			@Valid @RequestBody OrgUpdateDetailDto orgUpdateDetailDto) {
 		log.info("orgDetailUpdate() started at: {} with request: {}", LocalDateTime.now(), orgUpdateDetailDto);
@@ -74,6 +75,7 @@ public class OrganizationUpdateController {
 	}
 
 	@PostMapping(value = APIConstants.ORG_BANK_UPDATE)
+	@Operation(summary = "This API is used to update organization bank details")
 	public ResponseEntity<Object> orgBankUpdate(HttpServletRequest request,
 			@Valid @RequestBody OrgUpdateBankDto orgUpdateBankDto) {
 		log.info("OrgDetailUpdateDTO() started at: {} with request: {}", LocalDateTime.now(), orgUpdateBankDto);
@@ -84,6 +86,7 @@ public class OrganizationUpdateController {
 	}
 
 	@PostMapping(value = APIConstants.ORG_FUNCTIONALITY_UPDATE)
+	@Operation(summary = "This API is used to update organization functionality details")
 	public ResponseEntity<Object> orgFunctionalityUpdate(HttpServletRequest request,
 			@Valid @RequestBody OrgUpdateFunctionalityDto orgUpdateFunctionalityDto) {
 		log.info("orgFunctionalityUpdate() started at: {} with request: {}", LocalDateTime.now(),
@@ -95,6 +98,7 @@ public class OrganizationUpdateController {
 	}
 
 	@PostMapping(value = APIConstants.EMAIL_MOBILE)
+	@Operation(summary = "This API is used to update organization email/mobile")
 	public ResponseEntity<Object> updateOrgEmail(HttpServletRequest request, @Valid @RequestBody EmailDto emailDto) {
 		log.info("updateOrgEmail() started at: {} with request: {}", LocalDateTime.now(), emailDto);
 		String api = request.getRequestURI();
@@ -111,7 +115,7 @@ public class OrganizationUpdateController {
 	}
 
 	@PostMapping(value = { APIConstants.ENABLE_DISABLE_BIO_DETAILS })
-	@ApiOperation(value = "This API is used to Update the user Bio details in Mobile Money application. This api invalidates token on success response. So callee must manually logout user to continue")
+	@Operation(summary = "This API is used to Update the user Bio details in Mobile Money application. This api invalidates token on success response. So callee must manually logout user to continue")
 	@ApiResponses({
 			@ApiResponse(code = ResponseCodeConstant.BIOMETRIC_SUCCESS_CODE, message = "SUCCESS", response = ResponseDTO.class),
 			@ApiResponse(code = 4001, message = "FAILURE", response = ResponseDTO.class),
@@ -127,6 +131,7 @@ public class OrganizationUpdateController {
 	}
 
 	@PostMapping(value = APIConstants.TYPE, produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary = "This API is used to upgrade a small shop merchant to LFR merchant")
 	public ResponseEntity<Object> upgradeMerchant(HttpServletRequest request,
 			@Valid @RequestBody MerchantUpgradeDto merchantUpgradeDto) {
 		log.info("upgrading merchant started, request: {}", merchantUpgradeDto);

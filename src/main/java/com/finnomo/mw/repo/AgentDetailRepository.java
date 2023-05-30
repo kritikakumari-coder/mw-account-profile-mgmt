@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -15,6 +16,7 @@ import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
+import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
@@ -34,6 +36,7 @@ public class AgentDetailRepository {
 	private static final String CUSTOMER_ID = "customerId";
 	private static final String AGENT_DETAIL_ID = "agentDetailId";
 	private static final String AGENT_ROLE = "agentRole";
+	private static final String IS_DELETED = "isDeleted";
 
 	public AgentDetail findByAgentId(Long agentDetailId) {
 		List<SearchCriteria> criterias = Arrays
@@ -97,7 +100,8 @@ public class AgentDetailRepository {
 	public AgentDetail findFirstByOrganisationIdAndEmailId(Long organizationId, String email) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ORGANIZATION_ID, organizationId, SearchOperation.EQUAL),
-				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL));
+				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
@@ -106,7 +110,8 @@ public class AgentDetailRepository {
 
 	public List<AgentDetail> findAllByOrganizationId(String orgId) {
 		List<SearchCriteria> criterias = Arrays
-				.asList(new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL));
+				.asList(new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL),
+						new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
 		return webClient.getInstances(responseDto, AgentDetail.class);
@@ -119,6 +124,14 @@ public class AgentDetailRepository {
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
+	}
+	public ResponseDTO findAllByOrganizationId(String orgId,Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL),
+						new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, Utility.getPageableParams(pageable));
+
+		 
 	}
 
 }

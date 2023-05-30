@@ -37,5 +37,13 @@ public class SearchAgentResponseDto {
 	private SignatoryUserType userType;
 	private Timestamp createdTimestamp;
 	private Timestamp updatedTimestamp;
+	private List<RFIField> fields;
+	private Boolean isRfiRequired;
+	private CustomerAddressDTO currentAddress;
+	private CustomerAddressDTO permanentAddress;
+
+	public SearchAgentResponseDto(Boolean isRfiRequired) {
+		this.isRfiRequired = isRfiRequired;
+	}
 	private SearchRFIResponseDto rfiDetails;
 }
