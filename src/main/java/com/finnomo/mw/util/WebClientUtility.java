@@ -296,7 +296,32 @@ public class WebClientUtility {
 
 	}
 
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@SuppressWarnings("unchecked")
+	public <T> T getTicketDetails(String url, Long ticketId, Class<T> elementClass) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build(ticketId);
+			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
+					.block();
+			checkCoreException(responseDTO);
+			if (responseDTO == null || responseDTO.getData() == null)
+				return null;
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
+
+		} catch (Exception e) {
+			log.info("Exception caught in getTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
 	public ResponseDTO coreServiceFallback(String url, List<SearchCriteria> criteria, Map<String, Object> params) {
+
+		return null;
+
+	}
+	
+	public <T> T coreServiceFallback(String url, Long ticketId, Class<T> elementClass) {
 
 		return null;
 

@@ -84,4 +84,6 @@ public class CoreAPIConstants {
 	public static final String CUSTOMER_RFI_FIELD_SAVE_ALL = "/customer/rfi-field/all/";
 	
 	public static final String CUSTOMER_IMAGE_MAPPING = "/customer-images";
+	
+	public static final String VIEW_TICKET = "/view/{ticketId}";
 }
