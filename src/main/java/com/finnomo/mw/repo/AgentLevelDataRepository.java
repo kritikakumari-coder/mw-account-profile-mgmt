@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
+import com.finnomo.mw.dto.AgentLevelDataD;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.BORequestType;
@@ -28,12 +29,12 @@ public class AgentLevelDataRepository {
 	private static final String RECORD_ID = "recordId";
 	private static final String AGENT_LEVEL_ID = "agentLevelId";
 
-	public AgentLevelDataDTO findByAgentLevelId(Long agentLevelDataId) {
+	public AgentLevelDataD findByAgentLevelId(Long agentLevelDataId) {
 		List<SearchCriteria> criterias = Arrays
 				.asList(new SearchCriteria(AGENT_LEVEL_ID, agentLevelDataId, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
-		return webClient.getFirstInstance(responseDto, CLASS);
+		return webClient.getFirstInstance(responseDto, AgentLevelDataD.class);
 	}
 
 	public AgentLevelDataDTO findByTicketId(String ticketId) {
