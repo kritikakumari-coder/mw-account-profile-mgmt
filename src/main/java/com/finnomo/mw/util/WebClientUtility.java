@@ -11,6 +11,7 @@ import java.util.Map.Entry;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.reactive.function.client.WebClient.Builder;
@@ -260,6 +261,7 @@ public class WebClientUtility {
 
 	}
 
+	@Async
 	public void revokeToken() {
 		try {
 			HeadersConsumer headersConsumer = new HeadersConsumer();

@@ -65,7 +65,7 @@ public class CustomerAuthRepository {
 			log.info("No Auth Update");
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		}
-		return webClient.updateCore(CoreAPIConstants.CUSTOMER_AUTH + customerAuth.getCustomerId(), map);
+		return webClient.updateCore(CoreAPIConstants.CUSTOMER_AUTH + customerAuth.getCustomerAuthId(), map);
 
 	}
 
