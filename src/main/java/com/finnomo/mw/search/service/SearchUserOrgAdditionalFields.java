@@ -70,7 +70,8 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 			List<SearchAgentResponseDto> signatories = organizationSearchMasterDataObject.getSignatories();
 			if (CollectionUtils.isNotEmpty(signatories)) {
 				for (SearchAgentResponseDto signatory : signatories) {
-					if (Boolean.TRUE.equals(signatory.getIsRfiRequired())) {
+					if (signatory.getRfiDetails() != null
+							&& Boolean.TRUE.equals(signatory.getRfiDetails().getIsRfiRequired())) {
 						log.info("setting signatory rfi details as true for customerId: {}, signatoryId: {}",
 								customerId, signatory.getId());
 						organizationAdditionalFieldsDTO.setSignatoryRfiRequired(Boolean.TRUE);

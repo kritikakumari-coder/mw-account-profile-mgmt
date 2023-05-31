@@ -41,9 +41,5 @@ public class SearchAgentResponseDto {
 	private Boolean isRfiRequired;
 	private CustomerAddressDTO currentAddress;
 	private CustomerAddressDTO permanentAddress;
-
-	public SearchAgentResponseDto(Boolean isRfiRequired) {
-		this.isRfiRequired = isRfiRequired;
-	}
 	private SearchRFIResponseDto rfiDetails;
 }
