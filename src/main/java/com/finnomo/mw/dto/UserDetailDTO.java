@@ -40,5 +40,7 @@ public class UserDetailDTO {
 
 	@JsonProperty(value = "userSubType")
 	private UserSubType userSubType; // org - merchant types, customer -self, store- pending
+	
+	private boolean isDeleted;
 
 }

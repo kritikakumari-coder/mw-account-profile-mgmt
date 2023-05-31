@@ -52,12 +52,27 @@ public class StoreUpdateDto {
 	
 	@Schema(description = "This is latitude field")
 	private String latitude;
+
+	@Schema(description = "This is commercialRegistrationNumber field")
+	private String commercialRegistrationNumber;
+
+	@Schema(description = "This is merchantIdentifierParameter field")
+	private String merchantIdentifierParameter;
+
+	@Schema(description = "This is balance alret enable/diable field")
+	private Boolean isStoreBalaceAlertEnabled;
+
+	@Schema(description = "This is cutoffBalance field")
+	private Double cutoffBalance;
+
+	@Schema(description = "This is location field")
+	private String location;
 	
 	@Schema(description = "This is address field")
-	private AddressDTO address;
+	private CustomerAddressDTO address;
 
 	@NotNull
 	@Schema(description = "This is store id field", required = true)
-	private String storeId;
+	private Long storeId;
 
 }

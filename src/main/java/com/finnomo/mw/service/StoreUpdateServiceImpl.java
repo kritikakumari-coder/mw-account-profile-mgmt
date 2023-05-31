@@ -6,19 +6,22 @@ import static com.finnomo.mw.repo.AddressRepository.PIN_CODE;
 import static com.finnomo.mw.repo.AddressRepository.STREET_NUMBER;
 import static com.finnomo.mw.repo.AddressRepository.UNIT_NUMBER;
 import static com.finnomo.mw.repo.AddressRepository.ZONE_NUMBER;
+import static com.finnomo.mw.repo.CustomerProfileRepository.CR_NO;
 import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL;
 import static com.finnomo.mw.repo.CustomerProfileRepository.FIRST_NAME;
-import static com.finnomo.mw.repo.CustomerProfileRepository.KIN_ID;
 import static com.finnomo.mw.repo.CustomerProfileRepository.LAST_NAME;
 import static com.finnomo.mw.repo.CustomerProfileRepository.MIDDLE_NAME;
 import static com.finnomo.mw.repo.CustomerProfileRepository.MOBILE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.NATIONALITY;
 import static com.finnomo.mw.repo.CustomerProfileRepository.PARENT_CUSTOMER_ID;
 import static com.finnomo.mw.repo.CustomerProfileRepository.RESIDENT_ID;
+import static com.finnomo.mw.repo.CustomerProfileRepository.SERVICE_NUMBER;
+import static com.finnomo.mw.repo.CustomerProfileRepository.STORE_TYPE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.USER_SUB_TYPE;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.transaction.Transactional;
@@ -29,21 +32,25 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.AddressDTO;
+import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.StoreUpdateDto;
 import com.finnomo.mw.dto.StoreUpdateMasterDto;
+import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
+import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.AddressRepository;
+import com.finnomo.mw.repo.AlertConfigRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.CustomerWalletRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
@@ -70,7 +77,11 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 	@Autowired
 	private ResponseDTOBuilder responseDtoBuilder;
 	@Autowired
+	private CustomerWalletRepository customerWalletRepository;
+	@Autowired
 	private WebClientUtility webClient;
+	@Autowired
+	private AlertConfigRepository alertConfigRepo;
 
 	@Override
 	public ResponseDTO updateStore(HttpServletRequest request, StoreUpdateDto storeUpdateDto) {
@@ -81,10 +92,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		updateStoreDetails(storeUpdateDto, storeUpdateDetails, masterDto);
 
 		Map<String, Object> addressUpdateDetails = new HashMap<>();
-		updateAddressDetails(storeUpdateDto, addressUpdateDetails);
-
-//		QCB
-
+		updateAddressDetails(storeUpdateDto, addressUpdateDetails, masterDto);
 		return updateDetailsInDB(masterDto, storeUpdateDetails, addressUpdateDetails);
 	}
 
@@ -109,12 +117,13 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 	}
 
 	private void validateStore(StoreUpdateDto storeUpdateDto, StoreUpdateMasterDto masterDto) {
-		CustomerProfile store = customerProfileRepository.findFirstByReferenceIdAndUserType(storeUpdateDto.getStoreId(),
+		CustomerProfile store = customerProfileRepository.findByCustomerIdAndUserType(storeUpdateDto.getStoreId(),
 				UserType.STORE);
 		if (store == null) {
 			log.info("No enabled store found for storeId: {}", storeUpdateDto.getStoreId());
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
+		storeUpdateDto.setOrganizationCode(String.valueOf(store.getParentCustomerId()));
 		masterDto.setStore(store);
 	}
 
@@ -146,39 +155,25 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 
 	private void validateOrganization(StoreUpdateDto storeUpdateDto, StoreUpdateMasterDto masterDto) {
 
-		if (StringUtils.isBlank(storeUpdateDto.getOrganizationCode())) {
-			log.info("Invalid Organization code is null: {}", storeUpdateDto.getOrganizationCode());
-			throw new ValidationException(ResponseCodeConstant.INVALID_ORGANIZATION_CODE);
+		if (StringUtils.isNotBlank(storeUpdateDto.getOrganizationCode())) {
+			CustomerProfile organization = customerProfileRepository
+					.findByCustomerId(Long.valueOf(storeUpdateDto.getOrganizationCode()));
+			if (organization == null) {
+				log.info("No Organization exist for: {}", storeUpdateDto.getOrganizationCode());
+				throw new ValidationException(ResponseCodeConstant.INVALID_ORGANIZATION_CODE);
+			}
+			masterDto.setOrganization(organization);
+			log.info("Organization code is : {}", storeUpdateDto.getOrganizationCode());
 		}
 
-		CustomerProfile organization = customerProfileRepository
-				.findFirstByReferenceId(storeUpdateDto.getOrganizationCode());
-		if (organization == null) {
-			log.info("No Organization exist for: {}", storeUpdateDto.getOrganizationCode());
-			throw new ValidationException(ResponseCodeConstant.INVALID_ORGANIZATION_CODE);
-		}
-		masterDto.setOrganization(organization);
 	}
 
 	private void validateAddress(StoreUpdateDto storeUpdateDto, StoreUpdateMasterDto masterDto) {
-		AddressDTO address = storeUpdateDto.getAddress();
-		if (!isAddressFieldValid(address.getZoneNumber()) || !isAddressFieldValid(address.getUnitNumber())
-				|| !isAddressFieldValid(address.getPinCode()) || !isAddressFieldValid(address.getStreetNumber())
-				|| !isAddressFieldValid(address.getHouseNo())) {
-			log.info("invalid Address fields");
-			throw new ValidationException(ResponseCodeConstant.INVALID_ADDRESS_CODE);
-		}
-
 		Address storeAddress = addressRepository.findFirstByCustomerId(masterDto.getStore().getCustomerId());
 		if (storeAddress == null) {
 			log.info("Store address does not exist customerId: {}", masterDto.getStore().getCustomerId());
-			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
 		masterDto.setAddress(storeAddress);
-	}
-
-	private boolean isAddressFieldValid(String addressField) {
-		return !(StringUtils.isNotBlank(addressField) && (addressField.length() < 1 || addressField.length() > 50));
 	}
 
 	private void validateUserDetail(StoreUpdateMasterDto masterDto) {
@@ -202,10 +197,19 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 
 	private void updateStoreDetails(StoreUpdateDto storeUpdateDto, Map<String, Object> storeUpdateDetails,
 			StoreUpdateMasterDto masterDto) {
-		if (StringUtils.isNotBlank(storeUpdateDto.getMobile()))
+		if (StringUtils.isNotBlank(storeUpdateDto.getMobile())) {
 			storeUpdateDetails.put(MOBILE, storeUpdateDto.getMobile());
-		if (StringUtils.isNotBlank(storeUpdateDto.getEmail()))
+			masterDto.getUserDetail().setMobile(storeUpdateDto.getMobile());
+			if (StringUtils.equals(masterDto.getStore().getMobile(), masterDto.getUserDetail().getUsername()))
+				masterDto.getUserDetail().setUsername(storeUpdateDto.getMobile());
+		}
+		if (StringUtils.isNotBlank(storeUpdateDto.getEmail())) {
+			masterDto.getUserDetail().setEmail(storeUpdateDto.getEmail());
 			storeUpdateDetails.put(EMAIL, storeUpdateDto.getEmail());
+			if (StringUtils.equals(masterDto.getStore().getEmail(), masterDto.getUserDetail().getUsername()))
+				masterDto.getUserDetail().setUsername(storeUpdateDto.getEmail());
+		}
+
 		if (StringUtils.isNotBlank(storeUpdateDto.getFirstName()))
 			storeUpdateDetails.put(FIRST_NAME, storeUpdateDto.getFirstName());
 		if (StringUtils.isNotBlank(storeUpdateDto.getLastName()))
@@ -215,29 +219,65 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		if (StringUtils.isNotBlank(storeUpdateDto.getNationality()))
 			storeUpdateDetails.put(NATIONALITY, storeUpdateDto.getNationality());
 		if (StringUtils.isNotBlank(storeUpdateDto.getStoreLevel()))
-			storeUpdateDetails.put(KIN_ID, storeUpdateDto.getStoreLevel());
+			storeUpdateDetails.put(STORE_TYPE, storeUpdateDto.getStoreLevel());
 		if (storeUpdateDto.getUserSubType() != null)
 			storeUpdateDetails.put(USER_SUB_TYPE, storeUpdateDto.getUserSubType());
 		if (StringUtils.isNotBlank(storeUpdateDto.getResidentId()))
 			storeUpdateDetails.put(RESIDENT_ID, storeUpdateDto.getResidentId());
 		if (StringUtils.isNotBlank(storeUpdateDto.getOrganizationCode()))
 			storeUpdateDetails.put(PARENT_CUSTOMER_ID, masterDto.getOrganization().getCustomerId());
+		if (StringUtils.isNotBlank(storeUpdateDto.getCommercialRegistrationNumber()))
+			storeUpdateDetails.put(CR_NO, storeUpdateDto.getCommercialRegistrationNumber());
+		if (StringUtils.isNotBlank(storeUpdateDto.getMerchantIdentifierParameter()))
+			storeUpdateDetails.put(SERVICE_NUMBER, storeUpdateDto.getMerchantIdentifierParameter());
+		if (masterDto.getOrganization().getUserSubType() == UserSubType.LFR_MERCHANT) {
+			Optional.ofNullable(customerWalletRepository.findByCustomerId(masterDto.getStore().getCustomerId()))
+					.ifPresent(
+							wallet -> Optional.ofNullable(alertConfigRepo.findByWalletId(wallet.getCustomerWalletId()))
+									.ifPresent(alert -> {
+										if (storeUpdateDto.getIsStoreBalaceAlertEnabled() != null
+												&& !(alert.getIsActive()
+														&& storeUpdateDto.getIsStoreBalaceAlertEnabled()))
+											alert.setIsActive(storeUpdateDto.getIsStoreBalaceAlertEnabled());
+										alert.setMinAmount(storeUpdateDto.getCutoffBalance());
+										alertConfigRepo.saveAndFlush(alert);
+									}));
+
+		}
 	}
 
-	private void updateAddressDetails(StoreUpdateDto storeUpdateDto, Map<String, Object> addressUpdateDetails) {
-		AddressDTO addressDTO = storeUpdateDto.getAddress();
-		if (StringUtils.isNotBlank(addressDTO.getCity()))
-			addressUpdateDetails.put(CITY, addressDTO.getCity());
-		if (StringUtils.isNotBlank(addressDTO.getZoneNumber()))
-			addressUpdateDetails.put(ZONE_NUMBER, addressDTO.getZoneNumber());
-		if (StringUtils.isNotBlank(addressDTO.getUnitNumber()))
-			addressUpdateDetails.put(UNIT_NUMBER, addressDTO.getUnitNumber());
-		if (StringUtils.isNotBlank(addressDTO.getHouseNo()))
-			addressUpdateDetails.put(HOUSE_NO, addressDTO.getHouseNo());
-		if (StringUtils.isNotBlank(addressDTO.getPinCode()))
-			addressUpdateDetails.put(PIN_CODE, addressDTO.getPinCode());
-		if (StringUtils.isNotBlank(addressDTO.getStreetNumber()))
-			addressUpdateDetails.put(STREET_NUMBER, addressDTO.getStreetNumber());
+	private void updateAddressDetails(StoreUpdateDto storeUpdateDto, Map<String, Object> addressUpdateDetails,
+			StoreUpdateMasterDto masterDto) {
+		CustomerAddressDTO addressDTO = storeUpdateDto.getAddress();
+		if (masterDto.getAddress() != null && addressDTO != null) {
+			if (StringUtils.isNotBlank(addressDTO.getCustomerCity()))
+				addressUpdateDetails.put(CITY, addressDTO.getCustomerCity());
+			if (StringUtils.isNotBlank(addressDTO.getZoneNumber()))
+				addressUpdateDetails.put(ZONE_NUMBER, addressDTO.getZoneNumber());
+			if (StringUtils.isNotBlank(addressDTO.getUnitNumber()))
+				addressUpdateDetails.put(UNIT_NUMBER, addressDTO.getUnitNumber());
+			if (StringUtils.isNotBlank(addressDTO.getCustomerBuildingName()))
+				addressUpdateDetails.put(HOUSE_NO, addressDTO.getCustomerBuildingName());
+			if (StringUtils.isNotBlank(addressDTO.getCustomerPinCode()))
+				addressUpdateDetails.put(PIN_CODE, addressDTO.getCustomerPinCode());
+			if (StringUtils.isNotBlank(addressDTO.getCustomerStreet()))
+				addressUpdateDetails.put(STREET_NUMBER, addressDTO.getCustomerStreet());
+		} else if (masterDto.getAddress() == null) {
+			if (addressDTO == null) {
+				addressDTO = CustomerAddressDTO.builder().customerCity(storeUpdateDto.getLocation())
+						.customerAddressType(AddressTypeEnum.PRIMARY).build();
+			}
+
+			Address newAddress = Address.builder().customerId(storeUpdateDto.getStoreId())
+					.pinCode(addressDTO.getCustomerPinCode()).city(addressDTO.getCustomerCity())
+					.houseNo(addressDTO.getCustomerBuildingName()).zoneNumber(addressDTO.getZoneNumber())
+					.streetNumber(addressDTO.getCustomerStreet()).unitNumber(addressDTO.getUnitNumber())
+					.country(addressDTO.getCountry()).addressType(AddressTypeEnum.PRIMARY)
+					.userType(AddressUserType.STORE).build();
+			addressRepository.save(newAddress);
+
+		}
+
 	}
 
 	@Transactional
@@ -245,6 +285,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 			Map<String, Object> addressUpdateDetails) {
 		ResponseDTO responseDTO = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		CustomerProfile store = masterDto.getStore();
+		UserDetail storeAgent = masterDto.getUserDetail();
 		if (!storeUpdateDetails.isEmpty())
 			responseDTO = webClient.updateCore(CoreAPIConstants.CUSTOMER_PROFILE + store.getCustomerProfileId(),
 					storeUpdateDetails);
@@ -253,10 +294,16 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 			log.info("store Update failed for customerId: {}", store.getCustomerId());
 			return responseDTO;
 		}
-
 		Address address = masterDto.getAddress();
-		responseDTO = webClient.updateCore(CoreAPIConstants.CUSTOMER_ADDRESS + address.getId(), addressUpdateDetails);
-		return responseDTO;
+		if (!addressUpdateDetails.isEmpty() && address != null) {
+
+			responseDTO = webClient.updateCore(CoreAPIConstants.CUSTOMER_ADDRESS + address.getId(),
+					addressUpdateDetails);
+
+		}
+
+		userDetailRepository.save(storeAgent);
+		return responseDtoBuilder.build(responseDTO.getStatusCode(), responseDTO.getMessage());
 
 	}
 
