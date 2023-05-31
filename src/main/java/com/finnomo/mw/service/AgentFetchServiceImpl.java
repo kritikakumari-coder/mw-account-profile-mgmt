@@ -16,7 +16,6 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.AgentLevelDataD;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.AgentLevelDataResponseDTO;
 import com.finnomo.mw.dto.FetchAgentDTO;
@@ -220,7 +219,7 @@ public class AgentFetchServiceImpl implements FetchUserService {
 		ValidatorUtility.isNotNull(agentLevelDataId, ResponseCodeConstant.NO_DATA_FOUND_CODE);
 
 		log.info("ticket id: {}, agentLevelDataId: {}", ticketId, agentLevelDataId);
-		AgentLevelDataD agentLevelData = agentLevelDataRepo.findByAgentLevelId(agentLevelDataId);
+		AgentLevelDataDTO agentLevelData = agentLevelDataRepo.findByAgentLevelId(agentLevelDataId);
 		ValidatorUtility.isNotNull(agentLevelData, ResponseCodeConstant.NO_DATA_FOUND_CODE);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, agentLevelData);
