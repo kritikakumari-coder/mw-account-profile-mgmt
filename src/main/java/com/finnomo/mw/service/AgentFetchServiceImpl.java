@@ -82,18 +82,26 @@ public class AgentFetchServiceImpl implements FetchUserService {
 			OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
 					.getOrganizationMasterDataObject(masterData);
 			OrganizationDetails orgDetail = null;
+			List<AgentDetail> agentDetailList = new ArrayList<>();
+			ResponseDTO responseDto = null;
 			if ((customerId == null && !StringUtils.isEmpty(fetchDto.getEmailId()))) {
 				log.info("Fetching admin agent for org email : {}", fetchDto.getEmailId());
 				orgDetail = organizationDetailsRepo.findByEmailId(fetchDto.getEmailId());
 			} else {
 				orgDetail = organizationDetailsRepo.findByOrgId(customerId);
 			}
-			if (orgDetail == null) {
+			if (orgDetail == null && (customerId == null && StringUtils.isEmpty(fetchDto.getEmailId()))) {
+				if (StringUtils.isNotBlank(fetchDto.getSearchText())) {
+					responseDto = agentDetailsRepo.findAllBySearchText(fetchDto.getSearchText(), pageable);
+
+				} else
+					responseDto = agentDetailsRepo.findAll(pageable);
+				agentDetailList = webClient.getInstances(responseDto, AgentDetail.class);
+			} else if(orgDetail == null) {
 				log.error("No organization found with org id : {}", customerId);
+
 			}
 
-			List<AgentDetail> agentDetailList = new ArrayList<>();
-			ResponseDTO responseDto = null;
 			if ((orgDetail != null && fetchDto.getEmailId() != null)
 					&& StringUtils.equals(fetchDto.getEmailId(), orgDetail.getNotificationEmail())) {
 				log.info("Fetching admin agent for org email : {} , notification email: {}", fetchDto.getEmailId(),
@@ -101,13 +109,19 @@ public class AgentFetchServiceImpl implements FetchUserService {
 				agentDetailList
 						.add(agentDetailsRepo.findFirstByOrganisationIdAndEmailId(customerId, fetchDto.getEmailId()));
 			} else if (orgDetail != null) {
-				responseDto = agentDetailsRepo.findAllByOrganizationId(String.valueOf(orgDetail.getOrgId()),
-						pageable);
+
+				if (StringUtils.isBlank(fetchDto.getSearchText())) {
+					responseDto = agentDetailsRepo.findAllByOrganizationId(String.valueOf(orgDetail.getOrgId()),
+							pageable);
+				} else {
+					responseDto = agentDetailsRepo.findAllBySearchTextAndOrgId(fetchDto.getSearchText(),
+							String.valueOf(orgDetail.getOrgId()), pageable);
+				}
 				agentDetailList = webClient.getInstances(responseDto, AgentDetail.class);
 			}
 			addAdditionalParameters(agentDetailList);
 			orgMasterDataObject.setAgentDetail(agentDetailList);
-			orgMasterDataObject.setPageData(responseDto.getPageData());
+			orgMasterDataObject.setPageData(responseDto != null ? responseDto.getPageData() : null);
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
 		}

@@ -3,7 +3,6 @@ package com.finnomo.mw.service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -76,10 +75,10 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 		UserDetail agentUser = userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(
 				Long.valueOf(profile.getOrganizationId()), profile.getEmail(), profile.getMobile());
 		if (agentUser != null) {
-			if (!StringUtils.isEmpty(agentUpdateDto.getEmailId())) {
-				agentUser.setEmail(agentUpdateDto.getEmailId());
-				if (StringUtils.equals(profile.getEmail(), agentUpdateDto.getEmailId()))
-					agentUser.setUsername(agentUpdateDto.getEmailId());
+			if (!StringUtils.isEmpty(agentUpdateDto.getEmail())) {
+				agentUser.setEmail(agentUpdateDto.getEmail());
+				if (StringUtils.equals(profile.getEmail(), agentUpdateDto.getEmail()))
+					agentUser.setUsername(agentUpdateDto.getEmail());
 			}
 			if (!StringUtils.isEmpty(agentUpdateDto.getMobile())) {
 				agentUser.setMobile(agentUpdateDto.getMobile());
@@ -117,7 +116,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 		ResponseDTO updateResponse = agentDetailRepository.updateAgentProfile(profile.getAgentDetailId().toString(),
 				updateParamMap);
 		if (updateResponse.getStatusCode() >= ResponseCodeConstant.SUCCESS_CODE) {
-			CustomerProfile agentNotificationProfile = CustomerProfile.builder().email(agentUpdateDto.getEmailId())
+			CustomerProfile agentNotificationProfile = CustomerProfile.builder().email(agentUpdateDto.getEmail())
 					.mobile(agentUpdateDto.getMobile()).customerId(agentUpdateDto.getAgentId()).appLanguage("en")
 					.build();
 			Map<String, String> map = new HashMap<>();
@@ -140,7 +139,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 		profile.setAgentRole(!StringUtils.isEmpty(updateValues.getAgentRole()) ? updateValues.getAgentRole()
 				: profile.getAgentRole());
 		profile.setEmail(
-				!StringUtils.isEmpty(updateValues.getEmailId()) ? updateValues.getEmailId() : profile.getEmail());
+				!StringUtils.isEmpty(updateValues.getEmail()) ? updateValues.getEmail() : profile.getEmail());
 		profile.setAgentName(
 				!StringUtils.isEmpty(updateValues.getFullName()) ? updateValues.getFullName() : profile.getAgentName());
 		profile.setMobile(

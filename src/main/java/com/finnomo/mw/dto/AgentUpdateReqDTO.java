@@ -36,7 +36,7 @@ public class AgentUpdateReqDTO {
 	private String siebelUsername;
 
 	@Schema(description = "This is store id field")
-	private String storeId;
+	private Long storeId;
 
 	@Schema(description = "This is organization code field")
 	private String organizationCode;
