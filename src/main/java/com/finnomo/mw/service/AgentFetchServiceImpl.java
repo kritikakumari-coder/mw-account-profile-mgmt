@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
@@ -22,6 +23,7 @@ import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.TicketDTO;
 import com.finnomo.mw.fetch.service.FetchUserService;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
@@ -35,6 +37,7 @@ import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.ValidatorUtility;
 import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
@@ -82,18 +85,26 @@ public class AgentFetchServiceImpl implements FetchUserService {
 			OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
 					.getOrganizationMasterDataObject(masterData);
 			OrganizationDetails orgDetail = null;
+			List<AgentDetail> agentDetailList = new ArrayList<>();
+			ResponseDTO responseDto = null;
 			if ((customerId == null && !StringUtils.isEmpty(fetchDto.getEmailId()))) {
 				log.info("Fetching admin agent for org email : {}", fetchDto.getEmailId());
 				orgDetail = organizationDetailsRepo.findByEmailId(fetchDto.getEmailId());
 			} else {
 				orgDetail = organizationDetailsRepo.findByOrgId(customerId);
 			}
-			if (orgDetail == null) {
+			if (orgDetail == null && (customerId == null && StringUtils.isEmpty(fetchDto.getEmailId()))) {
+				if (StringUtils.isNotBlank(fetchDto.getSearchText())) {
+					responseDto = agentDetailsRepo.findAllBySearchText(fetchDto.getSearchText(), pageable);
+
+				} else
+					responseDto = agentDetailsRepo.findAll(pageable);
+				agentDetailList = webClient.getInstances(responseDto, AgentDetail.class);
+			} else if (orgDetail == null) {
 				log.error("No organization found with org id : {}", customerId);
+
 			}
 
-			List<AgentDetail> agentDetailList = new ArrayList<>();
-			ResponseDTO responseDto = null;
 			if ((orgDetail != null && fetchDto.getEmailId() != null)
 					&& StringUtils.equals(fetchDto.getEmailId(), orgDetail.getNotificationEmail())) {
 				log.info("Fetching admin agent for org email : {} , notification email: {}", fetchDto.getEmailId(),
@@ -101,13 +112,19 @@ public class AgentFetchServiceImpl implements FetchUserService {
 				agentDetailList
 						.add(agentDetailsRepo.findFirstByOrganisationIdAndEmailId(customerId, fetchDto.getEmailId()));
 			} else if (orgDetail != null) {
-				responseDto = agentDetailsRepo.findAllByOrganizationId(String.valueOf(orgDetail.getOrgId()),
-						pageable);
+
+				if (StringUtils.isBlank(fetchDto.getSearchText())) {
+					responseDto = agentDetailsRepo.findAllByOrganizationId(String.valueOf(orgDetail.getOrgId()),
+							pageable);
+				} else {
+					responseDto = agentDetailsRepo.findAllBySearchTextAndOrgId(fetchDto.getSearchText(),
+							String.valueOf(orgDetail.getOrgId()), pageable);
+				}
 				agentDetailList = webClient.getInstances(responseDto, AgentDetail.class);
 			}
 			addAdditionalParameters(agentDetailList);
 			orgMasterDataObject.setAgentDetail(agentDetailList);
-			orgMasterDataObject.setPageData(responseDto.getPageData());
+			orgMasterDataObject.setPageData(responseDto != null ? responseDto.getPageData() : null);
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
 		}
@@ -140,6 +157,12 @@ public class AgentFetchServiceImpl implements FetchUserService {
 	}
 
 	public ResponseDTO getAgentData(HttpServletRequest request, FetchAgentDTO agentDTO, String api) {
+
+		if (agentDTO.getTicketId() != null && agentDTO.getTicketId() != 0) {
+			log.info("searching by ticket Id: {}", agentDTO.getTicketId());
+			return getAgentLeveDataFromTicketId(agentDTO.getTicketId());
+		}
+
 		Long requestId = Utility.getRequestId(request);
 		try {
 			requestId = Utility.getRequestId(request);
@@ -183,6 +206,31 @@ public class AgentFetchServiceImpl implements FetchUserService {
 		} catch (Exception e) {
 			log.error("Error occured while fetching agent details for agent ID : {}", agentId);
 			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
+	}
+
+	private ResponseDTO getAgentLeveDataFromTicketId(Long ticketId) {
+
+		log.info("searching for ticketId: {}", ticketId);
+		TicketDTO ticket = webClient.getTicketDetails(CoreAPIConstants.VIEW_TICKET, ticketId, TicketDTO.class);
+		ValidatorUtility.isNotNull(ticket, ResponseCodeConstant.INVALID_TICKET_NUMBER);
+
+		Long agentLevelDataId = getAgentLevelIdFromTicket(ticket);
+		ValidatorUtility.isNotNull(agentLevelDataId, ResponseCodeConstant.NO_DATA_FOUND_CODE);
+
+		log.info("ticket id: {}, agentLevelDataId: {}", ticketId, agentLevelDataId);
+		AgentLevelDataDTO agentLevelData = agentLevelDataRepo.findByAgentLevelId(agentLevelDataId);
+		ValidatorUtility.isNotNull(agentLevelData, ResponseCodeConstant.NO_DATA_FOUND_CODE);
+
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, agentLevelData);
+	}
+
+	private Long getAgentLevelIdFromTicket(TicketDTO ticket) {
+		try {
+			return Long.valueOf(ticket.getAgentLevelDataId());
+		} catch (Exception e) {
+			log.info("exception in getAgentLevelIdFromTicket: {}", e.getMessage());
+			return null;
 		}
 	}
 

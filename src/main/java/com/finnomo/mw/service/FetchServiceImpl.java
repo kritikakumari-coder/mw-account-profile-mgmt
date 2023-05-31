@@ -71,7 +71,7 @@ public class FetchServiceImpl implements FetchService {
 			fetchDto.setOrganizationId(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 			log.info("Fetching for customerid : {} from header ", fetchDto.getOrganizationId());
 		}
-			
+			if(fetchDto.getOrganizationId()!=null) request.setAttribute(ApplicationConstants.CUSTOMER_ID, Long.valueOf(fetchDto.getOrganizationId()));
 		for (SearchUserEnum searchUserEnum : searches) {
 			FetchUserService fetchUserService = fetchUserFactory.getInstance(searchUserEnum);
 			if (fetchUserService == null) {

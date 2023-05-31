@@ -21,7 +21,7 @@ public class EnableDisableBioDTO {
 	@NotNull(message = "Bio Action Cannot null")
 	@NotEmpty(message = "Bio Action Cannot null")
 	@NotBlank(message = "Bio Action Cannot null")
-	@Schema(description = "This is action field", required = true, allowableValues = { "E", "N" }, example = "E")
+	@Schema(description = "This is action field", required = true, allowableValues = { "E", "D" }, example = "E")
 	private String action;
 
 }

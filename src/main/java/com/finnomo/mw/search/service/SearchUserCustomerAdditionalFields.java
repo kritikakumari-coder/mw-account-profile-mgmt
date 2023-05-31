@@ -222,6 +222,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			Integer completionPercentage = 0;
 			for (Field field : customerProfileCompletionDTO.getClass().getDeclaredFields()) {
 				totalRequiredFields++;
+				field.setAccessible(true);
 				if (field.get(customerProfileCompletionDTO) != null)
 					totalRequiredNotNullFields++;
 			}

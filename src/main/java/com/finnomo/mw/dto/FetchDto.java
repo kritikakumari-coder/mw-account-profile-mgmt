@@ -45,5 +45,7 @@ public class FetchDto implements Serializable {
 	private String storeMobileNo;
 	@Schema(description = "This is store unique id field")
 	private String storeUniqueId;
+	@Schema(description = "This is searchText field for contains search")
+	private String searchText;
 
 }

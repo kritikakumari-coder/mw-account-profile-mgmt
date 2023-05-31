@@ -20,19 +20,15 @@ import lombok.ToString;
 public class FetchAgentDTO {
 
 	@ApiModelProperty(value = "request type, use request Type : UPDATE_KYC", required = true)
-	@NotNull
-	@Schema(description = "This is request type field", required = true)
+	
+	@Schema(description = "This is request type field")
 	private BORequestType requestType;
 
-	@ApiModelProperty(value = "record identifier", required = true)
-	@NotNull
+	@ApiModelProperty(value = "record identifier")
 	@Schema(description = "This is record Id field")
 	private Long recordId;
 
-	@ApiModelProperty(value = " user mobile", required = true)
-	@NotNull
-	@NotEmpty
-	@NotBlank
+	@ApiModelProperty(value = " user mobile")
 	@Schema(description = "This is mobile field")
 	private String mobile;
 
@@ -42,4 +38,6 @@ public class FetchAgentDTO {
 	@ApiModelProperty(value = "VF_ORGANISATION, CICO_MERCHANT, CICO_ATM_MERCHANT, SMALL_SHOP_MERCHANT, UTILITY_MERCHANT, B2C_MERCHANT, SELF, LFR_MERCHANT,DIGITAL_PARTNER", required = true)
 	@Schema(description = "This is user sub type field")
 	private UserSubType userSubType;
+	
+	private Long ticketId;
 }
