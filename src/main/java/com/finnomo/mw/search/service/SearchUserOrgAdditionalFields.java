@@ -52,7 +52,8 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 				.getOrganizationMasterDataObject(masterData);
 
 		OrganizationAdditionalFieldsDTO organizationAdditionalFieldsDTO = OrganizationAdditionalFieldsDTO.builder()
-				.orgRfiRequired(Boolean.FALSE).signatoryRfiRequired(Boolean.FALSE).build();
+				.orgRfiRequired(Boolean.FALSE).signatoryRfiRequired(Boolean.FALSE)
+				.isNotificationEnabled(profile.getIsNotificationEnabled()).build();
 		Long customerId = profile.getCustomerId();
 
 		if (organizationSearchMasterDataObject.getOrgDetails() != null) {
@@ -61,6 +62,7 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 			SearchOrganizationDetailDto orgDetails = organizationSearchMasterDataObject.getOrgDetails();
 			log.info("setting org CR expiry, for customerId: {}", customerId);
 			organizationAdditionalFieldsDTO.setCrExpiry(orgDetails.getCrExpiry());
+			organizationAdditionalFieldsDTO.setOrgName(orgDetails.getTradeName());
 			SearchRFIResponseDto rfiDetails = organizationSearchMasterDataObject.getRfiDetails();
 			if (rfiDetails != null) {
 				log.info("setting org rfi required fields for customerId: {}", customerId);
@@ -86,6 +88,7 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 			ValidatorUtility.isNotNull(orgDetails, ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			log.info("org details are fetched for customerId: {}", customerId);
 			organizationAdditionalFieldsDTO.setCrExpiry(orgDetails.getCrExpiry());
+			organizationAdditionalFieldsDTO.setOrgName(orgDetails.getTradeName());
 
 			List<CustomerRFIFields> rfiFields = customerRFIFieldsRepository
 					.findAllByCustomerIdAndIsActiveAndRfiFieldValueIsNull(customerId, true);
