@@ -153,11 +153,15 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	protected void updateTicketAsPerAgent(HttpServletRequest request, OrgUpdateDto orgUpdateDto, SaveCistDTO cistDTO,
 			AgentLevelDataDTO agentLevelData, String module) {
 		Long agentId = Utility.getAgentId(request);
-		ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_REQUEST_CODE);
+		ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_AGENT_ID);
+
+		AgentDetail agentDetail = agentDetailRepository.findByAgentId(agentId);
+		ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstant.INVALID_AGENT_DETAILS);
 
 		AgentAccessRights agentAccessRights = agentAccessRightsRepository
 				.findByUserIdAndModuleIgnoreCase(String.valueOf(agentId), module);
-		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstant.INVALID_AGENT_ID);
+		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstant.INVALID_AGENT_ACCESS_RIGHTS,
+				new Object[] { agentId, module });
 
 		if (ApplicationConstants.NO_MC.equalsIgnoreCase(agentAccessRights.getMakerChecker())) {
 			cistDTO.setRequesterUserType(ApplicationConstants.L2_USER_TYPE);
@@ -166,14 +170,14 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			cistDTO.setTicketStatus(ApplicationConstants.APPROVED_STATUS);
 			orgUpdateDto.setIsAutoApproved(Boolean.TRUE);
 			agentLevelData.setL1AgentId(String.valueOf(agentId));
-			agentLevelData.setL1AgentName(null);
+			agentLevelData.setL1AgentName(agentDetail.getAgentName());
 			agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL1ApproveStatus(ApplicationConstants.APPROVED_STATUS);
 			agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
 
 			agentLevelData.setL2AgentId(String.valueOf(agentId));
-			agentLevelData.setL2AgentName(null);
+			agentLevelData.setL2AgentName(agentDetail.getAgentName());
 			agentLevelData.setL2ApproveComment(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL2ApproveReason(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL2ApproveStatus(ApplicationConstants.APPROVED_STATUS);
@@ -185,7 +189,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			cistDTO.setL2Status(ApplicationConstants.PENDING_STATUS);
 			orgUpdateDto.setIsAutoApproved(Boolean.FALSE);
 			agentLevelData.setL1AgentId(String.valueOf(agentId));
-			agentLevelData.setL1AgentName(null);
+			agentLevelData.setL1AgentName(agentDetail.getAgentName());
 			agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL1ApproveStatus(ApplicationConstants.APPROVED_STATUS);
