@@ -35,7 +35,10 @@ public class FetchUserFactory {
 	private FetchOrgAccessFunctionalities fetchOrgAccessFunctionalities;
 	
 	@Autowired
-	FetchOrgSignatory fetchOrgSignatory;
+	private FetchOrgSignatory fetchOrgSignatory;
+	
+	@Autowired
+	private FetchAgentAccessRights fetchAgentAccessRights;
 	
 	@Autowired
 	private StoreFetchServiceImpl storeFetchService;
@@ -68,6 +71,9 @@ public class FetchUserFactory {
 			break;
 		case ORG_STORE:
 			userService = storeFetchService;
+			break;
+		case AGENT_ACCESS_RIGHTS:
+			userService = fetchAgentAccessRights;
 			break;
 		default:
 			break;

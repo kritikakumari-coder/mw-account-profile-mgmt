@@ -87,5 +87,6 @@ public final class APIConstants {
 	public static final String UPDATE_AGENT_DETAILS = "/updateAgentDetails";
 	public static final String SLASH = "/";
 	public static final String PATH_VARIABLE_ID = "{id}";
+	public static final String ACCESS_RIGHTS = "/access-rights";
 
 }
