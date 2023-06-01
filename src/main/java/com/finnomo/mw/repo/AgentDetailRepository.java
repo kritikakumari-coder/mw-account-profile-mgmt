@@ -124,8 +124,9 @@ public class AgentDetailRepository {
 
 	public AgentDetail findByOrganizationIdAndAgentRoleLike(String orgId, String agentRole) {
 		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(true,AGENT_ROLE, agentRole, SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(true,AGENT_ROLE, "super_user", SearchOperation.MATCH_IGNORE_CASE),
 				new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL),
-				new SearchCriteria(AGENT_ROLE, agentRole, SearchOperation.MATCH_IGNORE_CASE),
 				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
