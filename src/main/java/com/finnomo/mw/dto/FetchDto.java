@@ -48,4 +48,6 @@ public class FetchDto implements Serializable {
 	@Schema(description = "This is searchText field for contains search")
 	private String searchText;
 
+	@Schema(description = "This is agent id field for agent access rights")
+	private String agentId;
 }

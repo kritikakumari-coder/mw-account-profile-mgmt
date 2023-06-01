@@ -37,7 +37,6 @@ public class AgentDetail implements Serializable {
 	private String isDeleted;
 	private String additionalName;
 	private String createdBy;
-	@JsonIgnore
 	private Timestamp createdOn;
 	@JsonIgnore
 	private Timestamp updateTimestamp;

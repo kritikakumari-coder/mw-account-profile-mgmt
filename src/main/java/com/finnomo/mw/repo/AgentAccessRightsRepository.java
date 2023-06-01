@@ -19,16 +19,26 @@ public class AgentAccessRightsRepository {
 	@Autowired
 	private WebClientUtility webClient;
 
-	private static final String URL = CoreAPIConstants.AGENT_ACCESS_RIGHTS;
 	private static final Class<AgentAccessRightsDTO> CLASS = AgentAccessRightsDTO.class;
 	private static final String USER_ID = "userId";
 	private static final String MODULE = "module";
+	private static final String IS_ALLOWED = "isAllowed";
 
 	public AgentAccessRightsDTO findByUserIdAndModule(String agentId, String module) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_ID, agentId, SearchOperation.EQUAL),
 				new SearchCriteria(MODULE, module, SearchOperation.EQUAL));
 
-		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_ACCESS_RIGHTS, criterias,
+				null);
 		return webClient.getFirstInstance(responseDto, CLASS);
+	}
+
+	public List<AgentAccessRightsDTO> findAllByUserId(String agentId) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_ID, agentId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_ALLOWED, true, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_ACCESS_RIGHTS, criterias,
+				null);
+		return webClient.getInstances(responseDto, AgentAccessRightsDTO.class);
 	}
 }
