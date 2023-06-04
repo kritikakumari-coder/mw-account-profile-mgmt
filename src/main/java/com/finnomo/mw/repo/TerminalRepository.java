@@ -53,7 +53,7 @@ public class TerminalRepository {
 			log.info("No Terminal Update");
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		}
-		return webClient.updateCore(CoreAPIConstants.CUSTOMER_AUTH + terminalId, map);
+		return webClient.updateCore(CoreAPIConstants.TERMINAL_DETAILS + terminalId, map);
 
 	}
 	
