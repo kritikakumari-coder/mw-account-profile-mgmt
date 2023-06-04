@@ -52,6 +52,13 @@ public class SignatoryModel {
 	private Timestamp updatedTimestamp;
 	private List<Address> addresses;
 	private List<String> imageIds;
+	
+	private String lastName;
+	private String otherName;
+	private String countryOfBirth;
+	private String countryOfStudy;
+	private String countryOfResidence;
+	private String profession;
 
 	
 	public void addAddress(Address address) {

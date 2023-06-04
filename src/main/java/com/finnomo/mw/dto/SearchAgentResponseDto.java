@@ -42,4 +42,12 @@ public class SearchAgentResponseDto {
 	private CustomerAddressDTO currentAddress;
 	private CustomerAddressDTO permanentAddress;
 	private SearchRFIResponseDto rfiDetails;
+	
+	private Long authSignId;
+	private String lastName;
+	private String otherName;
+	private String countryOfBirth;
+	private String countryOfStudy;
+	private String countryOfResidence;
+	private String profession;
 }

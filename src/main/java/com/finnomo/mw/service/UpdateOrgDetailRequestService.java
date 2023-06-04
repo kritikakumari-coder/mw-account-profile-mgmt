@@ -29,10 +29,12 @@ import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
+import com.finnomo.mw.model.Agent;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields.RFIField;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AddressRepository;
+import com.finnomo.mw.repo.AgentRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.Utility;
@@ -55,6 +57,9 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 	@Autowired
 	private RfiService rfiService;
+	
+	@Autowired
+	private AgentRepository agentRepository;
 
 	@Override
 	public void validateBoRequest(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
@@ -128,7 +133,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				masterData.addOrgAddress(address);
 			}
 		}
-		
+
 		if (CollectionUtils.isNotEmpty(signatories)) {
 			log.info("updating signatory");
 			for (SignatoryUpdateModel signatory : signatories) {
@@ -144,9 +149,10 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		}
 		updateCustomerProfile(orgUpdateDetailDto, masterData);
 
-		webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
+		ResponseDTO response = webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
 
-		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+		return response != null ? responseDTOBuilder.build(response.getStatusCode())
+				: responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE, "Issue at CORE");
 	}
 
 	private void updateRfiForSignatories(HttpServletRequest request, OrgUpdateDetailDto orgUpdateDetailDto) {
@@ -226,13 +232,23 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		}
 	}
 
+
 	private void createSignatoryModel(SignatoryUpdateModel signatory, MerchantCoreMasterData masterData,
 			Long customerId, SignatoryUserType userType) {
+		
+		Agent agent  = agentRepository.findById(signatory.getAuthSignId());
+		if(agent==null) {
+			log.info("No Such {}  for id : {}",userType.name(),signatory.getAuthSignId());
+			return;
+		}
 		SignatoryModel signatoryModel = SignatoryModel.builder().organizationId(String.valueOf(customerId))
 				.attachment(signatory.getAttachment()).idNumber(signatory.getIdDetails().getIdNumber())
 				.visaNumber(signatory.getIdDetails().getVisaNumber()).idType(signatory.getIdDetails().getIdType())
 				.name(signatory.getName()).nationality(signatory.getNationality()).userType(userType)
-				.id(signatory.getAuthSignId()).build();
+				.profession(signatory.getProfession()).countryOfBirth(signatory.getCountryOfBirth())
+				.countryOfResidence(signatory.getCountryOfResidence()).countryOfStudy(signatory.getCountryOfStudy())
+				.lastName(signatory.getLastName()).otherName(signatory.getOtherName())
+				.createdTimestamp(agent.getCreatedTimestamp()).id(signatory.getAuthSignId()).build();
 		if (!CollectionUtils.isEmpty(signatory.getSignatoryImageIds()))
 			signatoryModel.setImageIds(signatory.getSignatoryImageIds());
 		signatoryModel.setVisaExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getVisaExpiry()));
@@ -255,6 +271,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		if (signatory.getIdDetails().getIdExpiry() != null
 				&& DateUtility.isLongDateValid(signatory.getIdDetails().getIdExpiry()))
 			signatoryModel.setIdExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getIdExpiry()));
+		masterData.addSignatory(signatoryModel);
 
 	}
 
@@ -264,7 +281,17 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				addressType, userType);
 		if (address == null)
 			address = Address.builder().customerId(customerId).addressType(addressType).userType(userType).build();
-		NonNullBeanUtil.copyProperties(addressDTO, address);
+
+		address.setCity(addressDTO.getCustomerCity());
+		address.setHouseNo(addressDTO.getCustomerBuildingName());
+		address.setPinCode(addressDTO.getCustomerPinCode());
+		address.setTown(addressDTO.getCustomerTown());
+		address.setZoneNumber(addressDTO.getZoneNumber());
+		address.setStreetNumber(addressDTO.getCustomerStreet());
+		address.setUnitNumber(addressDTO.getUnitNumber());
+		address.setNationality(addressDTO.getCountry());
+		address.setBuildingNumber(addressDTO.getBuildingNumber());
+		address.setUserType(userType);
 		return address;
 	}
 

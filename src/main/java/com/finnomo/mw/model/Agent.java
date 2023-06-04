@@ -44,5 +44,12 @@ public class Agent {
 	private SignatoryUserType userType;
 	private Timestamp createdTimestamp;
 	private Timestamp updatedTimestamp;
+	
+	private String lastName;
+	private String otherName;
+	private String countryOfBirth;
+	private String countryOfStudy;
+	private String countryOfResidence;
+	private String profession;
 
 }
