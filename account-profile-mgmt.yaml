@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: account-profile-mgmt
-        image: acripaydev.azurecr.io/mw-account-profile-mgmt:img01093
+        image: acripaydev.azurecr.io/mw-account-profile-mgmt:release-1.0.2
         
      
         
