@@ -26,6 +26,7 @@ public class AgentRepository {
 	private WebClientUtility webClient;
 
 	private static final String ORGANIZATION_ID = "organizationId";
+	private static final String ID = "id";
 	private static final String SIGNATORY_USER_TYPE = "userType";
 
 	public List<Agent> findAllByOrganisationIdAndSignatoryUserType(String organisationId,
@@ -56,6 +57,14 @@ public class AgentRepository {
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT, criterias, null);
 
 		return webClient.getInstances(responseDto, Agent.class);
+	}
+	public Agent findById(Long id) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ID, id, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT, criterias, null);
+
+		return webClient.getFirstInstance(responseDto, Agent.class);
 	}
 
 }

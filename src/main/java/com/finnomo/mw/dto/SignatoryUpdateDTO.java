@@ -78,6 +78,8 @@ public class SignatoryUpdateDTO implements Serializable {
 
 	private List<CustomerRFIFields> rfiFields;
 	
+	private String profession;
+	
 	private void writeObject(java.io.ObjectOutputStream stream)
 	        throws IOException {
 	    stream.defaultWriteObject();

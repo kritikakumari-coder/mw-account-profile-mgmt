@@ -3,6 +3,7 @@
  */
 package com.finnomo.mw.dto;
 
+import java.sql.Timestamp;
 import java.util.List;
 
 import javax.validation.constraints.Pattern;
@@ -55,10 +56,14 @@ public class SignatoryUpdateModel {
 	private CustomerAddressDTO permanentAddress;
 	@Schema(description = "This is rfi required field")
 	private Boolean isRfiRequired;
+	
 
 	private String rfiFields;
 
 	private String signatoryId;
+	
+	private Timestamp createdTimestamp;
+	private Timestamp updatedTimestamp;
 
 	@Schema(description = "This is profession field")
 	private String profession;
