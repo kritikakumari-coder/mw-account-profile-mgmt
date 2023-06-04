@@ -25,8 +25,8 @@ public class OrganizationFetchMasterDataObject extends FetchMasterDataObject {
 	private List<Agent> signatories;
 	private Agent powerOfAttorney;
 	private List<Store> storeList;
+	private List<TerminalDTO> terminal;
 	private Object pageData;
 	private List<AgentAccessRightsDTO> accessRights;
-
-
+	
 }

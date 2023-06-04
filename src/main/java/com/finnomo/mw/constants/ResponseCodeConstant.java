@@ -154,4 +154,5 @@ public final class ResponseCodeConstant {
 	public static final int PROVIDE_IMAGES = 1234;
 	public static final int ATTACHMENT_IMAGE_DOESNT_EXISTS = 4026;
 	public static final int TICKET_SUCCESS_RESPONSE = 20003;
+	public static final int NO_ACTIVE_TERMINAL_FOUND_CODE = 912;
 }

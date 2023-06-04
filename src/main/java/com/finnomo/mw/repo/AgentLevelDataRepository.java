@@ -58,5 +58,4 @@ public class AgentLevelDataRepository {
 
 		return webClient.getFirstInstance(responseDto, AgentLevelDataDTO.class);
 	}
-
 }

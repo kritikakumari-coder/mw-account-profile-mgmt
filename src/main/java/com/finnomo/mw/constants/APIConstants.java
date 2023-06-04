@@ -88,5 +88,7 @@ public final class APIConstants {
 	public static final String SLASH = "/";
 	public static final String PATH_VARIABLE_ID = "{id}";
 	public static final String ACCESS_RIGHTS = "/access-rights";
+	
+	public static final String TERMINAL = "/terminal";
 
 }

@@ -3,6 +3,9 @@ package com.finnomo.mw.model;
 import java.io.Serializable;
 import java.sql.Timestamp;
 
+import com.finnomo.mw.enums.Status;
+import com.finnomo.mw.enums.TerminalCategory;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -17,15 +20,6 @@ import lombok.Setter;
 public class TerminalDetails implements Serializable {
 
 	private static final long serialVersionUID = 4308939260227908367L;
-
-	public enum Status {
-		ACTIVE, INACTIVE
-	}
-
-	public enum TerminalCategory {
-		POS, NORMAL
-	}
-
 	private Long terminalId;
 	private String terminalName;
 	private Long parentOrganizationId;
