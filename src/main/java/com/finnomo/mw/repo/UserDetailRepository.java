@@ -1,5 +1,7 @@
 package com.finnomo.mw.repo;
 
+import static com.finnomo.mw.util.SearchCriteria.SearchOperation.EQUAL;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -22,11 +24,15 @@ import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
 import com.finnomo.mw.util.WebClientUtility;
 
+import ch.qos.logback.core.CoreConstants;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
 public class UserDetailRepository {
+	
+	public static final String IS_DELETED = "isDeleted";
+	private static final String CUSTOMER_ID = "customerId";
 
 	@Value("${core.profile.url}")
 	private String profileURI;
@@ -105,4 +111,18 @@ public class UserDetailRepository {
 						.concat(userDetails.getUserDetailId().toString()))
 				.bodyValue(userDetails).retrieve().bodyToMono(ResponseDTO.class).block();
 	}
+	
+	public List<UserDetail> findByCustomerId(Long customerId){
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(CUSTOMER_ID, customerId, EQUAL),
+				new SearchCriteria(IS_DELETED, false, EQUAL));
+
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.USER_DETAIL, criterias, null);
+
+		return webClient.getInstances(responseDTO, UserDetail.class);
+	}
+	
+	public UserDetail saveCore(UserDetail userDetail) {
+		return webClient.saveCore(CoreAPIConstants.USER_DETAIL, userDetail, UserDetail.class);
+	}
+	
 }

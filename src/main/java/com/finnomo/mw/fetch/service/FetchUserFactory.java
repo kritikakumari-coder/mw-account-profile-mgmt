@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.service.AgentFetchServiceImpl;
 import com.finnomo.mw.service.StoreFetchServiceImpl;
+import com.finnomo.mw.service.TerminalFetchServiceImpl;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -43,6 +44,9 @@ public class FetchUserFactory {
 	@Autowired
 	private StoreFetchServiceImpl storeFetchService;
 	
+	@Autowired
+	private TerminalFetchServiceImpl terminalFetchService;
+	
 	public FetchUserService getInstance(SearchUserEnum searchUserEnum) {
 		FetchUserService userService = null;
 		log.info("getInstance(), searchUserEnum: {}", searchUserEnum);
@@ -74,6 +78,9 @@ public class FetchUserFactory {
 			break;
 		case AGENT_ACCESS_RIGHTS:
 			userService = fetchAgentAccessRights;
+			break;
+		case TERMINAL:
+			userService = terminalFetchService;
 			break;
 		default:
 			break;

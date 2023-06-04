@@ -1,6 +1,7 @@
 package com.finnomo.mw.dto;
 
 import java.io.Serializable;
+import java.util.List;
 
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
@@ -47,6 +48,10 @@ public class FetchDto implements Serializable {
 	private String storeUniqueId;
 	@Schema(description = "This is searchText field for contains search")
 	private String searchText;
+	@Schema(description = "This is the terminalId field")
+	private Long terminalId;
+	@Schema(description = "This is the terminalListDto field")
+	private List<String> storeId;
 
 	@Schema(description = "This is agent id field for agent access rights")
 	private String agentId;

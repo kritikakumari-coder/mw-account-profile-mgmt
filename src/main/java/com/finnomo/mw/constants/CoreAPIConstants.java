@@ -86,4 +86,5 @@ public class CoreAPIConstants {
 	public static final String CUSTOMER_IMAGE_MAPPING = "/customer-images";
 	
 	public static final String VIEW_TICKET = "/view/{ticketId}";
+	public static final String UPDATE_TERMINAL_DETAILS = "/terminal-details/";
 }
