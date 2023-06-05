@@ -9,6 +9,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -57,7 +58,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 	@Autowired
 	private RfiService rfiService;
-	
+
 	@Autowired
 	private AgentRepository agentRepository;
 
@@ -232,23 +233,22 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		}
 	}
 
-
 	private void createSignatoryModel(SignatoryUpdateModel signatory, MerchantCoreMasterData masterData,
 			Long customerId, SignatoryUserType userType) {
-		
-		Agent agent  = agentRepository.findById(signatory.getAuthSignId());
-		if(agent==null) {
-			log.info("No Such {}  for id : {}",userType.name(),signatory.getAuthSignId());
+
+		Agent agent = agentRepository.findById(signatory.getAuthSignId());
+		if (agent == null) {
+			log.info("No Such {}  for id : {}", userType.name(), signatory.getAuthSignId());
 			return;
 		}
-		SignatoryModel signatoryModel = SignatoryModel.builder().organizationId(String.valueOf(customerId))
-				.attachment(signatory.getAttachment()).idNumber(signatory.getIdDetails().getIdNumber())
-				.visaNumber(signatory.getIdDetails().getVisaNumber()).idType(signatory.getIdDetails().getIdType())
-				.name(signatory.getName()).nationality(signatory.getNationality()).userType(userType)
-				.profession(signatory.getProfession()).countryOfBirth(signatory.getCountryOfBirth())
-				.countryOfResidence(signatory.getCountryOfResidence()).countryOfStudy(signatory.getCountryOfStudy())
-				.lastName(signatory.getLastName()).otherName(signatory.getOtherName())
-				.createdTimestamp(agent.getCreatedTimestamp()).id(signatory.getAuthSignId()).build();
+		SignatoryModel signatoryModel = SignatoryModel.builder().build();
+		BeanUtils.copyProperties(agent, signatoryModel);
+
+		signatoryModel.setId(signatory.getAuthSignId());
+		signatoryModel.setOrganizationId(String.valueOf(customerId));
+		signatoryModel.setUserType(userType);
+
+		NonNullBeanUtil.copyProperties(signatory, signatoryModel);
 		if (!CollectionUtils.isEmpty(signatory.getSignatoryImageIds()))
 			signatoryModel.setImageIds(signatory.getSignatoryImageIds());
 
@@ -260,14 +260,22 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			signatoryModel.addAddress(updateSignatoryAddress(customerId, signatory.getCurrentAddress(),
 					AddressTypeEnum.PRIMARY, AddressUserType.valueOf(userType.name())));
 		}
-		if (signatory.getIdDetails().getVisaExpiry() != null
-				&& DateUtility.isLongDateValid(signatory.getIdDetails().getVisaExpiry()))
-			signatoryModel.setVisaExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getVisaExpiry()));
+
+		if (signatory.getIdDetails() != null) {
+			signatoryModel.setIdType(signatory.getIdDetails().getIdType());
+			signatoryModel.setIdNumber(signatory.getIdDetails().getIdNumber());
+			if (signatory.getIdDetails().getVisaExpiry() != null
+					&& DateUtility.isLongDateValid(signatory.getIdDetails().getVisaExpiry()))
+				signatoryModel
+						.setVisaExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getVisaExpiry()));
+			if (DateUtility.isLongDateValid(signatory.getIdDetails().getIdExpiry()))
+				signatoryModel.setIdExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getIdExpiry()));
+
+		}
+
 		if (signatory.getDob() != null && DateUtility.isLongDateValid(signatory.getDob()))
 			signatoryModel.setDob(DateUtility.getTimestampFromLong(signatory.getDob()));
-		if (signatory.getIdDetails().getIdExpiry() != null
-				&& DateUtility.isLongDateValid(signatory.getIdDetails().getIdExpiry()))
-			signatoryModel.setIdExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getIdExpiry()));
+
 		masterData.addSignatory(signatoryModel);
 
 	}
