@@ -57,12 +57,13 @@ public class OrganizationUpdateController {
 
 	@PostMapping(value = APIConstants.ORG_DETAIL_UPDATE)
 	@Operation(summary = "This API is used to update organization details")
-	public ResponseEntity<Object> orgDetailUpdate(HttpServletRequest request,
+	public ResponseEntity<ResponseDTO> orgDetailUpdate(HttpServletRequest request,
 			@Valid @RequestBody OrgUpdateDetailDto orgUpdateDetailDto) {
 		log.info("orgDetailUpdate() started at: {} with request: {}", LocalDateTime.now(), orgUpdateDetailDto);
 		ResponseDTO responseDto = null;
 		orgUpdateDetailDto.setRequestType(BORequestType.UPDATE_ORG_DETAIL);
-		if (orgUpdateDetailDto.getUpdateDetails().getAccountType() != null) {
+		if (orgUpdateDetailDto.getUpdateDetails() != null
+				&& orgUpdateDetailDto.getUpdateDetails().getAccountType() != null) {
 			log.info("AccountType updation started for AccountType : {}",
 					orgUpdateDetailDto.getUpdateDetails().getAccountType());
 			responseDto = orgUpdateService.orgUpdateAccountType(request, orgUpdateDetailDto);
@@ -76,7 +77,7 @@ public class OrganizationUpdateController {
 
 	@PostMapping(value = APIConstants.ORG_BANK_UPDATE)
 	@Operation(summary = "This API is used to update organization bank details")
-	public ResponseEntity<Object> orgBankUpdate(HttpServletRequest request,
+	public ResponseEntity<ResponseDTO> orgBankUpdate(HttpServletRequest request,
 			@Valid @RequestBody OrgUpdateBankDto orgUpdateBankDto) {
 		log.info("OrgDetailUpdateDTO() started at: {} with request: {}", LocalDateTime.now(), orgUpdateBankDto);
 		orgUpdateBankDto.setRequestType(BORequestType.UPDATE_ORG_BANK_ACCOUNT);
@@ -87,7 +88,7 @@ public class OrganizationUpdateController {
 
 	@PostMapping(value = APIConstants.ORG_FUNCTIONALITY_UPDATE)
 	@Operation(summary = "This API is used to update organization functionality details")
-	public ResponseEntity<Object> orgFunctionalityUpdate(HttpServletRequest request,
+	public ResponseEntity<ResponseDTO> orgFunctionalityUpdate(HttpServletRequest request,
 			@Valid @RequestBody OrgUpdateFunctionalityDto orgUpdateFunctionalityDto) {
 		log.info("orgFunctionalityUpdate() started at: {} with request: {}", LocalDateTime.now(),
 				orgUpdateFunctionalityDto);
@@ -99,7 +100,7 @@ public class OrganizationUpdateController {
 
 	@PostMapping(value = APIConstants.EMAIL_MOBILE)
 	@Operation(summary = "This API is used to update organization email/mobile")
-	public ResponseEntity<Object> updateOrgEmail(HttpServletRequest request, @Valid @RequestBody EmailDto emailDto) {
+	public ResponseEntity<ResponseDTO> updateOrgEmail(HttpServletRequest request, @Valid @RequestBody EmailDto emailDto) {
 		log.info("updateOrgEmail() started at: {} with request: {}", LocalDateTime.now(), emailDto);
 		String api = request.getRequestURI();
 		ResponseDTO responseDto = null;
@@ -132,7 +133,7 @@ public class OrganizationUpdateController {
 
 	@PostMapping(value = APIConstants.TYPE, produces = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "This API is used to upgrade a small shop merchant to LFR merchant")
-	public ResponseEntity<Object> upgradeMerchant(HttpServletRequest request,
+	public ResponseEntity<ResponseDTO> upgradeMerchant(HttpServletRequest request,
 			@Valid @RequestBody MerchantUpgradeDto merchantUpgradeDto) {
 		log.info("upgrading merchant started, request: {}", merchantUpgradeDto);
 		ResponseDTO responseDto = merchantUpgradeService.upgradeMerchant(request, merchantUpgradeDto);

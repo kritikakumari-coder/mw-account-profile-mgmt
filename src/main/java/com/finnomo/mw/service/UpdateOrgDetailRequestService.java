@@ -251,9 +251,6 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				.createdTimestamp(agent.getCreatedTimestamp()).id(signatory.getAuthSignId()).build();
 		if (!CollectionUtils.isEmpty(signatory.getSignatoryImageIds()))
 			signatoryModel.setImageIds(signatory.getSignatoryImageIds());
-		signatoryModel.setVisaExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getVisaExpiry()));
-		signatoryModel.setDob(DateUtility.getTimestampFromLong(signatory.getDob()));
-		signatoryModel.setIdExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getIdExpiry()));
 
 		if (signatory.getCurrentAddress() != null) {
 			signatoryModel.addAddress(updateSignatoryAddress(customerId, signatory.getCurrentAddress(),
@@ -289,7 +286,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		address.setZoneNumber(addressDTO.getZoneNumber());
 		address.setStreetNumber(addressDTO.getCustomerStreet());
 		address.setUnitNumber(addressDTO.getUnitNumber());
-		address.setNationality(addressDTO.getCountry());
+		address.setCountry(addressDTO.getCountry());
 		address.setBuildingNumber(addressDTO.getBuildingNumber());
 		address.setUserType(userType);
 		return address;
