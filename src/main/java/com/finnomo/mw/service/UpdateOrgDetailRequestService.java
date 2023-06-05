@@ -188,8 +188,10 @@ public class UpdateOrgDetailRequestService extends BORequest {
 	}
 
 	private void updateRfiFieldsForSignatory(SignatoryUpdateModel signatoryUpdateModel, Map<RFIField, String> map) {
-		if (signatoryUpdateModel.getOtherName() != null)
+		if (signatoryUpdateModel.getOtherName() != null) {
 			map.put(RFIField.RFI_ADDITIONALNAMES, signatoryUpdateModel.getOtherName());
+			map.put(RFIField.RFI_OTHERNAME, signatoryUpdateModel.getOtherName());
+		}
 		if (signatoryUpdateModel.getCountryOfBirth() != null)
 			map.put(RFIField.RFI_COUNTRYOFBIRTH, signatoryUpdateModel.getCountryOfBirth());
 		if (signatoryUpdateModel.getCountryOfStudy() != null)
