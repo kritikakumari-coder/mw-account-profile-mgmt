@@ -167,23 +167,12 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 				log.info("no agent-detail entry found for {}", agentId);
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
-//			CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(Long.valueOf(agentId));
-//			if(customerAuth == null) {
-//				log.info("no customer-auth entry found for {}",agentId);
-//				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-//			}
-//			UserDetail userDetail = userDetailRepository.findFirstByCustomerId(Long.valueOf(agentId));
-//			if(userDetail == null) {
-//				log.info("no user-detail entry found for {}",agentId);
-//				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-//			}
+
 			Map<String, Object> updateParamMap = new HashMap<>();
-			updateParamMap.put("isDeleted", 1);
+			updateParamMap.put("isDeleted", Boolean.TRUE);
 			try {
-				updateResponse = agentDetailRepository.updateAgentProfile(agentDetail.getAgentDetailId().toString(),
+				updateResponse = agentDetailRepository.updateAgentProfile(String.valueOf(agentDetail.getAgentDetailId()),
 						updateParamMap);
-//				updateResponse = userDetailRepository.update(updateParamMap, userDetail);
-//				updateResponse = customerAuthRepository.update(updateParamMap, customerAuth);
 			} catch (Exception e) {
 				// TODO: handle exception
 				log.info("error in deleting agent profile : {}", e.getMessage());

@@ -191,6 +191,30 @@ public class ApplicationConstants {
 	
 	public static final String KYC_TICKET_ID = "kycTicketId";
 	public static final String FIRST_NAME = "firstName";
-
+	
+	//Terminal Update
+	public static final String STATUS = "status";
+	public static final String TERMINAL_NAME = "terminalName";
+	public static final String TERMINAL_USERNAME = "userName";
+	public static final String TERMINAL_CATEGORY = "terminalCategory";
+	public static final String SSM_ADDRESS = "ssmAddress";
+	public static final String SSM_COORDINATES = "ssmCoordinates";
+	public static final String SSM_LATITUDE = "ssmLatitude";
+	public static final String SSM_LONGITUDE = "ssmLongitude";
+	public static final String LAST_UPDATED_DATE = "lastUpdatedDate";
+	
+	
+	//CustomerAuth Update
+	public static final String UPDATE_TIMESTAMP = "updateTimestamp";
+	public static final String FAILED_ATTEMPT_COUNTER = "failedAttemptCounter";
+	public static final String TEMP_LOCK_TIMESTAMP = "tempLockTimeStamp";
+	public static final String TEMP_LOCK_COUNTER = "tempLockCounter";
+	public static final String PERMANENT_LOCK_TIMESTAMP = "permanentLockTimeStamp";	
+	public static final String ACCOUNT_LOCK_TYPE = "accountLockType";
+	
+	public static final String TEMPORARY_LOCK_TYPE = "TEMPORARY";
+	public static final String PERMANENT_LOCK_TYPE = "PERMANENT";
+	public static final String PASSWORD = "password";
+	
 
 }

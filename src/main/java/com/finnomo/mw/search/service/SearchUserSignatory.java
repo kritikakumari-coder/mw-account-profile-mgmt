@@ -105,7 +105,7 @@ public class SearchUserSignatory implements SearchUserService {
 	private SearchAgentResponseDto getSearchAgentResponseDto(Agent agent, CustomerProfile profile) {
 		SearchAgentResponseDto searchAgentResponseDto = new SearchAgentResponseDto();
 		BeanUtils.copyProperties(agent, searchAgentResponseDto);
-
+		searchAgentResponseDto.setAuthSignId(agent.getId());
 		SearchRFIResponseDto rfiDetails = searchRfiService.getRfiDetails(agent.getId());
 		if (rfiDetails != null && CollectionUtils.isNotEmpty(rfiDetails.getFields())) {
 			log.info("fields are not empty, so getting message");

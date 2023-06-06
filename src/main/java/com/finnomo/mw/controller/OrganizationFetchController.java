@@ -184,5 +184,36 @@ public class OrganizationFetchController {
 		log.info("viewOrgStoreList completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
+	@PostMapping(value = APIConstants.AGENTS+APIConstants.ACCESS_RIGHTS, produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary = "This API is used to fetch org agent access rights")
+	public ResponseEntity<ResponseDTO> viewOrgAgentAceesRightsDetail(HttpServletRequest request,
+			@Valid @RequestBody(required = true) FetchDto fetchDto,
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+		log.info("viewOrgAgentAceesRightsDetail started-> request: {}", fetchDto);
+		setOrganizationUserType(fetchDto);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.AGENT_ACCESS_RIGHTS,
+				pageable);
+
+		log.info("viewOrgAgentAceesRightsDetail completed-> request: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = APIConstants.TERMINAL, produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary = "This API is used to fetch terminal")
+	public ResponseEntity<ResponseDTO> viewOrgTerminalList(HttpServletRequest request,
+			@Valid @RequestBody(required = true) FetchDto fetchDto,
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+		log.info("viewOrgTerminalList started-> request: {}", fetchDto);
+		if (fetchDto.getUserType() == null) {
+			setOrganizationUserType(fetchDto);
+		}
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.TERMINAL,
+				pageable);
+
+		log.info("viewOrgTerminalList completed-> request: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
 
 }

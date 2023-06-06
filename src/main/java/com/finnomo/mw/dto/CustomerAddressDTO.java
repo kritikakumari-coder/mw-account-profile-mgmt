@@ -2,7 +2,6 @@ package com.finnomo.mw.dto;
 
 import com.finnomo.mw.model.Address.AddressTypeEnum;
 
-import io.swagger.annotations.ApiModelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Data;
@@ -38,5 +37,11 @@ public class CustomerAddressDTO {
 
 	@Schema(description = "This is address type field", required = true)
 	private AddressTypeEnum customerAddressType;
+	
+	@Schema(description = "This is Building number field")
+	private String buildingNumber;
+	
+	@Schema(description = "This is town field")
+	private String customerTown;
 
 }
