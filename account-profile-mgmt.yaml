@@ -35,7 +35,10 @@ spec:
         - name: DB_DRIVER
           value: oracle.jdbc.driver.OracleDriver
         - name: JDBC_URL
-          value: jdbc:oracle:thin:@//10.20.8.4:1521/ServiceName=IPAYMWDB
+          valueFrom:
+            configMapKeyRef:
+              name: db-config
+              key: JDBC_URL
         envFrom:
         - secretRef:
             name: middleware-config-server
