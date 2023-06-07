@@ -135,17 +135,18 @@ public class AgentFetchServiceImpl implements FetchUserService {
 			for (AgentDetail agentdetail : agentDetailList) {
 				log.info("Fetching additional Details for agent with agentDetailId: {}",
 						agentdetail.getAgentDetailId());
-				Long customerId = agentdetail.getOrganizationId()!=null ?Long.valueOf(agentdetail.getOrganizationId()) : null;
-				Optional.ofNullable(userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(
-						customerId, agentdetail.getMobile(), agentdetail.getEmail()))
-						.ifPresent(agent -> {
-							log.info("userdetailid : {} : {}",agent.getUsername(),agent.getUserDetailId());
+				Long customerId = agentdetail.getOrganizationId() != null
+						? Long.valueOf(agentdetail.getOrganizationId())
+						: null;
+				Optional.ofNullable(userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(customerId,
+						agentdetail.getMobile(), agentdetail.getEmail())).ifPresent(agent -> {
+							log.info("userdetailid : {} : {}", agent.getUsername(), agent.getUserDetailId());
 							Optional.ofNullable(customerAuthRepository.findByUserDetailId(agent.getUserDetailId()))
-									.ifPresent(auth -> agentdetail.setAgentStatus(
-											Boolean.TRUE.equals(auth.getIsEnabled()) ? "ACTIVE" : "INACTIVE"));
-							Optional.ofNullable(oauthAccessTokenRepository.findByUserId(agent.getUserDetailId()))
-									.ifPresent(session -> agentdetail.setLastLogin(session.getUpdateTimestamp()));
-
+									.ifPresent(auth -> {
+										agentdetail.setAgentStatus(
+												Boolean.TRUE.equals(auth.getIsEnabled()) ? "ACTIVE" : "INACTIVE");
+										agentdetail.setLastLogin(auth.getCustomerLastLoginDateTime());
+									});
 						});
 				if (agentdetail.getStoreId() != null) {
 					Optional.ofNullable(customerProfileRepo.findByCustomerId(agentdetail.getStoreId()))
