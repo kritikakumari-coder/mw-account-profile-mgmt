@@ -28,8 +28,7 @@ public class TerminalUpdateRequestDTO {
 	@ApiModelProperty(value = "terminal status", required = false)
 	private Status status;
 
-	@NotBlank(message = "Name cannot be null for a terminal")
-	@ApiModelProperty(value = "terminal name", required = true)
+	@ApiModelProperty(value = "terminal name", required = false)
 	private String terminalName;
 
 	@ApiModelProperty(value = "SSM latitude", required = false)
