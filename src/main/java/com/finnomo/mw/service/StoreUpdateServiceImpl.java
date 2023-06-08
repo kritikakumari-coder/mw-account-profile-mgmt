@@ -258,6 +258,8 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 				addressUpdateDetails.put(UNIT_NUMBER, addressDTO.getUnitNumber());
 			if (StringUtils.isNotBlank(addressDTO.getCustomerBuildingName()))
 				addressUpdateDetails.put(HOUSE_NO, addressDTO.getCustomerBuildingName());
+			if (StringUtils.isNotBlank(addressDTO.getBuildingNumber()))
+				addressUpdateDetails.put(HOUSE_NO, addressDTO.getBuildingNumber());
 			if (StringUtils.isNotBlank(addressDTO.getCustomerPinCode()))
 				addressUpdateDetails.put(PIN_CODE, addressDTO.getCustomerPinCode());
 			if (StringUtils.isNotBlank(addressDTO.getCustomerStreet()))
