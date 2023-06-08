@@ -31,4 +31,6 @@ public class StoreFetch {
 	private String organizationName;
 	private Long organizationId;
 	private String storeLevel;
+	private String longitude;
+	private String latitude;
 }

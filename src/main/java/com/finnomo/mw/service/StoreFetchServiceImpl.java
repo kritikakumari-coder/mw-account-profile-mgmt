@@ -16,6 +16,7 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
@@ -126,7 +127,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 					String location = address == null ? null : address.getCity();
 					StoreFetch store = buildStoreResponse(profile, orgProfile);
 					store.setStoreLocation(location);
-					allStores.add(Store.builder().storeProfile(store).storeAddress(address).build());
+					allStores.add(Store.builder().storeProfile(store).storeAddress(buildStoreAddress(address)).build());
 
 				}
 			}
@@ -156,8 +157,9 @@ public class StoreFetchServiceImpl implements FetchUserService {
 				.level(null).mobile(profile.getMobile()).storeEmailId(profile.getEmail())
 				.storeId(profile.getCustomerId()).storeName(profile.getFullName())
 				.organizationId(profile.getParentCustomerId()).residentId(profile.getResidentId())
+				.longitude(profile.getLongitude()).latitude(profile.getLatitude())
 				.organizationName(orgProfile.getFullName()).storeType(profile.getUserSubType().name())
-				.storeLevel(profile.getStoreType()).build();
+				.storeLevel(profile.getStoreType()).createdagentId(profile.getCreatedBy()).build();
 		if (orgProfile.getUserSubType() == UserSubType.LFR_MERCHANT) {
 			Optional.ofNullable(customerWalletRepository.findByCustomerId(profile.getCustomerId()))
 					.ifPresent(wallet -> {
@@ -172,10 +174,20 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		Optional.ofNullable(agentLevelDataRepository.findAllByCustomerIdAndRecordIdAndModuleOrderByCreationDateTimeDesc(
 				orgProfile.getCustomerId(), String.valueOf(profile.getCustomerId()),
 				BORequestType.STORE_REGISTRATION_BO_AGENT)).ifPresent(leveldata -> {
-					store.setCreatedagentId(leveldata.getL1AgentId());
 					store.setCreatedagentName(leveldata.getL1AgentName());
 				});
 		return store;
+
+	}
+
+	public CustomerAddressDTO buildStoreAddress(Address address) {
+		log.info("fetched address for store");
+		if (address == null)
+			address = Address.builder().build();
+		return CustomerAddressDTO.builder().country(address.getCountry()).customerAddressType(address.getAddressType())
+				.customerBuildingName(address.getHouseNo()).customerCity(address.getCity()).buildingNumber(address.getHouseNo())
+				.customerPinCode(address.getPinCode()).customerStreet(address.getStreetNumber())
+				.unitNumber(address.getUnitNumber()).zoneNumber(address.getZoneNumber()).build();
 
 	}
 
