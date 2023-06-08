@@ -86,11 +86,11 @@ public class TerminalRepository {
 	}
 
 	public List<TerminalDTO> findAllByTerminalIdAndStoreIdAndParentOrganizationId(Long terminalId, List<String> storeId,
-			Long organizationId) {
+			Long parentOrganizationId) {
 		List<SearchCriteria> criterias = Arrays
 				.asList(new SearchCriteria(TERMINAL_ID, terminalId, SearchOperation.EQUAL),						
 						new SearchCriteria(STORE_ID, storeId, SearchOperation.IN),
-						new SearchCriteria(ORGANIZATION_ID, organizationId, SearchOperation.EQUAL));
+						new SearchCriteria(PARENT_ORGANIZATION_ID, parentOrganizationId, SearchOperation.EQUAL));
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
 				null);
 

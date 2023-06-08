@@ -59,9 +59,9 @@ public class TerminalFetchServiceImpl implements FetchUserService {
 						fetchDto.getTerminalId(), fetchDto.getStoreId(), customerId);
 			} else if (orgDetail != null && fetchDto.getTerminalId() != null) {
 				terminalDetailList = terminalRepository
-						.findAllByParentOrganizationIdAndTerminalId(fetchDto.getTerminalId(), customerId);
+						.findAllByParentOrganizationIdAndTerminalId(customerId, fetchDto.getTerminalId());
 			} else if (orgDetail != null && !fetchDto.getStoreId().isEmpty()) {
-				terminalDetailList = terminalRepository.findAllByParentOrganizationIdAndStoreId(fetchDto.getTerminalId(),
+				terminalDetailList = terminalRepository.findAllByParentOrganizationIdAndStoreId(customerId,
 						fetchDto.getStoreId());
 			} else {
 				terminalDetailList = terminalRepository.findAllByParentOrganizationId(customerId);

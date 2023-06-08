@@ -70,12 +70,13 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 		Long requestId = null;
 		try {
 			requestId = Utility.getRequestId(request);
-			TerminalDetails terminalDetails = terminalRepository.findByTerminalId(terminalUpdateDTO.getTerminalId());			
-			if (terminalDetails == null) {
+			Optional<TerminalDetails> terminal = Optional.ofNullable(terminalRepository.findByTerminalId(terminalUpdateDTO.getTerminalId()));			
+			if (!terminal.isPresent()) {
 				log.info(ApplicationConstants.LOG_PREFIX, " No Terminal available for TerminalId :{} ", terminalUpdateDTO.getTerminalId(),
 						null, requestId);
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_ACTIVE_TERMINAL_FOUND_CODE);
 			}
+			TerminalDetails terminalDetails = terminal.get();
 			CustomerProfile customerProfile = customerProfileRepo.findByCustomerId(terminalDetails.getStoreId());
 			CustomerAuth auth = null;
 			List<MWLockingGrid> lockGrid = null;
