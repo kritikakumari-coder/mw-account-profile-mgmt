@@ -155,7 +155,9 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		StoreFetch store = StoreFetch.builder().isActive(profile.getIsEnabled()).isDeleted(profile.isDeleted())
 				.level(null).mobile(profile.getMobile()).storeEmailId(profile.getEmail())
 				.storeId(profile.getCustomerId()).storeName(profile.getFullName())
-				.storeType(profile.getUserSubType().name()).storeLevel(profile.getStoreType()).build();
+				.organizationId(profile.getParentCustomerId()).residentId(profile.getResidentId())
+				.organizationName(orgProfile.getFullName()).storeType(profile.getUserSubType().name())
+				.storeLevel(profile.getStoreType()).build();
 		if (orgProfile.getUserSubType() == UserSubType.LFR_MERCHANT) {
 			Optional.ofNullable(customerWalletRepository.findByCustomerId(profile.getCustomerId()))
 					.ifPresent(wallet -> {

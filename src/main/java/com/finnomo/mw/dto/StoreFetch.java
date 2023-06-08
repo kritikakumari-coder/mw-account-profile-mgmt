@@ -27,5 +27,8 @@ public class StoreFetch {
 	private Double cutoffBalance;
 	private String createdagentId;
 	private String createdagentName;
+	private String residentId;
+	private String organizationName;
+	private Long organizationId;
 	private String storeLevel;
 }
