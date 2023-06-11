@@ -1,5 +1,6 @@
 package com.finnomo.mw.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -9,10 +10,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import com.finnomo.mw.constants.LoggerConstants;
+import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.dto.TerminalDTO;
+import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.fetch.service.FetchUserService;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
@@ -49,20 +52,21 @@ public class TerminalFetchServiceImpl implements FetchUserService {
 			}
 			if (orgDetail == null) {
 				log.error("No organization found with org id : {}", customerId);
+				orgMasterDataObject.setTerminal(null);
+				throw new ValidationException(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
 			}
 
 			List<TerminalDTO> terminalDetailList ;
-			if ((orgDetail != null && fetchDto.getTerminalId() != null && !fetchDto.getStoreId().isEmpty())) {
-				log.info("Fetching admin agent for org email : {} , notification email: {}", fetchDto.getEmailId(),
-						orgDetail.getNotificationEmail());
-				terminalDetailList = terminalRepository.findAllByTerminalIdAndStoreIdAndParentOrganizationId(
-						fetchDto.getTerminalId(), fetchDto.getStoreId(), customerId);
-			} else if (orgDetail != null && fetchDto.getTerminalId() != null) {
+			if ((fetchDto.getTerminalId() != null && !fetchDto.getStoreId().isEmpty())) {
 				terminalDetailList = terminalRepository
 						.findAllByParentOrganizationIdAndTerminalId(customerId, fetchDto.getTerminalId());
-			} else if (orgDetail != null && !fetchDto.getStoreId().isEmpty()) {
-				terminalDetailList = terminalRepository.findAllByParentOrganizationIdAndStoreId(customerId,
-						fetchDto.getStoreId());
+				terminalDetailList = filterTerminalListForStoreId(fetchDto.getStoreId(), terminalDetailList);
+			} else if (fetchDto.getTerminalId() != null) {
+				terminalDetailList = terminalRepository
+						.findAllByParentOrganizationIdAndTerminalId(customerId, fetchDto.getTerminalId());
+			} else if (!fetchDto.getStoreId().isEmpty()) {
+				terminalDetailList = terminalRepository.findAllByParentOrganizationId(customerId);
+				terminalDetailList = filterTerminalListForStoreId(fetchDto.getStoreId(), terminalDetailList);
 			} else {
 				terminalDetailList = terminalRepository.findAllByParentOrganizationId(customerId);
 			}
@@ -71,5 +75,16 @@ public class TerminalFetchServiceImpl implements FetchUserService {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
 		}
 	}
+	
+	private List<TerminalDTO> filterTerminalListForStoreId(List<String> storeId, List<TerminalDTO> terminalDetailList) {
+	    List<TerminalDTO> filteredList = new ArrayList<>();	    
+	    for (TerminalDTO terminal : terminalDetailList) {
+	        if (storeId.contains(terminal.getStoreId().toString())) {
+	            filteredList.add(terminal);
+	        }
+	    }
+	    return filteredList;
+	}
+
 
 }

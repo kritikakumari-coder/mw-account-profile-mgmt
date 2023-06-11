@@ -25,7 +25,6 @@ public class TerminalRepository {
 	
 	public static final String TERMINAL_ID = "terminalId";
 	public static final String PARENT_ORGANIZATION_ID = "parentOrganizationId";
-	public static final String STORE_ID = "storeId";
 	public static final String ORGANIZATION_ID = "organizationId";
 
 
@@ -73,30 +72,5 @@ public class TerminalRepository {
 				null);
 		return webClient.getInstances(responseDTO, TerminalDTO.class);
 	}
-
-
-	public List<TerminalDTO> findAllByParentOrganizationIdAndStoreId(Long parentOorganizationId, List<String> storeId) {
-		List<SearchCriteria> criterias = Arrays
-				.asList(new SearchCriteria(PARENT_ORGANIZATION_ID, parentOorganizationId, SearchOperation.EQUAL),
-						new SearchCriteria(STORE_ID, storeId, SearchOperation.IN));
-		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
-				null);
-
-		return webClient.getInstances(responseDTO, TerminalDTO.class);
-	}
-
-	public List<TerminalDTO> findAllByTerminalIdAndStoreIdAndParentOrganizationId(Long terminalId, List<String> storeId,
-			Long parentOrganizationId) {
-		List<SearchCriteria> criterias = Arrays
-				.asList(new SearchCriteria(TERMINAL_ID, terminalId, SearchOperation.EQUAL),						
-						new SearchCriteria(STORE_ID, storeId, SearchOperation.IN),
-						new SearchCriteria(PARENT_ORGANIZATION_ID, parentOrganizationId, SearchOperation.EQUAL));
-		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
-				null);
-
-		return webClient.getInstances(responseDTO, TerminalDTO.class);
-	}
-
-
-
+	
 }
