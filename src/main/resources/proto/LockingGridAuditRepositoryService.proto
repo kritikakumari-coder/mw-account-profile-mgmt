@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package com.finnomo.mw.grpc.config;
+
+message LockingGridAuditRequest{
+    optional string requestDTO = 1;
+}
+
+message LockingGridAuditResponse{
+    int32 status = 1;
+    optional string responseDTO = 2;
+}
+
+service LockingGridAuditRepositoryService{
+    rpc saveAndFlush(LockingGridAuditRequest) returns (LockingGridAuditResponse);
+}

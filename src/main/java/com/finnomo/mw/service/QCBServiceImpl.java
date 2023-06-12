@@ -83,9 +83,9 @@ public class QCBServiceImpl implements QCBService {
 			Boolean isRecordClosed = false;
 			Boolean isAccountClosed = false;
 
-			if (!(qcbRequest.getRegulatoryRequestStep() == null || qcbRequest.getRegulatoryRequestStep().isEmpty())) {
-				isRecordClosed = QcbUtility.isRecordClosed(qcbRequest.getRegulatoryRequestStep());
-				isAccountClosed = QcbUtility.isAccountClosed(qcbRequest.getRegulatoryRequestStep());
+			if (!(qcbRequest.getMWRegulatoryRequestStep() == null || qcbRequest.getMWRegulatoryRequestStep().isEmpty())) {
+				isRecordClosed = QcbUtility.isRecordClosed(qcbRequest.getMWRegulatoryRequestStep());
+				isAccountClosed = QcbUtility.isAccountClosed(qcbRequest.getMWRegulatoryRequestStep());
 			}
 			if (qcbRequest.getAction().equals(ActionType.CLOSE_RECORD)) {
 				isAccountClosed = true;
@@ -235,15 +235,15 @@ public class QCBServiceImpl implements QCBService {
 		}
 
 		Boolean isRecordOpen = false;
-		if (!(qcbRequest.getRegulatoryRequestStep() == null || qcbRequest.getRegulatoryRequestStep().isEmpty())) {
-			isRecordOpen = QcbUtility.isRecordOpen(qcbRequest.getRegulatoryRequestStep());
+		if (!(qcbRequest.getMWRegulatoryRequestStep() == null || qcbRequest.getMWRegulatoryRequestStep().isEmpty())) {
+			isRecordOpen = QcbUtility.isRecordOpen(qcbRequest.getMWRegulatoryRequestStep());
 		}
 
 		if (Boolean.FALSE.equals(isRecordOpen))
 			openCustomerRecord(qcbRequest, profile);
 		else {
 			Boolean isAccountOpen = false;
-			isAccountOpen = QcbUtility.isAccountOpen(qcbRequest.getRegulatoryRequestStep());
+			isAccountOpen = QcbUtility.isAccountOpen(qcbRequest.getMWRegulatoryRequestStep());
 			if (Boolean.FALSE.equals(isAccountOpen)) {
 				openCustomerAccount(qcbRequest, profile);
 			} else
@@ -364,8 +364,8 @@ public class QCBServiceImpl implements QCBService {
 	@Override
 	public void openCustomerAccount(RegulatoryRequest qcbRequest, CustomerProfile profile) {
 		Boolean isAccountOpen = false;
-		if (!(qcbRequest.getRegulatoryRequestStep() == null || qcbRequest.getRegulatoryRequestStep().isEmpty())) {
-			isAccountOpen = QcbUtility.isAccountOpen(qcbRequest.getRegulatoryRequestStep());
+		if (!(qcbRequest.getMWRegulatoryRequestStep() == null || qcbRequest.getMWRegulatoryRequestStep().isEmpty())) {
+			isAccountOpen = QcbUtility.isAccountOpen(qcbRequest.getMWRegulatoryRequestStep());
 		}
 		if (Boolean.FALSE.equals(isAccountOpen)) {
 			if (profile.getQcbAccountRegistrationId() == null) {

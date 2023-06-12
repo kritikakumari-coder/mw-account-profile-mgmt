@@ -1,16 +1,55 @@
 package com.finnomo.mw.repo;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.LoggerConstants;
+import com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceGrpc;
+import com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceGrpc.RegulatoryRequestStepRepositoryServiceBlockingStub;
+import com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceOuterClass.RegulatoryRequestStepRequest;
+import com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceOuterClass.RegulatoryRequestStepResponse;
 import com.finnomo.mw.model.RegulatoryRequestSteps;
+
+import io.grpc.ManagedChannel;
+import io.grpc.ManagedChannelBuilder;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 
  * @author biswa.sahoo
  *
  */
-@Repository
-public interface RegulatoryRequestStepsRepository extends JpaRepository<RegulatoryRequestSteps, Long> {
+
+@Slf4j
+@Component
+public class RegulatoryRequestStepsRepository{
+
+	@Value("${mw.registration.url}")
+	private String url;
+
+	@Value("${registration.grpc.port}")
+	private String port;
+
+	public RegulatoryRequestSteps saveAndFlush(RegulatoryRequestSteps qcbRequestStep) {
+		try {
+			ObjectMapper mapper = new ObjectMapper();
+			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
+					.build();
+
+			RegulatoryRequestStepRepositoryServiceBlockingStub stub = RegulatoryRequestStepRepositoryServiceGrpc
+					.newBlockingStub(channel);
+
+			RegulatoryRequestStepResponse grpcResponse = stub.saveAndFlush(RegulatoryRequestStepRequest.newBuilder()
+					.setRequestDTO(mapper.writeValueAsString(qcbRequestStep)).build());
+
+			channel.shutdown();
+			log.info(LoggerConstants.GRPC_RESPONSE_STATUS, grpcResponse.getStatus());
+			return mapper.readValue(grpcResponse.getResponseDTO(), RegulatoryRequestSteps.class);
+		} catch (Exception e) {
+			log.error("Error occured while saving regulatory request step data.");
+			return null;
+		}
+	}
 
 }

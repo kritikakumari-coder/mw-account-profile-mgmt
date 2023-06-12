@@ -71,7 +71,7 @@ public class RegulatoryRequest implements Serializable {
 	private List<AmlSubStatusRecords> amlSubStatusRecords;
 	
 	@OneToMany(mappedBy = "mwRegulatoryRequest", cascade = CascadeType.ALL)
-	private List<RegulatoryRequestSteps> regulatoryRequestStep;
+	private List<RegulatoryRequestSteps> mWRegulatoryRequestStep;
 
 	@Column(name = "message_id")
 	private String messageId;

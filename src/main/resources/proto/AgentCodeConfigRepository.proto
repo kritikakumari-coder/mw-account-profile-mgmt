@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package com.finnomo.mw.grpc.config;
+
+message AgentCodeConfigRequest{
+    string agentType = 1;
+}
+
+message AgentCodeConfigResponse{
+    int32 status = 1;
+    repeated string responseDTO = 2;
+}
+
+service AgentCodeConfigRepositoryService{
+    rpc findByAgentType(AgentCodeConfigRequest) returns (AgentCodeConfigResponse);
+}
