@@ -72,6 +72,10 @@ public class CustomerProfileRepository {
 	public static final String IS_ENABLED = "isEnabled";
 	public static final String SERVICE_NUMBER = "merchantIdentifierParameter";
 	public static final String STORE_TYPE = "storeType";
+	public static final String LATITUDE = "latitude";
+	public static final String LONGITUDE = "longitude";
+	public static final String CREATED_BY = "createdBy";
+
 
 	
 
