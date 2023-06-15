@@ -18,6 +18,11 @@ import static com.finnomo.mw.repo.CustomerProfileRepository.RESIDENT_ID;
 import static com.finnomo.mw.repo.CustomerProfileRepository.SERVICE_NUMBER;
 import static com.finnomo.mw.repo.CustomerProfileRepository.STORE_TYPE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.USER_SUB_TYPE;
+import static com.finnomo.mw.repo.CustomerProfileRepository.LONGITUDE;
+import static com.finnomo.mw.repo.CustomerProfileRepository.LATITUDE;
+import static com.finnomo.mw.repo.CustomerProfileRepository.CREATED_BY;
+
+
 
 import java.util.HashMap;
 import java.util.Map;
@@ -225,11 +230,17 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		if (StringUtils.isNotBlank(storeUpdateDto.getResidentId()))
 			storeUpdateDetails.put(RESIDENT_ID, storeUpdateDto.getResidentId());
 		if (StringUtils.isNotBlank(storeUpdateDto.getOrganizationCode()))
-			storeUpdateDetails.put(PARENT_CUSTOMER_ID, masterDto.getOrganization().getCustomerId());
+			storeUpdateDetails.put(PARENT_CUSTOMER_ID, storeUpdateDto.getOrganizationCode());
 		if (StringUtils.isNotBlank(storeUpdateDto.getCommercialRegistrationNumber()))
 			storeUpdateDetails.put(CR_NO, storeUpdateDto.getCommercialRegistrationNumber());
 		if (StringUtils.isNotBlank(storeUpdateDto.getMerchantIdentifierParameter()))
 			storeUpdateDetails.put(SERVICE_NUMBER, storeUpdateDto.getMerchantIdentifierParameter());
+		if(StringUtils.isNotBlank(storeUpdateDto.getLatitude())) 
+			storeUpdateDetails.put(LATITUDE, storeUpdateDto.getLatitude());
+		if(StringUtils.isNotBlank(storeUpdateDto.getLongitude()))
+			storeUpdateDetails.put(LONGITUDE, storeUpdateDto.getLongitude());
+		if(StringUtils.isNotBlank(storeUpdateDto.getCreatedAgentId()))
+			storeUpdateDetails.put(CREATED_BY, storeUpdateDto.getCreatedAgentId());
 		if (masterDto.getOrganization().getUserSubType() == UserSubType.LFR_MERCHANT) {
 			Optional.ofNullable(customerWalletRepository.findByCustomerId(masterDto.getStore().getCustomerId()))
 					.ifPresent(

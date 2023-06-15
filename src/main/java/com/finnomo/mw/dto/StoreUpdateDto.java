@@ -74,5 +74,8 @@ public class StoreUpdateDto {
 	@NotNull
 	@Schema(description = "This is store id field", required = true)
 	private Long storeId;
+	
+	@Schema(description = "This is created agent id field")
+	private String createdAgentId;
 
 }
