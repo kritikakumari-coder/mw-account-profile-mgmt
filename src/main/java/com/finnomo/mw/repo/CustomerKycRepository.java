@@ -143,7 +143,7 @@ public class CustomerKycRepository {
 		if(ticketId != null) {
 			criterias = Arrays
 					.asList(
-							new SearchCriteria(false,ApplicationConstants.KYC_TICKET_ID, ticketId, SearchOperation.EQUAL),
+							new SearchCriteria(true,ApplicationConstants.KYC_TICKET_ID, ticketId, SearchOperation.EQUAL),
 							new SearchCriteria(true,ApplicationConstants.MOBILE, ticketId, SearchOperation.EQUAL),
 							new SearchCriteria(true,ApplicationConstants.FIRST_NAME, ticketId, SearchOperation.EQUAL),
 							new SearchCriteria(false,ApplicationConstants.USER_TYPE, userType.name(), SearchOperation.EQUAL),
