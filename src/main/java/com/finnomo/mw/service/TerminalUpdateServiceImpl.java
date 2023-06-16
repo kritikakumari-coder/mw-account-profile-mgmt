@@ -96,19 +96,21 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 			}
 
 			if (terminalUpdateDTO.getStatus() != null
-					&& !StringUtils.isBlank(terminalUpdateDTO.getStatus().toString()) && auth!=null){
+					&& !StringUtils.isBlank(terminalUpdateDTO.getStatus().toString())){
 				if (StringUtils.equals(terminalUpdateDTO.getStatus().toString(),
 						Status.ACTIVE.name())) {
 					updateTerminalParamMap.put(ApplicationConstants.STATUS, ApplicationConstants.Status.ACTIVE);
-					Map<String, Object> updateParamMap = new HashMap<>();
-					updateParamMap.put(ApplicationConstants.IS_ENABLED, true);
-					updateParamMap.put(ApplicationConstants.UPDATE_TIMESTAMP, DateUtility.getCurrentTimeStamp());
-					updateParamMap.put(ApplicationConstants.FAILED_ATTEMPT_COUNTER, 0);
-					updateParamMap.put(ApplicationConstants.TEMP_LOCK_TIMESTAMP, null);
-					updateParamMap.put(ApplicationConstants.TEMP_LOCK_COUNTER, 0);
-					updateParamMap.put(ApplicationConstants.PERMANENT_LOCK_TIMESTAMP, null);
-					updateParamMap.put(ApplicationConstants.ACCOUNT_LOCK_TYPE, null);
-					customerAuthRepository.update(updateParamMap,auth.getCustomerId());
+					if(auth!=null) {
+						Map<String, Object> updateParamMap = new HashMap<>();
+						updateParamMap.put(ApplicationConstants.IS_ENABLED, true);
+						updateParamMap.put(ApplicationConstants.UPDATE_TIMESTAMP, DateUtility.getCurrentTimeStamp());
+						updateParamMap.put(ApplicationConstants.FAILED_ATTEMPT_COUNTER, 0);
+						updateParamMap.put(ApplicationConstants.TEMP_LOCK_TIMESTAMP, null);
+						updateParamMap.put(ApplicationConstants.TEMP_LOCK_COUNTER, 0);
+						updateParamMap.put(ApplicationConstants.PERMANENT_LOCK_TIMESTAMP, null);
+						updateParamMap.put(ApplicationConstants.ACCOUNT_LOCK_TYPE, null);
+						customerAuthRepository.update(updateParamMap,auth.getCustomerAuthId());
+					}
 					lockGrid = mwLockingGridRepository
 							.findAllByCustomerId(terminalDetails.getStoreId());
 					if (lockGrid != null && !lockGrid.isEmpty()) {
@@ -118,14 +120,16 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 				} else if (StringUtils.equals(terminalUpdateDTO.getStatus().toString(),
 						Status.INACTIVE.name())) {
 					updateTerminalParamMap.put(ApplicationConstants.STATUS, ApplicationConstants.Status.INACTIVE);
-					Map<String, Object> updateParamMap = new HashMap<>();
-					updateParamMap.put(ApplicationConstants.ACCOUNT_LOCK_TYPE, ApplicationConstants.TEMPORARY_LOCK_TYPE);
-					updateParamMap.put(ApplicationConstants.TEMP_LOCK_TIMESTAMP, DateUtility.getCurrentTimeStamp());
-					updateParamMap.put(ApplicationConstants.TEMP_LOCK_COUNTER,tempLockCounter + 1 );
-					updateParamMap.put(ApplicationConstants.FAILED_ATTEMPT_COUNTER, 0);					
-					updateParamMap.put(ApplicationConstants.IS_ENABLED, false);
-					updateParamMap.put(ApplicationConstants.UPDATE_TIMESTAMP, DateUtility.getCurrentTimeStamp());
-					customerAuthRepository.update(updateParamMap,auth.getCustomerId());					
+					if(auth !=null) {
+						Map<String, Object> updateParamMap = new HashMap<>();
+						updateParamMap.put(ApplicationConstants.ACCOUNT_LOCK_TYPE, ApplicationConstants.TEMPORARY_LOCK_TYPE);
+						updateParamMap.put(ApplicationConstants.TEMP_LOCK_TIMESTAMP, DateUtility.getCurrentTimeStamp());
+						updateParamMap.put(ApplicationConstants.TEMP_LOCK_COUNTER,tempLockCounter + 1 );
+						updateParamMap.put(ApplicationConstants.FAILED_ATTEMPT_COUNTER, 0);					
+						updateParamMap.put(ApplicationConstants.IS_ENABLED, false);
+						updateParamMap.put(ApplicationConstants.UPDATE_TIMESTAMP, DateUtility.getCurrentTimeStamp());
+						customerAuthRepository.update(updateParamMap,auth.getCustomerAuthId());		
+					}
 					eventLockService.lockByEvent(requestId, terminalDetails.getStoreId(), LockEventType.TEMP_LOCK);
 
 				}
