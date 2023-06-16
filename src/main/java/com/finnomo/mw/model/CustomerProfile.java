@@ -6,6 +6,7 @@ import java.sql.Timestamp;
 
 import org.apache.commons.lang3.StringUtils;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.finnomo.mw.enums.AccountType;
 import com.finnomo.mw.enums.AmlDisplayStatus;
 import com.finnomo.mw.enums.ResidentIdType;
@@ -94,13 +95,14 @@ public class CustomerProfile implements Serializable {
 	private String ipAddress;
 	private String qcbStatus;
 	private Timestamp qcbCheckDateTime;
-	private boolean isActive;
+	private boolean active;
 	private String mobileNumber;
 	private String customerDeviceId;
 	private Timestamp createdTimestamp;
 	private String creatorMerchantCode;
 	private String commercialRegistrationNumber;
-	private boolean isDeleted;
+	@JsonProperty(value="isDeleted")
+	private boolean deleted;
 	private UserSubType userSubType;
 	private String agentCode;
 	private Boolean isPep;
