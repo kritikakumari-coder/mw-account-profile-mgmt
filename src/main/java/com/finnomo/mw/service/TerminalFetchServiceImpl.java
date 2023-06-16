@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
@@ -64,7 +65,7 @@ public class TerminalFetchServiceImpl implements FetchUserService {
 			} else if (fetchDto.getTerminalId() != null) {
 				terminalDetailList = terminalRepository
 						.findAllByParentOrganizationIdAndTerminalId(customerId, fetchDto.getTerminalId());
-			} else if (!fetchDto.getStoreId().isEmpty()) {
+			} else if (CollectionUtils.isNotEmpty(fetchDto.getStoreId())) {
 				terminalDetailList = terminalRepository.findAllByParentOrganizationId(customerId);
 				terminalDetailList = filterTerminalListForStoreId(fetchDto.getStoreId(), terminalDetailList);
 			} else {
