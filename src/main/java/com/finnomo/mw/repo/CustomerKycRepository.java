@@ -145,7 +145,7 @@ public class CustomerKycRepository {
 					.asList(
 							new SearchCriteria(true,ApplicationConstants.KYC_TICKET_ID, ticketId, SearchOperation.EQUAL),
 							new SearchCriteria(true,ApplicationConstants.MOBILE, ticketId, SearchOperation.EQUAL),
-							new SearchCriteria(true,ApplicationConstants.FIRST_NAME, ticketId, SearchOperation.EQUAL),
+							new SearchCriteria(true,ApplicationConstants.FIRST_NAME, ticketId, SearchOperation.MATCH_IGNORE_CASE),
 							new SearchCriteria(false,ApplicationConstants.USER_TYPE, userType.name(), SearchOperation.EQUAL),
 							new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
 							new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL));
@@ -167,7 +167,7 @@ public class CustomerKycRepository {
 			criterias = Arrays.asList(
 					new SearchCriteria(false,ApplicationConstants.KYC_TICKET_ID, ticketId, SearchOperation.EQUAL),
 					new SearchCriteria(true,ApplicationConstants.MOBILE, ticketId, SearchOperation.EQUAL),
-					new SearchCriteria(true,ApplicationConstants.FIRST_NAME, ticketId, SearchOperation.EQUAL),
+					new SearchCriteria(true,ApplicationConstants.FIRST_NAME, ticketId, SearchOperation.MATCH_IGNORE_CASE),
 					new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
 					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
 					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
