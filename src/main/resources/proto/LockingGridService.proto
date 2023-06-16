@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package com.finnomo.mw.grpc.config;
+
+message LockingGridRequest{
+    optional uint64 customerId = 1;
+    optional string lockEventFromUnockEvent = 2;
+    optional string requestDTO = 3;
+    repeated string requestDTOList = 4;
+}
+
+message LockingGridResponse{
+    int32 status = 1;
+    optional string responseDTO = 2;
+    repeated string responseDTOList = 3;
+}
+
+service LockingGridRepositoryService{
+    rpc findFirstByCustomerId(LockingGridRequest) returns (LockingGridResponse);
+    rpc findAllByCustomerId(LockingGridRequest) returns (LockingGridResponse);
+    rpc findAllByCustomerIdOrderByCreationTimestampDesc(LockingGridRequest) returns (LockingGridResponse);
+    rpc findAllByCustomerIdAndLockEventType(LockingGridRequest) returns (LockingGridResponse);
+    rpc saveAndFlush(LockingGridRequest) returns (LockingGridResponse);
+    rpc deleteAll(LockingGridRequest) returns (LockingGridResponse);
+    rpc save(LockingGridRequest) returns (LockingGridResponse);
+}

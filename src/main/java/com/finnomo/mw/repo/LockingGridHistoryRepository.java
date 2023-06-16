@@ -1,11 +1,49 @@
 package com.finnomo.mw.repo;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.LoggerConstants;
+import com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceGrpc;
+import com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceGrpc.LockingGridAuditRepositoryServiceBlockingStub;
+import com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditRequest;
+import com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditResponse;
 import com.finnomo.mw.model.LockGridHistory;
 
-@Repository
-public interface LockingGridHistoryRepository extends JpaRepository<LockGridHistory, Long> {
+import io.grpc.ManagedChannel;
+import io.grpc.ManagedChannelBuilder;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Component
+public class LockingGridHistoryRepository {
+	
+	@Value("${mw.registration.url}")
+	private String url;
+
+	@Value("${registration.grpc.port}")
+	private String port;
+	
+	public LockGridHistory saveAndFlush(LockGridHistory data) {
+		try {
+			ObjectMapper mapper = new ObjectMapper();
+			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
+					.build();
+
+			LockingGridAuditRepositoryServiceBlockingStub stub = LockingGridAuditRepositoryServiceGrpc
+					.newBlockingStub(channel);
+
+			LockingGridAuditResponse grpcResponse = stub.saveAndFlush(
+					LockingGridAuditRequest.newBuilder().setRequestDTO(mapper.writeValueAsString(data)).build());
+
+			channel.shutdown();
+			log.info(LoggerConstants.GRPC_RESPONSE_STATUS, grpcResponse.getStatus());
+			return mapper.readValue(grpcResponse.getResponseDTO(), LockGridHistory.class);
+		} catch (Exception e) {
+			log.error("Error occured while saving request response data");
+			return null;
+		}
+	}
 
 }

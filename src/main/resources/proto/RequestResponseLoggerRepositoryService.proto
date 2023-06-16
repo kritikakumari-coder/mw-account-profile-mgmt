@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package com.finnomo.mw.grpc.config;
+
+message RequestResponseLoggerRequest{
+    optional bool isSuccess = 1;
+    optional bool isPermanentlyRejected = 2;
+    optional string notificationChannel = 3;
+    optional string messageId = 4;
+    optional string requestDTO = 5;
+    repeated string requestDTOList = 6;
+}
+
+message RequestResponseLoggerResponse{
+    int32 status = 1;
+    optional string loggerResponse = 2;
+    repeated string loggerResponseList = 3;
+}
+
+
+service RequestResponseLoggerRepositoryService{
+    rpc save(RequestResponseLoggerRequest) returns (RequestResponseLoggerResponse);
+    rpc saveAll(RequestResponseLoggerRequest) returns (RequestResponseLoggerResponse);
+    rpc saveAndFlush(RequestResponseLoggerRequest) returns (RequestResponseLoggerResponse);
+    rpc findAllByIsSuccessAndIsPermanentlyRejectedAndNotificationChannel(RequestResponseLoggerRequest) returns (RequestResponseLoggerResponse);
+    rpc findFirstByMessageId(RequestResponseLoggerRequest) returns (RequestResponseLoggerResponse);
+    rpc findFirstByOriginalMessageId(RequestResponseLoggerRequest) returns (RequestResponseLoggerResponse);
+}

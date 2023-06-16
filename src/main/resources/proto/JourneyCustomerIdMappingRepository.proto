@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package com.finnomo.mw.grpc.config;
+
+message JourneyCustomerIdMappingRequest{
+    string code = 1;
+}
+
+message JourneyCustomerIdMappingResponse{
+    int32 status = 1;
+    optional string responseDTO = 2;
+}
+
+service JourneyCustomerIdMappingRepositoryService{
+    rpc findByJourneyCode(JourneyCustomerIdMappingRequest) returns (JourneyCustomerIdMappingResponse);
+}

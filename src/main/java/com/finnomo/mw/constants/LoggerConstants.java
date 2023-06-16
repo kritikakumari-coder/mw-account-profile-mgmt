@@ -28,4 +28,6 @@ public class LoggerConstants {
 	public static final String REQUEST_LOG_SAVED_FOR_MOBILE = ", Request log saved for mobile : {}";
 
 	public static final String UPDATING_KYC_DATA_ENCOUNTERED_ERRORS = ", updating Kyc Data encountered errors: {}";
+
+	public static final String GRPC_RESPONSE_STATUS = "Received status from grpc as : {}";
 }
