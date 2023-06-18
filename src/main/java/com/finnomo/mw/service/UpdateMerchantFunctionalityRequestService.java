@@ -1,5 +1,8 @@
 package com.finnomo.mw.service;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +16,7 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.RolesAccessMapping;
+import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.Utility;
@@ -28,6 +32,9 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 
 	@Autowired
 	private RolesAccessMappingRepository rolesAccessMappingRepository;
+	
+	@Autowired
+	private OrganizationDetailsRepository organizationDetailsRepo;
 
 	@Override
 	public void validateBoRequest(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
@@ -63,7 +70,11 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 
 		NonNullBeanUtil.copyProperties(functionality, rolesAccessMapping);
 		rolesAccessMappingRepository.save(rolesAccessMapping);
-
+		if(functionality.getDigitalCapabilities()!=null) {
+			Map<String, Object> map = new HashMap<>();
+			map.put("digitalCapabilities", functionality.getDigitalCapabilities());
+			organizationDetailsRepo.update(orgUpdateDto.getOrgDetails(),map);
+		}
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 	}
 

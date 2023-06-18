@@ -24,5 +24,9 @@ public class MerchantFunctionalityDTO {
 	@ApiModelProperty(value = "customerRegistration enabled true/false")
 	@Schema(description = "This is customer Registration field")
 	private Boolean customerRegistration;
+	
+	@ApiModelProperty(value = "digitalCapabilities enabled true/false")
+	@Schema(description = "This is digitalCapabilities  field")
+	private Boolean digitalCapabilities;
 
 }
