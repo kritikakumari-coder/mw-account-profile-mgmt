@@ -48,11 +48,21 @@ public class SearchDto implements Serializable {
 
 	@Schema(description = "This is journey code field before signup")
 	private String journeyCode;
+	
+	@Schema(description = "This is crNumber field before signup")
+	private String crNo;
+
 
 	public void addCustomerId(Long id) {
 		if (this.customerIds == null)
 			this.customerIds = new ArrayList<>();
 		this.customerIds.add(id);
+	}
+	
+	public List<Long> getCustomerIds() {
+		if (this.customerIds == null)
+			this.customerIds = new ArrayList<>();
+		return this.customerIds;
 	}
 
 }

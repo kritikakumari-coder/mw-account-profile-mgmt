@@ -34,6 +34,7 @@ public class RolesAccessMappingRepository {
 
 	public static final String ORGANIZATION_CODE = "organizationCode";
 	public static final String TICKET_STATUS = "ticketStatus";
+	public static final String TICKET_ID = "ticketId";
 
 	public List<RolesAccessMapping> findAllByMerchantSubTypeAndOrgSubType(String agentType, String userSubType) {
 		List<SearchCriteria> criterias = Arrays.asList(
@@ -49,6 +50,14 @@ public class RolesAccessMappingRepository {
 	public RolesAccessMapping findByOrganizationCodeAndTicketStatus(Long organizationCode, TicketStatus ticketStatus) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(ORGANIZATION_CODE, organizationCode, EQUAL),
 				new SearchCriteria(TICKET_STATUS, ticketStatus, EQUAL));
+
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
+		return webClient.getFirstInstance(responseDTO, CLASS);
+	}
+
+	public RolesAccessMapping findByOrganizationCodeAndTicketId(Long organizationCode, Long ticketId) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(ORGANIZATION_CODE, organizationCode, EQUAL),
+				new SearchCriteria(TICKET_ID, ticketId, EQUAL));
 
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
 		return webClient.getFirstInstance(responseDTO, CLASS);

@@ -8,6 +8,7 @@ import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
@@ -35,8 +36,10 @@ import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerWallet;
+import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.search.service.SearchUserFactory;
 import com.finnomo.mw.search.service.SearchUserService;
 import com.finnomo.mw.search.service.SearchUserWallet;
@@ -72,6 +75,9 @@ public class SearchServiceImpl implements SearchService {
 
 	@Autowired
 	private SearchUserWallet searchUserWallet;
+	
+	@Autowired
+	private OrganizationDetailsRepository organizationDetailsRepo;
 
 	@Override
 	public ResponseDTO searchSpecificDetail(HttpServletRequest request, SearchDto searchDto, Pageable pageable,
@@ -102,6 +108,7 @@ public class SearchServiceImpl implements SearchService {
 		ResponseDTO responseDto = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		log.info("adding customerId if from app");
 		setAppCustomerId(request, searchDto);
+		setCustomerIdOnCrNo(searchDto);
 		CustomerProfilePagingDTO customerProfilePagingDTO = getProfiles(searchDto, pageable);
 		responseDto.setPageData(customerProfilePagingDTO.getPageData());
 		List<CustomerProfile> profiles = customerProfilePagingDTO.getProfiles();
@@ -134,17 +141,30 @@ public class SearchServiceImpl implements SearchService {
 		return responseDto;
 	}
 
+	private void setCustomerIdOnCrNo(SearchDto searchDto) {
+		if(StringUtils.isNotBlank(searchDto.getCrNo())) {
+			log.info("searching is based on cr no: {}", searchDto.getCrNo());
+			List<OrganizationDetails> orgDetails = organizationDetailsRepo.findAllByCrNo(searchDto.getCrNo());
+			if(orgDetails !=null) {
+				List<Long> customerIds = orgDetails.stream().map(x -> x.getOrgId()).collect(Collectors.toList());
+				searchDto.getCustomerIds().addAll(customerIds);
+			}
+		}
+		
+	}
+
 	private void setAppCustomerId(HttpServletRequest request, SearchDto searchDto) {
 		Long customerId = Utility.getCustomerId(request);
 		if (Channel.APP.equals(Utility.getChannel(request)) && customerId != null) {
 			log.info("app login customerId: {}", customerId);
-			searchDto.setCustomerIds(Arrays.asList(customerId));
+			searchDto.addCustomerId(customerId);
 		}
 	}
 
 	private CustomerProfilePagingDTO getProfiles(SearchDto searchDto, Pageable pageable) {
 		CustomerProfilePagingDTO customerProfilePagingDTO = CustomerProfilePagingDTO.builder().build();
-		if (StringUtils.isNotBlank(searchDto.getMobile())) {
+		
+		 if (StringUtils.isNotBlank(searchDto.getMobile())) {
 			log.info("searching is based on mobile: {}", searchDto.getMobile());
 			customerProfilePagingDTO.setProfiles(customerProfileRepository
 					.findAllByUserTypeAndMobile(searchDto.getUserType(), searchDto.getMobile()));
