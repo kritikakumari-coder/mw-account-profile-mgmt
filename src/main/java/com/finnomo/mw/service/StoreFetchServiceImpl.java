@@ -153,7 +153,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 
 	private StoreFetch buildStoreResponse(CustomerProfile profile, CustomerProfile orgProfile) {
 
-		StoreFetch store = StoreFetch.builder().isActive(profile.getIsEnabled()).isDeleted(profile.isDeleted())
+		StoreFetch store = StoreFetch.builder().isActive(profile.getIsEnabled()).isDeleted(profile.getIsDeleted())
 				.level(null).mobile(profile.getMobile()).storeEmailId(profile.getEmail())
 				.storeId(profile.getCustomerId()).storeName(profile.getFullName())
 				.organizationId(profile.getParentCustomerId()).residentId(profile.getResidentId())

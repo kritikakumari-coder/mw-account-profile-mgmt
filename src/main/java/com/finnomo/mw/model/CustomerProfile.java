@@ -101,8 +101,7 @@ public class CustomerProfile implements Serializable {
 	private Timestamp createdTimestamp;
 	private String creatorMerchantCode;
 	private String commercialRegistrationNumber;
-	@JsonProperty(value="isDeleted")
-	private boolean deleted;
+	private Boolean isDeleted;
 	private UserSubType userSubType;
 	private String agentCode;
 	private Boolean isPep;
