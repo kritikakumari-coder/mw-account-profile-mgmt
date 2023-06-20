@@ -32,7 +32,6 @@ import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
-import com.finnomo.mw.repo.OauthAccessTokenRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -67,8 +66,6 @@ public class AgentFetchServiceImpl implements FetchUserService {
 	@Autowired
 	private UserDetailRepository userDetailRepository;
 
-	@Autowired
-	private OauthAccessTokenRepository oauthAccessTokenRepository;
 
 	@Autowired
 	private WebClientUtility webClient;
