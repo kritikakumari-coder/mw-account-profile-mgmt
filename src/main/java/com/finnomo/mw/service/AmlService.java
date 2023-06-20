@@ -3,7 +3,6 @@ package com.finnomo.mw.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -26,8 +25,6 @@ public class AmlService {
 	private String topicAmlCheck;
 
 	private final String className = this.getClass().getSimpleName();
-
-	@Async
 	public void sendAmlRequest(AMLRequestDTO amlRequestDTO) {
 		try {
 			ObjectMapper objectMapper = new ObjectMapper();

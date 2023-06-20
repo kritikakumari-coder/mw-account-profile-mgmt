@@ -4,7 +4,6 @@ import java.io.Serializable;
 import java.sql.Date;
 import java.sql.Timestamp;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.KycType;
 
