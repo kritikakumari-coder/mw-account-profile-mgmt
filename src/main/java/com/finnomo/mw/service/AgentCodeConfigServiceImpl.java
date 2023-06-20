@@ -19,10 +19,13 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.AgentCodeConfig;
 import com.finnomo.mw.model.AgentCodeConfig.AgentType;
+import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.repo.AgentCodeConfigRepository;
+import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.PageableUtils;
 import com.finnomo.mw.util.ResponseDTOBuilder;
+import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.ValidatorUtility;
 
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +42,9 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 
 	@Autowired
 	private PageableUtils pageableUtils;
+
+	@Autowired
+	private CustomerProfileRepository customerProfileRepo;
 
 	@Override
 	public ResponseDTO getAgentCodeConfig(HttpServletRequest request, Pageable pageable, AgentType agentType) {
@@ -94,6 +100,30 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 		agentCodeConfig = agentCodeConfigRepository.save(agentCodeConfig);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, agentCodeConfig);
+	}
+
+	@Override
+	public ResponseDTO getAgentCodeConfigDetails(HttpServletRequest request) {
+
+		Long customerId = Utility.getCustomerId(request);
+		CustomerProfile orgDetail = null;
+
+		try {
+			if (customerId == null)
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			orgDetail = customerProfileRepo.findByCustomerId(customerId);
+			if (orgDetail == null || orgDetail.getAgentCode() == null)
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			String agentCode = orgDetail.getAgentCode();
+			log.info(this.getClass().getSimpleName() + " get() agentCode: {}", orgDetail.getAgentCode());
+			AgentCodeConfig agent = agentCodeConfigRepository.findByAgentCode(agentCode);
+			if (agent == null)
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, agent);
+		} catch (Exception e) {
+			log.error("AgentCodeConfigService , error : {}", e.getLocalizedMessage());
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
 	}
 
 }

@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,4 +39,11 @@ public class AgentFetchController {
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
+	@GetMapping(value = "/{agentId}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary = "This API is used to get agent details by agentId")
+	public ResponseEntity<ResponseDTO> fetchAgentDetails(HttpServletRequest request, @PathVariable String agentId) {
+		log.info("Fetching agent data with agentId : {}", agentId);
+		ResponseDTO responseDto = agentFetchService.getAgentDetails(request, agentId, APIConstants.DATA);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
 }
