@@ -43,7 +43,7 @@ public class SearchUserLock implements SearchUserService {
 		CustomerKyc kyc = getKyc(profile, masterData);
 
 		if (kyc == null)
-			kyc = customerKycRepository.findFirstByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
+			kyc = customerKycRepository.findByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
 
 		if (kyc == null) {
 			log.info("No KYC found found for customerId: {}", profile.getCustomerId());
@@ -58,8 +58,9 @@ public class SearchUserLock implements SearchUserService {
 			eventLock.setProfileStatus(ProfileLock.INACTIVE_KYCPENDING);
 			eventLock.setTxnStatus(TransactionLock.LOCK_KYCPENDING);
 		}
-		
-		if (KycStatus.FAILURE.equals(kyc.getKycStatus()) || KycStatus.REJECTED.equals(kyc.getKycStatus()) ) {
+
+		if (KycStatus.FAILURE.equals(kyc.getKycStatus()) || KycStatus.REJECTED.equals(kyc.getKycStatus())
+				|| kyc.isDeleted()) {
 			eventLock.setKycStatus(KYCLock.INACTIVE);
 			eventLock.setProfileStatus(ProfileLock.INACTIVE_KYCREJECT);
 			eventLock.setTxnStatus(TransactionLock.LOCK_KYCREJECT);

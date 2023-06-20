@@ -60,6 +60,18 @@ public class CustomerKycRepository {
 		return webClient.getFirstInstance(responseDto, CustomerKyc.class);
 
 	}
+	
+//	ignore isDeleted  
+	public CustomerKyc findByCustomerIdOrderByCreationDateTimeDesc(Long customerId) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
+				Utility.getSortParam(CREATION_DATE_TIME, Direction.DESC));
+
+		return webClient.getFirstInstance(responseDto, CustomerKyc.class);
+
+	}
 
 	public CustomerKyc findFirstByCustomerIdAndKycStatusOrderByCreationDateTimeDesc(Long customerId,
 			KycStatus kycStatus) {
