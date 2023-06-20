@@ -16,4 +16,6 @@ public interface AgentCodeConfigService {
 
 	ResponseDTO saveAgentCodeConfig(HttpServletRequest request, AgentCodeConfigDto agentCodeConfigDto);
 
+	ResponseDTO getAgentCodeConfigDetails(HttpServletRequest request);
+
 }
