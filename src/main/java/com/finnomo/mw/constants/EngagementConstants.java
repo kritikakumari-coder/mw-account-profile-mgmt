@@ -12,7 +12,7 @@ public class EngagementConstants {
 	public static final String SMS_TEXT = "_SMS";
 	public static final String EMAIL_TEXT = "_EMAIL";
 	public static final String MOBILE = "<mobile>";
-	public static final String DATE_TIME = "<DateTime>";
+	public static final String DATE_TIME = "dateTime";
 	public static final String SUCCESS_CUSTOMER_DELINK = "11010";
 	public static final String FAILED_CUSTOMER_DELINK = "11011";
 	public static final String RJECTED_KYC_RESUBMIT_SUCCESS_SMS = "818";
@@ -40,6 +40,9 @@ public class EngagementConstants {
 
 	public static final String UPGRADE_MERCHANT = "1234";
 	public static final String MODULE = "module";
+	public static final String SUCCESS_ORGANIZATION_MOBILE_UPDATE = "23222";
+	public static final String OLD_MOBILE = "oldMobile";
+	public static final String CC_DETAILS = "ccDetails";
 
 	private EngagementConstants() {
 

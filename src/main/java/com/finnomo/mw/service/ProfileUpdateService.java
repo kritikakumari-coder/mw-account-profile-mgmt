@@ -35,6 +35,7 @@ import com.finnomo.mw.dto.EmailDto;
 import com.finnomo.mw.dto.EmailVerifyRequestDTO;
 import com.finnomo.mw.dto.EnableDisableBioDTO;
 import com.finnomo.mw.dto.ProfileUpdateDTO;
+import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.AddressUserType;
@@ -100,6 +101,8 @@ public class ProfileUpdateService {
 
 	@Autowired
 	private RfiService rfiService;
+	@Autowired
+	private Producer producer;
 
 	@Value("${security.signing-key}")
 	private String secret;
@@ -113,6 +116,8 @@ public class ProfileUpdateService {
 	private String emailVerificationUrl;
 	@Value("${iPay.img.url}")
 	private String iPayImgUrl;
+	@Value("${call.center.help.details}")
+	private String customerCareHelp;
 
 	public ResponseDTO update(HttpServletRequest request, ProfileUpdateDTO profileUpdateDTO) {
 		if (profileUpdateDTO == null) {
@@ -126,11 +131,19 @@ public class ProfileUpdateService {
 			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 
 		CustomerProfile profile = validateProfile(customerId);
-
+		Map<String, Object> map = new HashMap<>();
+		map.put(EngagementConstants.OLD_MOBILE, profile.getMobile());
+		map.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
+		map.put(EngagementConstants.CC_DETAILS, customerCareHelp);
 		ResponseDTO responseDto = updateProfile(profileUpdateDTO, profile);
 		if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 			log.info("Customer Profile Update Fails");
 			return responseDto;
+		}
+		if (profileUpdateDTO.getMobile() != null) {
+			QueueDTO queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.SUCCESS_ORGANIZATION_MOBILE_UPDATE)
+					.customerId(customerId).additionalFields(map).build();
+			producer.sendEmailAndSmsToTopic(queueDTO);
 		}
 
 		responseDto = updateAddress(profileUpdateDTO.getCustomerAddress(), profile.getCustomerId(), request);
@@ -147,6 +160,7 @@ public class ProfileUpdateService {
 				return responseDto;
 			}
 		}
+
 		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 	}
 
@@ -287,7 +301,7 @@ public class ProfileUpdateService {
 			String username = Utility.fetchUserName(request);
 			if (StringUtils.isNotBlank(username)) {
 				userDetail = userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(customerId,
-						username,username);
+						username, username);
 			} else {
 				userDetail = userDetailRepository.findFirstByCustomerId(customerId);
 			}
