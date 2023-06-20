@@ -29,7 +29,7 @@ public class SearchUserAgentDetails implements SearchUserService {
 		log.info("finding agents for customerId: {}", profile.getCustomerId());
 
 		AgentDetail agentDetail = agentDetailRepository
-				.findByOrganizationIdAndAgentRoleLike(String.valueOf(profile.getCustomerId()), "admin");
+				.findFirstByOrganizationIdAndAgentRoleLike(String.valueOf(profile.getCustomerId()), "admin");
 
 		OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
 				.getOrganizationMasterDataObject(masterData);
