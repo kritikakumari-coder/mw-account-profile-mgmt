@@ -59,11 +59,16 @@ public class SearchUserLock implements SearchUserService {
 			eventLock.setTxnStatus(TransactionLock.LOCK_KYCPENDING);
 		}
 
-		if (KycStatus.FAILURE.equals(kyc.getKycStatus()) || KycStatus.REJECTED.equals(kyc.getKycStatus())
-				|| kyc.isDeleted()) {
+		if (KycStatus.FAILURE.equals(kyc.getKycStatus()) || KycStatus.REJECTED.equals(kyc.getKycStatus())) {
 			eventLock.setKycStatus(KYCLock.INACTIVE);
 			eventLock.setProfileStatus(ProfileLock.INACTIVE_KYCREJECT);
 			eventLock.setTxnStatus(TransactionLock.LOCK_KYCREJECT);
+		}
+		
+		if(kyc.isDeleted()) {
+			eventLock.setKycStatus(KYCLock.INACTIVE);
+			eventLock.setProfileStatus(ProfileLock.INACTIVE_DEREGISTER);
+			eventLock.setTxnStatus(TransactionLock.LOCK_DEREGISTER);
 		}
 
 		List<LockingGrid> lockList = lockingGridRepository
