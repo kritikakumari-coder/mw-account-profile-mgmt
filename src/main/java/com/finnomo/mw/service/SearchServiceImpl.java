@@ -274,6 +274,9 @@ public class SearchServiceImpl implements SearchService {
 			log.info("No customer kyc exists for Request: {}", searchDto);
 			return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
+		if(searchDto.getKycStatus()!=null) {
+			userKycList = userKycList.stream().filter(x->x.getKycStatus().equals(searchDto.getKycStatus())).collect(Collectors.toList());
+		}
 
 		List<UserKycListData> userKycListData = new ArrayList<>();
 		for (CustomerKyc customerKyc : userKycList) {

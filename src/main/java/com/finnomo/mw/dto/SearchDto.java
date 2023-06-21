@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
@@ -41,7 +42,9 @@ public class SearchDto implements Serializable {
 	private String ticketIdOrMobileOrName;
 	@Schema(description = "This is ticket Type field")
 	private String ticketType;
-
+	@Schema(description = "This is kyc status field")
+	private KycStatus kycStatus;
+	
 //	my own benefit
 	@JsonIgnore
 	private UserType userType;
