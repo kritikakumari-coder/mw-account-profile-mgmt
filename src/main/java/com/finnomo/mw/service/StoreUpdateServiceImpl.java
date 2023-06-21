@@ -6,10 +6,13 @@ import static com.finnomo.mw.repo.AddressRepository.PIN_CODE;
 import static com.finnomo.mw.repo.AddressRepository.STREET_NUMBER;
 import static com.finnomo.mw.repo.AddressRepository.UNIT_NUMBER;
 import static com.finnomo.mw.repo.AddressRepository.ZONE_NUMBER;
+import static com.finnomo.mw.repo.CustomerProfileRepository.CREATED_BY;
 import static com.finnomo.mw.repo.CustomerProfileRepository.CR_NO;
 import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL;
 import static com.finnomo.mw.repo.CustomerProfileRepository.FIRST_NAME;
 import static com.finnomo.mw.repo.CustomerProfileRepository.LAST_NAME;
+import static com.finnomo.mw.repo.CustomerProfileRepository.LATITUDE;
+import static com.finnomo.mw.repo.CustomerProfileRepository.LONGITUDE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.MIDDLE_NAME;
 import static com.finnomo.mw.repo.CustomerProfileRepository.MOBILE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.NATIONALITY;
@@ -18,11 +21,6 @@ import static com.finnomo.mw.repo.CustomerProfileRepository.RESIDENT_ID;
 import static com.finnomo.mw.repo.CustomerProfileRepository.SERVICE_NUMBER;
 import static com.finnomo.mw.repo.CustomerProfileRepository.STORE_TYPE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.USER_SUB_TYPE;
-import static com.finnomo.mw.repo.CustomerProfileRepository.LONGITUDE;
-import static com.finnomo.mw.repo.CustomerProfileRepository.LATITUDE;
-import static com.finnomo.mw.repo.CustomerProfileRepository.CREATED_BY;
-
-
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,9 +33,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
+import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.CustomerAddressDTO;
+import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.StoreUpdateDto;
 import com.finnomo.mw.dto.StoreUpdateMasterDto;
@@ -87,6 +88,8 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 	private WebClientUtility webClient;
 	@Autowired
 	private AlertConfigRepository alertConfigRepo;
+	@Autowired
+	private Producer producer;
 
 	@Override
 	public ResponseDTO updateStore(HttpServletRequest request, StoreUpdateDto storeUpdateDto) {
@@ -235,11 +238,11 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 			storeUpdateDetails.put(CR_NO, storeUpdateDto.getCommercialRegistrationNumber());
 		if (StringUtils.isNotBlank(storeUpdateDto.getMerchantIdentifierParameter()))
 			storeUpdateDetails.put(SERVICE_NUMBER, storeUpdateDto.getMerchantIdentifierParameter());
-		if(StringUtils.isNotBlank(storeUpdateDto.getLatitude())) 
+		if (StringUtils.isNotBlank(storeUpdateDto.getLatitude()))
 			storeUpdateDetails.put(LATITUDE, storeUpdateDto.getLatitude());
-		if(StringUtils.isNotBlank(storeUpdateDto.getLongitude()))
+		if (StringUtils.isNotBlank(storeUpdateDto.getLongitude()))
 			storeUpdateDetails.put(LONGITUDE, storeUpdateDto.getLongitude());
-		if(StringUtils.isNotBlank(storeUpdateDto.getCreatedAgentId()))
+		if (StringUtils.isNotBlank(storeUpdateDto.getCreatedAgentId()))
 			storeUpdateDetails.put(CREATED_BY, storeUpdateDto.getCreatedAgentId());
 		if (masterDto.getOrganization().getUserSubType() == UserSubType.LFR_MERCHANT) {
 			Optional.ofNullable(customerWalletRepository.findByCustomerId(masterDto.getStore().getCustomerId()))
@@ -299,12 +302,27 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		ResponseDTO responseDTO = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		CustomerProfile store = masterDto.getStore();
 		UserDetail storeAgent = masterDto.getUserDetail();
+		QueueDTO queueDTO = null;
+		Map<String, Object> map = new HashMap<>();
+		map.put(ApplicationConstants.ORGANIZATION_NAME, masterDto.getOrganization().getFullName());
+		map.put(EngagementConstants.OLD_MOBILE, masterDto.getStore().getMobile());
+		map.put(EngagementConstants.STORE_NAME, masterDto.getStore().getFullName());
+
 		if (!storeUpdateDetails.isEmpty())
 			responseDTO = webClient.updateCore(CoreAPIConstants.CUSTOMER_PROFILE + store.getCustomerProfileId(),
 					storeUpdateDetails);
 
 		if (responseDTO.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 			log.info("store Update failed for customerId: {}", store.getCustomerId());
+			if (storeUpdateDetails.containsKey(ApplicationConstants.MOBILE)) {
+				map.put(ApplicationConstants.MOBILE, storeUpdateDetails.get(ApplicationConstants.MOBILE));
+
+				queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.REJECTED_STORE_UPDATION)
+						.customerId(masterDto.getStore().getCustomerId()).lang(masterDto.getStore().getAppLanguage())
+						.additionalFields(map).build();
+				producer.sendEmailAndSmsToTopic(queueDTO);
+
+			}
 			return responseDTO;
 		}
 		Address address = masterDto.getAddress();
@@ -316,6 +334,10 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		}
 
 		userDetailRepository.save(storeAgent);
+		queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.SUCCESS_STORE_UPDATION)
+				.customerId(masterDto.getStore().getCustomerId()).lang(masterDto.getStore().getAppLanguage())
+				.additionalFields(map).build();
+		producer.sendEmailAndSmsToTopic(queueDTO);
 		return responseDtoBuilder.build(responseDTO.getStatusCode(), responseDTO.getMessage());
 
 	}
