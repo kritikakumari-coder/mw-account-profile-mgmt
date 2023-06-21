@@ -61,7 +61,7 @@ public class OrganizationUpdateController {
 			@Valid @RequestBody OrgUpdateDetailDto orgUpdateDetailDto) {
 		log.info("orgDetailUpdate() started at: {} with request: {}", LocalDateTime.now(), orgUpdateDetailDto);
 		ResponseDTO responseDto = null;
-		orgUpdateDetailDto.setRequestType(BORequestType.UPDATE_ORG_DETAIL);
+		orgUpdateDetailDto.setRequestType(BORequestType.ORGANIZATION_UPDATE);
 		if (orgUpdateDetailDto.getUpdateDetails() != null
 				&& orgUpdateDetailDto.getUpdateDetails().getAccountType() != null) {
 			log.info("AccountType updation started for AccountType : {}",
@@ -80,7 +80,7 @@ public class OrganizationUpdateController {
 	public ResponseEntity<ResponseDTO> orgBankUpdate(HttpServletRequest request,
 			@Valid @RequestBody OrgUpdateBankDto orgUpdateBankDto) {
 		log.info("OrgDetailUpdateDTO() started at: {} with request: {}", LocalDateTime.now(), orgUpdateBankDto);
-		orgUpdateBankDto.setRequestType(BORequestType.UPDATE_ORG_BANK_ACCOUNT);
+		orgUpdateBankDto.setRequestType(BORequestType.ORGANIZATION_BANK_ACCOUNT_UPDATE);
 		ResponseDTO responseDto = orgUpdateService.orgUpdate(request, orgUpdateBankDto);
 		log.info("OrgDetailUpdateDTO() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
@@ -92,7 +92,7 @@ public class OrganizationUpdateController {
 			@Valid @RequestBody OrgUpdateFunctionalityDto orgUpdateFunctionalityDto) {
 		log.info("orgFunctionalityUpdate() started at: {} with request: {}", LocalDateTime.now(),
 				orgUpdateFunctionalityDto);
-		orgUpdateFunctionalityDto.setRequestType(BORequestType.MERCHANT_FUNCTIONALITY);
+		orgUpdateFunctionalityDto.setRequestType(BORequestType.MERCHANT_FUNCTIONALITY_MODIFICATION);
 		ResponseDTO responseDto = orgUpdateService.orgUpdate(request, orgUpdateFunctionalityDto);
 		log.info("orgFunctionalityUpdate() completed at: {} with response: {}", LocalDateTime.now(), responseDto);
 		return new ResponseEntity<>(responseDto, OK);
