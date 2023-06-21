@@ -24,13 +24,13 @@ public class BORequestServiceFactory {
 	public BORequest getInstance(BORequestType requestType) {
 		BORequest boRequest = null;
 		switch (requestType) {
-		case UPDATE_ORG_DETAIL:
+		case ORGANIZATION_UPDATE:
 			boRequest = updateOrgDetailRequestService;
 			break;
-		case UPDATE_ORG_BANK_ACCOUNT:
+		case ORGANIZATION_BANK_ACCOUNT_UPDATE:
 			boRequest = updateOrgBankRequestService;
 			break;
-		case MERCHANT_FUNCTIONALITY:
+		case MERCHANT_FUNCTIONALITY_MODIFICATION:
 			boRequest = updateMerchantFunctionalityRequestService;
 			break;
 
