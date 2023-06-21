@@ -43,6 +43,9 @@ public class EngagementConstants {
 	public static final String SUCCESS_ORGANIZATION_MOBILE_UPDATE = "23222";
 	public static final String OLD_MOBILE = "oldMobile";
 	public static final String CC_DETAILS = "ccDetails";
+	public static final String SUCCESS_STORE_UPDATION = "11007";
+	public static final String REJECTED_STORE_UPDATION = "11005";
+	public static final String STORE_NAME = "storeName";
 
 	private EngagementConstants() {
 
