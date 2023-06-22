@@ -36,7 +36,6 @@ import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.model.UserDetail;
-import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
@@ -83,9 +82,6 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 
 	@Autowired
 	private UserDetailRepository userDetailRepository;
-
-	@Autowired
-	private AddressRepository addressRepository;
 
 	@Autowired
 	private WebClientUtility webClient;

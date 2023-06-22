@@ -32,7 +32,6 @@ import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerRFIFieldsRepository;
-import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.WalletDataRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.MessageService;
@@ -249,7 +248,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 		CustomerKyc kyc1;
 
 		kyc1 = customerKycList.get(0);
-		if (kyc1.getKycStatus().equals((KycStatus.FAILURE)) && Boolean.TRUE.equals(!kyc1.getIsEnabled())) {
+		if (kyc1.getKycStatus().equals((KycStatus.FAILURE))) {
 
 			for (CustomerKyc customerKyc : customerKycList) {
 				// Consecutive 3 failure condition
