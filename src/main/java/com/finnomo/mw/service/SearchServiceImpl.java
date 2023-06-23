@@ -207,6 +207,14 @@ public class SearchServiceImpl implements SearchService {
 			log.info("getProfiles(), Invalid SearchDto, all fields blank");
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
+		 for(CustomerProfile profile : customerProfilePagingDTO.getProfiles()) {
+			 if(profile.getMobile().startsWith("D")) {
+				 profile.setIsDelinked(true);
+			}
+			 else {
+				 profile.setIsDelinked(false);
+			 }
+		}
 		return customerProfilePagingDTO;
 	}
 

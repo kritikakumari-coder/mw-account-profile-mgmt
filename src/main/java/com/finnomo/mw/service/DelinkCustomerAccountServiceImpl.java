@@ -232,7 +232,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 			}
 			Map<String, Object> updateParams = new HashMap<>();
 			updateParams.put(ApplicationConstants.MOBILE, dlinkHistoryModel.getNewMobile());
-
+			updateParams.put("isEnabled", false);	
 			userDetail.setMobile(dlinkHistoryModel.getNewMobile());
 			coreResponse = webClientUtility.updateCore(
 					CoreAPIConstants.CUSTOMER_PROFILE.concat(profile.getCustomerProfileId().toString()), updateParams);
@@ -240,6 +240,11 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 			coreResponse = webClientUtility.updateCore(
 					CoreAPIConstants.USER_DETAIL.concat(userDetail.getUserDetailId().toString()), updateParams);
 			validateCoreDataSave(coreResponse);
+			log.info("Updating customer auth for auth id :{}",
+					customerAuth.getCustomerAuthId());
+			updateParams.remove(ApplicationConstants.MOBILE);
+			customerAuthRepository.update(updateParams, customerAuth);
+			log.info("Auth table successfully updated for customer id : {}", profile.getCustomerId());
 			eventLockSevice.lockByEvent(requestId, profile.getCustomerId(), LockEventType.DELINKED);
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		} else if (responseDTO.getStatusCode() == ResponseCodeConstant.PENDING_CODE) {

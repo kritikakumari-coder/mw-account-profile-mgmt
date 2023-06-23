@@ -120,6 +120,7 @@ public class CustomerProfile implements Serializable {
 	private String additionalName;
 	private Boolean isTxnEmailNotificationEnabled;
 	private String storeType;
+	private Boolean isDelinked;
 
 
 	public String getFullName() {
