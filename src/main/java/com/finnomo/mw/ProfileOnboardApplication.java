@@ -2,6 +2,7 @@ package com.finnomo.mw;
 
 import java.io.IOException;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
@@ -35,13 +36,13 @@ public class ProfileOnboardApplication {
 
 	@Value("${profile.grpc.port}")
 	String port;
-	
+
 	@Autowired
 	private ClaimAccountServiceImpl claimAccountServiceImpl;
 
 	@Autowired
 	private DelinkCustomerAccountServiceImpl delinkCustomerAccountService;
-	
+
 	@Autowired
 	private AgentCodeConfigController agentCodeConfig;
 
@@ -55,8 +56,6 @@ public class ProfileOnboardApplication {
 		return WebClient.builder().defaultHeaders(header -> header.setBasicAuth(username, password));
 
 	}
-
-
 
 	@Bean
 	public void grpc() {
@@ -75,5 +74,12 @@ public class ProfileOnboardApplication {
 			e.printStackTrace();
 		}
 
+	}
+
+	@Bean
+	public ModelMapper modelMapper() {
+		ModelMapper modelMapper = new ModelMapper();
+		modelMapper.getConfiguration().setAmbiguityIgnored(true);
+		return modelMapper;
 	}
 }
