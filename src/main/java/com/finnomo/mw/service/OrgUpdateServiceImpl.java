@@ -112,7 +112,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 				return boRequest.performAction(request, orgUpdateDto);
 			}
 
-			return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE, saveTicketResponse);
+			return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE, new Object[] { String.valueOf(saveTicketResponse.getTicketId()) });
 		}
 	}
 
