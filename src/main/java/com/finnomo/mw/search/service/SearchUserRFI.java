@@ -60,7 +60,7 @@ public class SearchUserRFI implements SearchUserService {
 		log.info("RFI setted for customerId: ", profile.getCustomerId());
 	}
 
-	private String getMessage(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData,
+	public String getMessage(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData,
 			List<RFIField> fields) {
 		StringBuilder sb = new StringBuilder();
 		for (RFIField rfiField : fields) {
