@@ -116,8 +116,8 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		}
 
 		if (orgUpdateDetailDto.getAddressOfEst() != null) {
-			Address address = addressRepository.findByCustomerIdAndAddressType(orgUpdateDetailDto.getCustomerId(),
-					AddressTypeEnum.PRIMARY);
+			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(orgUpdateDetailDto.getCustomerId(),
+					AddressTypeEnum.PRIMARY,AddressUserType.ORGANIZATION);
 			if (address != null) {
 				log.info("updating primary address");
 				NonNullBeanUtil.copyProperties(orgUpdateDetailDto.getAddressOfEst(), address);
@@ -126,8 +126,8 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		}
 
 		if (orgUpdateDetailDto.getAddressOfHq() != null) {
-			Address address = addressRepository.findByCustomerIdAndAddressType(orgUpdateDetailDto.getCustomerId(),
-					AddressTypeEnum.SECONDARY);
+			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(orgUpdateDetailDto.getCustomerId(),
+					AddressTypeEnum.SECONDARY,AddressUserType.ORGANIZATION);
 			if (address != null) {
 				log.info("updating secondary address");
 				NonNullBeanUtil.copyProperties(orgUpdateDetailDto.getAddressOfEst(), address);
