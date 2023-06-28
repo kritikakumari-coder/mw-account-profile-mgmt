@@ -321,6 +321,8 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				profile.setIsTxnEmailNotificationEnabled(updateDetails.getIsTxnEmailNotificationEnabled());
 			if (updateDetails.getIsNotificationEnabled() != null)
 				profile.setIsNotificationEnabled(updateDetails.getIsNotificationEnabled());
+			if (updateDetails.getLandline() != null)
+				profile.setMobile(updateDetails.getLandline());
 			masterData.setCustomerProfile(profile);
 		}
 	}
