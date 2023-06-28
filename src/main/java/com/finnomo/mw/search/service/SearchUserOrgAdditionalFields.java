@@ -1,6 +1,7 @@
 package com.finnomo.mw.search.service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -17,9 +18,11 @@ import com.finnomo.mw.dto.SearchOrganizationDetailDto;
 import com.finnomo.mw.dto.SearchRFIResponseDto;
 import com.finnomo.mw.model.Agent;
 import com.finnomo.mw.model.Agent.SignatoryUserType;
+import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields;
 import com.finnomo.mw.model.OrganizationDetails;
+import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentRepository;
 import com.finnomo.mw.repo.CustomerRFIFieldsRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
@@ -44,6 +47,12 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 	@Autowired
 	private AgentRepository agentRepository;
 
+	@Autowired
+	private SearchUserRFI searchUserRFI;
+
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
+
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 		log.info("searching org additional fields for customerId: {}", profile.getCustomerId());
@@ -61,12 +70,14 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 			log.info("org details are already fetched for customerId: {}", customerId);
 			SearchOrganizationDetailDto orgDetails = organizationSearchMasterDataObject.getOrgDetails();
 			log.info("setting org CR expiry, for customerId: {}", customerId);
+			organizationAdditionalFieldsDTO.setCrNo(orgDetails.getCrNo());
 			organizationAdditionalFieldsDTO.setCrExpiry(orgDetails.getCrExpiry());
 			organizationAdditionalFieldsDTO.setOrgName(orgDetails.getTradeName());
 			SearchRFIResponseDto rfiDetails = organizationSearchMasterDataObject.getRfiDetails();
 			if (rfiDetails != null) {
 				log.info("setting org rfi required fields for customerId: {}", customerId);
 				organizationAdditionalFieldsDTO.setOrgRfiRequired(rfiDetails.getIsRfiRequired());
+				organizationAdditionalFieldsDTO.setOrgRfiMessage(rfiDetails.getRfiMessage());
 			}
 
 			List<SearchAgentResponseDto> signatories = organizationSearchMasterDataObject.getSignatories();
@@ -81,12 +92,18 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 					}
 				}
 			}
+			AgentDetail agentDetail = organizationSearchMasterDataObject.getAgentDetail();
+			if (agentDetail != null) {
+				log.info("setting Admin Agent name for customerId: {}", customerId);
+				organizationAdditionalFieldsDTO.setAdminAgentName(agentDetail.getAgentName());
+			}
 
 		} else {
 //			this block means that user is hitting search/organization/additional-fields API
 			OrganizationDetails orgDetails = organizationDetailsRepository.findByOrgId(customerId);
 			ValidatorUtility.isNotNull(orgDetails, ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			log.info("org details are fetched for customerId: {}", customerId);
+			organizationAdditionalFieldsDTO.setCrNo(orgDetails.getCrNo());
 			organizationAdditionalFieldsDTO.setCrExpiry(orgDetails.getCrExpiry());
 			organizationAdditionalFieldsDTO.setOrgName(orgDetails.getTradeName());
 
@@ -95,6 +112,9 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 			if (CollectionUtils.isNotEmpty(rfiFields)) {
 				log.info("setting org rfi required fields for customerId: {}", customerId);
 				organizationAdditionalFieldsDTO.setOrgRfiRequired(true);
+				organizationAdditionalFieldsDTO.setOrgRfiMessage(searchUserRFI.getMessage(request, profile,
+						organizationSearchMasterDataObject,
+						rfiFields.stream().map(CustomerRFIFields::getRfiFieldName).collect(Collectors.toList())));
 			}
 
 			List<Agent> signatories = agentRepository.findAllByOrganisationIdAndSignatoryUserType(
@@ -111,6 +131,11 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 					}
 				}
 			}
+
+			AgentDetail agentDetail = agentDetailRepository
+					.findFirstByOrganizationIdAndAgentRoleLike(String.valueOf(profile.getCustomerId()), "admin");
+			if (agentDetail != null)
+				organizationAdditionalFieldsDTO.setAdminAgentName(agentDetail.getAgentName());
 
 		}
 
