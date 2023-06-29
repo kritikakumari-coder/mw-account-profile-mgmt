@@ -13,6 +13,7 @@ import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.model.AgentDetail;
+import com.finnomo.mw.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
@@ -38,6 +39,7 @@ public class AgentDetailRepository {
 	private static final String AGENT_ROLE = "agentRole";
 	private static final String AGENT_NAME = "agentName";
 	private static final String IS_DELETED = "isDeleted";
+	private static final String AGENT_LEVEL = "agentLevel";
 
 	public AgentDetail findByAgentId(Long agentDetailId) {
 		List<SearchCriteria> criterias = Arrays
@@ -162,6 +164,16 @@ public class AgentDetailRepository {
 				new SearchCriteria(true, AGENT_NAME, searchText, SearchOperation.MATCH_IGNORE_CASE),
 				new SearchCriteria(true, EMAIL, searchText, SearchOperation.MATCH_IGNORE_CASE),
 				new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL));
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias,
+				Utility.getPageableParams(pageable));
+
+	}
+
+	public ResponseDTO findAllByCustomerIdAndAgentLevelIn(Long customerId, List<AgentLevel> agentLevels,
+			Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(AGENT_LEVEL, agentLevels, SearchOperation.IN),
+				new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias,
 				Utility.getPageableParams(pageable));
 

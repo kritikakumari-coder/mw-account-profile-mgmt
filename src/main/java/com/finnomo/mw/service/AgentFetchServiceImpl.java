@@ -1,6 +1,7 @@
 package com.finnomo.mw.service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +27,7 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.TicketDTO;
 import com.finnomo.mw.fetch.service.FetchUserService;
 import com.finnomo.mw.model.AgentDetail;
+import com.finnomo.mw.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AgentDetailRepository;
@@ -66,7 +68,6 @@ public class AgentFetchServiceImpl implements FetchUserService {
 	@Autowired
 	private UserDetailRepository userDetailRepository;
 
-
 	@Autowired
 	private WebClientUtility webClient;
 
@@ -81,6 +82,12 @@ public class AgentFetchServiceImpl implements FetchUserService {
 					fetchDto.getEmailId());
 			OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
 					.getOrganizationMasterDataObject(masterData);
+			if (fetchDto.getOrganizationId() != null && fetchDto.getAgentLevel() != null) {
+				log.info("fetching agent of a organizationId: {} of type: {}", fetchDto.getOrganizationId(),
+						fetchDto.getAgentLevel());
+				getAllAgentsOfOrgOfType(fetchDto, orgMasterDataObject, pageable);
+				return;
+			}
 			OrganizationDetails orgDetail = null;
 			List<AgentDetail> agentDetailList = new ArrayList<>();
 			ResponseDTO responseDto = null;
@@ -125,6 +132,19 @@ public class AgentFetchServiceImpl implements FetchUserService {
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
 		}
+	}
+
+	private void getAllAgentsOfOrgOfType(FetchDto fetchDto, OrganizationFetchMasterDataObject orgMasterDataObject,
+			Pageable pageable) {
+		ResponseDTO responseDTO = agentDetailsRepo.findAllByCustomerIdAndAgentLevelIn(
+				Long.valueOf(fetchDto.getOrganizationId()), Arrays.asList(fetchDto.getAgentLevel(), AgentLevel.BOTH),
+				pageable);
+		log.info("response fetched from core");
+		List<AgentDetail> agentDetailList = webClient.getInstances(responseDTO, AgentDetail.class);
+		log.info("agentDetail List size: {}", agentDetailList.size());
+		orgMasterDataObject.setAgentDetail(agentDetailList);
+		orgMasterDataObject.setPageData(responseDTO != null ? responseDTO.getPageData() : null);
+		log.info("data added");
 	}
 
 	private void addAdditionalParameters(List<AgentDetail> agentDetailList) {
