@@ -89,10 +89,29 @@ public class StoreFetchServiceImpl implements FetchUserService {
 //			orgMasterDataObject.setStoreList(null);
 //			throw new ValidationException(ResponseCodeConstant.INVALID_NATIONALITY);
 //		}
+		ResponseDTO responseDto = null;
+		List<CustomerProfile> storeList = new ArrayList<>();
+		if (fetchDto.getOrganizationId() == null ) {
+			if (StringUtils.isNotBlank(fetchDto.getSearchText())) {
+				responseDto = customerProfileRepo.findAllStoresBySearchText(fetchDto.getSearchText(), pageable);
+				storeList = webClient.getInstances(responseDto, CustomerProfile.class);
+			}
+		} else {
+			log.error("No organization found with org id : {}", fetchDto.getOrganizationId());
 
-		ResponseDTO resp = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(),
-				UserType.STORE, pageable);
-		List<CustomerProfile> storeList = webClient.getInstances(resp, CustomerProfile.class);
+		}
+
+		if (orgProfile != null) {
+
+			if (StringUtils.isBlank(fetchDto.getSearchText())) {
+				responseDto = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(),
+						UserType.STORE, pageable);
+			} else {
+				responseDto = customerProfileRepo.findAllStoresBySearchTextAndOrgId(fetchDto.getSearchText(),
+						fetchDto.getOrganizationId(), pageable);
+			}
+			storeList = webClient.getInstances(responseDto, CustomerProfile.class);
+		}
 		log.info("RequestId :{} , Store List : {} ", requestId, storeList.size());
 
 		if (storeList.isEmpty()) {
@@ -146,9 +165,10 @@ public class StoreFetchServiceImpl implements FetchUserService {
 			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		} else {
 			orgMasterDataObject.setStoreList(allStores);
-			orgMasterDataObject.setPageData(resp.getPageData());
+			orgMasterDataObject.setPageData(responseDto != null ? responseDto.getPageData() : null);
 			log.info("RequestId:{} , Fetched Store List, Response :{} ", requestId, orgMasterDataObject);
 		}
+
 	}
 
 	private StoreFetch buildStoreResponse(CustomerProfile profile, CustomerProfile orgProfile) {
@@ -185,9 +205,10 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		if (address == null)
 			address = Address.builder().build();
 		return CustomerAddressDTO.builder().country(address.getCountry()).customerAddressType(address.getAddressType())
-				.customerBuildingName(address.getHouseNo()).customerCity(address.getCity()).buildingNumber(address.getHouseNo())
-				.customerPinCode(address.getPinCode()).customerStreet(address.getStreetNumber())
-				.unitNumber(address.getUnitNumber()).zoneNumber(address.getZoneNumber()).build();
+				.customerBuildingName(address.getHouseNo()).customerCity(address.getCity())
+				.buildingNumber(address.getHouseNo()).customerPinCode(address.getPinCode())
+				.customerStreet(address.getStreetNumber()).unitNumber(address.getUnitNumber())
+				.zoneNumber(address.getZoneNumber()).build();
 
 	}
 
