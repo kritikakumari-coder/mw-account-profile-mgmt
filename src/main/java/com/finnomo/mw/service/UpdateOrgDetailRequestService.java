@@ -3,6 +3,7 @@ package com.finnomo.mw.service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -20,6 +21,7 @@ import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateDto;
 import com.finnomo.mw.dto.OrgUpdateRequestDto;
+import com.finnomo.mw.dto.OrganisationServiceChargeDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SignatoryModel;
 import com.finnomo.mw.dto.SignatoryModel.SignatoryUserType;
@@ -33,9 +35,11 @@ import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.Agent;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields.RFIField;
+import com.finnomo.mw.model.OrgCommission;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.AgentRepository;
+import com.finnomo.mw.repo.OrgCommissionRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.Utility;
@@ -61,6 +65,9 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 	@Autowired
 	private AgentRepository agentRepository;
+
+	@Autowired
+	OrgCommissionRepository orgCommissionRepository;
 
 	@Override
 	public void validateBoRequest(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
@@ -89,6 +96,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		OrganizationDetails orgDetails = orgUpdateDetailDto.getOrgDetails();
 		List<SignatoryUpdateModel> signatories = orgUpdateDetailDto.getSignatories();
 		SignatoryUpdateModel powerOfAttorney = orgUpdateDetailDto.getPowerOfAttorney();
+		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
 
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
@@ -116,25 +124,27 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		}
 
 		if (orgUpdateDetailDto.getAddressOfEst() != null) {
-			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(orgUpdateDetailDto.getCustomerId(),
-					AddressTypeEnum.PRIMARY,AddressUserType.ORGANIZATION);
+			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(
+					orgUpdateDetailDto.getCustomerId(), AddressTypeEnum.PRIMARY, AddressUserType.ORGANIZATION);
 			if (address == null)
-				address = Address.builder().customerId(orgUpdateDetailDto.getCustomerId()).addressType(AddressTypeEnum.PRIMARY).userType(AddressUserType.ORGANIZATION).build();
+				address = Address.builder().customerId(orgUpdateDetailDto.getCustomerId())
+						.addressType(AddressTypeEnum.PRIMARY).userType(AddressUserType.ORGANIZATION).build();
 
-				log.info("updating primary address");
-				updateAddressFields(orgUpdateDetailDto.getAddressOfEst(), address);
-				masterData.addOrgAddress(address);
+			log.info("updating primary address");
+			updateAddressFields(orgUpdateDetailDto.getAddressOfEst(), address);
+			masterData.addOrgAddress(address);
 		}
 
 		if (orgUpdateDetailDto.getAddressOfHq() != null) {
-			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(orgUpdateDetailDto.getCustomerId(),
-					AddressTypeEnum.SECONDARY,AddressUserType.ORGANIZATION);
+			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(
+					orgUpdateDetailDto.getCustomerId(), AddressTypeEnum.SECONDARY, AddressUserType.ORGANIZATION);
 			if (address == null)
-				address = Address.builder().customerId(orgUpdateDetailDto.getCustomerId()).addressType(AddressTypeEnum.SECONDARY).userType(AddressUserType.ORGANIZATION).build();
+				address = Address.builder().customerId(orgUpdateDetailDto.getCustomerId())
+						.addressType(AddressTypeEnum.SECONDARY).userType(AddressUserType.ORGANIZATION).build();
 
-				log.info("updating secondary address");
-				updateAddressFields(orgUpdateDetailDto.getAddressOfHq(), address);
-				masterData.addOrgAddress(address);
+			log.info("updating secondary address");
+			updateAddressFields(orgUpdateDetailDto.getAddressOfHq(), address);
+			masterData.addOrgAddress(address);
 		}
 
 		if (CollectionUtils.isNotEmpty(signatories)) {
@@ -150,6 +160,8 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			createSignatoryModel(powerOfAttorney, masterData, orgUpdateDetailDto.getCustomerId(),
 					SignatoryUserType.POWER_OF_ATTORNEY);
 		}
+		if (CollectionUtils.isNotEmpty(orgServiceCharge))
+			updateOrgServiceCharge(orgServiceCharge, orgUpdateDetailDto.getCustomerId(), masterData);
 		updateCustomerProfile(orgUpdateDetailDto, masterData);
 
 		ResponseDTO response = webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
@@ -158,17 +170,45 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				: responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE, "Issue at CORE");
 	}
 
+	private void updateOrgServiceCharge(List<OrganisationServiceChargeDTO> orgServiceCharge, Long customerId,
+			MerchantCoreMasterData masterData) {
+		List<OrgCommission> serviceCharge = orgCommissionRepository.findAllByOrgCode(String.valueOf(customerId));
+		if (!CollectionUtils.isEmpty(serviceCharge)) {
+			for (OrgCommission orgCharge : serviceCharge) {
+				try {
+					orgCommissionRepository.delete(orgCharge.getId());
+				} catch (Exception e) {
+					log.error("failed to delete existing serviceCharge , reason :  {}", e.getLocalizedMessage());
+				}
+			}
+
+		}
+
+		List<OrgCommission> updatedServiceCharge = orgServiceCharge.stream().map(orgServiceChargeDTO ->
+
+		OrgCommission.builder().orgCode(String.valueOf(customerId)).slabStart(orgServiceChargeDTO.getStartRange())
+				.slabEnd(orgServiceChargeDTO.getEndRange()).commissionValue(orgServiceChargeDTO.getVodafoneComm())
+				.commissionType(orgServiceChargeDTO.getCommisionType())
+				.dateTimeOfLastUpdate(DateUtility.getCurrentTimeStamp()).commissionSource("MERCHANT")
+				.commissionValueFlat(orgServiceChargeDTO.getVodafoneCommFlat()).build()
+
+		).collect(Collectors.toList());
+		masterData.setOrgServiceCharge(updatedServiceCharge);
+
+	}
+
 	private void updateAddressFields(CustomerAddressDTO addressOrg, Address address) {
-		address.setCity(StringUtils.defaultIfBlank(addressOrg.getCustomerCity(),address.getCity()));
-		address.setHouseNo(StringUtils.defaultIfBlank(addressOrg.getCustomerBuildingName(),address.getHouseNo()));
-		address.setPinCode(StringUtils.defaultIfBlank(addressOrg.getCustomerPinCode(),address.getPinCode()));
-		address.setTown(StringUtils.defaultIfBlank(addressOrg.getCustomerTown(),address.getTown()));
-		address.setZoneNumber(StringUtils.defaultIfBlank(addressOrg.getZoneNumber(),address.getZoneNumber()));
-		address.setStreetNumber(StringUtils.defaultIfBlank(addressOrg.getCustomerStreet(),address.getStreetNumber()));
-		address.setUnitNumber(StringUtils.defaultIfBlank(addressOrg.getUnitNumber(),address.getUnitNumber()));
-		address.setCountry(StringUtils.defaultIfBlank(addressOrg.getCountry(),address.getCountry()));
-		address.setBuildingNumber(StringUtils.defaultIfBlank(addressOrg.getBuildingNumber(),address.getBuildingNumber()));
-		
+		address.setCity(StringUtils.defaultIfBlank(addressOrg.getCustomerCity(), address.getCity()));
+		address.setHouseNo(StringUtils.defaultIfBlank(addressOrg.getCustomerBuildingName(), address.getHouseNo()));
+		address.setPinCode(StringUtils.defaultIfBlank(addressOrg.getCustomerPinCode(), address.getPinCode()));
+		address.setTown(StringUtils.defaultIfBlank(addressOrg.getCustomerTown(), address.getTown()));
+		address.setZoneNumber(StringUtils.defaultIfBlank(addressOrg.getZoneNumber(), address.getZoneNumber()));
+		address.setStreetNumber(StringUtils.defaultIfBlank(addressOrg.getCustomerStreet(), address.getStreetNumber()));
+		address.setUnitNumber(StringUtils.defaultIfBlank(addressOrg.getUnitNumber(), address.getUnitNumber()));
+		address.setCountry(StringUtils.defaultIfBlank(addressOrg.getCountry(), address.getCountry()));
+		address.setBuildingNumber(
+				StringUtils.defaultIfBlank(addressOrg.getBuildingNumber(), address.getBuildingNumber()));
+
 	}
 
 	private void updateRfiForSignatories(HttpServletRequest request, OrgUpdateDetailDto orgUpdateDetailDto) {

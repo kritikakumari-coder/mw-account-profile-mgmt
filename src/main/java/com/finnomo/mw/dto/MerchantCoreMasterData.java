@@ -6,6 +6,7 @@ import java.util.List;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.OrgCommission;
 import com.finnomo.mw.model.OrganisationBeneficiaryBank;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.SubKyc;
@@ -35,6 +36,8 @@ public class MerchantCoreMasterData {
 	private UserDetail userDetail;
 	private List<SignatoryModel> signatories;
 	private SignatoryModel powerOfAttorney;
+	private List<OrgCommission> orgServiceCharge;
+
 
 	public void addOrgAddress(Address address) {
 		if (this.orgAddress == null)
