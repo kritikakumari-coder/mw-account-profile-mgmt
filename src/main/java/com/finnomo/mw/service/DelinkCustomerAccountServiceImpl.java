@@ -321,7 +321,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 							.reason(delinkRequestDTO.getRequestType().toString())
 							.requesterUserType(BOUserType.CHECKER.name())
 							.requestDescription(delinkRequestDTO.getApproveComment())
-							.ticketCategory(BORequestType.QUESTION_ANSWER.name()).ticketData(requestString)
+							.ticketCategory(BORequestType.DELINK_ACCOUNT.name()).ticketData(requestString)
 							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
 							.agentLevelDataId(agentLevelDataDTO.getAgentLevelId().toString()).build();
 					log.info("Ticket request : {}",mapper.writeValueAsString(ticket));
@@ -340,7 +340,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 							.reason(delinkRequestDTO.getRequestType().toString())
 							.requesterUserType(BOUserType.MAKER.name())
 							.requestDescription(delinkRequestDTO.getApproveComment())
-							.ticketCategory(BORequestType.QUESTION_ANSWER.name()).ticketData(requestString)
+							.ticketCategory(BORequestType.DELINK_ACCOUNT.name()).ticketData(requestString)
 							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
 							.agentLevelDataId(agentLevelDataDTO.getAgentLevelId().toString()).build();
 					
