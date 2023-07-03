@@ -45,6 +45,8 @@ public class SearchUserFactory {
 	private SearchUserAgentDetails searchUserAgentDetails;
 	@Autowired
 	private SearchUserOrgFunctionality searchUserOrgFunctionality;
+	@Autowired
+	SearchUserCommission searchUserCommission;
 
 	public SearchUserService getInstance(SearchUserEnum searchUserEnum) {
 		SearchUserService userService = null;
@@ -94,6 +96,9 @@ public class SearchUserFactory {
 			break;
 		case FUNCTIONALITY:
 			userService = searchUserOrgFunctionality;
+			break;
+		case ORG_COMMISSION:
+			userService = searchUserCommission;
 			break;
 		default:
 			break;

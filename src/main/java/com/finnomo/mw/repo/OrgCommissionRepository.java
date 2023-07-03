@@ -32,4 +32,20 @@ public class OrgCommissionRepository {
 		return webClient.getInstances(responseDto, OrgCommission.class);
 
 	}
+	
+	public OrgCommission findByOrgCode(String orgCode) {
+
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(ORG_CODE, orgCode, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.ORG_COMMISSION, criterias,
+				null);
+
+		return webClient.getFirstInstance(responseDto, OrgCommission.class);
+
+	}
+	public ResponseDTO delete(Long id) {
+		return webClient.deleteCore(CoreAPIConstants.ORG_COMMISSION + id);
+		
+	}
 }
