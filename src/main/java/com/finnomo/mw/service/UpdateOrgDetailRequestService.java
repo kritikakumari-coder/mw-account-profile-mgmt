@@ -118,21 +118,23 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		if (orgUpdateDetailDto.getAddressOfEst() != null) {
 			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(orgUpdateDetailDto.getCustomerId(),
 					AddressTypeEnum.PRIMARY,AddressUserType.ORGANIZATION);
-			if (address != null) {
+			if (address == null)
+				address = Address.builder().customerId(orgUpdateDetailDto.getCustomerId()).addressType(AddressTypeEnum.PRIMARY).userType(AddressUserType.ORGANIZATION).build();
+
 				log.info("updating primary address");
-				NonNullBeanUtil.copyProperties(orgUpdateDetailDto.getAddressOfEst(), address);
+				updateAddressFields(orgUpdateDetailDto.getAddressOfEst(), address);
 				masterData.addOrgAddress(address);
-			}
 		}
 
 		if (orgUpdateDetailDto.getAddressOfHq() != null) {
 			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(orgUpdateDetailDto.getCustomerId(),
 					AddressTypeEnum.SECONDARY,AddressUserType.ORGANIZATION);
-			if (address != null) {
+			if (address == null)
+				address = Address.builder().customerId(orgUpdateDetailDto.getCustomerId()).addressType(AddressTypeEnum.SECONDARY).userType(AddressUserType.ORGANIZATION).build();
+
 				log.info("updating secondary address");
-				NonNullBeanUtil.copyProperties(orgUpdateDetailDto.getAddressOfEst(), address);
+				updateAddressFields(orgUpdateDetailDto.getAddressOfHq(), address);
 				masterData.addOrgAddress(address);
-			}
 		}
 
 		if (CollectionUtils.isNotEmpty(signatories)) {
@@ -154,6 +156,19 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 		return response != null ? responseDTOBuilder.build(response.getStatusCode())
 				: responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE, "Issue at CORE");
+	}
+
+	private void updateAddressFields(CustomerAddressDTO addressOrg, Address address) {
+		address.setCity(StringUtils.defaultIfBlank(addressOrg.getCustomerCity(),address.getCity()));
+		address.setHouseNo(StringUtils.defaultIfBlank(addressOrg.getCustomerBuildingName(),address.getHouseNo()));
+		address.setPinCode(StringUtils.defaultIfBlank(addressOrg.getCustomerPinCode(),address.getPinCode()));
+		address.setTown(StringUtils.defaultIfBlank(addressOrg.getCustomerTown(),address.getTown()));
+		address.setZoneNumber(StringUtils.defaultIfBlank(addressOrg.getZoneNumber(),address.getZoneNumber()));
+		address.setStreetNumber(StringUtils.defaultIfBlank(addressOrg.getCustomerStreet(),address.getStreetNumber()));
+		address.setUnitNumber(StringUtils.defaultIfBlank(addressOrg.getUnitNumber(),address.getUnitNumber()));
+		address.setCountry(StringUtils.defaultIfBlank(addressOrg.getCountry(),address.getCountry()));
+		address.setBuildingNumber(StringUtils.defaultIfBlank(addressOrg.getBuildingNumber(),address.getBuildingNumber()));
+		
 	}
 
 	private void updateRfiForSignatories(HttpServletRequest request, OrgUpdateDetailDto orgUpdateDetailDto) {
