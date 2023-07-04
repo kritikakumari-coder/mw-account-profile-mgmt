@@ -6,6 +6,9 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import com.finnomo.mw.enums.KycType;
+import com.finnomo.mw.enums.UserSubType;
+import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.KycLimitEmbeddable;
 import com.finnomo.mw.model.KycLimitMaster;
 
@@ -15,4 +18,6 @@ public interface KycLimitMasterRepository extends JpaRepository<KycLimitMaster, 
 
 	List<KycLimitMaster> findAllByUpdateTimestampGreaterThanEqualAndUpdateTimestampLessThanOrderByUpdateTimestampDesc(
 			Timestamp startDate, Timestamp endDate);
+
+	KycLimitMaster findByUserTypeAndUserSubTypeAndKycType(UserType userType, UserSubType userSubType, KycType kycType);
 }
