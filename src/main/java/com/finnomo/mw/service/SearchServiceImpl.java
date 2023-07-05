@@ -241,7 +241,6 @@ public class SearchServiceImpl implements SearchService {
 			Calendar calendar = Calendar.getInstance();
 			Date endDate = new Date(searchDto.getEndDate());
 			calendar.setTime(endDate);
-			calendar.add(Calendar.DAY_OF_YEAR, 1);
 			endDate = new Date(calendar.getTime().getTime());
 			endDateTime = new Timestamp(endDate.getTime());
 		}
