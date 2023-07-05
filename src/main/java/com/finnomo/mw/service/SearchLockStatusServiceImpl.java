@@ -92,13 +92,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 	private ResponseDTO searchLockStatus(CustomerProfile profile, @Valid SearchLockStatusDTO searchLockStatusDto) {
 		
 		try {
-			CustomerKyc userKyc = customerKycRepository
-					.findFirstByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
-			if (userKyc == null) {
-				log.info("No kyc exists for Request: {}", profile);
-				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-			}
-
+			
 			LockStatusMapping lockStatusMap = null;
 			SearchLockStatusDTO lockStatusDetails = null;
 			
@@ -111,8 +105,15 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				
 				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,  profile.getUserSubType());
 				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-			} 
+			}
 			
+			CustomerKyc userKyc = customerKycRepository
+					.findFirstByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
+			if (userKyc == null) {
+				log.info("No kyc exists for Request: {}", profile);
+				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			}
+
 			ValidatorUtility.isNotNull(profile.getResidentIdType(), ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			if (ResidentIdType.QID.equals(profile.getResidentIdType())) {
 				Long daysCount = DateUtility.getidExpiringDays(userKyc.getRidExpiryDate());
