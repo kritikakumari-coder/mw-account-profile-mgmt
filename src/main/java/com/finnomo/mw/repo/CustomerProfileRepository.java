@@ -275,7 +275,7 @@ public class CustomerProfileRepository {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ApplicationConstants.PARENT_CUSTOMER_ID, customerId, SearchOperation.EQUAL),
 				new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
-				new SearchCriteria(IS_ENABLED, Boolean.TRUE, SearchOperation.EQUAL));
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
@@ -298,7 +298,7 @@ public class CustomerProfileRepository {
 		criterias.add(new SearchCriteria(true, FIRST_NAME, searchText, SearchOperation.MATCH_IGNORE_CASE));
 		criterias.add(new SearchCriteria(true, EMAIL, searchText, SearchOperation.MATCH_IGNORE_CASE));
 		criterias.add(new SearchCriteria(USER_TYPE, UserType.STORE, SearchOperation.MATCH_IGNORE_CASE));
-		
+		criterias.add(new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 		if (StringUtils.isNumeric(searchText))
 			criterias.add(new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, searchText,
 					SearchOperation.EQUAL));
@@ -315,6 +315,7 @@ public class CustomerProfileRepository {
 		criterias.add(new SearchCriteria(true, EMAIL, searchText, SearchOperation.MATCH_IGNORE_CASE));
 		criterias.add(new SearchCriteria(PARENT_CUSTOMER_ID, orgId, SearchOperation.EQUAL));
 		criterias.add(new SearchCriteria(USER_TYPE, UserType.STORE, SearchOperation.MATCH_IGNORE_CASE));
+		criterias.add(new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 		
 		if (StringUtils.isNumeric(searchText))
 			criterias.add(new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, searchText,
