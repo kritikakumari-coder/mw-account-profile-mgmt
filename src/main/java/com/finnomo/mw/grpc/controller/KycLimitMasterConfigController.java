@@ -1,5 +1,6 @@
 package com.finnomo.mw.grpc.controller;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.enums.KycType;
+import com.finnomo.mw.enums.TransactionType;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceGrpc.KycLimitMasterRepositoryServiceImplBase;
@@ -33,17 +35,23 @@ public class KycLimitMasterConfigController extends KycLimitMasterRepositoryServ
 		KycLimitMasterResponse.Builder response = KycLimitMasterResponse.newBuilder();
 		ObjectMapper mapper = new ObjectMapper();
 		try {
-			KycLimitEmbeddable embeddableId = KycLimitEmbeddable.builder()
-					.kycType(KycType.valueOf(request.getKycType())).userType(UserType.valueOf(request.getUserType()))
-					.userSubType(UserSubType.valueOf(request.getUserSubType())).build();
-			Optional<KycLimitMaster> kycOptional = kycLimitMasterRepo.findById(embeddableId);
-			KycLimitMaster result = kycOptional.orElse(null);
-			if (result == null) {
+			KycLimitMaster kycLimitMaster = null;
+			List<KycLimitMaster> kycList = kycLimitMasterRepo.findAll();
+			for (KycLimitMaster limitMaster : kycList) {
+
+				KycLimitEmbeddable kycLimitId = limitMaster.getId();
+
+				if (request.getKycType().equals(kycLimitId.getKycType().name()) && request.getUserType().equals(kycLimitId.getUserType().name())
+						&& request.getUserSubType().equals(kycLimitId.getUserSubType().name()))
+					kycLimitMaster = limitMaster;
+
+			}
+			if (kycLimitMaster == null) {
 				response.setStatus(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 				responseObserver.onNext(response.build());
 				responseObserver.onCompleted();
 			}
-			String jsonString = mapper.writeValueAsString(result);
+			String jsonString = mapper.writeValueAsString(kycLimitMaster);
 			response.setStatus(ResponseCodeConstant.SUCCESS_CODE);
 			response.setResponseDTO(jsonString);
 			responseObserver.onNext(response.build());
