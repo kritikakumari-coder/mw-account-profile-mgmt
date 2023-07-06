@@ -251,8 +251,11 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 		if (agentDetail != null) {
 			log.info("admin agent found for customerId: {}", customerProfile.getCustomerId());
 			queueDTO.setAgentId(agentDetail.getAgentDetailId());
+			producer.sendEmailAndSmsToTopic(queueDTO);
 		}
 		
+		queueDTO.setAgentId(null);
+		queueDTO.setCustomerId(customerProfile.getCustomerId());
 		producer.sendEmailAndSmsToTopic(queueDTO);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
