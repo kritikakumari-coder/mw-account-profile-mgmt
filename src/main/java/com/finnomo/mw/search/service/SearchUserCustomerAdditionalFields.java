@@ -242,6 +242,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	private void setKycRejectionParams(CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
 
+		log.info("inside setKycRejectionParams with profile : {} and additionalFieldsDTO : {}",profile,additionalFieldsDTO);
 		int failureCounter = 0;
 		List<CustomerKyc> customerKycList = customerKycRepository
 				.findAllByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
@@ -249,7 +250,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 		kyc1 = customerKycList.get(0);
 		if (kyc1.getKycStatus().equals((KycStatus.FAILURE))) {
-
+			log.info("First kyc is FAILURE");
 			for (CustomerKyc customerKyc : customerKycList) {
 				// Consecutive 3 failure condition
 				if ((failureCounter < 3 && customerKyc.getKycStatus().equals(KycStatus.SUCCESS))
@@ -258,14 +259,15 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 				else if (failureCounter < 3 && customerKyc.getKycStatus().equals(KycStatus.FAILURE))
 					++failureCounter;
 			}
+			log.info("failure counter: {}",failureCounter);
 
-			if (failureCounter != 3) {
+			if (failureCounter < 3) {
 				additionalFieldsDTO.setCanKYCbeResubmittedViaApp(true);
 
 				additionalFieldsDTO.setKycRejectionMessage(
 						messageService.getMessage((ResponseCodeConstant.REJECTED_KYC_CAN_BE_RESUBMITTED_VIA_APP)));
 			} else {
-//				// Three time failure or resident id type is passport
+//				// Three time failure
 				additionalFieldsDTO.setCanKYCbeResubmittedViaApp(false);
 
 				additionalFieldsDTO.setKycRejectionMessage(

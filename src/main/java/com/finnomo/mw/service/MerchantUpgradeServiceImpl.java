@@ -243,10 +243,20 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.BRAND_NAME, brandName);
 		map.put(EngagementConstants.MODULE, "Upgrade Merchant");
-		QueueDTO queueDTO = QueueDTO.builder().customerId(merchantUpgradeDto.getCustomerId())
-				.codeConstant(EngagementConstants.UPGRADE_MERCHANT).lang(customerProfile.getAppLanguage())
-				.additionalFields(map).build();
-
+		map.put(EngagementConstants.MOBILE, customerProfile.getMobile());
+		map.put(EngagementConstants.FIRST_NAME, customerProfile.getFirstName());
+		QueueDTO queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.UPGRADE_MERCHANT)
+				.lang(customerProfile.getAppLanguage()).additionalFields(map).build();
+		
+		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerProfile.getCustomerId());
+		if (agentDetail != null) {
+			log.info("admin agent found for customerId: {}", customerProfile.getCustomerId());
+			queueDTO.setAgentId(agentDetail.getAgentDetailId());
+			producer.sendEmailAndSmsToTopic(queueDTO);
+		}
+		
+		queueDTO.setAgentId(null);
+		queueDTO.setCustomerId(customerProfile.getCustomerId());
 		producer.sendEmailAndSmsToTopic(queueDTO);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);

@@ -18,6 +18,7 @@ import lombok.Setter;
 public class QueueDTO {
 
 	private Long customerId;
+	private Long agentId;
 
 	private String txnId;
 

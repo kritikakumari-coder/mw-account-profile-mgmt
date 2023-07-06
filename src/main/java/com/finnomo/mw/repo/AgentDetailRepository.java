@@ -185,4 +185,14 @@ public class AgentDetailRepository {
 
 	}
 
+	public AgentDetail findAdminAgent(Long orgId) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(true, AGENT_ROLE, "admin", SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(true, AGENT_ROLE, "super_user", SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, orgId, SearchOperation.EQUAL),
+				new SearchCriteria(ApplicationConstants.IS_DELETED, false, SearchOperation.EQUAL));
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
+		return webClient.getFirstInstance(responseDto, AgentDetail.class);
+	}
+
 }
