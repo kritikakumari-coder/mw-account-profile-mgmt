@@ -11,7 +11,7 @@ public class EngagementConstants {
 	public static final String IPAY_IMG_URL = "<ipayImgUrl>";
 	public static final String SMS_TEXT = "_SMS";
 	public static final String EMAIL_TEXT = "_EMAIL";
-	public static final String MOBILE = "<mobile>";
+	public static final String MOBILE = "mobile";
 	public static final String DATE_TIME = "dateTime";
 	public static final String SUCCESS_CUSTOMER_DELINK = "11010";
 	public static final String FAILED_CUSTOMER_DELINK = "11011";
@@ -46,6 +46,7 @@ public class EngagementConstants {
 	public static final String SUCCESS_STORE_UPDATION = "11007";
 	public static final String REJECTED_STORE_UPDATION = "11005";
 	public static final String STORE_NAME = "storeName";
+	public static final String FIRST_NAME = "firstName";
 
 	private EngagementConstants() {
 
