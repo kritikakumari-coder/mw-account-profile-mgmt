@@ -296,5 +296,15 @@ public class CustomerProfileRepository {
 
 		return webClient.getInstances(responseDto, CustomerProfile.class);
 	}
+	
+	public CustomerProfile findByCustomerId(String customerId) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				null);
+
+		return webClient.getFirstInstance(responseDto, CustomerProfile.class);
+	}
 
 }
