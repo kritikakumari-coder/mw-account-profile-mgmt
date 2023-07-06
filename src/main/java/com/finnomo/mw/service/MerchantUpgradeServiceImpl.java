@@ -243,6 +243,7 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.BRAND_NAME, brandName);
 		map.put(EngagementConstants.MODULE, "Upgrade Merchant");
+		map.put(EngagementConstants.MOBILE, customerProfile.getMobile());
 		QueueDTO queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.UPGRADE_MERCHANT)
 				.lang(customerProfile.getAppLanguage()).additionalFields(map).build();
 		
