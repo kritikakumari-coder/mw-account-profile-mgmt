@@ -11,6 +11,7 @@ public class SearchLockStatusDTO {
 	//request from FE
 	private String mobile;
 	private String customerId;
+	private String userType; 	//customer, organization, store, agent
 
 	// BE personal use
 	private LockStatusMapType statusType;
@@ -26,7 +27,6 @@ public class SearchLockStatusDTO {
 	private String transactionStatus;
 	private String qcbStatus;
 	private String kycStatus;
-	private String remarks;
-	private String userType; //customer, organization, store, agent
+	private String remarks; 
 	
 }
