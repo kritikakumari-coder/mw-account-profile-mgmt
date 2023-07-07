@@ -1,17 +1,12 @@
 package com.finnomo.mw.grpc.controller;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.enums.KycType;
-import com.finnomo.mw.enums.TransactionType;
-import com.finnomo.mw.enums.UserSubType;
-import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceGrpc.KycLimitMasterRepositoryServiceImplBase;
 import com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterRequest;
 import com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterResponse;
@@ -41,9 +36,12 @@ public class KycLimitMasterConfigController extends KycLimitMasterRepositoryServ
 
 				KycLimitEmbeddable kycLimitId = limitMaster.getId();
 
-				if (request.getKycType().equals(kycLimitId.getKycType().name()) && request.getUserType().equals(kycLimitId.getUserType().name())
-						&& request.getUserSubType().equals(kycLimitId.getUserSubType().name()))
+				if (request.getKycType().equals(kycLimitId.getKycType().name())
+						&& request.getUserType().equals(kycLimitId.getUserType().name())
+						&& request.getUserSubType().equals(kycLimitId.getUserSubType().name())) {
 					kycLimitMaster = limitMaster;
+					break;
+				}
 
 			}
 			if (kycLimitMaster == null) {
