@@ -144,6 +144,32 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				log.info("No profile exist for Request: {}", profile.getCustomerId());
 				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
+			
+			if (Boolean.FALSE.equals(profile.getIsDeleted())
+					&& (profile.getResidentIdType() != null || profile.getQatarVisaExpiryDate() != null)
+					&& (ResidentIdType.PASSPORT.equals(profile.getResidentIdType())
+							|| ResidentIdType.VISA.equals(profile.getResidentIdType()))) {
+				Long daysCount = DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
+				Long visaExpDaysCount = DateUtility.getidExpiringDays(profile.getQatarVisaExpiryDate());
+				if((0 > daysCount  && daysCount >= -30) || (0 > visaExpDaysCount  && visaExpDaysCount >= -30)) {
+					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE14);
+					lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+					lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+					lockStatusDetails.setMobile(profile.getMobile());
+					
+					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,  profile.getResidentIdType() + daysCount.toString());
+					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+				} else if(daysCount < -30 || visaExpDaysCount< -30) {
+					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE15);
+					lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+					lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+					lockStatusDetails.setMobile(profile.getMobile());
+					
+					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,  profile.getResidentIdType() + daysCount.toString());
+					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+				}
+			}
+			
 			CustomerKyc userKyc = customerKycRepository
 					.findByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
 			if (userKyc == null) {
@@ -151,7 +177,9 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
 
-			if (Boolean.FALSE.equals(profile.getIsDeleted()) && profile.getResidentIdType() != null && ResidentIdType.QID.equals(profile.getResidentIdType())) {
+			if (Boolean.FALSE.equals(profile.getIsDeleted()) && profile.getResidentIdType() != null
+					&& (ResidentIdType.QID.equals(profile.getResidentIdType())
+							|| ResidentIdType.GCCID.equals(profile.getResidentIdType()))) {
 				Long daysCount = DateUtility.getidExpiringDays(userKyc.getRidExpiryDate());
 				
 				if(0 > daysCount  && daysCount >= -30) {
@@ -281,27 +309,6 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				
 				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,  userKyc.getKycStatus());
 				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-			}
-			
-			if(profile.getResidentIdType() != null && ResidentIdType.PASSPORT.equals(profile.getResidentIdType())) {
-				Long daysCount = DateUtility.getidExpiringDays(userKyc.getRidExpiryDate());
-				if(0 > daysCount  && daysCount >= -30) {
-					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE14);
-					lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
-					lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
-					lockStatusDetails.setMobile(profile.getMobile());
-					
-					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,  profile.getResidentIdType() + daysCount.toString());
-					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-				} else if(daysCount < -30) {
-					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE15);
-					lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
-					lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
-					lockStatusDetails.setMobile(profile.getMobile());
-					
-					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,  profile.getResidentIdType() + daysCount.toString());
-					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-				}
 			}
 			
 			MWLockingGrid userLockGridStatus = mwLocGridRepository.findFirstByCustomerId(profile.getCustomerId());
