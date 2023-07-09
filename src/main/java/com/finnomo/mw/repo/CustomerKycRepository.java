@@ -106,7 +106,7 @@ public class CustomerKycRepository {
 				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
 				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 
-		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias, null);
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias, Utility.getSortParam(CREATION_DATE_TIME, Direction.DESC));
 
 		return webClient.getInstances(responseDto, CustomerKyc.class);
 	}

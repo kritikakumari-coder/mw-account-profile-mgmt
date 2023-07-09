@@ -19,7 +19,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 @Entity
-@Table(name = "kyc_limit_master")
+@Table(name = "mw_kyc_limit_master")
 @Getter
 @Setter
 @ToString

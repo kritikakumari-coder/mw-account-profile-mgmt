@@ -29,7 +29,6 @@ public class Producer {
 		}
 	}
 
-	@Async
 	public void sendEmailAndSmsToTopic(QueueDTO queueRecord) {
 		queueRecord.setNotificationChannel(NotificationChannels.EMAIL);
 		sendMsgToTopic(queueRecord);

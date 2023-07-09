@@ -13,6 +13,8 @@ import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.model.AgentDetail;
+import com.finnomo.mw.model.AgentDetail.AgentLevel;
+import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
@@ -38,6 +40,7 @@ public class AgentDetailRepository {
 	private static final String AGENT_ROLE = "agentRole";
 	private static final String AGENT_NAME = "agentName";
 	private static final String IS_DELETED = "isDeleted";
+	private static final String AGENT_LEVEL = "agentLevel";
 
 	public AgentDetail findByAgentId(Long agentDetailId) {
 		List<SearchCriteria> criterias = Arrays
@@ -167,10 +170,38 @@ public class AgentDetailRepository {
 
 	}
 
+	public ResponseDTO findAllByCustomerIdAndAgentLevelIn(Long customerId, List<AgentLevel> agentLevels,
+			Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(AGENT_LEVEL, agentLevels, SearchOperation.IN),
+				new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias,
+				Utility.getPageableParams(pageable));
+
+	}
+
 	public ResponseDTO findAll(Pageable pageable) {
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, null,
 				Utility.getPageableParams(pageable));
 
+	}
+
+	public AgentDetail findAdminAgent(Long orgId) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(true, AGENT_ROLE, "admin", SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(true, AGENT_ROLE, "super_user", SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, orgId, SearchOperation.EQUAL),
+				new SearchCriteria(ApplicationConstants.IS_DELETED, false, SearchOperation.EQUAL));
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
+		return webClient.getFirstInstance(responseDto, AgentDetail.class);
+	}
+
+	public AgentDetail findByMobile(String mobile) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MOBILE, mobile, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
+
+		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
 
 }

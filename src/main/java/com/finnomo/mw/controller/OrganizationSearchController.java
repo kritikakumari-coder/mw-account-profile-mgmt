@@ -130,6 +130,8 @@ public class OrganizationSearchController {
 			return SearchUserEnum.AGENT_DETAIL;
 		case "functionality":
 			return SearchUserEnum.FUNCTIONALITY;
+		case "commission":
+			return SearchUserEnum.ORG_COMMISSION;
 		default:
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}

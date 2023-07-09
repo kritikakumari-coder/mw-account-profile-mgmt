@@ -217,4 +217,5 @@ public class ApplicationConstants {
 	public static final String ORGANIZATION_NAME = "organizationName";
 	public static final String OLD_MOBILE = "oldMobile";
 
+	public static final String LOCK_STATUS_MAPPING_LOG = "lockStatusMapping found : {}, for Request: {}";
 }

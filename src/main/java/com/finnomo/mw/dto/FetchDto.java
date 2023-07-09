@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.model.AgentDetail.AgentLevel;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -55,4 +56,6 @@ public class FetchDto implements Serializable {
 
 	@Schema(description = "This is agent id field for agent access rights")
 	private String agentId;
+	
+	private AgentLevel agentLevel;
 }

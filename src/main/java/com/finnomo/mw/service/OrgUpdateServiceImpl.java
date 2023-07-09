@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -82,14 +83,16 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 		Long agentId = Utility.getAgentId(request);
 
-		if (isSelfAgent(agentId, channel, orgUpdateDto.getCustomerId())) {
-//			direct perfom action
+		//for KYC document i.e; CR, dont update details without ticketing
+		if (isSelfAgent(agentId, channel, orgUpdateDto.getCustomerId()) && StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrNo()) && StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrExpiry())) {
+			//direct perfom action
 			log.info("self agent, So direct update no ticket required");
 			return boRequest.performAction(request, orgUpdateDto);
 		} else {
-//			ticket flow
+			//ticket flow
 			log.info("agentId: {}", agentId);
-			ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_AGENT_ID);
+			if(Channel.WEB.equals(channel))
+				ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_AGENT_ID);
 
 			log.info("checking for pending ticket");
 			SearchUserTicketDTO searchTicketDto = SearchUserTicketDTO.builder()
@@ -112,7 +115,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 				return boRequest.performAction(request, orgUpdateDto);
 			}
 
-			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, saveTicketResponse);
+			return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE, new Object[] { String.valueOf(saveTicketResponse.getTicketId()) });
 		}
 	}
 

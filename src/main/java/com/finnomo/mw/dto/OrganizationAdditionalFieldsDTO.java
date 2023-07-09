@@ -12,4 +12,8 @@ public class OrganizationAdditionalFieldsDTO {
 	private Boolean signatoryRfiRequired;
 	private String orgName;
 	private Boolean isNotificationEnabled;
+	private String crNo;
+	private String adminAgentName;
+	private String orgRfiMessage;
+	
 }
