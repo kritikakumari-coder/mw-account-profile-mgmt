@@ -19,4 +19,5 @@ import lombok.ToString;
 public class ReportMasterDTO {
 
 	CustomerAgentCodeDTO customerAgentCodeDTO;
+	LockingGridDTO lockingGridDTO;
 }

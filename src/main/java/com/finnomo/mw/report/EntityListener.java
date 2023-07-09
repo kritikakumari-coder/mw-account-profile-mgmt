@@ -35,9 +35,11 @@ public class EntityListener {
 			ReportMasterDTO responseMasterdto = new ReportMasterDTO();
 
 			if (requestEntity instanceof CustomerAgentCode) {
+				log.info("Inside CustomerAgentCodeProducer");
 				CustomerAgentCodeDTO customerAgentCodeDTO;
 				customerAgentCodeDTO = modelMapper.map(requestEntity, CustomerAgentCodeDTO.class);
 				responseMasterdto.setCustomerAgentCodeDTO(customerAgentCodeDTO);
+				log.info("Inside CustomerAgentCodeProducer::customerAgentCodeDTO:{}", customerAgentCodeDTO);
 			}
 			kafkaTemplate.send(topicTriggerIpayReport, objectMapper.writeValueAsString(responseMasterdto));
 		} catch (Exception e) {
