@@ -1,6 +1,7 @@
 package com.finnomo.mw.service;
 
 import java.sql.Timestamp;
+import java.util.Date;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
@@ -22,20 +23,25 @@ import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.enums.ThirdPartyStatus;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.enums.WalletStatus;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.CustomerWallet;
 import com.finnomo.mw.model.LockStatusMapping;
 import com.finnomo.mw.model.LockStatusMapping.LockStatusMapType;
 import com.finnomo.mw.model.MWLockingGrid;
+import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.CustomerWalletRepository;
 import com.finnomo.mw.repo.LockStatusMappingRespository;
 import com.finnomo.mw.repo.MWLockingGridRepository;
+import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -67,6 +73,10 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 	private MWLockingGridRepository mwLocGridRepository;
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
+	@Autowired
+	private OrganizationDetailsRepository orgDetailsRepository;
+	@Autowired
+	private CustomerWalletRepository customerWalletRepository;
 	
 	@Override
 	public ResponseDTO searchUserLockStatus(HttpServletRequest request,
@@ -110,10 +120,21 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
 			
+			if (UserType.ORGANIZATION.equals(profile.getUserType())) {
+
+				log.info("lockSearchForOrganization method callng in process!!");
+				return searchLockStatusForOrg(profile, searchLockStatusDto);
+			} else if (UserType.STORE.equals(profile.getUserType())) {
+
+				log.info("lockSearchForStore method callng in process!!");
+				return searchLockStatusForStore(profile, searchLockStatusDto);
+			}
+			
 			return searchLockStatus(profile, searchLockStatusDto);
 			
 		} catch (Exception e) {
-			return null;
+			log.info("Exception while fetching profile for searchUserLockStatus, ERROR : {}", e.getMessage());
+			return responseDtoBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
 	}
 
@@ -149,8 +170,16 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 					&& (profile.getResidentIdType() != null || profile.getQatarVisaExpiryDate() != null)
 					&& (ResidentIdType.PASSPORT.equals(profile.getResidentIdType())
 							|| ResidentIdType.VISA.equals(profile.getResidentIdType()))) {
-				Long daysCount = DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
-				Long visaExpDaysCount = DateUtility.getidExpiringDays(profile.getQatarVisaExpiryDate());
+				Long daysCount = null;
+				Long visaExpDaysCount = null;
+				if (profile.getPassPortExpiryDate() != null) {
+					daysCount = DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
+					if (profile.getQatarVisaExpiryDate() != null) {
+						visaExpDaysCount = DateUtility.getidExpiringDays(profile.getQatarVisaExpiryDate());
+					}
+				} else if (profile.getQatarVisaExpiryDate() != null) {
+					visaExpDaysCount = DateUtility.getidExpiringDays(profile.getQatarVisaExpiryDate());
+				}
 				if((0 > daysCount  && daysCount >= -30) || (0 > visaExpDaysCount  && visaExpDaysCount >= -30)) {
 					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE14);
 					lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
@@ -178,7 +207,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 			}
 
 			if (Boolean.FALSE.equals(profile.getIsDeleted()) && profile.getResidentIdType() != null
-					&& (ResidentIdType.QID.equals(profile.getResidentIdType())
+					&& userKyc.getRidExpiryDate() != null && (ResidentIdType.QID.equals(profile.getResidentIdType())
 							|| ResidentIdType.GCCID.equals(profile.getResidentIdType()))) {
 				Long daysCount = DateUtility.getidExpiringDays(userKyc.getRidExpiryDate());
 				
@@ -388,6 +417,232 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 			return responseDtoBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
 
+		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, ApplicationConstants.SUCCESS);
+	}
+	
+	private ResponseDTO searchLockStatusForOrg(CustomerProfile profile,
+			@Valid SearchLockStatusDTO searchLockStatusDto) {
+		
+		LockStatusMapping lockStatusMap = null;
+		SearchLockStatusDTO lockStatusDetails = null;
+		log.info("searchLockStatusForOrg method started!! Data ->> Request : {}, OrgProfile : {}", searchLockStatusDto, profile);
+		
+		try {
+
+			if(profile.getCustomerId() == null) {
+				log.info("No profile exist for Request: {}", profile.getCustomerId());
+				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			}
+			
+			OrganizationDetails orgDetail = orgDetailsRepository.findByOrgId(profile.getCustomerId());
+			if (orgDetail == null) {
+				log.info("No Organization Detail exists for Request: {}", profile.getCustomerId());
+				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			}
+
+			log.info("Organization details in fc_org_details found for request : {}", profile.getCustomerId());
+			Date cRExpiryDate = null;
+			Long crExpDaysCount = null;
+			if (orgDetail.getCrExpiry() != null) {
+				cRExpiryDate = DateUtility.getDateFromString(orgDetail.getCrExpiry());
+				crExpDaysCount = DateUtility.getidExpiringDays(cRExpiryDate);
+
+				if (0 > crExpDaysCount && crExpDaysCount >= -30) {
+					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE23);
+					lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+					lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+					lockStatusDetails.setMobile(profile.getMobile());
+
+					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgDetail.getCrExpiry());
+					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+
+				} else if (crExpDaysCount < -30) {
+					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE24);
+					lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+					lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+					lockStatusDetails.setMobile(profile.getMobile());
+
+					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgDetail.getCrExpiry());
+					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+				}
+			}
+
+			if (profile.getIsDeleted() != null && Boolean.TRUE.equals(profile.getIsDeleted())) {
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE26);
+				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+				lockStatusDetails.setMobile(profile.getMobile());
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getIsDeleted());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
+
+			MWLockingGrid userLockGridStatus = mwLocGridRepository.findFirstByCustomerId(profile.getCustomerId());
+
+			if (userLockGridStatus != null && userLockGridStatus.getLockEventType() != null) {
+				log.info("userLockGridStatus: {}, found for the request : {}", lockStatusDetails,
+						profile.getCustomerId());
+				if (LockEventType.FRD_LOCK.equals(userLockGridStatus.getLockEventType())) {
+					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE27);
+					lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+							userLockGridStatus.getLockEventType());
+					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+				}
+
+				if (LockEventType.TXN_LOCK.equals(userLockGridStatus.getLockEventType())) {
+					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE28);
+					lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+							userLockGridStatus.getLockEventType());
+					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+				}
+
+				if (LockEventType.FRD_TXN_LOCK.equals(userLockGridStatus.getLockEventType())) {
+					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE29);
+					lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+							userLockGridStatus.getLockEventType());
+					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+				}
+
+				if (LockEventType.PERM_BLACKLIST.equals(userLockGridStatus.getLockEventType())) {
+					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE30);
+					lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+							userLockGridStatus.getLockEventType());
+					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+				}
+			}
+			
+			if (profile.getQcbStatus() != null && ThirdPartyStatus.PENDING.toString().equals(profile.getQcbStatus())) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE31);
+				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+				lockStatusDetails.setMobile(profile.getMobile());
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getQcbStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			} else if (profile.getQcbStatus() != null
+					&& ThirdPartyStatus.REJECT.toString().equals(profile.getQcbStatus())) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE32);
+				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+				lockStatusDetails.setMobile(profile.getMobile());
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getQcbStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
+			
+			if (profile.getAmlDisplayStatus() != null
+					&& AmlDisplayStatus.PENDING.equals(profile.getAmlDisplayStatus())) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE33);
+				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+				lockStatusDetails.setMobile(profile.getMobile());
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+						profile.getAmlDisplayStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			} else if (profile.getAmlDisplayStatus() != null
+					&& AmlDisplayStatus.FAILED.equals(profile.getAmlDisplayStatus())) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE34);
+				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+				lockStatusDetails.setMobile(profile.getMobile());
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+						profile.getAmlDisplayStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
+
+			CustomerKyc orgKyc = customerKycRepository
+					.findByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
+			if (orgKyc == null) {
+				log.info("No kyc exists for Request: {}", profile);
+				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			}
+
+			log.info("Organization kyc in fc_kyc found for request : {}", profile.getCustomerId());
+			if (orgKyc.getKycStatus() != null && KycStatus.PENDING.equals(orgKyc.getKycStatus())) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE35);
+				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+				lockStatusDetails.setMobile(profile.getMobile());
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgKyc.getKycStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			} else if (orgKyc.getKycStatus() != null && KycStatus.FAILURE.equals(orgKyc.getKycStatus())) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE36);
+				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+				lockStatusDetails.setMobile(profile.getMobile());
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgKyc.getKycStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
+			
+			CustomerWallet orgWallet = customerWalletRepository.findByCustomerId(profile.getCustomerId());
+			if (orgWallet == null) {
+				log.info("No Organization Detail exists for Request: {}", profile.getCustomerId());
+				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			}
+			
+			log.info("Wallet details in fc_wallet found for request : {}", profile.getCustomerId());
+			if (orgWallet.getWalletStatus() != null && WalletStatus.ACTIVE.equals(orgWallet.getWalletStatus())) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE22);
+				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+				lockStatusDetails.setMobile(profile.getMobile());
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getQcbStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
+			
+			if (crExpDaysCount != null && crExpDaysCount > 0) {
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE25);
+				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+				lockStatusDetails.setMobile(profile.getMobile());
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgDetail.getCrExpiry());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
+
+		} catch (Exception e) {
+			log.info("Exception while searching LockStatus, ERROR : {} for the searchLockStatusForOrg : {} request",
+					e.getMessage(), searchLockStatusDto.getCustomerId());
+			return responseDtoBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
+		
+		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, ApplicationConstants.SUCCESS);
+	}
+	
+	private SearchLockStatusDTO searchLockStatusMapResponseBuild(CustomerProfile profile, LockStatusMapping lockStatusMap) {
+
+		log.info("searchLockStatusMapResponseBuild started!!");
+		SearchLockStatusDTO lockStatusDto = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+		lockStatusDto.setCustomerId(profile.getCustomerId().toString());
+		lockStatusDto.setMobile(profile.getMobile());
+
+		log.info("searchLockStatusMapResponseBuild completed!!");
+		return lockStatusDto;
+	}
+	
+	private ResponseDTO searchLockStatusForStore(CustomerProfile profile,
+			@Valid SearchLockStatusDTO searchLockStatusDto) {
+		log.info("searchLockStatusForStore method started!! Data ->> Request : {}, StoreDetail : {}", searchLockStatusDto, profile);
 		return null;
 	}
 	
