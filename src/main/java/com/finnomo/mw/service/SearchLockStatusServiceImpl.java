@@ -434,18 +434,18 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
 			
-			OrganizationDetails orgDetail = orgDetailsRepository.findByOrgId(profile.getCustomerId());
-			if (orgDetail == null) {
-				log.info("No Organization Detail exists for Request: {}", profile.getCustomerId());
+			CustomerKyc orgKyc = customerKycRepository
+					.findByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
+			if (orgKyc == null) {
+				log.info("No kyc exists for Request: {}", profile);
 				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
 
-			log.info("Organization details in fc_org_details found for request : {}", profile.getCustomerId());
-			Date cRExpiryDate = null;
+			log.info("Organization kyc in fc_kyc found for request : {}", profile.getCustomerId());
 			Long crExpDaysCount = null;
-			if (orgDetail.getCrExpiry() != null) {
-				cRExpiryDate = DateUtility.getDateFromString(orgDetail.getCrExpiry());
-				crExpDaysCount = DateUtility.getidExpiringDays(cRExpiryDate);
+			if (orgKyc.getRidExpiryDate() != null && (ResidentIdType.CR.equals(profile.getResidentIdType())
+					|| ResidentIdType.CRID.equals(profile.getResidentIdType()))) {
+				crExpDaysCount = DateUtility.getidExpiringDays(orgKyc.getRidExpiryDate());
 
 				if (0 > crExpDaysCount && crExpDaysCount >= -30) {
 					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE23);
@@ -453,7 +453,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 					lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
 					lockStatusDetails.setMobile(profile.getMobile());
 
-					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgDetail.getCrExpiry());
+					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgKyc.getRidExpiryDate());
 					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 
 				} else if (crExpDaysCount < -30) {
@@ -462,7 +462,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 					lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
 					lockStatusDetails.setMobile(profile.getMobile());
 
-					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgDetail.getCrExpiry());
+					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgKyc.getRidExpiryDate());
 					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 				}
 			}
@@ -564,14 +564,6 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 			}
 
-			CustomerKyc orgKyc = customerKycRepository
-					.findByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
-			if (orgKyc == null) {
-				log.info("No kyc exists for Request: {}", profile);
-				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-			}
-
-			log.info("Organization kyc in fc_kyc found for request : {}", profile.getCustomerId());
 			if (orgKyc.getKycStatus() != null && KycStatus.PENDING.equals(orgKyc.getKycStatus())) {
 
 				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE35);
@@ -616,10 +608,11 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
 				lockStatusDetails.setMobile(profile.getMobile());
 
-				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgDetail.getCrExpiry());
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgKyc.getRidExpiryDate());
 				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 			}
-
+			
+			log.info("searchLockStatusForOrg method completed!");
 		} catch (Exception e) {
 			log.info("Exception while searching LockStatus, ERROR : {} for the searchLockStatusForOrg : {} request",
 					e.getMessage(), searchLockStatusDto.getCustomerId());
