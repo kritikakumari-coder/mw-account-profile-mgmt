@@ -310,11 +310,11 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			signatoryModel.setImageIds(signatory.getSignatoryImageIds());
 
 		if (signatory.getCurrentAddress() != null) {
-			signatoryModel.addAddress(updateSignatoryAddress(customerId, signatory.getCurrentAddress(),
+			signatoryModel.addAddress(updateSignatoryAddress(customerId,signatory.getAuthSignId(), signatory.getCurrentAddress(),
 					AddressTypeEnum.SECONDARY, AddressUserType.valueOf(userType.name())));
 		}
 		if (signatory.getPermanentAddress() != null) {
-			signatoryModel.addAddress(updateSignatoryAddress(customerId, signatory.getCurrentAddress(),
+			signatoryModel.addAddress(updateSignatoryAddress(customerId,signatory.getAuthSignId(), signatory.getPermanentAddress(),
 					AddressTypeEnum.PRIMARY, AddressUserType.valueOf(userType.name())));
 		}
 
@@ -337,9 +337,9 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 	}
 
-	private Address updateSignatoryAddress(Long customerId, CustomerAddressDTO addressDTO, AddressTypeEnum addressType,
+	private Address updateSignatoryAddress(Long customerId ,Long signatoryId, CustomerAddressDTO addressDTO, AddressTypeEnum addressType,
 			AddressUserType userType) {
-		Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(customerId,
+		Address address = addressRepository.findFirstByAgentIdAndUserTypeAndAddressType(signatoryId,
 				addressType, userType);
 		if (address == null)
 			address = Address.builder().customerId(customerId).addressType(addressType).userType(userType).build();
@@ -354,6 +354,8 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		address.setCountry(addressDTO.getCountry());
 		address.setBuildingNumber(addressDTO.getBuildingNumber());
 		address.setUserType(userType);
+		address.setAddressType(addressType);	
+		address.setCustomerId(customerId);	
 		return address;
 	}
 
