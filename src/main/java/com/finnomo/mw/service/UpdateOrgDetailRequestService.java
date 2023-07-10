@@ -342,7 +342,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		Address address = addressRepository.findFirstByAgentIdAndUserTypeAndAddressType(signatoryId,
 				addressType, userType);
 		if (address == null)
-			address = Address.builder().customerId(customerId).addressType(addressType).userType(userType).build();
+			address = Address.builder().customerId(customerId).addressType(addressType).signatoryId(signatoryId).userType(userType).build();
 
 		address.setCity(addressDTO.getCustomerCity());
 		address.setHouseNo(addressDTO.getCustomerBuildingName());
