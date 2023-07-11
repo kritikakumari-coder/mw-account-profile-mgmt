@@ -321,6 +321,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		if (signatory.getIdDetails() != null) {
 			signatoryModel.setIdType(signatory.getIdDetails().getIdType());
 			signatoryModel.setIdNumber(signatory.getIdDetails().getIdNumber());
+			signatoryModel.setVisaNumber(StringUtils.defaultIfBlank(signatory.getIdDetails().getVisaNumber(), agent.getVisaNumber()));
 			if (signatory.getIdDetails().getVisaExpiry() != null
 					&& DateUtility.isLongDateValid(signatory.getIdDetails().getVisaExpiry()))
 				signatoryModel
