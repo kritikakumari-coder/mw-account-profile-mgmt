@@ -5,7 +5,6 @@ import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
-import org.apache.commons.collections.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -53,7 +52,7 @@ public class SearchUserAddress implements SearchUserService {
 	public CustomerAddressDTO buildCustomerAddress(Address address) {
 
 		return CustomerAddressDTO.builder().country(address.getCountry()).customerAddressType(address.getAddressType())
-				.customerBuildingName(address.getHouseNo()).customerCity(address.getCity())
+				.customerBuildingName(address.getHouseNo()).customerCity(address.getCity()).customerTown(address.getCity())
 				.customerPinCode(address.getPinCode()).customerStreet(address.getStreetNumber())
 				.unitNumber(address.getUnitNumber()).zoneNumber(address.getZoneNumber()).build();
 

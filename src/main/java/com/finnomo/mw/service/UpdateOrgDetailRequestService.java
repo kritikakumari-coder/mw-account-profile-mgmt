@@ -198,10 +198,10 @@ public class UpdateOrgDetailRequestService extends BORequest {
 	}
 
 	private void updateAddressFields(CustomerAddressDTO addressOrg, Address address) {
-		address.setCity(StringUtils.defaultIfBlank(addressOrg.getCustomerCity(), address.getCity()));
+		address.setCity(StringUtils.defaultIfBlank(addressOrg.getCustomerTown(), address.getCity()));
 		address.setHouseNo(StringUtils.defaultIfBlank(addressOrg.getCustomerBuildingName(), address.getHouseNo()));
 		address.setPinCode(StringUtils.defaultIfBlank(addressOrg.getCustomerPinCode(), address.getPinCode()));
-		address.setTown(StringUtils.defaultIfBlank(addressOrg.getCustomerTown(), address.getTown()));
+		address.setTown(StringUtils.defaultIfBlank(addressOrg.getCustomerTown(), address.getCity()));
 		address.setZoneNumber(StringUtils.defaultIfBlank(addressOrg.getZoneNumber(), address.getZoneNumber()));
 		address.setStreetNumber(StringUtils.defaultIfBlank(addressOrg.getCustomerStreet(), address.getStreetNumber()));
 		address.setUnitNumber(StringUtils.defaultIfBlank(addressOrg.getUnitNumber(), address.getUnitNumber()));
@@ -344,7 +344,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		if (address == null)
 			address = Address.builder().customerId(customerId).addressType(addressType).signatoryId(signatoryId).userType(userType).build();
 
-		address.setCity(addressDTO.getCustomerCity());
+		address.setCity(addressDTO.getCustomerTown());
 		address.setHouseNo(addressDTO.getCustomerBuildingName());
 		address.setPinCode(addressDTO.getCustomerPinCode());
 		address.setTown(addressDTO.getCustomerTown());
