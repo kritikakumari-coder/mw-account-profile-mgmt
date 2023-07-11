@@ -265,7 +265,7 @@ public class SearchServiceImpl implements SearchService {
 			if (dateCheck) {
 				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(
 						searchDto.getUserType(), searchDto.getTicketIdOrMobileOrName(), startDateTime, endDateTime,
-						pageable);
+						searchDto.getTicketType(), pageable);
 			} else {
 				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(searchDto.getUserType(),
 						searchDto.getTicketIdOrMobileOrName(), pageable);

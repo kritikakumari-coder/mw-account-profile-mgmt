@@ -173,7 +173,7 @@ public class CustomerKycRepository {
 	}
 
 	public ResponseDTO findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(UserType userType
-			,String ticketId,Timestamp startDateTime, Timestamp endDateTime, Pageable pageable) {
+			,String ticketId,Timestamp startDateTime, Timestamp endDateTime, String ticketType, Pageable pageable) {
 		List<SearchCriteria> criterias = new ArrayList<>();
 		if(ticketId != null) {
 			criterias = Arrays.asList(
@@ -185,7 +185,17 @@ public class CustomerKycRepository {
 					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
 					new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
 					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL));
-		}else {
+		} else if(ticketType != null && !ticketType.equalsIgnoreCase("ALL")) {
+			criterias = Arrays.asList(
+					new SearchCriteria(TICKET_TYPE, ticketType, SearchOperation.EQUAL),
+					new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
+					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
+					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
+					new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
+					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL),
+					new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL)
+					);
+		} else {
 			criterias = Arrays.asList(
 					new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
 					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
@@ -198,4 +208,5 @@ public class CustomerKycRepository {
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getPageableParams(pageable));
 	}
+	
 }
