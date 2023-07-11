@@ -68,6 +68,11 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	@Value("${passport.kyc.grace.period}")
 	private Integer passportGracePeriod;
+	
+	@Value("${app.uri.ios}")
+	private String appUriIos;
+	@Value("${app.uri.android}")
+	private String appUriAndroid;
 
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
@@ -109,7 +114,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 					.walletLimit(walletLimit).rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
 
 			setExpiryStatus(profile, additionalFieldsDTO);
-			setKycRejectionParams(profile, additionalFieldsDTO);
+			setKycRejectionParams(request,profile, additionalFieldsDTO);
 			CustomerSearchMasterDataObject customerSearchMasterDataObject = SearchMasterDataObject
 					.getCustomerMasterDataObject(masterData);
 
@@ -240,7 +245,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 		}
 	}
 
-	private void setKycRejectionParams(CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
+	private void setKycRejectionParams(HttpServletRequest request, CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
 
 		log.info("inside setKycRejectionParams with profile : {} and additionalFieldsDTO : {}",profile,additionalFieldsDTO);
 		int failureCounter = 0;
@@ -260,18 +265,24 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 					++failureCounter;
 			}
 			log.info("failure counter: {}",failureCounter);
-
+			String deviceType = request.getHeader(ApplicationConstants.DEVICE_TYPE);
+			Object[] args = null;
+			if ("ios".equalsIgnoreCase(deviceType)) {
+				args = new Object[] { appUriIos,profile.getResidentIdType()};
+			} else {
+				args = new Object[] { appUriAndroid,profile.getResidentIdType()};
+			}
 			if (failureCounter < 3) {
 				additionalFieldsDTO.setCanKYCbeResubmittedViaApp(true);
 
 				additionalFieldsDTO.setKycRejectionMessage(
-						messageService.getMessage((ResponseCodeConstant.REJECTED_KYC_CAN_BE_RESUBMITTED_VIA_APP)));
+						messageService.getMessage((ResponseCodeConstant.REJECTED_KYC_CAN_BE_RESUBMITTED_VIA_APP),args));
 			} else {
 //				// Three time failure
 				additionalFieldsDTO.setCanKYCbeResubmittedViaApp(false);
 
 				additionalFieldsDTO.setKycRejectionMessage(
-						messageService.getMessage((ResponseCodeConstant.REJECTED_KYC_CANNOT_BE_RESUBMITTED_VIA_APP)));
+						messageService.getMessage((ResponseCodeConstant.REJECTED_KYC_CANNOT_BE_RESUBMITTED_VIA_APP),args));
 			}
 		}
 
