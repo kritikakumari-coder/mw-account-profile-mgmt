@@ -129,7 +129,7 @@ public class SearchUserSignatory implements SearchUserService {
 		for(Address address :addresses) {
 			response.add(CustomerAddressDTO.builder().country(address.getCountry()).customerAddressType(address.getAddressType())
 				.customerBuildingName(address.getHouseNo()).customerCity(address.getCity())
-				.customerPinCode(address.getPinCode()).customerStreet(address.getStreetNumber())
+				.customerPinCode(address.getPinCode()).customerStreet(address.getStreetNumber()).customerTown(address.getCity())
 				.unitNumber(address.getUnitNumber()).zoneNumber(address.getZoneNumber()).build());
 		}
 
