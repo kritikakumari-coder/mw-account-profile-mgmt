@@ -191,7 +191,9 @@ public class CustomerKycRepository {
 					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
 					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
 					new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
-					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL));
+					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL),
+					new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL)
+					);
 		}
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getPageableParams(pageable));
