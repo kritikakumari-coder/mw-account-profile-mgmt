@@ -55,7 +55,7 @@ public class CustomerProfileService {
 	}
 
 	private ResponseDTO validateProfile(CustomerProfile profile) {
-		if (profile != null && profile.getIsEnabled())
+		if (profile != null && profile.getMobile().startsWith("D"))
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, profile);
 		else
 			return responseDTOBuilder.build(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);

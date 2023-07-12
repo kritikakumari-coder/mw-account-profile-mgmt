@@ -1,41 +1,27 @@
 package com.finnomo.mw.service;
 
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.CBConstants;
-import com.finnomo.mw.constants.EngagementConstants;
-import com.finnomo.mw.constants.LoggerConstants;
-import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.QueueDTO;
-import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.XmlRequestDTO;
 import com.finnomo.mw.enums.ActionType;
-import com.finnomo.mw.enums.Channel;
-import com.finnomo.mw.enums.KycType;
 import com.finnomo.mw.enums.RegulatoryRequestType;
 import com.finnomo.mw.enums.RequestType;
 import com.finnomo.mw.enums.ThirdPartyStatus;
-import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.RegulatoryRequest;
 import com.finnomo.mw.model.RegulatoryRequestSteps;
 import com.finnomo.mw.repo.CountryNationalityA2A3ModelRepository;
-import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.RegulatoryRequestRepository;
 import com.finnomo.mw.repo.RegulatoryRequestStepsRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.IdGeneration;
 import com.finnomo.mw.util.QcbUtility;
-import com.finnomo.mw.util.ResponseDTOBuilder;
-import com.google.gson.Gson;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -52,19 +38,10 @@ public class QCBServiceImpl implements QCBService {
 	@Value("${qcb.country.code}")
 	private String qcbCountryCode;
 
-	@Value("${qcb.customer.account.regcode}")
-	private String qcbCustomerAccountRegcodePrefix;
-
 	@Value("${qcb.msisdn.prefix}")
 	private String qcbMsisdnPrefix;
 	@Autowired
-	private Producer producer;
-	@Autowired
-	private ResponseDTOBuilder responseDTOBuilder;
-	@Autowired
 	RegistrationTicketService registrationTicketService;
-	@Autowired
-	private CustomerProfileRepository customerProfileRepository;
 	@Autowired
 	private MQRequestService mqRequestService;
 
@@ -83,7 +60,8 @@ public class QCBServiceImpl implements QCBService {
 			Boolean isRecordClosed = false;
 			Boolean isAccountClosed = false;
 
-			if (!(qcbRequest.getMWRegulatoryRequestStep() == null || qcbRequest.getMWRegulatoryRequestStep().isEmpty())) {
+			if (!(qcbRequest.getMWRegulatoryRequestStep() == null
+					|| qcbRequest.getMWRegulatoryRequestStep().isEmpty())) {
 				isRecordClosed = QcbUtility.isRecordClosed(qcbRequest.getMWRegulatoryRequestStep());
 				isAccountClosed = QcbUtility.isAccountClosed(qcbRequest.getMWRegulatoryRequestStep());
 			}
@@ -135,21 +113,6 @@ public class QCBServiceImpl implements QCBService {
 		qcbRequest = saveQcbRequestDetails(qcbRequest);
 		updateQcbRequestStep(qcbRequest, RequestType.ACCOUNT_CLOSING, ThirdPartyStatus.PENDING, null);
 		pushQCBRequest(qcbRequest, xmlRequestDTO, RequestType.ACCOUNT_CLOSING);
-	}
-
-	@Override
-	public RegulatoryRequest recordQcbRequestDetails(Long requestId, String module, ActionType qcbAction,
-			Long customerId, String transactionId, Object dto) {
-		String dtoJson = null;
-		String dtoType = null;
-		if (dto != null) {
-			Gson gson = new Gson();
-			dtoJson = gson.toJson(dto);
-			dtoType = dto.getClass().getTypeName();
-		}
-		return RegulatoryRequest.builder().requestId(requestId).moduleName(module).action(qcbAction)
-				.status(ThirdPartyStatus.INPROCESS).customerId(customerId).retryCounter(0).dtoType(dtoType)
-				.dtoData(dtoJson).transactionId(transactionId).build();
 	}
 
 	@Override
@@ -210,216 +173,6 @@ public class QCBServiceImpl implements QCBService {
 			log.error(CBConstants.EXCEPTION_LOG, ExceptionUtils.getStackTrace(e));
 		}
 		return null;
-	}
-
-	@Override
-	@Async
-	public void processQCBRegistrationRequest(Long requestId, Channel channel, RegulatoryRequest qcbRequest,
-			CustomerProfile profile) {
-		qcbRegistrationRequest(requestId, channel, qcbRequest, profile);
-	}
-
-	private void qcbRegistrationRequest(Long requestId, Channel channel, RegulatoryRequest qcbRequest,
-			CustomerProfile profile) {
-
-		if (profile == null) {
-			log.info("RequestId:{}, No profile found for customer id : {}", qcbRequest.getRequestId(),
-					qcbRequest.getCustomerId());
-			qcbRequest.setStatus(ThirdPartyStatus.PENDING);
-			saveQcbRequestDetails(qcbRequest);
-			return;
-		}
-
-		if (qcbRequest.getAction().equals(ActionType.REGISTRATION)) {
-			profile = updateQcbStatusInProfile(profile, ThirdPartyStatus.PENDING);
-		}
-
-		Boolean isRecordOpen = false;
-		if (!(qcbRequest.getMWRegulatoryRequestStep() == null || qcbRequest.getMWRegulatoryRequestStep().isEmpty())) {
-			isRecordOpen = QcbUtility.isRecordOpen(qcbRequest.getMWRegulatoryRequestStep());
-		}
-
-		if (Boolean.FALSE.equals(isRecordOpen))
-			openCustomerRecord(qcbRequest, profile);
-		else {
-			Boolean isAccountOpen = false;
-			isAccountOpen = QcbUtility.isAccountOpen(qcbRequest.getMWRegulatoryRequestStep());
-			if (Boolean.FALSE.equals(isAccountOpen)) {
-				openCustomerAccount(qcbRequest, profile);
-			} else
-				proceedForRegistration(requestId, channel, qcbRequest, profile);
-		}
-
-	}
-
-	@Override
-	public ResponseDTO proceedForRegistration(Long requestId, Channel channel, RegulatoryRequest qcbRequest,
-			CustomerProfile profile) {
-		ResponseDTO responseDTO = null;
-		qcbRequest.setStatus(ThirdPartyStatus.SUCCESS);
-		saveQcbRequestDetails(qcbRequest);
-
-		profile = updateQcbStatusInProfile(profile, ThirdPartyStatus.SUCCESS);
-
-		qcbRequestSuccessLogic(qcbRequest, profile);
-		String ticket = null;
-		registrationTicketService.createRegistrationTicket(qcbRequest.getRequestId(), channel, profile);
-		log.info("RequestId:{}, RegistrationTicket successfully created for customerId {} ", qcbRequest.getRequestId(),
-				profile.getCustomerId());
-		if (profile.getUserType().equals(UserType.CUSTOMER) || profile.getUserType().equals(UserType.STORE)
-				|| profile.getUserType().equals(UserType.ORGANIZATION)) {
-			if (profile.getUserType().equals(UserType.STORE)) {
-				log.info("RequestId:{}, QCB customer checks for Store for customerId {} ", qcbRequest.getRequestId(),
-						profile.getCustomerId());
-				CustomerProfile store = customerProfileRepository.findByCustomerId(profile.getParentCustomerId());
-				sendStoreCreationEmailSMS(requestId, store, EngagementConstants.SUCCESS_STORE_CREATION);
-				
-				log.info("RequestId:{}, Response for Store activation from BO {} for customerId {} , storeId {}",
-						qcbRequest.getRequestId(), responseDTO, profile.getCustomerId(), profile.getReferenceId());
-			} else if (profile.getUserType().equals(UserType.ORGANIZATION)) {
-				log.info("RequestId:{}, QCB customer checks for Organization for organizationId {} ",
-						qcbRequest.getRequestId(), profile.getCustomerId());
-				sendOrgCreationEmailSMS(qcbRequest.getRequestId(), ticket, profile);
-			}
-		} else {
-			log.info("RequestId:{}, QCB customer Aml checks completed successfully for Organization, customerId {} ",
-					qcbRequest.getRequestId(), profile.getCustomerId());
-			orgCommunicationsOnSuccess(qcbRequest.getRequestId(), profile);
-			responseDTO = responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
-		}
-		return responseDTO;
-	}
-
-	@Async
-	private void orgCommunicationsOnSuccess(Long requestId, CustomerProfile profile) {
-		QueueDTO notificationDTO = QueueDTO.builder().customerId(profile.getCustomerId()).lang(profile.getAppLanguage())
-				.requestId(requestId).build();
-		notificationDTO.setCodeConstant(EngagementConstants.ORG_SUCCESS_AML_CODE);
-		producer.sendEmailAndSmsToTopic(notificationDTO);
-	}
-
-	private void openCustomerRecord(RegulatoryRequest qcbRequest, CustomerProfile profile) {
-		log.info(LoggerConstants.LOG_PREFIX + " Opening customer record", ActionType.REGISTRATION,
-				qcbRequest.getRequestId(), profile.getCustomerId());
-
-		// Record open request
-		String requestId = qcbMessageIdPrefix;
-
-		if (qcbRequest.getMessageId() == null) {
-			requestId += IdGeneration.getEightDigitRandomNumber();
-		} else {
-			requestId = qcbRequest.getMessageId();
-		}
-
-		log.info("RequestId:{}, Opening Customer Record for customer : {}", qcbRequest.getRequestId(),
-				profile.getCustomerId());
-
-		qcbRequest.setMessageId(requestId);
-
-		log.info("RequestId:{}, Opening Customer Record for customer : {}", qcbRequest.getRequestId(),
-				profile.getCustomerId());
-
-		String a2CountryCode = countryNationalityA2A3Repository
-				.findByCountryNationalityIgnoreCase(profile.getCustomerNationality()).getCountryA2Code();
-
-		XmlRequestDTO xmlRequestDTO = XmlRequestDTO.builder().requestId(requestId)
-				.requestType(RequestType.RECORD_OPENING).messageId(requestId).messageCreateDateTime(new Date())
-				.participantId(qcbParticipantId).customerId(profile.getCustomerId())
-				.qcbCustomerId(QcbUtility.getQcbCustomerId(profile))
-				.customerIdIssuingCountryCode(
-						QcbUtility.getQcbIdIssuingCountryCode(profile, qcbCountryCode, a2CountryCode))
-				.customerIdType(QcbUtility.getIdentificationType(profile))
-				.customerType(QcbUtility.getQcbCustomerType(profile)).customerName(profile.getFullName())
-				.customerRegDate(profile.getDateOfBirth().toString()).mobileNumber(profile.getMobile())
-				.countryCode(qcbCountryCode).build();
-		qcbRequest.setStatus(ThirdPartyStatus.PENDING);
-		qcbRequest = saveQcbRequestDetails(qcbRequest);
-		updateQcbRequestStep(qcbRequest, RequestType.RECORD_OPENING, ThirdPartyStatus.PENDING, null);
-		pushQCBRequest(qcbRequest, xmlRequestDTO, RequestType.RECORD_OPENING);
-	}
-
-	private void qcbRequestSuccessLogic(RegulatoryRequest qcbRequest, CustomerProfile profile) {
-
-		// TODO ticketing and notification
-	}
-
-	public void sendStoreCreationEmailSMS(Long requestId, CustomerProfile profileOrg, String status) {
-
-		Map<String, Object> additionalFields = new HashMap<>();
-		additionalFields.put("CR_NUMBER", profileOrg.getCommercialRegistrationNumber());
-		QueueDTO notificationDTO = QueueDTO.builder().customerId(profileOrg.getCustomerId())
-				.lang(profileOrg.getAppLanguage()).requestId(requestId).additionalFields(additionalFields).build();
-		if (status.equals(EngagementConstants.PENDING_STORE_CREATION)) {
-			notificationDTO.setCodeConstant(EngagementConstants.PENDING_STORE_CREATION);
-
-		} else if (status.equals(EngagementConstants.SUCCESS_STORE_CREATION)) {
-			notificationDTO.setCodeConstant(EngagementConstants.SUCCESS_STORE_CREATION);
-
-		} else if (status.equals(EngagementConstants.REJECTED_STORE_CREATION)) {
-			notificationDTO.setCodeConstant(EngagementConstants.REJECTED_STORE_CREATION);
-		}
-		producer.sendEmailAndSmsToTopic(notificationDTO);
-	}
-
-	@Override
-	public void openCustomerAccount(RegulatoryRequest qcbRequest, CustomerProfile profile) {
-		Boolean isAccountOpen = false;
-		if (!(qcbRequest.getMWRegulatoryRequestStep() == null || qcbRequest.getMWRegulatoryRequestStep().isEmpty())) {
-			isAccountOpen = QcbUtility.isAccountOpen(qcbRequest.getMWRegulatoryRequestStep());
-		}
-		if (Boolean.FALSE.equals(isAccountOpen)) {
-			if (profile.getQcbAccountRegistrationId() == null) {
-				Map<String, Object> updateParams = new HashMap<>();
-				updateParams.put(CustomerProfileRepository.QCB_ACC_REG_ID,
-						QcbUtility.getQcbCustomerAccountRegcode(1L, qcbCustomerAccountRegcodePrefix));
-				profile = customerProfileRepository.update(updateParams, profile);
-
-			}
-			log.info("RequestId:{}, Opening Customer Account for customer : {}", qcbRequest.getRequestId(),
-					profile.getCustomerId());
-			// Account open request
-			String requestId = qcbMessageIdPrefix + IdGeneration.getEightDigitRandomNumber();
-			String a2CountryCode = countryNationalityA2A3Repository
-					.findByCountryNationalityIgnoreCase(profile.getCustomerNationality()).getCountryA2Code();
-
-			XmlRequestDTO xmlRequestDTO = XmlRequestDTO.builder().requestId(requestId)
-					.requestType(RequestType.ACCOUNT_OPENING).messageId(requestId).messageCreateDateTime(new Date())
-					.participantId(qcbParticipantId).customerId(profile.getCustomerId())
-					.qcbCustomerId(QcbUtility.getQcbCustomerId(profile))
-					.customerIdType(QcbUtility.getIdentificationType(profile))
-					.customerIdIssuingCountryCode(
-							QcbUtility.getQcbIdIssuingCountryCode(profile, qcbCountryCode, a2CountryCode))
-					.accountServiceNumber(QcbUtility.getQcbAccountServiceNumber(profile, qcbMsisdnPrefix))
-					.accountType(QcbUtility.getQcbAccountType(profile))
-					.accountRegistrationCode(profile.getQcbAccountRegistrationId()).accountIsBanked(false)
-					.accountCurrency(CBConstants.QCB_CURRENCY).accountIsDefault(true).build();
-			qcbRequest.setStatus(ThirdPartyStatus.PENDING);
-			qcbRequest = saveQcbRequestDetails(qcbRequest);
-			updateQcbRequestStep(qcbRequest, RequestType.ACCOUNT_OPENING, ThirdPartyStatus.PENDING, null);
-			pushQCBRequest(qcbRequest, xmlRequestDTO, RequestType.ACCOUNT_OPENING);
-		}
-	}
-
-	private CustomerProfile updateQcbStatusInProfile(CustomerProfile profile, ThirdPartyStatus qcbStatus) {
-
-		Map<String, Object> updateParams = new HashMap<>();
-		updateParams.put(CustomerProfileRepository.QCB_STATUS, qcbStatus.name());
-		updateParams.put(CustomerProfileRepository.QCB_CHECK_DATE_TIME, DateUtility.getCurrentTimeStamp());
-		return customerProfileRepository.update(updateParams, profile);
-
-	}
-
-	private void sendOrgCreationEmailSMS(Long requestId, String ticket, CustomerProfile profile) {
-
-		String balanceLimit = null;
-		Map<String, Object> additionalFields = new HashMap<>();
-		additionalFields.put("CR_NUMBER", profile.getCommercialRegistrationNumber());
-		additionalFields.put("KYC_TYPE", KycType.FULL.name());
-		additionalFields.put("TICKET_NUM", ticket);
-		additionalFields.put("WALLET_LIMIT", balanceLimit);
-		QueueDTO notificationDTO = QueueDTO.builder().customerId(profile.getCustomerId()).lang(profile.getAppLanguage())
-				.requestId(requestId).additionalFields(additionalFields).build();
-		producer.sendEmailAndSmsToTopic(notificationDTO);
 	}
 
 }
