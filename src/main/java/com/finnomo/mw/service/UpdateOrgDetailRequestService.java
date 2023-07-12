@@ -167,7 +167,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			updateOrgServiceCharge(orgServiceCharge, orgUpdateDetailDto.getCustomerId(), masterData);
 		updateCustomerProfile(orgUpdateDetailDto, masterData);
 
-		updateCrDetails(orgUpdateDetailDto, masterData);
+		updateCrDetailsInKyc(orgUpdateDetailDto, masterData);
 
 		ResponseDTO response = webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
 
@@ -175,7 +175,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				: responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE, "Issue at CORE");
 	}
 
-	private void updateCrDetails(OrgUpdateDetailDto orgUpdateDetailDto, MerchantCoreMasterData masterData) {
+	private void updateCrDetailsInKyc(OrgUpdateDetailDto orgUpdateDetailDto, MerchantCoreMasterData masterData) {
 		log.info("updateCRDetails for customerId: {}", orgUpdateDetailDto.getCustomerId());
 		if (orgUpdateDetailDto.getUpdateDetails() == null)
 			return;
@@ -191,7 +191,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 					log.info("no Kyc for customerId: {}", orgUpdateDetailDto.getCustomerId());
 					return;
 				}
-				Date crExpiryDate = DateUtility.getDateFromString(updateDetails.getCrExpiry());
+				Date crExpiryDate = getDate(updateDetails.getCrExpiry());
 				if (crExpiryDate == null) {
 					log.info("invalid date format crExpiry: {}", updateDetails.getCrExpiry());
 					return;
@@ -207,6 +207,15 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			}
 		}
 
+	}
+
+	private Date getDate(String crExpiry) {
+		int index = crExpiry.indexOf('-');
+		if (index == 2)
+			return DateUtility.getDateFromString(crExpiry, DateUtility.DD_MM_YYYY);
+		else if (index == 4)
+			return DateUtility.getDateFromString(crExpiry, DateUtility.YYYY_MM_DD);
+		return null;
 	}
 
 	private void updateOrgServiceCharge(List<OrganisationServiceChargeDTO> orgServiceCharge, Long customerId,

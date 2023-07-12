@@ -91,6 +91,15 @@ public class DateUtility {
 		}
 		return null;
 	}
+	
+	public static Date getDateFromString(String dateString, String pattern) {
+		try {
+			return new SimpleDateFormat(pattern).parse(dateString);
+		} catch (Exception e) {
+			log.info("Unable to Parse getDateFromString :{}", dateString);
+		}
+		return null;
+	}
 
 	public static java.sql.Date getSqlDateFromUtilDate(Date date) {
 		return new java.sql.Date(date.getTime());
