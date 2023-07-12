@@ -154,9 +154,9 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 			log.info("ticket is autoapproved, So performing action");
 			return performAction(merchantUpgradeDto);
 		}
-
-		return responseDTOBuilder.build(ResponseCodeConstant.MERCHANT_UPGRADE_SUCCESS,
-				new Object[] { saveTicketResponse.getTicketId() }, saveTicketResponse);
+		
+		return responseDTOBuilder.build(ResponseCodeConstant.MERCHANT_UPGRADE_SUCCESS, saveTicketResponse,
+				new Object[] { String.valueOf(saveTicketResponse.getTicketId()) });
 	}
 
 	private SaveCistDTO createTicket(HttpServletRequest request, MerchantUpgradeDto merchantUpgradeDto,
