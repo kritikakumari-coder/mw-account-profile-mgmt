@@ -1,5 +1,6 @@
 package com.finnomo.mw.service;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +11,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,7 @@ import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.Agent;
+import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields.RFIField;
 import com.finnomo.mw.model.OrgCommission;
@@ -164,10 +167,46 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			updateOrgServiceCharge(orgServiceCharge, orgUpdateDetailDto.getCustomerId(), masterData);
 		updateCustomerProfile(orgUpdateDetailDto, masterData);
 
+		updateCrDetails(orgUpdateDetailDto, masterData);
+
 		ResponseDTO response = webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
 
 		return response != null ? responseDTOBuilder.build(response.getStatusCode())
 				: responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE, "Issue at CORE");
+	}
+
+	private void updateCrDetails(OrgUpdateDetailDto orgUpdateDetailDto, MerchantCoreMasterData masterData) {
+		log.info("updateCRDetails for customerId: {}", orgUpdateDetailDto.getCustomerId());
+		if (orgUpdateDetailDto.getUpdateDetails() == null)
+			return;
+		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
+		if (StringUtils.isNotBlank(updateDetails.getCrNo()) && StringUtils.isNotBlank(updateDetails.getCrExpiry())) {
+			try {
+				log.info("Both CR no and CR expiry is present: {}", updateDetails.getCrNo(),
+						updateDetails.getCrExpiry());
+				CustomerKyc customerKyc = customerKycRepository
+						.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(
+								orgUpdateDetailDto.getCustomerId(), true);
+				if (customerKyc == null) {
+					log.info("no Kyc for customerId: {}", orgUpdateDetailDto.getCustomerId());
+					return;
+				}
+				Date crExpiryDate = DateUtility.getDateFromString(updateDetails.getCrExpiry());
+				if (crExpiryDate == null) {
+					log.info("invalid date format crExpiry: {}", updateDetails.getCrExpiry());
+					return;
+				}
+
+				customerKyc.setResidentId(updateDetails.getCrNo());
+				customerKyc.setRidExpiryDate(DateUtility.getSqlDateFromUtilDate(crExpiryDate));
+
+				masterData.setCustomerKyc(customerKyc);
+			} catch (Exception e) {
+				log.info("error in updateCrDetails: {}, stackTrace: {}", e.getMessage(),
+						ExceptionUtils.getStackTrace(e));
+			}
+		}
+
 	}
 
 	private void updateOrgServiceCharge(List<OrganisationServiceChargeDTO> orgServiceCharge, Long customerId,
@@ -310,18 +349,21 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			signatoryModel.setImageIds(signatory.getSignatoryImageIds());
 
 		if (signatory.getCurrentAddress() != null) {
-			signatoryModel.addAddress(updateSignatoryAddress(customerId,signatory.getAuthSignId(), signatory.getCurrentAddress(),
-					AddressTypeEnum.SECONDARY, AddressUserType.valueOf(userType.name())));
+			signatoryModel.addAddress(
+					updateSignatoryAddress(customerId, signatory.getAuthSignId(), signatory.getCurrentAddress(),
+							AddressTypeEnum.SECONDARY, AddressUserType.valueOf(userType.name())));
 		}
 		if (signatory.getPermanentAddress() != null) {
-			signatoryModel.addAddress(updateSignatoryAddress(customerId,signatory.getAuthSignId(), signatory.getPermanentAddress(),
-					AddressTypeEnum.PRIMARY, AddressUserType.valueOf(userType.name())));
+			signatoryModel.addAddress(
+					updateSignatoryAddress(customerId, signatory.getAuthSignId(), signatory.getPermanentAddress(),
+							AddressTypeEnum.PRIMARY, AddressUserType.valueOf(userType.name())));
 		}
 
 		if (signatory.getIdDetails() != null) {
 			signatoryModel.setIdType(signatory.getIdDetails().getIdType());
 			signatoryModel.setIdNumber(signatory.getIdDetails().getIdNumber());
-			signatoryModel.setVisaNumber(StringUtils.defaultIfBlank(signatory.getIdDetails().getVisaNumber(), agent.getVisaNumber()));
+			signatoryModel.setVisaNumber(
+					StringUtils.defaultIfBlank(signatory.getIdDetails().getVisaNumber(), agent.getVisaNumber()));
 			if (signatory.getIdDetails().getVisaExpiry() != null
 					&& DateUtility.isLongDateValid(signatory.getIdDetails().getVisaExpiry()))
 				signatoryModel
@@ -338,12 +380,13 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 	}
 
-	private Address updateSignatoryAddress(Long customerId ,Long signatoryId, CustomerAddressDTO addressDTO, AddressTypeEnum addressType,
-			AddressUserType userType) {
-		Address address = addressRepository.findFirstByAgentIdAndUserTypeAndAddressType(signatoryId,
-				addressType, userType);
+	private Address updateSignatoryAddress(Long customerId, Long signatoryId, CustomerAddressDTO addressDTO,
+			AddressTypeEnum addressType, AddressUserType userType) {
+		Address address = addressRepository.findFirstByAgentIdAndUserTypeAndAddressType(signatoryId, addressType,
+				userType);
 		if (address == null)
-			address = Address.builder().customerId(customerId).addressType(addressType).signatoryId(signatoryId).userType(userType).build();
+			address = Address.builder().customerId(customerId).addressType(addressType).signatoryId(signatoryId)
+					.userType(userType).build();
 
 		address.setCity(addressDTO.getCustomerTown());
 		address.setHouseNo(addressDTO.getCustomerBuildingName());
@@ -355,8 +398,8 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		address.setCountry(addressDTO.getCountry());
 		address.setBuildingNumber(addressDTO.getBuildingNumber());
 		address.setUserType(userType);
-		address.setAddressType(addressType);	
-		address.setCustomerId(customerId);	
+		address.setAddressType(addressType);
+		address.setCustomerId(customerId);
 		return address;
 	}
 

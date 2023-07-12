@@ -67,7 +67,7 @@ public class OrgUpdateRequestDto {
 
 	@Schema(description = "This is cr no field")
 	private String crNo;
-	@Schema(description = "This is cr expiry field")
+	@Schema(description = "This is cr expiry field, format: dd-MM-yyyy")
 	private String crExpiry;
 	@Schema(description = "This is cc Expiry field")
 	private String ccExpiry;

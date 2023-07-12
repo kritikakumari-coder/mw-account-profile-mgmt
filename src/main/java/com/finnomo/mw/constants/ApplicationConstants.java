@@ -218,4 +218,5 @@ public class ApplicationConstants {
 	public static final String OLD_MOBILE = "oldMobile";
 
 	public static final String LOCK_STATUS_MAPPING_LOG = "lockStatusMapping found : {}, for Request: {}";
+	public static final String DELINK_ACTION_TYPE = "DELINK MOBILE WITH %s %s-%s";
 }
