@@ -317,7 +317,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 							.l1Status(delinkRequestDTO.getApproveStatus().name())
 							.l2Status(delinkRequestDTO.getApproveStatus().name())
 							.nationality(profile.getCustomerNationality())
-							.reason(delinkRequestDTO.getRequestType().toString())
+							.reason(getRequestDescriptionForDelink(profile))
 							.requesterUserType(BOUserType.CHECKER.name())
 							.requestDescription(getRequestDescriptionForDelink(profile))
 							.ticketCategory(BORequestType.DELINK_ACCOUNT.name()).ticketData(requestString)

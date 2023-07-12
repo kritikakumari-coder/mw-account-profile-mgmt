@@ -179,7 +179,7 @@ public class ApplicationConstants {
 
 	public static final Integer ZERO = 0;
 	public static final String UPDATE_PERIOD = "updatePeriod";
-	public static final String CUSTOMER_COUNT = "CUSTOMER COUNT";
+	public static final String CUSTOMER_COUNT = "CUSTOMER ACCOUNT";
 	public static final String NO_MC = "no_mc";
 	public static final String DELINK_ACCOUNT = "delink_account";
 
@@ -218,5 +218,5 @@ public class ApplicationConstants {
 	public static final String OLD_MOBILE = "oldMobile";
 
 	public static final String LOCK_STATUS_MAPPING_LOG = "lockStatusMapping found : {}, for Request: {}";
-	public static final String DELINK_ACTION_TYPE = "DELINK MOBILE WITH %s %s-%s";
+	public static final String DELINK_ACTION_TYPE = "DELINK MOBILE WITH QID: %s %s-%s";
 }
