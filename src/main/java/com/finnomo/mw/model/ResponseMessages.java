@@ -13,7 +13,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 @Entity
-@Table(name = "mw_messages")
+@Table(name = "mw_messages", schema="IPAYREGUSER")
 @Getter
 @Setter
 @Builder(toBuilder = true)
