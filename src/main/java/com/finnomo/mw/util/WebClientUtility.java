@@ -26,7 +26,6 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.TicketDTO;
-import com.finnomo.mw.dto.UpdateCistDTO;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.exception.WebClientException;
@@ -275,18 +274,6 @@ public class WebClientUtility {
 	}
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
-	public ResponseDTO updateTicket(String url, UpdateCistDTO data) {
-
-		URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
-
-		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
-				.bodyToMono(ResponseDTO.class).block();
-		checkCoreException(responseDTO);
-		return responseDTO;
-
-	}
-
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseDTO saveTicket(String url, TicketDTO data) {
 
 		ResponseDTO responseDTO = webClientBuilder.build().post().uri(coreTicketBaseUrl.concat(url)).bodyValue(data)
@@ -320,7 +307,7 @@ public class WebClientUtility {
 		return null;
 
 	}
-	
+
 	public <T> T coreServiceFallback(String url, Long ticketId, Class<T> elementClass) {
 
 		return null;
@@ -364,12 +351,6 @@ public class WebClientUtility {
 	}
 
 	public ResponseDTO coreServiceFallback(String url, SearchUserTicketDTO searchTicketDto) {
-
-		return null;
-
-	}
-
-	public ResponseDTO coreServiceFallback(String url, UpdateCistDTO updateTicketDTO) {
 
 		return null;
 

@@ -61,9 +61,6 @@ import lombok.extern.slf4j.Slf4j;
 public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase implements ClaimAccountService {
 
 	@Autowired
-	private MOIValidationService moiValidationService;
-
-	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
 	@Autowired
 	private MakerCheckerService makerCheckerService;
@@ -177,13 +174,6 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 			if (!profile.getResidentId().equalsIgnoreCase(claimAccountDTO.getRid()))
 				return ResponseDTO.builder().statusCode(ResponseCodeConstant.INVALID_RID_CODE)
 						.data(new Object[] { claimAccountDTO.getRid() }).build();
-
-			// VerifyQIDAndMobile at PPQ
-			request.setAttribute(ApplicationConstants.CUSTOMER_ID, profile.getCustomerId());
-			responseDTO = moiValidationService.getQidDetailsFromSoapAPI(request, requestId, claimAccountDTO.getRid(),
-					api);
-			if (responseDTO == null || (responseDTO.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE))
-				return responseDTO;
 
 			UserDetail userDetailData = userDetailRepository.findFirstByCustomerId(profile.getCustomerId());
 			auth = customerAuthRepository.findByUserDetailId(userDetailData.getUserDetailId());

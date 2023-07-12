@@ -41,8 +41,6 @@ public class QCBServiceImpl implements QCBService {
 	@Value("${qcb.msisdn.prefix}")
 	private String qcbMsisdnPrefix;
 	@Autowired
-	RegistrationTicketService registrationTicketService;
-	@Autowired
 	private MQRequestService mqRequestService;
 
 	@Autowired

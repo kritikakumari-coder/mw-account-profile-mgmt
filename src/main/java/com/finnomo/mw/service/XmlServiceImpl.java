@@ -26,9 +26,7 @@ import com.finnomo.mw.constants.CBConstants;
 import com.finnomo.mw.dto.Envelope;
 import com.finnomo.mw.dto.XmlRequestDTO;
 import com.finnomo.mw.dto.xml.registration.account.close.AcntClsgReq;
-import com.finnomo.mw.dto.xml.registration.account.open.AcntOpngReq;
 import com.finnomo.mw.dto.xml.registration.record.close.CstmrClsgReq;
-import com.finnomo.mw.dto.xml.registration.record.open.CstmrOpngReq;
 import com.finnomo.mw.model.RequestResponseLogger;
 import com.finnomo.mw.repo.RequestResponseLoggerRepository;
 
@@ -51,34 +49,11 @@ public class XmlServiceImpl implements XmlService {
 		log.info("Generate Registration Request Id :{}", xmlRequestDTO.getRequestId());
 
 		Object document;
-		Object address;
 		Object cstmrId;
-		Object cstmrInfo;
 		Object msgId;
-		Object acntInfo;
 		Object acntId;
 		switch (xmlRequestDTO.getRequestType()) {
-		case RECORD_OPENING:
-			msgId = com.finnomo.mw.dto.xml.registration.record.open.MsgId.builder()
-					.id(xmlRequestDTO.getMessageId()).creDtTm(xmlRequestDTO.getMessageCreateDateTime()).build();
-			address = com.finnomo.mw.dto.xml.registration.record.open.Address.builder()
-					.mobNb(qcbMsisdnPrefix + xmlRequestDTO.getMobileNumber()).ctryCd(xmlRequestDTO.getCountryCode())
-					.build();
-			cstmrId = com.finnomo.mw.dto.xml.registration.record.open.CstmrId.builder()
-					.id(xmlRequestDTO.getQcbCustomerId()).idTp(xmlRequestDTO.getCustomerIdType())
-					.idIssngCtryCd(xmlRequestDTO.getCustomerIdIssuingCountryCode()).build();
-			cstmrInfo = com.finnomo.mw.dto.xml.registration.record.open.CstmrInfo.builder()
-					.cstmrId((com.finnomo.mw.dto.xml.registration.record.open.CstmrId) cstmrId)
-					.cstmrNm(xmlRequestDTO.getCustomerName()).cstmrTp(xmlRequestDTO.getCustomerType())
-					.dobOrRegDt(xmlRequestDTO.getCustomerRegDate()).build();
-			CstmrOpngReq cstmrOpngReq = CstmrOpngReq.builder()
-					.msgId((com.finnomo.mw.dto.xml.registration.record.open.MsgId) msgId)
-					.prtcpntId(xmlRequestDTO.getParticipantId())
-					.cstmrInfo((com.finnomo.mw.dto.xml.registration.record.open.CstmrInfo) cstmrInfo)
-					.address((com.finnomo.mw.dto.xml.registration.record.open.Address) address).build();
-			document = com.finnomo.mw.dto.xml.registration.record.open.Document.builder()
-					.cstmrOpngReq(cstmrOpngReq).build();
-			break;
+
 		case RECORD_CLOSING:
 			msgId = com.finnomo.mw.dto.xml.registration.record.close.MsgId.builder().id(xmlRequestDTO.getMessageId())
 					.creDtTm(xmlRequestDTO.getMessageCreateDateTime()).build();
@@ -92,27 +67,7 @@ public class XmlServiceImpl implements XmlService {
 			document = com.finnomo.mw.dto.xml.registration.record.close.Document.builder().cstmrClsgReq(cstmrClsgReq)
 					.build();
 			break;
-		case ACCOUNT_OPENING:
-			msgId = com.finnomo.mw.dto.xml.registration.account.open.MsgId.builder()
-			.id(xmlRequestDTO.getMessageId()).creDtTm(xmlRequestDTO.getMessageCreateDateTime()).build();
-			cstmrId = com.finnomo.mw.dto.xml.registration.account.open.CstmrId.builder()
-					.id(xmlRequestDTO.getQcbCustomerId()).idTp(xmlRequestDTO.getCustomerIdType())
-					.idIssngCtryCd(xmlRequestDTO.getCustomerIdIssuingCountryCode()).build();
-			acntId = com.finnomo.mw.dto.xml.registration.account.open.AcntId.builder()
-					.mblOrSvc(xmlRequestDTO.getAccountServiceNumber()).acntTp(xmlRequestDTO.getAccountType())
-					.rgstrtnCd(xmlRequestDTO.getAccountRegistrationCode()).build();
-			acntInfo = com.finnomo.mw.dto.xml.registration.account.open.AcntInfo.builder()
-					.acntId((com.finnomo.mw.dto.xml.registration.account.open.AcntId) acntId)
-					.acntBnkd(xmlRequestDTO.getAccountIsBanked()).ccy(xmlRequestDTO.getAccountCurrency())
-					.dfltAcnt(xmlRequestDTO.getAccountIsDefault()).build();
-			AcntOpngReq acntOpngReq = AcntOpngReq.builder()
-					.msgId((com.finnomo.mw.dto.xml.registration.account.open.MsgId) msgId)
-					.prtcpntId(xmlRequestDTO.getParticipantId())
-					.cstmrId((com.finnomo.mw.dto.xml.registration.account.open.CstmrId) cstmrId)
-					.acntInfo((com.finnomo.mw.dto.xml.registration.account.open.AcntInfo) acntInfo).build();
-			document = com.finnomo.mw.dto.xml.registration.account.open.Document.builder()
-					.acntOpngReq(acntOpngReq).build();
-			break;
+
 		case ACCOUNT_CLOSING:
 			msgId = com.finnomo.mw.dto.xml.registration.account.close.MsgId.builder().id(xmlRequestDTO.getMessageId())
 					.creDtTm(xmlRequestDTO.getMessageCreateDateTime()).build();

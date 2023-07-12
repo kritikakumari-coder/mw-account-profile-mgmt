@@ -19,7 +19,7 @@ Insert into MW_NOTIFICATION_ENGAGEMENT_MASTER (ID,AGENT_ID,ARABIC_TEXT,CLICK_ACT
 
 // 12/07/2023 (Kushal)
 update mw_properties set application='application' , profile = 'global' where key='topic.trigger.qcb.check';
-
+delete from mw_properties where key = 'is.soap.active' and application ='account-profile-mgmt';
 
 
 
