@@ -17,6 +17,7 @@ import com.finnomo.mw.grpc.controller.AgentCodeConfigController;
 import com.finnomo.mw.service.ClaimAccountServiceImpl;
 import com.finnomo.mw.service.DelinkCustomerAccountServiceImpl;
 
+import ch.qos.logback.classic.Level;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
 import lombok.extern.slf4j.Slf4j;
@@ -70,6 +71,10 @@ public class ProfileOnboardApplication {
 				server.awaitTermination();
 			} catch (InterruptedException e1) {
 				e1.printStackTrace();
+				log.info( " {} , Interrupted! : {}",Level.WARN, e);
+			    // Restore interrupted state...
+			    Thread.currentThread().interrupt();
+
 			}
 			e.printStackTrace();
 		}

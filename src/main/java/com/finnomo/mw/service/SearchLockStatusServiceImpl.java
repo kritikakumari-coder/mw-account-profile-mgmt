@@ -1,7 +1,6 @@
 package com.finnomo.mw.service;
 
 import java.sql.Timestamp;
-import java.util.Date;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
@@ -32,7 +31,6 @@ import com.finnomo.mw.model.CustomerWallet;
 import com.finnomo.mw.model.LockStatusMapping;
 import com.finnomo.mw.model.LockStatusMapping.LockStatusMapType;
 import com.finnomo.mw.model.MWLockingGrid;
-import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
@@ -41,7 +39,6 @@ import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.CustomerWalletRepository;
 import com.finnomo.mw.repo.LockStatusMappingRespository;
 import com.finnomo.mw.repo.MWLockingGridRepository;
-import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -73,8 +70,6 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 	private MWLockingGridRepository mwLocGridRepository;
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
-	@Autowired
-	private OrganizationDetailsRepository orgDetailsRepository;
 	@Autowired
 	private CustomerWalletRepository customerWalletRepository;
 	

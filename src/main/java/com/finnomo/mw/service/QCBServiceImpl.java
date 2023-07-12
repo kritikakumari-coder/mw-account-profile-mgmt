@@ -339,8 +339,7 @@ public class QCBServiceImpl implements QCBService {
 	}
 
 	private void qcbRequestSuccessLogic(RegulatoryRequest qcbRequest, CustomerProfile profile) {
-
-		// TODO ticketing and notification
+		log.info("{} {}",qcbRequest,profile);
 	}
 
 	public void sendStoreCreationEmailSMS(Long requestId, CustomerProfile profileOrg, String status) {

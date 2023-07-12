@@ -6,7 +6,6 @@ import java.sql.Timestamp;
 
 import org.apache.commons.lang3.StringUtils;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.finnomo.mw.enums.AccountType;
 import com.finnomo.mw.enums.AmlDisplayStatus;
 import com.finnomo.mw.enums.ResidentIdType;

@@ -319,7 +319,7 @@ public class OrganisationUpdateServiceImpl implements OrganisationUpdateService 
 
 			if (orgUpdateDTO.getVatStatus() != null
 					&& !orgUpdateDTO.getVatStatus().equalsIgnoreCase(organizationDetails.getVatStatus()))
-				orgUpdateDataList.add(addModifiedData(className.getDeclaredField("vatStatus").getName(),
+				orgUpdateDataList.add(addModifiedData(className.getDeclaredField(ApplicationConstants.VAT_STATUS).getName(),
 						organizationDetails.getVatStatus(), orgUpdateDTO.getVatStatus()));
 
 			if (orgUpdateDTO.getSettlementOption() != null && !orgUpdateDTO.getSettlementOption().name()
@@ -329,11 +329,11 @@ public class OrganisationUpdateServiceImpl implements OrganisationUpdateService 
 
 			if (orgUpdateDTO.getVatStatus() != null
 					&& !orgUpdateDTO.getVatStatus().equalsIgnoreCase(organizationDetails.getVatStatus()))
-				orgUpdateDataList.add(addModifiedData(className.getDeclaredField("vatStatus").getName(),
+				orgUpdateDataList.add(addModifiedData(className.getDeclaredField(ApplicationConstants.VAT_STATUS).getName(),
 						organizationDetails.getVatStatus(), orgUpdateDTO.getVatStatus()));
 			if (orgUpdateDTO.getVatStatus() != null
 					&& !orgUpdateDTO.getVatStatus().equalsIgnoreCase(organizationDetails.getVatStatus()))
-				orgUpdateDataList.add(addModifiedData(className.getDeclaredField("vatStatus").getName(),
+				orgUpdateDataList.add(addModifiedData(className.getDeclaredField(ApplicationConstants.VAT_STATUS).getName(),
 						organizationDetails.getVatStatus(), orgUpdateDTO.getVatStatus()));
 			if (orgUpdateDTO.getVatRegNo() != null
 					&& !orgUpdateDTO.getVatRegNo().equalsIgnoreCase(organizationDetails.getVatRegNo()))
@@ -516,7 +516,7 @@ public class OrganisationUpdateServiceImpl implements OrganisationUpdateService 
 			AgentDetail agentDetail=null;
 			String username=Utility.fetchUserNameFromCurrentReqSession();
 			if(StringUtils.isNotBlank(username))
-				agentDetail = agentDetailRepo.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long.valueOf(orgUpdateDTO.getOrganizationCode()),username,Long.valueOf(orgUpdateDTO.getOrganizationCode()),username);
+				agentDetail = agentDetailRepo.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long.valueOf(orgUpdateDTO.getOrganizationCode()),username,username);
 			else
 				agentDetail = agentDetailRepo
 				.findFirstByCustomerId(Long.valueOf(orgUpdateDTO.getOrganizationCode()));

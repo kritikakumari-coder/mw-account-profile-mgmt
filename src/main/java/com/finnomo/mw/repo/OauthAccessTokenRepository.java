@@ -13,10 +13,7 @@ import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
 import com.finnomo.mw.util.WebClientUtility;
 
-import lombok.extern.slf4j.Slf4j;
-
 @Service
-@Slf4j
 public class OauthAccessTokenRepository {
 
 	@Autowired

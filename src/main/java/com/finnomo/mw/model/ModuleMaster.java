@@ -36,6 +36,7 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
 public class ModuleMaster {
 
+	@SuppressWarnings("unused")
 	private static final long serialVersionUID = -7563944282102074417L;
 
 	public enum ModuleName {

@@ -315,68 +315,68 @@ public class WebClientUtility {
 		}
 	}
 
-	public ResponseDTO coreServiceFallback(String url, List<SearchCriteria> criteria, Map<String, Object> params) {
-
+	public ResponseDTO coreServiceFallback(List<SearchCriteria> criteria, Map<String, Object> params) {
+		log.info("Fallback {} , {} ", criteria, params);
 		return null;
 
 	}
-	
-	public <T> T coreServiceFallback(String url, Long ticketId, Class<T> elementClass) {
 
+	public <T> T coreServiceFallback(String url, Long ticketId, Class<T> elementClass) {
+		log.info("Fallback {} , {} ", url, ticketId, elementClass);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, Object data) {
-
+		log.info("Fallback {} , {} ", url, data);
 		return null;
 
 	}
 
 	public <T> T coreServiceFallback(String url, Object data, Class<T> elementClass) {
-
+		log.info("Fallback {} , {} ", url, data, elementClass);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, Map<String, Object> map) {
-
+		log.info("Fallback {} , {} ", url, map);
 		return null;
 
 	}
 
 	public <T> T coreServiceFallback(String url, Map<String, Object> updateParams, Class<T> elementClass) {
-
+		log.info("Fallback {} , {} ", url, updateParams, elementClass);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url) {
-
+		log.info("Fallback {} , {} ", url);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, SaveCistDTO data) {
-
+		log.info("Fallback {} , {} ", url, data);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, SearchUserTicketDTO searchTicketDto) {
-
+		log.info("Fallback {} , {} ", url, searchTicketDto);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, UpdateCistDTO updateTicketDTO) {
-
+		log.info("Fallback {} , {} ", url, updateTicketDTO);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, TicketDTO ticketDTO) {
-
+		log.info("Fallback {} , {} ", url, ticketDTO);
 		return null;
 
 	}

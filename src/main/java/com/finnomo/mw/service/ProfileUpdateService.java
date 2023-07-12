@@ -7,6 +7,7 @@ import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED;
 import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED_TIME;
 
 import java.sql.Timestamp;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -166,7 +167,7 @@ public class ProfileUpdateService {
 
 	private ResponseDTO updateRfiDetails(HttpServletRequest request, ProfileUpdateDTO profileUpdateDTO,
 			Long customerId) {
-		Map<RFIField, String> map = new HashMap<>();
+		EnumMap<RFIField, String> map = new EnumMap<>(RFIField.class);
 		if (profileUpdateDTO.getProfession() != null)
 			map.put(RFIField.RFI_PROFESSION, profileUpdateDTO.getProfession());
 		if (profileUpdateDTO.getPlaceOfBirth() != null)

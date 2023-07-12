@@ -32,8 +32,6 @@ public class LocalizationConfig implements WebMvcConfigurer {
 
 	@Bean(name = "apiMessageSource")
 	public MessageSource apiMessageSource() {
-		DatabaseMessageSource messageSource
-	      = new DatabaseMessageSource();
-	   return messageSource;
+		return new DatabaseMessageSource();
 	}
 }

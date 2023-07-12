@@ -151,6 +151,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 		return profile;
 	}
 
+	@SuppressWarnings("unused")
 	@Override
 	public ResponseDTO deleteAgent(HttpServletRequest request, DeleteBOAgentDTO agentUpdateDto) {
 
@@ -174,7 +175,6 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 				updateResponse = agentDetailRepository.updateAgentProfile(String.valueOf(agentDetail.getAgentDetailId()),
 						updateParamMap);
 			} catch (Exception e) {
-				// TODO: handle exception
 				log.info("error in deleting agent profile : {}", e.getMessage());
 				return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 			}

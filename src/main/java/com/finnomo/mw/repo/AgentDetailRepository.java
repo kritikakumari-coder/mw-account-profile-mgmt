@@ -14,7 +14,6 @@ import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.AgentDetail.AgentLevel;
-import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
@@ -41,6 +40,7 @@ public class AgentDetailRepository {
 	private static final String AGENT_NAME = "agentName";
 	private static final String IS_DELETED = "isDeleted";
 	private static final String AGENT_LEVEL = "agentLevel";
+	private static final String SUPER_USER = "super_user";
 
 	public AgentDetail findByAgentId(Long agentDetailId) {
 		List<SearchCriteria> criterias = Arrays
@@ -71,8 +71,7 @@ public class AgentDetailRepository {
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
 
-	public AgentDetail findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long customerId1, String mobile,
-			Long customerId2, String email) {
+	public AgentDetail findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long customerId1, String mobile, String email) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(true, MOBILE, mobile, SearchOperation.MATCH),
 				new SearchCriteria(true, EMAIL, email, SearchOperation.MATCH),
 				new SearchCriteria(CUSTOMER_ID, customerId1, SearchOperation.EQUAL));
@@ -122,7 +121,7 @@ public class AgentDetailRepository {
 	public AgentDetail findByOrganizationIdAndAgentRoleLike(String orgId, String agentRole) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(true, AGENT_ROLE, agentRole, SearchOperation.MATCH_IGNORE_CASE),
-				new SearchCriteria(true, AGENT_ROLE, "super_user", SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(true, AGENT_ROLE, SUPER_USER, SearchOperation.MATCH_IGNORE_CASE),
 				new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL),
 				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
@@ -133,7 +132,7 @@ public class AgentDetailRepository {
 	public AgentDetail findFirstByOrganizationIdAndAgentRoleLike(String orgId, String agentRole) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(true, AGENT_ROLE, agentRole, SearchOperation.MATCH_IGNORE_CASE),
-				new SearchCriteria(true, AGENT_ROLE, "super_user", SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(true, AGENT_ROLE, SUPER_USER, SearchOperation.MATCH_IGNORE_CASE),
 				new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
@@ -189,7 +188,7 @@ public class AgentDetailRepository {
 	public AgentDetail findAdminAgent(Long orgId) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(true, AGENT_ROLE, "admin", SearchOperation.MATCH_IGNORE_CASE),
-				new SearchCriteria(true, AGENT_ROLE, "super_user", SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(true, AGENT_ROLE, SUPER_USER, SearchOperation.MATCH_IGNORE_CASE),
 				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, orgId, SearchOperation.EQUAL),
 				new SearchCriteria(ApplicationConstants.IS_DELETED, false, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);

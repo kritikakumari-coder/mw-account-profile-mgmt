@@ -203,8 +203,7 @@ public class RegistrationTicketService {
 					responseDTO = webClient.updateTicket(CoreAPIConstants.UPDATE_TICKET, updateCistDTO);
 					log.info("Ticket  closed for this user : {}, data:{}", profile.getCustomerId(), responseDTO);
 				}
-				if (profile.getUserType().equals(UserType.CUSTOMER)) {
-				}
+				
 			}
 
 			return ticketId;

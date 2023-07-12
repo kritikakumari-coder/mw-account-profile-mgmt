@@ -113,7 +113,7 @@ public final class DelinkAccountServiceOuterClass {
    */
   public static final class DelinkRequest extends
       com.google.protobuf.GeneratedMessageV3 implements
-      // @@protoc_insertion_point(message_implements:com.finnomo.mw.grpc.config.DelinkRequest)
+      // @@protoc_insertion_point(messageimplements:com.finnomo.mw.grpc.config.DelinkRequest)
       DelinkRequestOrBuilder {
   private static final long serialVersionUID = 0L;
     // Use DelinkRequest.newBuilder() to construct.
@@ -121,13 +121,13 @@ public final class DelinkAccountServiceOuterClass {
       super(builder);
     }
     private DelinkRequest() {
-      residentId_ = "";
-      mobile_ = "";
-      approveReason_ = "";
-      approveStatus_ = "";
-      approveComment_ = "";
-      requestType_ = "";
-      channel_ = "";
+      residentId = "";
+      mobile = "";
+      approveReason = "";
+      approveStatus = "";
+      approveComment = "";
+      requestType = "";
+      channel = "";
     }
 
     @java.lang.Override
@@ -156,21 +156,21 @@ public final class DelinkAccountServiceOuterClass {
     }
 
     public static final int RESIDENTID_FIELD_NUMBER = 1;
-    private volatile java.lang.Object residentId_;
+    private volatile java.lang.Object residentId;
     /**
      * <code>string residentId = 1;</code>
      * @return The residentId.
      */
     @java.lang.Override
     public java.lang.String getResidentId() {
-      java.lang.Object ref = residentId_;
+      java.lang.Object ref = residentId;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        residentId_ = s;
+        residentId = s;
         return s;
       }
     }
@@ -181,12 +181,12 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getResidentIdBytes() {
-      java.lang.Object ref = residentId_;
+      java.lang.Object ref = residentId;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        residentId_ = b;
+        residentId = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -194,21 +194,21 @@ public final class DelinkAccountServiceOuterClass {
     }
 
     public static final int MOBILE_FIELD_NUMBER = 2;
-    private volatile java.lang.Object mobile_;
+    private volatile java.lang.Object mobile;
     /**
      * <code>string mobile = 2;</code>
      * @return The mobile.
      */
     @java.lang.Override
     public java.lang.String getMobile() {
-      java.lang.Object ref = mobile_;
+      java.lang.Object ref = mobile;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        mobile_ = s;
+        mobile = s;
         return s;
       }
     }
@@ -219,12 +219,12 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getMobileBytes() {
-      java.lang.Object ref = mobile_;
+      java.lang.Object ref = mobile;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        mobile_ = b;
+        mobile = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -232,32 +232,32 @@ public final class DelinkAccountServiceOuterClass {
     }
 
     public static final int AGENTLEVELDATAID_FIELD_NUMBER = 3;
-    private long agentLevelDataId_;
+    private long agentLevelDataId;
     /**
      * <code>uint64 agentLevelDataId = 3;</code>
      * @return The agentLevelDataId.
      */
     @java.lang.Override
     public long getAgentLevelDataId() {
-      return agentLevelDataId_;
+      return agentLevelDataId;
     }
 
     public static final int APPROVEREASON_FIELD_NUMBER = 4;
-    private volatile java.lang.Object approveReason_;
+    private volatile java.lang.Object approveReason;
     /**
      * <code>string approveReason = 4;</code>
      * @return The approveReason.
      */
     @java.lang.Override
     public java.lang.String getApproveReason() {
-      java.lang.Object ref = approveReason_;
+      java.lang.Object ref = approveReason;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        approveReason_ = s;
+        approveReason = s;
         return s;
       }
     }
@@ -268,12 +268,12 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getApproveReasonBytes() {
-      java.lang.Object ref = approveReason_;
+      java.lang.Object ref = approveReason;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        approveReason_ = b;
+        approveReason = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -281,21 +281,21 @@ public final class DelinkAccountServiceOuterClass {
     }
 
     public static final int APPROVESTATUS_FIELD_NUMBER = 5;
-    private volatile java.lang.Object approveStatus_;
+    private volatile java.lang.Object approveStatus;
     /**
      * <code>string approveStatus = 5;</code>
      * @return The approveStatus.
      */
     @java.lang.Override
     public java.lang.String getApproveStatus() {
-      java.lang.Object ref = approveStatus_;
+      java.lang.Object ref = approveStatus;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        approveStatus_ = s;
+        approveStatus = s;
         return s;
       }
     }
@@ -306,12 +306,12 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getApproveStatusBytes() {
-      java.lang.Object ref = approveStatus_;
+      java.lang.Object ref = approveStatus;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        approveStatus_ = b;
+        approveStatus = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -319,21 +319,21 @@ public final class DelinkAccountServiceOuterClass {
     }
 
     public static final int APPROVECOMMENT_FIELD_NUMBER = 6;
-    private volatile java.lang.Object approveComment_;
+    private volatile java.lang.Object approveComment;
     /**
      * <code>string approveComment = 6;</code>
      * @return The approveComment.
      */
     @java.lang.Override
     public java.lang.String getApproveComment() {
-      java.lang.Object ref = approveComment_;
+      java.lang.Object ref = approveComment;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        approveComment_ = s;
+        approveComment = s;
         return s;
       }
     }
@@ -344,12 +344,12 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getApproveCommentBytes() {
-      java.lang.Object ref = approveComment_;
+      java.lang.Object ref = approveComment;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        approveComment_ = b;
+        approveComment = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -357,21 +357,21 @@ public final class DelinkAccountServiceOuterClass {
     }
 
     public static final int REQUESTTYPE_FIELD_NUMBER = 7;
-    private volatile java.lang.Object requestType_;
+    private volatile java.lang.Object requestType;
     /**
      * <code>string requestType = 7;</code>
      * @return The requestType.
      */
     @java.lang.Override
     public java.lang.String getRequestType() {
-      java.lang.Object ref = requestType_;
+      java.lang.Object ref = requestType;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        requestType_ = s;
+        requestType = s;
         return s;
       }
     }
@@ -382,12 +382,12 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getRequestTypeBytes() {
-      java.lang.Object ref = requestType_;
+      java.lang.Object ref = requestType;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        requestType_ = b;
+        requestType = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -395,21 +395,21 @@ public final class DelinkAccountServiceOuterClass {
     }
 
     public static final int CHANNEL_FIELD_NUMBER = 8;
-    private volatile java.lang.Object channel_;
+    private volatile java.lang.Object channel;
     /**
      * <code>string channel = 8;</code>
      * @return The channel.
      */
     @java.lang.Override
     public java.lang.String getChannel() {
-      java.lang.Object ref = channel_;
+      java.lang.Object ref = channel;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        channel_ = s;
+        channel = s;
         return s;
       }
     }
@@ -420,12 +420,12 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getChannelBytes() {
-      java.lang.Object ref = channel_;
+      java.lang.Object ref = channel;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        channel_ = b;
+        channel = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -446,29 +446,29 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(residentId_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, residentId_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(residentId)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, residentId);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(mobile_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, mobile_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(mobile)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, mobile);
       }
-      if (agentLevelDataId_ != 0L) {
-        output.writeUInt64(3, agentLevelDataId_);
+      if (agentLevelDataId != 0L) {
+        output.writeUInt64(3, agentLevelDataId);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveReason_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 4, approveReason_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveReason)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 4, approveReason);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveStatus_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 5, approveStatus_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveStatus)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 5, approveStatus);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveComment_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 6, approveComment_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveComment)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 6, approveComment);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestType_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 7, requestType_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestType)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 7, requestType);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(channel_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 8, channel_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(channel)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 8, channel);
       }
       getUnknownFields().writeTo(output);
     }
@@ -479,30 +479,30 @@ public final class DelinkAccountServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(residentId_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, residentId_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(residentId)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, residentId);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(mobile_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, mobile_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(mobile)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, mobile);
       }
-      if (agentLevelDataId_ != 0L) {
+      if (agentLevelDataId != 0L) {
         size += com.google.protobuf.CodedOutputStream
-          .computeUInt64Size(3, agentLevelDataId_);
+          .computeUInt64Size(3, agentLevelDataId);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveReason_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(4, approveReason_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveReason)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(4, approveReason);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveStatus_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(5, approveStatus_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveStatus)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(5, approveStatus);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveComment_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(6, approveComment_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveComment)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(6, approveComment);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestType_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(7, requestType_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestType)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(7, requestType);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(channel_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(8, channel_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(channel)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(8, channel);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -535,10 +535,10 @@ public final class DelinkAccountServiceOuterClass {
           .equals(other.getRequestType())) return false;
       if (!getChannel()
           .equals(other.getChannel())) return false;
-      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
-      return true;
+      return getUnknownFields().equals(other.getUnknownFields());
     }
 
+    @SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -655,8 +655,7 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-      Builder builder = new Builder(parent);
-      return builder;
+    	 return new Builder(parent);
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.DelinkRequest}
@@ -691,21 +690,21 @@ public final class DelinkAccountServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        residentId_ = "";
+        residentId = "";
 
-        mobile_ = "";
+        mobile = "";
 
-        agentLevelDataId_ = 0L;
+        agentLevelDataId = 0L;
 
-        approveReason_ = "";
+        approveReason = "";
 
-        approveStatus_ = "";
+        approveStatus = "";
 
-        approveComment_ = "";
+        approveComment = "";
 
-        requestType_ = "";
+        requestType = "";
 
-        channel_ = "";
+        channel = "";
 
         return this;
       }
@@ -733,14 +732,14 @@ public final class DelinkAccountServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkRequest buildPartial() {
         com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkRequest result = new com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkRequest(this);
-        result.residentId_ = residentId_;
-        result.mobile_ = mobile_;
-        result.agentLevelDataId_ = agentLevelDataId_;
-        result.approveReason_ = approveReason_;
-        result.approveStatus_ = approveStatus_;
-        result.approveComment_ = approveComment_;
-        result.requestType_ = requestType_;
-        result.channel_ = channel_;
+        result.residentId = residentId;
+        result.mobile = mobile;
+        result.agentLevelDataId = agentLevelDataId;
+        result.approveReason = approveReason;
+        result.approveStatus = approveStatus;
+        result.approveComment = approveComment;
+        result.requestType = requestType;
+        result.channel = channel;
         onBuilt();
         return result;
       }
@@ -790,34 +789,34 @@ public final class DelinkAccountServiceOuterClass {
       public Builder mergeFrom(com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkRequest other) {
         if (other == com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkRequest.getDefaultInstance()) return this;
         if (!other.getResidentId().isEmpty()) {
-          residentId_ = other.residentId_;
+          residentId = other.residentId;
           onChanged();
         }
         if (!other.getMobile().isEmpty()) {
-          mobile_ = other.mobile_;
+          mobile = other.mobile;
           onChanged();
         }
         if (other.getAgentLevelDataId() != 0L) {
           setAgentLevelDataId(other.getAgentLevelDataId());
         }
         if (!other.getApproveReason().isEmpty()) {
-          approveReason_ = other.approveReason_;
+          approveReason = other.approveReason;
           onChanged();
         }
         if (!other.getApproveStatus().isEmpty()) {
-          approveStatus_ = other.approveStatus_;
+          approveStatus = other.approveStatus;
           onChanged();
         }
         if (!other.getApproveComment().isEmpty()) {
-          approveComment_ = other.approveComment_;
+          approveComment = other.approveComment;
           onChanged();
         }
         if (!other.getRequestType().isEmpty()) {
-          requestType_ = other.requestType_;
+          requestType = other.requestType;
           onChanged();
         }
         if (!other.getChannel().isEmpty()) {
-          channel_ = other.channel_;
+          channel = other.channel;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -847,42 +846,42 @@ public final class DelinkAccountServiceOuterClass {
                 done = true;
                 break;
               case 10: {
-                residentId_ = input.readStringRequireUtf8();
+                residentId = input.readStringRequireUtf8();
 
                 break;
               } // case 10
               case 18: {
-                mobile_ = input.readStringRequireUtf8();
+                mobile = input.readStringRequireUtf8();
 
                 break;
               } // case 18
               case 24: {
-                agentLevelDataId_ = input.readUInt64();
+                agentLevelDataId = input.readUInt64();
 
                 break;
               } // case 24
               case 34: {
-                approveReason_ = input.readStringRequireUtf8();
+                approveReason = input.readStringRequireUtf8();
 
                 break;
               } // case 34
               case 42: {
-                approveStatus_ = input.readStringRequireUtf8();
+                approveStatus = input.readStringRequireUtf8();
 
                 break;
               } // case 42
               case 50: {
-                approveComment_ = input.readStringRequireUtf8();
+                approveComment = input.readStringRequireUtf8();
 
                 break;
               } // case 50
               case 58: {
-                requestType_ = input.readStringRequireUtf8();
+                requestType = input.readStringRequireUtf8();
 
                 break;
               } // case 58
               case 66: {
-                channel_ = input.readStringRequireUtf8();
+                channel = input.readStringRequireUtf8();
 
                 break;
               } // case 66
@@ -902,18 +901,18 @@ public final class DelinkAccountServiceOuterClass {
         return this;
       }
 
-      private java.lang.Object residentId_ = "";
+      private java.lang.Object residentId = "";
       /**
        * <code>string residentId = 1;</code>
        * @return The residentId.
        */
       public java.lang.String getResidentId() {
-        java.lang.Object ref = residentId_;
+        java.lang.Object ref = residentId;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          residentId_ = s;
+          residentId = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -925,12 +924,12 @@ public final class DelinkAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getResidentIdBytes() {
-        java.lang.Object ref = residentId_;
+        java.lang.Object ref = residentId;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          residentId_ = b;
+          residentId = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -947,7 +946,7 @@ public final class DelinkAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        residentId_ = value;
+        residentId = value;
         onChanged();
         return this;
       }
@@ -957,7 +956,7 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder clearResidentId() {
         
-        residentId_ = getDefaultInstance().getResidentId();
+        residentId = getDefaultInstance().getResidentId();
         onChanged();
         return this;
       }
@@ -973,23 +972,23 @@ public final class DelinkAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        residentId_ = value;
+        residentId = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object mobile_ = "";
+      private java.lang.Object mobile = "";
       /**
        * <code>string mobile = 2;</code>
        * @return The mobile.
        */
       public java.lang.String getMobile() {
-        java.lang.Object ref = mobile_;
+        java.lang.Object ref = mobile;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          mobile_ = s;
+          mobile = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1001,12 +1000,12 @@ public final class DelinkAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getMobileBytes() {
-        java.lang.Object ref = mobile_;
+        java.lang.Object ref = mobile;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          mobile_ = b;
+          mobile = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1023,7 +1022,7 @@ public final class DelinkAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        mobile_ = value;
+        mobile = value;
         onChanged();
         return this;
       }
@@ -1033,7 +1032,7 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder clearMobile() {
         
-        mobile_ = getDefaultInstance().getMobile();
+        mobile = getDefaultInstance().getMobile();
         onChanged();
         return this;
       }
@@ -1049,19 +1048,19 @@ public final class DelinkAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        mobile_ = value;
+        mobile = value;
         onChanged();
         return this;
       }
 
-      private long agentLevelDataId_ ;
+      private long agentLevelDataId ;
       /**
        * <code>uint64 agentLevelDataId = 3;</code>
        * @return The agentLevelDataId.
        */
       @java.lang.Override
       public long getAgentLevelDataId() {
-        return agentLevelDataId_;
+        return agentLevelDataId;
       }
       /**
        * <code>uint64 agentLevelDataId = 3;</code>
@@ -1070,7 +1069,7 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder setAgentLevelDataId(long value) {
         
-        agentLevelDataId_ = value;
+        agentLevelDataId = value;
         onChanged();
         return this;
       }
@@ -1080,23 +1079,23 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder clearAgentLevelDataId() {
         
-        agentLevelDataId_ = 0L;
+        agentLevelDataId = 0L;
         onChanged();
         return this;
       }
 
-      private java.lang.Object approveReason_ = "";
+      private java.lang.Object approveReason = "";
       /**
        * <code>string approveReason = 4;</code>
        * @return The approveReason.
        */
       public java.lang.String getApproveReason() {
-        java.lang.Object ref = approveReason_;
+        java.lang.Object ref = approveReason;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          approveReason_ = s;
+          approveReason = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1108,12 +1107,12 @@ public final class DelinkAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getApproveReasonBytes() {
-        java.lang.Object ref = approveReason_;
+        java.lang.Object ref = approveReason;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          approveReason_ = b;
+          approveReason = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1130,7 +1129,7 @@ public final class DelinkAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        approveReason_ = value;
+        approveReason = value;
         onChanged();
         return this;
       }
@@ -1140,7 +1139,7 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder clearApproveReason() {
         
-        approveReason_ = getDefaultInstance().getApproveReason();
+        approveReason = getDefaultInstance().getApproveReason();
         onChanged();
         return this;
       }
@@ -1156,23 +1155,23 @@ public final class DelinkAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        approveReason_ = value;
+        approveReason = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object approveStatus_ = "";
+      private java.lang.Object approveStatus = "";
       /**
        * <code>string approveStatus = 5;</code>
        * @return The approveStatus.
        */
       public java.lang.String getApproveStatus() {
-        java.lang.Object ref = approveStatus_;
+        java.lang.Object ref = approveStatus;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          approveStatus_ = s;
+          approveStatus = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1184,12 +1183,12 @@ public final class DelinkAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getApproveStatusBytes() {
-        java.lang.Object ref = approveStatus_;
+        java.lang.Object ref = approveStatus;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          approveStatus_ = b;
+          approveStatus = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1206,7 +1205,7 @@ public final class DelinkAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        approveStatus_ = value;
+        approveStatus = value;
         onChanged();
         return this;
       }
@@ -1216,7 +1215,7 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder clearApproveStatus() {
         
-        approveStatus_ = getDefaultInstance().getApproveStatus();
+        approveStatus = getDefaultInstance().getApproveStatus();
         onChanged();
         return this;
       }
@@ -1232,23 +1231,23 @@ public final class DelinkAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        approveStatus_ = value;
+        approveStatus = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object approveComment_ = "";
+      private java.lang.Object approveComment = "";
       /**
        * <code>string approveComment = 6;</code>
        * @return The approveComment.
        */
       public java.lang.String getApproveComment() {
-        java.lang.Object ref = approveComment_;
+        java.lang.Object ref = approveComment;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          approveComment_ = s;
+          approveComment = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1260,12 +1259,12 @@ public final class DelinkAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getApproveCommentBytes() {
-        java.lang.Object ref = approveComment_;
+        java.lang.Object ref = approveComment;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          approveComment_ = b;
+          approveComment = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1282,7 +1281,7 @@ public final class DelinkAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        approveComment_ = value;
+        approveComment = value;
         onChanged();
         return this;
       }
@@ -1292,7 +1291,7 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder clearApproveComment() {
         
-        approveComment_ = getDefaultInstance().getApproveComment();
+        approveComment = getDefaultInstance().getApproveComment();
         onChanged();
         return this;
       }
@@ -1308,23 +1307,23 @@ public final class DelinkAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        approveComment_ = value;
+        approveComment = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object requestType_ = "";
+      private java.lang.Object requestType = "";
       /**
        * <code>string requestType = 7;</code>
        * @return The requestType.
        */
       public java.lang.String getRequestType() {
-        java.lang.Object ref = requestType_;
+        java.lang.Object ref = requestType;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          requestType_ = s;
+          requestType = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1336,12 +1335,12 @@ public final class DelinkAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getRequestTypeBytes() {
-        java.lang.Object ref = requestType_;
+        java.lang.Object ref = requestType;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          requestType_ = b;
+          requestType = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1358,7 +1357,7 @@ public final class DelinkAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        requestType_ = value;
+        requestType = value;
         onChanged();
         return this;
       }
@@ -1368,7 +1367,7 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder clearRequestType() {
         
-        requestType_ = getDefaultInstance().getRequestType();
+        requestType = getDefaultInstance().getRequestType();
         onChanged();
         return this;
       }
@@ -1384,23 +1383,23 @@ public final class DelinkAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        requestType_ = value;
+        requestType = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object channel_ = "";
+      private java.lang.Object channel = "";
       /**
        * <code>string channel = 8;</code>
        * @return The channel.
        */
       public java.lang.String getChannel() {
-        java.lang.Object ref = channel_;
+        java.lang.Object ref = channel;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          channel_ = s;
+          channel = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1412,12 +1411,12 @@ public final class DelinkAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getChannelBytes() {
-        java.lang.Object ref = channel_;
+        java.lang.Object ref = channel;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          channel_ = b;
+          channel = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1434,7 +1433,7 @@ public final class DelinkAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        channel_ = value;
+        channel = value;
         onChanged();
         return this;
       }
@@ -1444,7 +1443,7 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder clearChannel() {
         
-        channel_ = getDefaultInstance().getChannel();
+        channel = getDefaultInstance().getChannel();
         onChanged();
         return this;
       }
@@ -1460,7 +1459,7 @@ public final class DelinkAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        channel_ = value;
+        channel = value;
         onChanged();
         return this;
       }
@@ -1567,7 +1566,7 @@ public final class DelinkAccountServiceOuterClass {
    */
   public static final class DelinkMessageResponse extends
       com.google.protobuf.GeneratedMessageV3 implements
-      // @@protoc_insertion_point(message_implements:com.finnomo.mw.grpc.config.DelinkMessageResponse)
+      // @@protoc_insertion_point(messageimplements:com.finnomo.mw.grpc.config.DelinkMessageResponse)
       DelinkMessageResponseOrBuilder {
   private static final long serialVersionUID = 0L;
     // Use DelinkMessageResponse.newBuilder() to construct.
@@ -1575,8 +1574,8 @@ public final class DelinkAccountServiceOuterClass {
       super(builder);
     }
     private DelinkMessageResponse() {
-      message_ = "";
-      status_ = "";
+      message = "";
+      status = "";
     }
 
     @java.lang.Override
@@ -1605,21 +1604,21 @@ public final class DelinkAccountServiceOuterClass {
     }
 
     public static final int MESSAGE_FIELD_NUMBER = 1;
-    private volatile java.lang.Object message_;
+    private volatile java.lang.Object message;
     /**
      * <code>string message = 1;</code>
      * @return The message.
      */
     @java.lang.Override
     public java.lang.String getMessage() {
-      java.lang.Object ref = message_;
+      java.lang.Object ref = message;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        message_ = s;
+        message = s;
         return s;
       }
     }
@@ -1630,12 +1629,12 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getMessageBytes() {
-      java.lang.Object ref = message_;
+      java.lang.Object ref = message;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        message_ = b;
+        message = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -1643,32 +1642,32 @@ public final class DelinkAccountServiceOuterClass {
     }
 
     public static final int MESSAGECODE_FIELD_NUMBER = 2;
-    private int messageCode_;
+    private int messageCode;
     /**
      * <code>int32 messageCode = 2;</code>
      * @return The messageCode.
      */
     @java.lang.Override
     public int getMessageCode() {
-      return messageCode_;
+      return messageCode;
     }
 
     public static final int STATUS_FIELD_NUMBER = 3;
-    private volatile java.lang.Object status_;
+    private volatile java.lang.Object status;
     /**
      * <code>string status = 3;</code>
      * @return The status.
      */
     @java.lang.Override
     public java.lang.String getStatus() {
-      java.lang.Object ref = status_;
+      java.lang.Object ref = status;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        status_ = s;
+        status = s;
         return s;
       }
     }
@@ -1679,12 +1678,12 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getStatusBytes() {
-      java.lang.Object ref = status_;
+      java.lang.Object ref = status;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        status_ = b;
+        status = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -1705,14 +1704,14 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(message_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, message_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(message)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, message);
       }
-      if (messageCode_ != 0) {
-        output.writeInt32(2, messageCode_);
+      if (messageCode != 0) {
+        output.writeInt32(2, messageCode);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(status_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, status_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(status)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, status);
       }
       getUnknownFields().writeTo(output);
     }
@@ -1723,15 +1722,15 @@ public final class DelinkAccountServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(message_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, message_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(message)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, message);
       }
-      if (messageCode_ != 0) {
+      if (messageCode != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(2, messageCode_);
+          .computeInt32Size(2, messageCode);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(status_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, status_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(status)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, status);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -1754,10 +1753,11 @@ public final class DelinkAccountServiceOuterClass {
           != other.getMessageCode()) return false;
       if (!getStatus()
           .equals(other.getStatus())) return false;
-      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
-      return true;
+      return getUnknownFields().equals(other.getUnknownFields());
+
     }
 
+    @SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -1863,8 +1863,7 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-      Builder builder = new Builder(parent);
-      return builder;
+      return new Builder(parent);
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.DelinkMessageResponse}
@@ -1899,11 +1898,11 @@ public final class DelinkAccountServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        message_ = "";
+        message = "";
 
-        messageCode_ = 0;
+        messageCode = 0;
 
-        status_ = "";
+        status = "";
 
         return this;
       }
@@ -1931,9 +1930,9 @@ public final class DelinkAccountServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkMessageResponse buildPartial() {
         com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkMessageResponse result = new com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkMessageResponse(this);
-        result.message_ = message_;
-        result.messageCode_ = messageCode_;
-        result.status_ = status_;
+        result.message = message;
+        result.messageCode = messageCode;
+        result.status = status;
         onBuilt();
         return result;
       }
@@ -1983,14 +1982,14 @@ public final class DelinkAccountServiceOuterClass {
       public Builder mergeFrom(com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkMessageResponse other) {
         if (other == com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkMessageResponse.getDefaultInstance()) return this;
         if (!other.getMessage().isEmpty()) {
-          message_ = other.message_;
+          message = other.message;
           onChanged();
         }
         if (other.getMessageCode() != 0) {
           setMessageCode(other.getMessageCode());
         }
         if (!other.getStatus().isEmpty()) {
-          status_ = other.status_;
+          status = other.status;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -2020,28 +2019,28 @@ public final class DelinkAccountServiceOuterClass {
                 done = true;
                 break;
               case 10: {
-                message_ = input.readStringRequireUtf8();
+                message = input.readStringRequireUtf8();
 
                 break;
               } // case 10
               case 16: {
-                messageCode_ = input.readInt32();
+                messageCode = input.readInt32();
 
                 break;
               } // case 16
               case 26: {
-                status_ = input.readStringRequireUtf8();
+                status = input.readStringRequireUtf8();
 
                 break;
               } // case 26
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; // was an endgroup tag
+                  done = true; 
                 }
                 break;
-              } // default:
-            } // switch (tag)
-          } // while (!done)
+              } 
+            } 
+          } 
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
@@ -2050,18 +2049,18 @@ public final class DelinkAccountServiceOuterClass {
         return this;
       }
 
-      private java.lang.Object message_ = "";
+      private java.lang.Object message = "";
       /**
        * <code>string message = 1;</code>
        * @return The message.
        */
       public java.lang.String getMessage() {
-        java.lang.Object ref = message_;
+        java.lang.Object ref = message;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          message_ = s;
+          message = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -2073,12 +2072,12 @@ public final class DelinkAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getMessageBytes() {
-        java.lang.Object ref = message_;
+        java.lang.Object ref = message;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          message_ = b;
+          message = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -2095,7 +2094,7 @@ public final class DelinkAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        message_ = value;
+        message = value;
         onChanged();
         return this;
       }
@@ -2105,7 +2104,7 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder clearMessage() {
         
-        message_ = getDefaultInstance().getMessage();
+        message = getDefaultInstance().getMessage();
         onChanged();
         return this;
       }
@@ -2121,19 +2120,19 @@ public final class DelinkAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        message_ = value;
+        message = value;
         onChanged();
         return this;
       }
 
-      private int messageCode_ ;
+      private int messageCode ;
       /**
        * <code>int32 messageCode = 2;</code>
        * @return The messageCode.
        */
       @java.lang.Override
       public int getMessageCode() {
-        return messageCode_;
+        return messageCode;
       }
       /**
        * <code>int32 messageCode = 2;</code>
@@ -2142,7 +2141,7 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder setMessageCode(int value) {
         
-        messageCode_ = value;
+        messageCode = value;
         onChanged();
         return this;
       }
@@ -2152,23 +2151,23 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder clearMessageCode() {
         
-        messageCode_ = 0;
+        messageCode = 0;
         onChanged();
         return this;
       }
 
-      private java.lang.Object status_ = "";
+      private java.lang.Object status = "";
       /**
        * <code>string status = 3;</code>
        * @return The status.
        */
       public java.lang.String getStatus() {
-        java.lang.Object ref = status_;
+        java.lang.Object ref = status;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          status_ = s;
+          status = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -2180,12 +2179,12 @@ public final class DelinkAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getStatusBytes() {
-        java.lang.Object ref = status_;
+        java.lang.Object ref = status;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          status_ = b;
+          status = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -2202,7 +2201,7 @@ public final class DelinkAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        status_ = value;
+        status = value;
         onChanged();
         return this;
       }
@@ -2212,7 +2211,7 @@ public final class DelinkAccountServiceOuterClass {
        */
       public Builder clearStatus() {
         
-        status_ = getDefaultInstance().getStatus();
+        status = getDefaultInstance().getStatus();
         onChanged();
         return this;
       }
@@ -2228,7 +2227,7 @@ public final class DelinkAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        status_ = value;
+        status = value;
         onChanged();
         return this;
       }

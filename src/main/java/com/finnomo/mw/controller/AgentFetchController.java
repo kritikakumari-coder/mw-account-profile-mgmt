@@ -43,7 +43,7 @@ public class AgentFetchController {
 	@Operation(summary = "This API is used to get agent details by agentId")
 	public ResponseEntity<ResponseDTO> fetchAgentDetails(HttpServletRequest request, @PathVariable String agentId) {
 		log.info("Fetching agent data with agentId : {}", agentId);
-		ResponseDTO responseDto = agentFetchService.getAgentDetails(request, agentId, APIConstants.DATA);
+		ResponseDTO responseDto = agentFetchService.getAgentDetails(request, agentId);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 }
