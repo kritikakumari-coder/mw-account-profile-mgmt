@@ -21,11 +21,9 @@ import com.finnomo.mw.service.TerminalUpdateService;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
-import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping(APIConstants.API_VERSIONING + APIConstants.UPDATE)
-@Slf4j
 public class TerminalUpdateController {
 	
 	@Autowired

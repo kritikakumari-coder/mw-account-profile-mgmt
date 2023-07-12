@@ -12,9 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
-import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.FetchDto;
@@ -84,11 +82,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		}
 		log.info("RequestId :{} , Organization Id : {} ", requestId, orgProfile.getReferenceId());
 
-//		if (Boolean.FALSE
-//				.equals(nationalityCheck(requestId, orgProfile.getCustomerNationality(), fetchDto.getNationality()))) {
-//			orgMasterDataObject.setStoreList(null);
-//			throw new ValidationException(ResponseCodeConstant.INVALID_NATIONALITY);
-//		}
+
 		ResponseDTO responseDto = null;
 		List<CustomerProfile> storeList = new ArrayList<>();
 		if (fetchDto.getOrganizationId() == null ) {
@@ -212,23 +206,6 @@ public class StoreFetchServiceImpl implements FetchUserService {
 
 	}
 
-	private Boolean nationalityCheck(Long requestId, String profileNationality, String requestNationality) {
-		if (profileNationality == null) {
-			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.MISMATCH_NATIONALITY_REQUEST_CUSTOMER,
-					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null,
-					requestNationality, profileNationality);
-			return false;
-		}
-
-		if (!("ALL".equalsIgnoreCase(requestNationality)) && !profileNationality.equalsIgnoreCase(requestNationality)) {
-			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.MISMATCH_NATIONALITY_REQUEST_CUSTOMER,
-					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null,
-					requestNationality, profileNationality);
-			return false;
-		}
-
-		return true;
-	}
 
 	private ResponseDTO validateProfile(CustomerProfile profile) {
 		if (profile != null && profile.getIsEnabled())

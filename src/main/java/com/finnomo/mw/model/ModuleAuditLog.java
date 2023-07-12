@@ -42,6 +42,7 @@ public class ModuleAuditLog {
 		SUCCESS, FAILURE, INPROCESS, INITIATED
 	}
 
+	@SuppressWarnings("unused")
 	private static final long serialVersionUID = 6473617114449240858L;
 
 	@Id

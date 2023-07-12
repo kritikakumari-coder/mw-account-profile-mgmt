@@ -73,6 +73,7 @@ public class ValidatorUtility {
 		}
 
 		if (object instanceof Collection) {
+			@SuppressWarnings("rawtypes")
 			Collection<?> collection = (Collection) object;
 			if (CollectionUtils.isEmpty(collection)) {
 				log.info("collection is Empty: {}");

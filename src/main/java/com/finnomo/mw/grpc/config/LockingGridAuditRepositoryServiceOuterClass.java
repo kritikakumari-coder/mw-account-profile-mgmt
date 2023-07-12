@@ -48,7 +48,7 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
       super(builder);
     }
     private LockingGridAuditRequest() {
-      requestDTO_ = "";
+      requestDTO = "";
     }
 
     @java.lang.Override
@@ -76,16 +76,16 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
               com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditRequest.class, com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditRequest.Builder.class);
     }
 
-    private int bitField0_;
+    private int bitField0;
     public static final int REQUESTDTO_FIELD_NUMBER = 1;
-    private volatile java.lang.Object requestDTO_;
+    private volatile java.lang.Object requestDTO;
     /**
      * <code>optional string requestDTO = 1;</code>
      * @return Whether the requestDTO field is set.
      */
     @java.lang.Override
     public boolean hasRequestDTO() {
-      return ((bitField0_ & 0x00000001) != 0);
+      return ((bitField0 & 0x00000001) != 0);
     }
     /**
      * <code>optional string requestDTO = 1;</code>
@@ -93,14 +93,14 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getRequestDTO() {
-      java.lang.Object ref = requestDTO_;
+      java.lang.Object ref = requestDTO;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        requestDTO_ = s;
+        requestDTO = s;
         return s;
       }
     }
@@ -111,12 +111,12 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getRequestDTOBytes() {
-      java.lang.Object ref = requestDTO_;
+      java.lang.Object ref = requestDTO;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        requestDTO_ = b;
+        requestDTO = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -137,8 +137,8 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (((bitField0_ & 0x00000001) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, requestDTO_);
+      if (((bitField0 & 0x00000001) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, requestDTO);
       }
       getUnknownFields().writeTo(output);
     }
@@ -149,8 +149,8 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (((bitField0_ & 0x00000001) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, requestDTO_);
+      if (((bitField0 & 0x00000001) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, requestDTO);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -168,14 +168,14 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
       com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditRequest other = (com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditRequest) obj;
 
       if (hasRequestDTO() != other.hasRequestDTO()) return false;
-      if (hasRequestDTO()) {
-        if (!getRequestDTO()
-            .equals(other.getRequestDTO())) return false;
+      if (hasRequestDTO() && !getRequestDTO()
+              .equals(other.getRequestDTO())) {
+         return false;
       }
-      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
-      return true;
-    }
+     
+      return getUnknownFields().equals(other.getUnknownFields());    }
 
+    @SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -279,8 +279,7 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-      Builder builder = new Builder(parent);
-      return builder;
+    	return new Builder(parent);
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.LockingGridAuditRequest}
@@ -315,8 +314,8 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        requestDTO_ = "";
-        bitField0_ = (bitField0_ & ~0x00000001);
+        requestDTO = "";
+        bitField0 = (bitField0 & ~0x00000001);
         return this;
       }
 
@@ -343,13 +342,13 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditRequest buildPartial() {
         com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditRequest result = new com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditRequest(this);
-        int from_bitField0_ = bitField0_;
-        int to_bitField0_ = 0;
-        if (((from_bitField0_ & 0x00000001) != 0)) {
-          to_bitField0_ |= 0x00000001;
+        int fromBitField0 = bitField0;
+        int toBitField0 = 0;
+        if (((fromBitField0 & 0x00000001) != 0)) {
+          toBitField0 |= 0x00000001;
         }
-        result.requestDTO_ = requestDTO_;
-        result.bitField0_ = to_bitField0_;
+        result.requestDTO = requestDTO;
+        result.bitField0 = toBitField0;
         onBuilt();
         return result;
       }
@@ -399,8 +398,8 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
       public Builder mergeFrom(com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditRequest other) {
         if (other == com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditRequest.getDefaultInstance()) return this;
         if (other.hasRequestDTO()) {
-          bitField0_ |= 0x00000001;
-          requestDTO_ = other.requestDTO_;
+          bitField0 |= 0x00000001;
+          requestDTO = other.requestDTO;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -430,18 +429,18 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
                 done = true;
                 break;
               case 10: {
-                requestDTO_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000001;
+                requestDTO = input.readStringRequireUtf8();
+                bitField0 |= 0x00000001;
                 break;
               } // case 10
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; // was an endgroup tag
+                  done = true; 
                 }
                 break;
-              } // default:
-            } // switch (tag)
-          } // while (!done)
+              } 
+            } 
+          } 
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
@@ -449,27 +448,27 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
         } // finally
         return this;
       }
-      private int bitField0_;
+      private int bitField0;
 
-      private java.lang.Object requestDTO_ = "";
+      private java.lang.Object requestDTO = "";
       /**
        * <code>optional string requestDTO = 1;</code>
        * @return Whether the requestDTO field is set.
        */
       public boolean hasRequestDTO() {
-        return ((bitField0_ & 0x00000001) != 0);
+        return ((bitField0 & 0x00000001) != 0);
       }
       /**
        * <code>optional string requestDTO = 1;</code>
        * @return The requestDTO.
        */
       public java.lang.String getRequestDTO() {
-        java.lang.Object ref = requestDTO_;
+        java.lang.Object ref = requestDTO;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          requestDTO_ = s;
+          requestDTO = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -481,12 +480,12 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getRequestDTOBytes() {
-        java.lang.Object ref = requestDTO_;
+        java.lang.Object ref = requestDTO;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          requestDTO_ = b;
+          requestDTO = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -502,8 +501,8 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0_ |= 0x00000001;
-        requestDTO_ = value;
+  bitField0 |= 0x00000001;
+        requestDTO = value;
         onChanged();
         return this;
       }
@@ -512,8 +511,8 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearRequestDTO() {
-        bitField0_ = (bitField0_ & ~0x00000001);
-        requestDTO_ = getDefaultInstance().getRequestDTO();
+        bitField0 = (bitField0 & ~0x00000001);
+        requestDTO = getDefaultInstance().getRequestDTO();
         onChanged();
         return this;
       }
@@ -528,8 +527,8 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0_ |= 0x00000001;
-        requestDTO_ = value;
+        bitField0 |= 0x00000001;
+        requestDTO = value;
         onChanged();
         return this;
       }
@@ -637,7 +636,7 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
       super(builder);
     }
     private LockingGridAuditResponse() {
-      responseDTO_ = "";
+      responseDTO = "";
     }
 
     @java.lang.Override
@@ -665,27 +664,27 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
               com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditResponse.class, com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditResponse.Builder.class);
     }
 
-    private int bitField0_;
+    private int bitField0;
     public static final int STATUS_FIELD_NUMBER = 1;
-    private int status_;
+    private int status;
     /**
      * <code>int32 status = 1;</code>
      * @return The status.
      */
     @java.lang.Override
     public int getStatus() {
-      return status_;
+      return status;
     }
 
     public static final int RESPONSEDTO_FIELD_NUMBER = 2;
-    private volatile java.lang.Object responseDTO_;
+    private volatile java.lang.Object responseDTO;
     /**
      * <code>optional string responseDTO = 2;</code>
      * @return Whether the responseDTO field is set.
      */
     @java.lang.Override
     public boolean hasResponseDTO() {
-      return ((bitField0_ & 0x00000001) != 0);
+      return ((bitField0 & 0x00000001) != 0);
     }
     /**
      * <code>optional string responseDTO = 2;</code>
@@ -693,14 +692,14 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getResponseDTO() {
-      java.lang.Object ref = responseDTO_;
+      java.lang.Object ref = responseDTO;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        responseDTO_ = s;
+        responseDTO = s;
         return s;
       }
     }
@@ -711,12 +710,12 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getResponseDTOBytes() {
-      java.lang.Object ref = responseDTO_;
+      java.lang.Object ref = responseDTO;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        responseDTO_ = b;
+        responseDTO = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -737,11 +736,11 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (status_ != 0) {
-        output.writeInt32(1, status_);
+      if (status != 0) {
+        output.writeInt32(1, status);
       }
-      if (((bitField0_ & 0x00000001) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO_);
+      if (((bitField0 & 0x00000001) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO);
       }
       getUnknownFields().writeTo(output);
     }
@@ -752,12 +751,12 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (status_ != 0) {
+      if (status != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(1, status_);
+          .computeInt32Size(1, status);
       }
-      if (((bitField0_ & 0x00000001) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, responseDTO_);
+      if (((bitField0 & 0x00000001) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, responseDTO);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -777,14 +776,14 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
       if (getStatus()
           != other.getStatus()) return false;
       if (hasResponseDTO() != other.hasResponseDTO()) return false;
-      if (hasResponseDTO()) {
-        if (!getResponseDTO()
-            .equals(other.getResponseDTO())) return false;
+      if (hasResponseDTO() && !getResponseDTO()
+              .equals(other.getResponseDTO())) {
+         return false;
       }
-      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
-      return true;
+      return getUnknownFields().equals(other.getUnknownFields());
     }
 
+    @java.lang.SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -890,8 +889,7 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-      Builder builder = new Builder(parent);
-      return builder;
+    	return new Builder(parent);
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.LockingGridAuditResponse}
@@ -926,10 +924,10 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        status_ = 0;
+        status = 0;
 
-        responseDTO_ = "";
-        bitField0_ = (bitField0_ & ~0x00000001);
+        responseDTO = "";
+        bitField0 = (bitField0 & ~0x00000001);
         return this;
       }
 
@@ -956,14 +954,14 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditResponse buildPartial() {
         com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditResponse result = new com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditResponse(this);
-        int from_bitField0_ = bitField0_;
-        int to_bitField0_ = 0;
-        result.status_ = status_;
-        if (((from_bitField0_ & 0x00000001) != 0)) {
-          to_bitField0_ |= 0x00000001;
+        int fromBitField0 = bitField0;
+        int toBitField0 = 0;
+        result.status = status;
+        if (((fromBitField0 & 0x00000001) != 0)) {
+          toBitField0 |= 0x00000001;
         }
-        result.responseDTO_ = responseDTO_;
-        result.bitField0_ = to_bitField0_;
+        result.responseDTO = responseDTO;
+        result.bitField0 = toBitField0;
         onBuilt();
         return result;
       }
@@ -1016,8 +1014,8 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
           setStatus(other.getStatus());
         }
         if (other.hasResponseDTO()) {
-          bitField0_ |= 0x00000001;
-          responseDTO_ = other.responseDTO_;
+          bitField0 |= 0x00000001;
+          responseDTO = other.responseDTO;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -1047,40 +1045,40 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
                 done = true;
                 break;
               case 8: {
-                status_ = input.readInt32();
+                status = input.readInt32();
 
                 break;
               } // case 8
               case 18: {
-                responseDTO_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000001;
+                responseDTO = input.readStringRequireUtf8();
+                bitField0 |= 0x00000001;
                 break;
-              } // case 18
+              } 
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; // was an endgroup tag
+                  done = true; 
                 }
                 break;
-              } // default:
-            } // switch (tag)
-          } // while (!done)
+              } 
+            } 
+          } 
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
           onChanged();
-        } // finally
+        } 
         return this;
       }
-      private int bitField0_;
+      private int bitField0;
 
-      private int status_ ;
+      private int status ;
       /**
        * <code>int32 status = 1;</code>
        * @return The status.
        */
       @java.lang.Override
       public int getStatus() {
-        return status_;
+        return status;
       }
       /**
        * <code>int32 status = 1;</code>
@@ -1089,7 +1087,7 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
        */
       public Builder setStatus(int value) {
         
-        status_ = value;
+        status = value;
         onChanged();
         return this;
       }
@@ -1099,30 +1097,30 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
        */
       public Builder clearStatus() {
         
-        status_ = 0;
+        status = 0;
         onChanged();
         return this;
       }
 
-      private java.lang.Object responseDTO_ = "";
+      private java.lang.Object responseDTO = "";
       /**
        * <code>optional string responseDTO = 2;</code>
        * @return Whether the responseDTO field is set.
        */
       public boolean hasResponseDTO() {
-        return ((bitField0_ & 0x00000001) != 0);
+        return ((bitField0 & 0x00000001) != 0);
       }
       /**
        * <code>optional string responseDTO = 2;</code>
        * @return The responseDTO.
        */
       public java.lang.String getResponseDTO() {
-        java.lang.Object ref = responseDTO_;
+        java.lang.Object ref = responseDTO;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          responseDTO_ = s;
+          responseDTO = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1134,12 +1132,12 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getResponseDTOBytes() {
-        java.lang.Object ref = responseDTO_;
+        java.lang.Object ref = responseDTO;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          responseDTO_ = b;
+          responseDTO = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1155,8 +1153,8 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0_ |= 0x00000001;
-        responseDTO_ = value;
+  bitField0 |= 0x00000001;
+        responseDTO = value;
         onChanged();
         return this;
       }
@@ -1165,8 +1163,8 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearResponseDTO() {
-        bitField0_ = (bitField0_ & ~0x00000001);
-        responseDTO_ = getDefaultInstance().getResponseDTO();
+        bitField0 = (bitField0 & ~0x00000001);
+        responseDTO = getDefaultInstance().getResponseDTO();
         onChanged();
         return this;
       }
@@ -1181,8 +1179,8 @@ public final class LockingGridAuditRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0_ |= 0x00000001;
-        responseDTO_ = value;
+        bitField0 |= 0x00000001;
+        responseDTO = value;
         onChanged();
         return this;
       }

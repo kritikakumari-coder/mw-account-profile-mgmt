@@ -62,7 +62,7 @@ public class AgentUpdateDTO implements Serializable {
 
 	private String userMobile;
 
-	@Pattern(regexp="^[^0-9]+$", message="value can contain only alphabets and special chars+space") 
+	@Pattern(regexp="^\\D+$", message="value can contain only alphabets and special chars+space") 
 	private String name;
 	
 	@ApiParam(value = "Resident ID", required = true)

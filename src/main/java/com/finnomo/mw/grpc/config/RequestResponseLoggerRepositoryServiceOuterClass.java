@@ -129,10 +129,10 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
       super(builder);
     }
     private RequestResponseLoggerRequest() {
-      notificationChannel_ = "";
-      messageId_ = "";
-      requestDTO_ = "";
-      requestDTOList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
+      notificationChannel = "";
+      messageId = "";
+      requestDTO = "";
+      requestDTOList = com.google.protobuf.LazyStringArrayList.EMPTY;
     }
 
     @java.lang.Override
@@ -160,16 +160,16 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
               com.finnomo.mw.grpc.config.RequestResponseLoggerRepositoryServiceOuterClass.RequestResponseLoggerRequest.class, com.finnomo.mw.grpc.config.RequestResponseLoggerRepositoryServiceOuterClass.RequestResponseLoggerRequest.Builder.class);
     }
 
-    private int bitField0_;
+    private int bitField0;
     public static final int ISSUCCESS_FIELD_NUMBER = 1;
-    private boolean isSuccess_;
+    private boolean isSuccess;
     /**
      * <code>optional bool isSuccess = 1;</code>
      * @return Whether the isSuccess field is set.
      */
     @java.lang.Override
     public boolean hasIsSuccess() {
-      return ((bitField0_ & 0x00000001) != 0);
+      return ((bitField0 & 0x00000001) != 0);
     }
     /**
      * <code>optional bool isSuccess = 1;</code>
@@ -177,18 +177,18 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public boolean getIsSuccess() {
-      return isSuccess_;
+      return isSuccess;
     }
 
     public static final int ISPERMANENTLYREJECTED_FIELD_NUMBER = 2;
-    private boolean isPermanentlyRejected_;
+    private boolean isPermanentlyRejected;
     /**
      * <code>optional bool isPermanentlyRejected = 2;</code>
      * @return Whether the isPermanentlyRejected field is set.
      */
     @java.lang.Override
     public boolean hasIsPermanentlyRejected() {
-      return ((bitField0_ & 0x00000002) != 0);
+      return ((bitField0 & 0x00000002) != 0);
     }
     /**
      * <code>optional bool isPermanentlyRejected = 2;</code>
@@ -196,18 +196,18 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public boolean getIsPermanentlyRejected() {
-      return isPermanentlyRejected_;
+      return isPermanentlyRejected;
     }
 
     public static final int NOTIFICATIONCHANNEL_FIELD_NUMBER = 3;
-    private volatile java.lang.Object notificationChannel_;
+    private volatile java.lang.Object notificationChannel;
     /**
      * <code>optional string notificationChannel = 3;</code>
      * @return Whether the notificationChannel field is set.
      */
     @java.lang.Override
     public boolean hasNotificationChannel() {
-      return ((bitField0_ & 0x00000004) != 0);
+      return ((bitField0 & 0x00000004) != 0);
     }
     /**
      * <code>optional string notificationChannel = 3;</code>
@@ -215,14 +215,14 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getNotificationChannel() {
-      java.lang.Object ref = notificationChannel_;
+      java.lang.Object ref = notificationChannel;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        notificationChannel_ = s;
+        notificationChannel = s;
         return s;
       }
     }
@@ -233,12 +233,12 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getNotificationChannelBytes() {
-      java.lang.Object ref = notificationChannel_;
+      java.lang.Object ref = notificationChannel;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        notificationChannel_ = b;
+        notificationChannel = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -246,14 +246,14 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     }
 
     public static final int MESSAGEID_FIELD_NUMBER = 4;
-    private volatile java.lang.Object messageId_;
+    private volatile java.lang.Object messageId;
     /**
      * <code>optional string messageId = 4;</code>
      * @return Whether the messageId field is set.
      */
     @java.lang.Override
     public boolean hasMessageId() {
-      return ((bitField0_ & 0x00000008) != 0);
+      return ((bitField0 & 0x00000008) != 0);
     }
     /**
      * <code>optional string messageId = 4;</code>
@@ -261,14 +261,14 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getMessageId() {
-      java.lang.Object ref = messageId_;
+      java.lang.Object ref = messageId;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        messageId_ = s;
+        messageId = s;
         return s;
       }
     }
@@ -279,12 +279,12 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getMessageIdBytes() {
-      java.lang.Object ref = messageId_;
+      java.lang.Object ref = messageId;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        messageId_ = b;
+        messageId = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -292,14 +292,14 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     }
 
     public static final int REQUESTDTO_FIELD_NUMBER = 5;
-    private volatile java.lang.Object requestDTO_;
+    private volatile java.lang.Object requestDTO;
     /**
      * <code>optional string requestDTO = 5;</code>
      * @return Whether the requestDTO field is set.
      */
     @java.lang.Override
     public boolean hasRequestDTO() {
-      return ((bitField0_ & 0x00000010) != 0);
+      return ((bitField0 & 0x00000010) != 0);
     }
     /**
      * <code>optional string requestDTO = 5;</code>
@@ -307,14 +307,14 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getRequestDTO() {
-      java.lang.Object ref = requestDTO_;
+      java.lang.Object ref = requestDTO;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        requestDTO_ = s;
+        requestDTO = s;
         return s;
       }
     }
@@ -325,12 +325,12 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getRequestDTOBytes() {
-      java.lang.Object ref = requestDTO_;
+      java.lang.Object ref = requestDTO;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        requestDTO_ = b;
+        requestDTO = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -338,21 +338,21 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     }
 
     public static final int REQUESTDTOLIST_FIELD_NUMBER = 6;
-    private com.google.protobuf.LazyStringList requestDTOList_;
+    private com.google.protobuf.LazyStringList requestDTOList;
     /**
      * <code>repeated string requestDTOList = 6;</code>
      * @return A list containing the requestDTOList.
      */
     public com.google.protobuf.ProtocolStringList
         getRequestDTOListList() {
-      return requestDTOList_;
+      return requestDTOList;
     }
     /**
      * <code>repeated string requestDTOList = 6;</code>
      * @return The count of requestDTOList.
      */
     public int getRequestDTOListCount() {
-      return requestDTOList_.size();
+      return requestDTOList.size();
     }
     /**
      * <code>repeated string requestDTOList = 6;</code>
@@ -360,7 +360,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
      * @return The requestDTOList at the given index.
      */
     public java.lang.String getRequestDTOList(int index) {
-      return requestDTOList_.get(index);
+      return requestDTOList.get(index);
     }
     /**
      * <code>repeated string requestDTOList = 6;</code>
@@ -369,7 +369,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
      */
     public com.google.protobuf.ByteString
         getRequestDTOListBytes(int index) {
-      return requestDTOList_.getByteString(index);
+      return requestDTOList.getByteString(index);
     }
 
     private byte memoizedIsInitialized = -1;
@@ -386,23 +386,23 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (((bitField0_ & 0x00000001) != 0)) {
-        output.writeBool(1, isSuccess_);
+      if (((bitField0 & 0x00000001) != 0)) {
+        output.writeBool(1, isSuccess);
       }
-      if (((bitField0_ & 0x00000002) != 0)) {
-        output.writeBool(2, isPermanentlyRejected_);
+      if (((bitField0 & 0x00000002) != 0)) {
+        output.writeBool(2, isPermanentlyRejected);
       }
-      if (((bitField0_ & 0x00000004) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, notificationChannel_);
+      if (((bitField0 & 0x00000004) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, notificationChannel);
       }
-      if (((bitField0_ & 0x00000008) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 4, messageId_);
+      if (((bitField0 & 0x00000008) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 4, messageId);
       }
-      if (((bitField0_ & 0x00000010) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 5, requestDTO_);
+      if (((bitField0 & 0x00000010) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 5, requestDTO);
       }
-      for (int i = 0; i < requestDTOList_.size(); i++) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 6, requestDTOList_.getRaw(i));
+      for (int i = 0; i < requestDTOList.size(); i++) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 6, requestDTOList.getRaw(i));
       }
       getUnknownFields().writeTo(output);
     }
@@ -413,31 +413,29 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (((bitField0_ & 0x00000001) != 0)) {
+      if (((bitField0 & 0x00000001) != 0)) {
         size += com.google.protobuf.CodedOutputStream
-          .computeBoolSize(1, isSuccess_);
+          .computeBoolSize(1, isSuccess);
       }
-      if (((bitField0_ & 0x00000002) != 0)) {
+      if (((bitField0 & 0x00000002) != 0)) {
         size += com.google.protobuf.CodedOutputStream
-          .computeBoolSize(2, isPermanentlyRejected_);
+          .computeBoolSize(2, isPermanentlyRejected);
       }
-      if (((bitField0_ & 0x00000004) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, notificationChannel_);
+      if (((bitField0 & 0x00000004) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, notificationChannel);
       }
-      if (((bitField0_ & 0x00000008) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(4, messageId_);
+      if (((bitField0 & 0x00000008) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(4, messageId);
       }
-      if (((bitField0_ & 0x00000010) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(5, requestDTO_);
+      if (((bitField0 & 0x00000010) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(5, requestDTO);
       }
-      {
-        int dataSize = 0;
-        for (int i = 0; i < requestDTOList_.size(); i++) {
-          dataSize += computeStringSizeNoTag(requestDTOList_.getRaw(i));
-        }
-        size += dataSize;
-        size += 1 * getRequestDTOListList().size();
+      int dataSize = 0;
+      for (int i = 0; i < requestDTOList.size(); i++) {
+        dataSize += computeStringSizeNoTag(requestDTOList.getRaw(i));
       }
+      size += dataSize;
+      size += 1 * getRequestDTOListList().size();
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
       return size;
@@ -480,10 +478,10 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
       }
       if (!getRequestDTOListList()
           .equals(other.getRequestDTOListList())) return false;
-      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
-      return true;
+      return getUnknownFields().equals(other.getUnknownFields());
     }
 
+    @java.lang.SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -609,8 +607,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-      Builder builder = new Builder(parent);
-      return builder;
+      return new Builder(parent);
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.RequestResponseLoggerRequest}
@@ -645,18 +642,18 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        isSuccess_ = false;
-        bitField0_ = (bitField0_ & ~0x00000001);
-        isPermanentlyRejected_ = false;
-        bitField0_ = (bitField0_ & ~0x00000002);
-        notificationChannel_ = "";
-        bitField0_ = (bitField0_ & ~0x00000004);
-        messageId_ = "";
-        bitField0_ = (bitField0_ & ~0x00000008);
-        requestDTO_ = "";
-        bitField0_ = (bitField0_ & ~0x00000010);
-        requestDTOList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0_ = (bitField0_ & ~0x00000020);
+        isSuccess = false;
+        bitField0 = (bitField0 & ~0x00000001);
+        isPermanentlyRejected = false;
+        bitField0 = (bitField0 & ~0x00000002);
+        notificationChannel = "";
+        bitField0 = (bitField0 & ~0x00000004);
+        messageId = "";
+        bitField0 = (bitField0 & ~0x00000008);
+        requestDTO = "";
+        bitField0 = (bitField0 & ~0x00000010);
+        requestDTOList = com.google.protobuf.LazyStringArrayList.EMPTY;
+        bitField0 = (bitField0 & ~0x00000020);
         return this;
       }
 
@@ -683,34 +680,34 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.RequestResponseLoggerRepositoryServiceOuterClass.RequestResponseLoggerRequest buildPartial() {
         com.finnomo.mw.grpc.config.RequestResponseLoggerRepositoryServiceOuterClass.RequestResponseLoggerRequest result = new com.finnomo.mw.grpc.config.RequestResponseLoggerRepositoryServiceOuterClass.RequestResponseLoggerRequest(this);
-        int from_bitField0_ = bitField0_;
-        int to_bitField0_ = 0;
-        if (((from_bitField0_ & 0x00000001) != 0)) {
-          result.isSuccess_ = isSuccess_;
-          to_bitField0_ |= 0x00000001;
+        int fromBitField0 = bitField0;
+        int toBitField0 = 0;
+        if (((fromBitField0 & 0x00000001) != 0)) {
+          result.isSuccess = isSuccess;
+          toBitField0 |= 0x00000001;
         }
-        if (((from_bitField0_ & 0x00000002) != 0)) {
-          result.isPermanentlyRejected_ = isPermanentlyRejected_;
-          to_bitField0_ |= 0x00000002;
+        if (((fromBitField0 & 0x00000002) != 0)) {
+          result.isPermanentlyRejected = isPermanentlyRejected;
+          toBitField0 |= 0x00000002;
         }
-        if (((from_bitField0_ & 0x00000004) != 0)) {
-          to_bitField0_ |= 0x00000004;
+        if (((fromBitField0 & 0x00000004) != 0)) {
+          toBitField0 |= 0x00000004;
         }
-        result.notificationChannel_ = notificationChannel_;
-        if (((from_bitField0_ & 0x00000008) != 0)) {
-          to_bitField0_ |= 0x00000008;
+        result.notificationChannel = notificationChannel;
+        if (((fromBitField0 & 0x00000008) != 0)) {
+          toBitField0 |= 0x00000008;
         }
-        result.messageId_ = messageId_;
-        if (((from_bitField0_ & 0x00000010) != 0)) {
-          to_bitField0_ |= 0x00000010;
+        result.messageId = messageId;
+        if (((fromBitField0 & 0x00000010) != 0)) {
+          toBitField0 |= 0x00000010;
         }
-        result.requestDTO_ = requestDTO_;
-        if (((bitField0_ & 0x00000020) != 0)) {
-          requestDTOList_ = requestDTOList_.getUnmodifiableView();
-          bitField0_ = (bitField0_ & ~0x00000020);
+        result.requestDTO = requestDTO;
+        if (((bitField0 & 0x00000020) != 0)) {
+          requestDTOList = requestDTOList.getUnmodifiableView();
+          bitField0 = (bitField0 & ~0x00000020);
         }
-        result.requestDTOList_ = requestDTOList_;
-        result.bitField0_ = to_bitField0_;
+        result.requestDTOList = requestDTOList;
+        result.bitField0 = toBitField0;
         onBuilt();
         return result;
       }
@@ -766,27 +763,27 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
           setIsPermanentlyRejected(other.getIsPermanentlyRejected());
         }
         if (other.hasNotificationChannel()) {
-          bitField0_ |= 0x00000004;
-          notificationChannel_ = other.notificationChannel_;
+          bitField0 |= 0x00000004;
+          notificationChannel = other.notificationChannel;
           onChanged();
         }
         if (other.hasMessageId()) {
-          bitField0_ |= 0x00000008;
-          messageId_ = other.messageId_;
+          bitField0 |= 0x00000008;
+          messageId = other.messageId;
           onChanged();
         }
         if (other.hasRequestDTO()) {
-          bitField0_ |= 0x00000010;
-          requestDTO_ = other.requestDTO_;
+          bitField0 |= 0x00000010;
+          requestDTO = other.requestDTO;
           onChanged();
         }
-        if (!other.requestDTOList_.isEmpty()) {
-          if (requestDTOList_.isEmpty()) {
-            requestDTOList_ = other.requestDTOList_;
-            bitField0_ = (bitField0_ & ~0x00000020);
+        if (!other.requestDTOList.isEmpty()) {
+          if (requestDTOList.isEmpty()) {
+            requestDTOList = other.requestDTOList;
+            bitField0 = (bitField0 & ~0x00000020);
           } else {
             ensureRequestDTOListIsMutable();
-            requestDTOList_.addAll(other.requestDTOList_);
+            requestDTOList.addAll(other.requestDTOList);
           }
           onChanged();
         }
@@ -817,34 +814,34 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
                 done = true;
                 break;
               case 8: {
-                isSuccess_ = input.readBool();
-                bitField0_ |= 0x00000001;
+                isSuccess = input.readBool();
+                bitField0 |= 0x00000001;
                 break;
               } // case 8
               case 16: {
-                isPermanentlyRejected_ = input.readBool();
-                bitField0_ |= 0x00000002;
+                isPermanentlyRejected = input.readBool();
+                bitField0 |= 0x00000002;
                 break;
               } // case 16
               case 26: {
-                notificationChannel_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000004;
+                notificationChannel = input.readStringRequireUtf8();
+                bitField0 |= 0x00000004;
                 break;
               } // case 26
               case 34: {
-                messageId_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000008;
+                messageId = input.readStringRequireUtf8();
+                bitField0 |= 0x00000008;
                 break;
               } // case 34
               case 42: {
-                requestDTO_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000010;
+                requestDTO = input.readStringRequireUtf8();
+                bitField0 |= 0x00000010;
                 break;
               } // case 42
               case 50: {
                 java.lang.String s = input.readStringRequireUtf8();
                 ensureRequestDTOListIsMutable();
-                requestDTOList_.add(s);
+                requestDTOList.add(s);
                 break;
               } // case 50
               default: {
@@ -862,16 +859,16 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
         } // finally
         return this;
       }
-      private int bitField0_;
+      private int bitField0;
 
-      private boolean isSuccess_ ;
+      private boolean isSuccess ;
       /**
        * <code>optional bool isSuccess = 1;</code>
        * @return Whether the isSuccess field is set.
        */
       @java.lang.Override
       public boolean hasIsSuccess() {
-        return ((bitField0_ & 0x00000001) != 0);
+        return ((bitField0 & 0x00000001) != 0);
       }
       /**
        * <code>optional bool isSuccess = 1;</code>
@@ -879,7 +876,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        */
       @java.lang.Override
       public boolean getIsSuccess() {
-        return isSuccess_;
+        return isSuccess;
       }
       /**
        * <code>optional bool isSuccess = 1;</code>
@@ -887,8 +884,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder setIsSuccess(boolean value) {
-        bitField0_ |= 0x00000001;
-        isSuccess_ = value;
+        bitField0 |= 0x00000001;
+        isSuccess = value;
         onChanged();
         return this;
       }
@@ -897,20 +894,20 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearIsSuccess() {
-        bitField0_ = (bitField0_ & ~0x00000001);
-        isSuccess_ = false;
+        bitField0 = (bitField0 & ~0x00000001);
+        isSuccess = false;
         onChanged();
         return this;
       }
 
-      private boolean isPermanentlyRejected_ ;
+      private boolean isPermanentlyRejected ;
       /**
        * <code>optional bool isPermanentlyRejected = 2;</code>
        * @return Whether the isPermanentlyRejected field is set.
        */
       @java.lang.Override
       public boolean hasIsPermanentlyRejected() {
-        return ((bitField0_ & 0x00000002) != 0);
+        return ((bitField0 & 0x00000002) != 0);
       }
       /**
        * <code>optional bool isPermanentlyRejected = 2;</code>
@@ -918,7 +915,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        */
       @java.lang.Override
       public boolean getIsPermanentlyRejected() {
-        return isPermanentlyRejected_;
+        return isPermanentlyRejected;
       }
       /**
        * <code>optional bool isPermanentlyRejected = 2;</code>
@@ -926,8 +923,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder setIsPermanentlyRejected(boolean value) {
-        bitField0_ |= 0x00000002;
-        isPermanentlyRejected_ = value;
+        bitField0 |= 0x00000002;
+        isPermanentlyRejected = value;
         onChanged();
         return this;
       }
@@ -936,31 +933,31 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearIsPermanentlyRejected() {
-        bitField0_ = (bitField0_ & ~0x00000002);
-        isPermanentlyRejected_ = false;
+        bitField0 = (bitField0 & ~0x00000002);
+        isPermanentlyRejected = false;
         onChanged();
         return this;
       }
 
-      private java.lang.Object notificationChannel_ = "";
+      private java.lang.Object notificationChannel = "";
       /**
        * <code>optional string notificationChannel = 3;</code>
        * @return Whether the notificationChannel field is set.
        */
       public boolean hasNotificationChannel() {
-        return ((bitField0_ & 0x00000004) != 0);
+        return ((bitField0 & 0x00000004) != 0);
       }
       /**
        * <code>optional string notificationChannel = 3;</code>
        * @return The notificationChannel.
        */
       public java.lang.String getNotificationChannel() {
-        java.lang.Object ref = notificationChannel_;
+        java.lang.Object ref = notificationChannel;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          notificationChannel_ = s;
+          notificationChannel = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -972,12 +969,12 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getNotificationChannelBytes() {
-        java.lang.Object ref = notificationChannel_;
+        java.lang.Object ref = notificationChannel;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          notificationChannel_ = b;
+          notificationChannel = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -993,8 +990,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0_ |= 0x00000004;
-        notificationChannel_ = value;
+  bitField0 |= 0x00000004;
+        notificationChannel = value;
         onChanged();
         return this;
       }
@@ -1003,8 +1000,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearNotificationChannel() {
-        bitField0_ = (bitField0_ & ~0x00000004);
-        notificationChannel_ = getDefaultInstance().getNotificationChannel();
+        bitField0 = (bitField0 & ~0x00000004);
+        notificationChannel = getDefaultInstance().getNotificationChannel();
         onChanged();
         return this;
       }
@@ -1019,31 +1016,31 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0_ |= 0x00000004;
-        notificationChannel_ = value;
+        bitField0 |= 0x00000004;
+        notificationChannel = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object messageId_ = "";
+      private java.lang.Object messageId = "";
       /**
        * <code>optional string messageId = 4;</code>
        * @return Whether the messageId field is set.
        */
       public boolean hasMessageId() {
-        return ((bitField0_ & 0x00000008) != 0);
+        return ((bitField0 & 0x00000008) != 0);
       }
       /**
        * <code>optional string messageId = 4;</code>
        * @return The messageId.
        */
       public java.lang.String getMessageId() {
-        java.lang.Object ref = messageId_;
+        java.lang.Object ref = messageId;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          messageId_ = s;
+          messageId = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1055,12 +1052,12 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getMessageIdBytes() {
-        java.lang.Object ref = messageId_;
+        java.lang.Object ref = messageId;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          messageId_ = b;
+          messageId = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1076,8 +1073,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0_ |= 0x00000008;
-        messageId_ = value;
+  bitField0 |= 0x00000008;
+        messageId = value;
         onChanged();
         return this;
       }
@@ -1086,8 +1083,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearMessageId() {
-        bitField0_ = (bitField0_ & ~0x00000008);
-        messageId_ = getDefaultInstance().getMessageId();
+        bitField0 = (bitField0 & ~0x00000008);
+        messageId = getDefaultInstance().getMessageId();
         onChanged();
         return this;
       }
@@ -1102,31 +1099,31 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0_ |= 0x00000008;
-        messageId_ = value;
+        bitField0 |= 0x00000008;
+        messageId = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object requestDTO_ = "";
+      private java.lang.Object requestDTO = "";
       /**
        * <code>optional string requestDTO = 5;</code>
        * @return Whether the requestDTO field is set.
        */
       public boolean hasRequestDTO() {
-        return ((bitField0_ & 0x00000010) != 0);
+        return ((bitField0 & 0x00000010) != 0);
       }
       /**
        * <code>optional string requestDTO = 5;</code>
        * @return The requestDTO.
        */
       public java.lang.String getRequestDTO() {
-        java.lang.Object ref = requestDTO_;
+        java.lang.Object ref = requestDTO;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          requestDTO_ = s;
+          requestDTO = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1138,12 +1135,12 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getRequestDTOBytes() {
-        java.lang.Object ref = requestDTO_;
+        java.lang.Object ref = requestDTO;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          requestDTO_ = b;
+          requestDTO = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1159,8 +1156,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0_ |= 0x00000010;
-        requestDTO_ = value;
+  bitField0 |= 0x00000010;
+        requestDTO = value;
         onChanged();
         return this;
       }
@@ -1169,8 +1166,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearRequestDTO() {
-        bitField0_ = (bitField0_ & ~0x00000010);
-        requestDTO_ = getDefaultInstance().getRequestDTO();
+        bitField0 = (bitField0 & ~0x00000010);
+        requestDTO = getDefaultInstance().getRequestDTO();
         onChanged();
         return this;
       }
@@ -1185,17 +1182,17 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0_ |= 0x00000010;
-        requestDTO_ = value;
+        bitField0 |= 0x00000010;
+        requestDTO = value;
         onChanged();
         return this;
       }
 
-      private com.google.protobuf.LazyStringList requestDTOList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
+      private com.google.protobuf.LazyStringList requestDTOList = com.google.protobuf.LazyStringArrayList.EMPTY;
       private void ensureRequestDTOListIsMutable() {
-        if (!((bitField0_ & 0x00000020) != 0)) {
-          requestDTOList_ = new com.google.protobuf.LazyStringArrayList(requestDTOList_);
-          bitField0_ |= 0x00000020;
+        if (((bitField0 & 0x00000020) == 0)) {
+          requestDTOList = new com.google.protobuf.LazyStringArrayList(requestDTOList);
+          bitField0 |= 0x00000020;
          }
       }
       /**
@@ -1204,14 +1201,14 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ProtocolStringList
           getRequestDTOListList() {
-        return requestDTOList_.getUnmodifiableView();
+        return requestDTOList.getUnmodifiableView();
       }
       /**
        * <code>repeated string requestDTOList = 6;</code>
        * @return The count of requestDTOList.
        */
       public int getRequestDTOListCount() {
-        return requestDTOList_.size();
+        return requestDTOList.size();
       }
       /**
        * <code>repeated string requestDTOList = 6;</code>
@@ -1219,7 +1216,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        * @return The requestDTOList at the given index.
        */
       public java.lang.String getRequestDTOList(int index) {
-        return requestDTOList_.get(index);
+        return requestDTOList.get(index);
       }
       /**
        * <code>repeated string requestDTOList = 6;</code>
@@ -1228,7 +1225,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getRequestDTOListBytes(int index) {
-        return requestDTOList_.getByteString(index);
+        return requestDTOList.getByteString(index);
       }
       /**
        * <code>repeated string requestDTOList = 6;</code>
@@ -1242,7 +1239,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   ensureRequestDTOListIsMutable();
-        requestDTOList_.set(index, value);
+        requestDTOList.set(index, value);
         onChanged();
         return this;
       }
@@ -1257,7 +1254,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   ensureRequestDTOListIsMutable();
-        requestDTOList_.add(value);
+        requestDTOList.add(value);
         onChanged();
         return this;
       }
@@ -1270,7 +1267,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
           java.lang.Iterable<java.lang.String> values) {
         ensureRequestDTOListIsMutable();
         com.google.protobuf.AbstractMessageLite.Builder.addAll(
-            values, requestDTOList_);
+            values, requestDTOList);
         onChanged();
         return this;
       }
@@ -1279,8 +1276,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearRequestDTOList() {
-        requestDTOList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0_ = (bitField0_ & ~0x00000020);
+        requestDTOList = com.google.protobuf.LazyStringArrayList.EMPTY;
+        bitField0 = (bitField0 & ~0x00000020);
         onChanged();
         return this;
       }
@@ -1296,7 +1293,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         ensureRequestDTOListIsMutable();
-        requestDTOList_.add(value);
+        requestDTOList.add(value);
         onChanged();
         return this;
       }
@@ -1429,8 +1426,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
       super(builder);
     }
     private RequestResponseLoggerResponse() {
-      loggerResponse_ = "";
-      loggerResponseList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
+      loggerResponse = "";
+      loggerResponseList = com.google.protobuf.LazyStringArrayList.EMPTY;
     }
 
     @java.lang.Override
@@ -1458,27 +1455,27 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
               com.finnomo.mw.grpc.config.RequestResponseLoggerRepositoryServiceOuterClass.RequestResponseLoggerResponse.class, com.finnomo.mw.grpc.config.RequestResponseLoggerRepositoryServiceOuterClass.RequestResponseLoggerResponse.Builder.class);
     }
 
-    private int bitField0_;
+    private int bitField0;
     public static final int STATUS_FIELD_NUMBER = 1;
-    private int status_;
+    private int status;
     /**
      * <code>int32 status = 1;</code>
      * @return The status.
      */
     @java.lang.Override
     public int getStatus() {
-      return status_;
+      return status;
     }
 
     public static final int LOGGERRESPONSE_FIELD_NUMBER = 2;
-    private volatile java.lang.Object loggerResponse_;
+    private volatile java.lang.Object loggerResponse;
     /**
      * <code>optional string loggerResponse = 2;</code>
      * @return Whether the loggerResponse field is set.
      */
     @java.lang.Override
     public boolean hasLoggerResponse() {
-      return ((bitField0_ & 0x00000001) != 0);
+      return ((bitField0 & 0x00000001) != 0);
     }
     /**
      * <code>optional string loggerResponse = 2;</code>
@@ -1486,14 +1483,14 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getLoggerResponse() {
-      java.lang.Object ref = loggerResponse_;
+      java.lang.Object ref = loggerResponse;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        loggerResponse_ = s;
+        loggerResponse = s;
         return s;
       }
     }
@@ -1504,12 +1501,12 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getLoggerResponseBytes() {
-      java.lang.Object ref = loggerResponse_;
+      java.lang.Object ref = loggerResponse;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        loggerResponse_ = b;
+        loggerResponse = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -1517,21 +1514,21 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     }
 
     public static final int LOGGERRESPONSELIST_FIELD_NUMBER = 3;
-    private com.google.protobuf.LazyStringList loggerResponseList_;
+    private com.google.protobuf.LazyStringList loggerResponseList;
     /**
      * <code>repeated string loggerResponseList = 3;</code>
      * @return A list containing the loggerResponseList.
      */
     public com.google.protobuf.ProtocolStringList
         getLoggerResponseListList() {
-      return loggerResponseList_;
+      return loggerResponseList;
     }
     /**
      * <code>repeated string loggerResponseList = 3;</code>
      * @return The count of loggerResponseList.
      */
     public int getLoggerResponseListCount() {
-      return loggerResponseList_.size();
+      return loggerResponseList.size();
     }
     /**
      * <code>repeated string loggerResponseList = 3;</code>
@@ -1539,7 +1536,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
      * @return The loggerResponseList at the given index.
      */
     public java.lang.String getLoggerResponseList(int index) {
-      return loggerResponseList_.get(index);
+      return loggerResponseList.get(index);
     }
     /**
      * <code>repeated string loggerResponseList = 3;</code>
@@ -1548,7 +1545,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
      */
     public com.google.protobuf.ByteString
         getLoggerResponseListBytes(int index) {
-      return loggerResponseList_.getByteString(index);
+      return loggerResponseList.getByteString(index);
     }
 
     private byte memoizedIsInitialized = -1;
@@ -1565,14 +1562,14 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (status_ != 0) {
-        output.writeInt32(1, status_);
+      if (status != 0) {
+        output.writeInt32(1, status);
       }
-      if (((bitField0_ & 0x00000001) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, loggerResponse_);
+      if (((bitField0 & 0x00000001) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, loggerResponse);
       }
-      for (int i = 0; i < loggerResponseList_.size(); i++) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, loggerResponseList_.getRaw(i));
+      for (int i = 0; i < loggerResponseList.size(); i++) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, loggerResponseList.getRaw(i));
       }
       getUnknownFields().writeTo(output);
     }
@@ -1583,21 +1580,19 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (status_ != 0) {
+      if (status != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(1, status_);
+          .computeInt32Size(1, status);
       }
-      if (((bitField0_ & 0x00000001) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, loggerResponse_);
+      if (((bitField0 & 0x00000001) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, loggerResponse);
       }
-      {
-        int dataSize = 0;
-        for (int i = 0; i < loggerResponseList_.size(); i++) {
-          dataSize += computeStringSizeNoTag(loggerResponseList_.getRaw(i));
-        }
-        size += dataSize;
-        size += 1 * getLoggerResponseListList().size();
+      int dataSize = 0;
+      for (int i = 0; i < loggerResponseList.size(); i++) {
+        dataSize += computeStringSizeNoTag(loggerResponseList.getRaw(i));
       }
+      size += dataSize;
+      size += 1 * getLoggerResponseListList().size();
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
       return size;
@@ -1622,10 +1617,10 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
       }
       if (!getLoggerResponseListList()
           .equals(other.getLoggerResponseListList())) return false;
-      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
-      return true;
+      return getUnknownFields().equals(other.getUnknownFields());
     }
 
+    @java.lang.SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -1735,8 +1730,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-      Builder builder = new Builder(parent);
-      return builder;
+      return new Builder(parent);
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.RequestResponseLoggerResponse}
@@ -1771,12 +1765,12 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        status_ = 0;
+        status = 0;
 
-        loggerResponse_ = "";
-        bitField0_ = (bitField0_ & ~0x00000001);
-        loggerResponseList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0_ = (bitField0_ & ~0x00000002);
+        loggerResponse = "";
+        bitField0 = (bitField0 & ~0x00000001);
+        loggerResponseList = com.google.protobuf.LazyStringArrayList.EMPTY;
+        bitField0 = (bitField0 & ~0x00000002);
         return this;
       }
 
@@ -1803,19 +1797,19 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.RequestResponseLoggerRepositoryServiceOuterClass.RequestResponseLoggerResponse buildPartial() {
         com.finnomo.mw.grpc.config.RequestResponseLoggerRepositoryServiceOuterClass.RequestResponseLoggerResponse result = new com.finnomo.mw.grpc.config.RequestResponseLoggerRepositoryServiceOuterClass.RequestResponseLoggerResponse(this);
-        int from_bitField0_ = bitField0_;
-        int to_bitField0_ = 0;
-        result.status_ = status_;
-        if (((from_bitField0_ & 0x00000001) != 0)) {
-          to_bitField0_ |= 0x00000001;
+        int fromBitField0 = bitField0;
+        int toBitField0 = 0;
+        result.status = status;
+        if (((fromBitField0 & 0x00000001) != 0)) {
+          toBitField0 |= 0x00000001;
         }
-        result.loggerResponse_ = loggerResponse_;
-        if (((bitField0_ & 0x00000002) != 0)) {
-          loggerResponseList_ = loggerResponseList_.getUnmodifiableView();
-          bitField0_ = (bitField0_ & ~0x00000002);
+        result.loggerResponse = loggerResponse;
+        if (((bitField0 & 0x00000002) != 0)) {
+          loggerResponseList = loggerResponseList.getUnmodifiableView();
+          bitField0 = (bitField0 & ~0x00000002);
         }
-        result.loggerResponseList_ = loggerResponseList_;
-        result.bitField0_ = to_bitField0_;
+        result.loggerResponseList = loggerResponseList;
+        result.bitField0 = toBitField0;
         onBuilt();
         return result;
       }
@@ -1868,17 +1862,17 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
           setStatus(other.getStatus());
         }
         if (other.hasLoggerResponse()) {
-          bitField0_ |= 0x00000001;
-          loggerResponse_ = other.loggerResponse_;
+          bitField0 |= 0x00000001;
+          loggerResponse = other.loggerResponse;
           onChanged();
         }
-        if (!other.loggerResponseList_.isEmpty()) {
-          if (loggerResponseList_.isEmpty()) {
-            loggerResponseList_ = other.loggerResponseList_;
-            bitField0_ = (bitField0_ & ~0x00000002);
+        if (!other.loggerResponseList.isEmpty()) {
+          if (loggerResponseList.isEmpty()) {
+            loggerResponseList = other.loggerResponseList;
+            bitField0 = (bitField0 & ~0x00000002);
           } else {
             ensureLoggerResponseListIsMutable();
-            loggerResponseList_.addAll(other.loggerResponseList_);
+            loggerResponseList.addAll(other.loggerResponseList);
           }
           onChanged();
         }
@@ -1909,19 +1903,19 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
                 done = true;
                 break;
               case 8: {
-                status_ = input.readInt32();
+                status = input.readInt32();
 
                 break;
               } // case 8
               case 18: {
-                loggerResponse_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000001;
+                loggerResponse = input.readStringRequireUtf8();
+                bitField0 |= 0x00000001;
                 break;
               } // case 18
               case 26: {
                 java.lang.String s = input.readStringRequireUtf8();
                 ensureLoggerResponseListIsMutable();
-                loggerResponseList_.add(s);
+                loggerResponseList.add(s);
                 break;
               } // case 26
               default: {
@@ -1939,16 +1933,16 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
         } // finally
         return this;
       }
-      private int bitField0_;
+      private int bitField0;
 
-      private int status_ ;
+      private int status ;
       /**
        * <code>int32 status = 1;</code>
        * @return The status.
        */
       @java.lang.Override
       public int getStatus() {
-        return status_;
+        return status;
       }
       /**
        * <code>int32 status = 1;</code>
@@ -1957,7 +1951,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        */
       public Builder setStatus(int value) {
         
-        status_ = value;
+        status = value;
         onChanged();
         return this;
       }
@@ -1967,30 +1961,30 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        */
       public Builder clearStatus() {
         
-        status_ = 0;
+        status = 0;
         onChanged();
         return this;
       }
 
-      private java.lang.Object loggerResponse_ = "";
+      private java.lang.Object loggerResponse = "";
       /**
        * <code>optional string loggerResponse = 2;</code>
        * @return Whether the loggerResponse field is set.
        */
       public boolean hasLoggerResponse() {
-        return ((bitField0_ & 0x00000001) != 0);
+        return ((bitField0 & 0x00000001) != 0);
       }
       /**
        * <code>optional string loggerResponse = 2;</code>
        * @return The loggerResponse.
        */
       public java.lang.String getLoggerResponse() {
-        java.lang.Object ref = loggerResponse_;
+        java.lang.Object ref = loggerResponse;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          loggerResponse_ = s;
+          loggerResponse = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -2002,12 +1996,12 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getLoggerResponseBytes() {
-        java.lang.Object ref = loggerResponse_;
+        java.lang.Object ref = loggerResponse;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          loggerResponse_ = b;
+          loggerResponse = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -2023,8 +2017,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0_ |= 0x00000001;
-        loggerResponse_ = value;
+  bitField0 |= 0x00000001;
+        loggerResponse = value;
         onChanged();
         return this;
       }
@@ -2033,8 +2027,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearLoggerResponse() {
-        bitField0_ = (bitField0_ & ~0x00000001);
-        loggerResponse_ = getDefaultInstance().getLoggerResponse();
+        bitField0 = (bitField0 & ~0x00000001);
+        loggerResponse = getDefaultInstance().getLoggerResponse();
         onChanged();
         return this;
       }
@@ -2049,17 +2043,17 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0_ |= 0x00000001;
-        loggerResponse_ = value;
+        bitField0 |= 0x00000001;
+        loggerResponse = value;
         onChanged();
         return this;
       }
 
-      private com.google.protobuf.LazyStringList loggerResponseList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
+      private com.google.protobuf.LazyStringList loggerResponseList = com.google.protobuf.LazyStringArrayList.EMPTY;
       private void ensureLoggerResponseListIsMutable() {
-        if (!((bitField0_ & 0x00000002) != 0)) {
-          loggerResponseList_ = new com.google.protobuf.LazyStringArrayList(loggerResponseList_);
-          bitField0_ |= 0x00000002;
+        if (((bitField0 & 0x00000002) == 0)) {
+          loggerResponseList = new com.google.protobuf.LazyStringArrayList(loggerResponseList);
+          bitField0 |= 0x00000002;
          }
       }
       /**
@@ -2068,14 +2062,14 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ProtocolStringList
           getLoggerResponseListList() {
-        return loggerResponseList_.getUnmodifiableView();
+        return loggerResponseList.getUnmodifiableView();
       }
       /**
        * <code>repeated string loggerResponseList = 3;</code>
        * @return The count of loggerResponseList.
        */
       public int getLoggerResponseListCount() {
-        return loggerResponseList_.size();
+        return loggerResponseList.size();
       }
       /**
        * <code>repeated string loggerResponseList = 3;</code>
@@ -2083,7 +2077,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        * @return The loggerResponseList at the given index.
        */
       public java.lang.String getLoggerResponseList(int index) {
-        return loggerResponseList_.get(index);
+        return loggerResponseList.get(index);
       }
       /**
        * <code>repeated string loggerResponseList = 3;</code>
@@ -2092,7 +2086,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getLoggerResponseListBytes(int index) {
-        return loggerResponseList_.getByteString(index);
+        return loggerResponseList.getByteString(index);
       }
       /**
        * <code>repeated string loggerResponseList = 3;</code>
@@ -2106,7 +2100,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   ensureLoggerResponseListIsMutable();
-        loggerResponseList_.set(index, value);
+        loggerResponseList.set(index, value);
         onChanged();
         return this;
       }
@@ -2121,7 +2115,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   ensureLoggerResponseListIsMutable();
-        loggerResponseList_.add(value);
+        loggerResponseList.add(value);
         onChanged();
         return this;
       }
@@ -2134,7 +2128,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
           java.lang.Iterable<java.lang.String> values) {
         ensureLoggerResponseListIsMutable();
         com.google.protobuf.AbstractMessageLite.Builder.addAll(
-            values, loggerResponseList_);
+            values, loggerResponseList);
         onChanged();
         return this;
       }
@@ -2143,8 +2137,8 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearLoggerResponseList() {
-        loggerResponseList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0_ = (bitField0_ & ~0x00000002);
+        loggerResponseList = com.google.protobuf.LazyStringArrayList.EMPTY;
+        bitField0 = (bitField0 & ~0x00000002);
         onChanged();
         return this;
       }
@@ -2160,7 +2154,7 @@ public final class RequestResponseLoggerRepositoryServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         ensureLoggerResponseListIsMutable();
-        loggerResponseList_.add(value);
+        loggerResponseList.add(value);
         onChanged();
         return this;
       }

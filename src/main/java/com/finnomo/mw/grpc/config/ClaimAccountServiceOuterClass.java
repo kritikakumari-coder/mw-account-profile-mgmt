@@ -7,6 +7,7 @@ public final class ClaimAccountServiceOuterClass {
   private ClaimAccountServiceOuterClass() {}
   public static void registerAllExtensions(
       com.google.protobuf.ExtensionRegistryLite registry) {
+    // TODO document why this method is empty
   }
 
   public static void registerAllExtensions(
@@ -163,17 +164,17 @@ public final class ClaimAccountServiceOuterClass {
       super(builder);
     }
     private ClaimAccountRequest() {
-      ridType_ = "";
-      rid_ = "";
-      updateMobileNo_ = "";
-      mobile_ = "";
-      approveReason_ = "";
-      approveStatus_ = "";
-      approveComment_ = "";
-      requestType_ = "";
-      userType_ = "";
-      userSubType_ = "";
-      agentId_ = "";
+      ridType = "";
+      rid = "";
+      updateMobileNo = "";
+      mobile = "";
+      approveReason = "";
+      approveStatus = "";
+      approveComment = "";
+      requestType = "";
+      userType = "";
+      userSubType = "";
+      agentId = "";
     }
 
     @java.lang.Override
@@ -202,21 +203,21 @@ public final class ClaimAccountServiceOuterClass {
     }
 
     public static final int RIDTYPE_FIELD_NUMBER = 1;
-    private volatile java.lang.Object ridType_;
+    private volatile java.lang.Object ridType;
     /**
      * <code>string ridType = 1;</code>
      * @return The ridType.
      */
     @java.lang.Override
     public java.lang.String getRidType() {
-      java.lang.Object ref = ridType_;
+      java.lang.Object ref = ridType;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        ridType_ = s;
+        ridType = s;
         return s;
       }
     }
@@ -227,12 +228,12 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getRidTypeBytes() {
-      java.lang.Object ref = ridType_;
+      java.lang.Object ref = ridType;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        ridType_ = b;
+        ridType = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -240,21 +241,21 @@ public final class ClaimAccountServiceOuterClass {
     }
 
     public static final int RID_FIELD_NUMBER = 2;
-    private volatile java.lang.Object rid_;
+    private volatile java.lang.Object rid;
     /**
      * <code>string rid = 2;</code>
      * @return The rid.
      */
     @java.lang.Override
     public java.lang.String getRid() {
-      java.lang.Object ref = rid_;
+      java.lang.Object ref = rid;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        rid_ = s;
+        rid = s;
         return s;
       }
     }
@@ -265,12 +266,12 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getRidBytes() {
-      java.lang.Object ref = rid_;
+      java.lang.Object ref = rid;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        rid_ = b;
+        rid = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -278,21 +279,21 @@ public final class ClaimAccountServiceOuterClass {
     }
 
     public static final int UPDATEMOBILENO_FIELD_NUMBER = 3;
-    private volatile java.lang.Object updateMobileNo_;
+    private volatile java.lang.Object updateMobileNo;
     /**
      * <code>string updateMobileNo = 3;</code>
      * @return The updateMobileNo.
      */
     @java.lang.Override
     public java.lang.String getUpdateMobileNo() {
-      java.lang.Object ref = updateMobileNo_;
+      java.lang.Object ref = updateMobileNo;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        updateMobileNo_ = s;
+        updateMobileNo = s;
         return s;
       }
     }
@@ -303,12 +304,12 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getUpdateMobileNoBytes() {
-      java.lang.Object ref = updateMobileNo_;
+      java.lang.Object ref = updateMobileNo;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        updateMobileNo_ = b;
+        updateMobileNo = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -316,21 +317,21 @@ public final class ClaimAccountServiceOuterClass {
     }
 
     public static final int MOBILE_FIELD_NUMBER = 4;
-    private volatile java.lang.Object mobile_;
+    private volatile java.lang.Object mobile;
     /**
      * <code>string mobile = 4;</code>
      * @return The mobile.
      */
     @java.lang.Override
     public java.lang.String getMobile() {
-      java.lang.Object ref = mobile_;
+      java.lang.Object ref = mobile;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        mobile_ = s;
+        mobile = s;
         return s;
       }
     }
@@ -341,12 +342,12 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getMobileBytes() {
-      java.lang.Object ref = mobile_;
+      java.lang.Object ref = mobile;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        mobile_ = b;
+        mobile = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -354,21 +355,21 @@ public final class ClaimAccountServiceOuterClass {
     }
 
     public static final int APPROVEREASON_FIELD_NUMBER = 5;
-    private volatile java.lang.Object approveReason_;
+    private volatile java.lang.Object approveReason;
     /**
      * <code>string approveReason = 5;</code>
      * @return The approveReason.
      */
     @java.lang.Override
     public java.lang.String getApproveReason() {
-      java.lang.Object ref = approveReason_;
+      java.lang.Object ref = approveReason;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        approveReason_ = s;
+        approveReason = s;
         return s;
       }
     }
@@ -379,12 +380,12 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getApproveReasonBytes() {
-      java.lang.Object ref = approveReason_;
+      java.lang.Object ref = approveReason;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        approveReason_ = b;
+        approveReason = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -392,21 +393,21 @@ public final class ClaimAccountServiceOuterClass {
     }
 
     public static final int APPROVESTATUS_FIELD_NUMBER = 6;
-    private volatile java.lang.Object approveStatus_;
+    private volatile java.lang.Object approveStatus;
     /**
      * <code>string approveStatus = 6;</code>
      * @return The approveStatus.
      */
     @java.lang.Override
     public java.lang.String getApproveStatus() {
-      java.lang.Object ref = approveStatus_;
+      java.lang.Object ref = approveStatus;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        approveStatus_ = s;
+        approveStatus = s;
         return s;
       }
     }
@@ -417,12 +418,12 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getApproveStatusBytes() {
-      java.lang.Object ref = approveStatus_;
+      java.lang.Object ref = approveStatus;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        approveStatus_ = b;
+        approveStatus = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -430,21 +431,21 @@ public final class ClaimAccountServiceOuterClass {
     }
 
     public static final int APPROVECOMMENT_FIELD_NUMBER = 7;
-    private volatile java.lang.Object approveComment_;
+    private volatile java.lang.Object approveComment;
     /**
      * <code>string approveComment = 7;</code>
      * @return The approveComment.
      */
     @java.lang.Override
     public java.lang.String getApproveComment() {
-      java.lang.Object ref = approveComment_;
+      java.lang.Object ref = approveComment;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        approveComment_ = s;
+        approveComment = s;
         return s;
       }
     }
@@ -455,12 +456,12 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getApproveCommentBytes() {
-      java.lang.Object ref = approveComment_;
+      java.lang.Object ref = approveComment;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        approveComment_ = b;
+        approveComment = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -468,21 +469,21 @@ public final class ClaimAccountServiceOuterClass {
     }
 
     public static final int REQUESTTYPE_FIELD_NUMBER = 9;
-    private volatile java.lang.Object requestType_;
+    private volatile java.lang.Object requestType;
     /**
      * <code>string requestType = 9;</code>
      * @return The requestType.
      */
     @java.lang.Override
     public java.lang.String getRequestType() {
-      java.lang.Object ref = requestType_;
+      java.lang.Object ref = requestType;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        requestType_ = s;
+        requestType = s;
         return s;
       }
     }
@@ -493,12 +494,12 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getRequestTypeBytes() {
-      java.lang.Object ref = requestType_;
+      java.lang.Object ref = requestType;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        requestType_ = b;
+        requestType = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -506,21 +507,21 @@ public final class ClaimAccountServiceOuterClass {
     }
 
     public static final int USERTYPE_FIELD_NUMBER = 10;
-    private volatile java.lang.Object userType_;
+    private volatile java.lang.Object userType;
     /**
      * <code>string userType = 10;</code>
      * @return The userType.
      */
     @java.lang.Override
     public java.lang.String getUserType() {
-      java.lang.Object ref = userType_;
+      java.lang.Object ref = userType;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        userType_ = s;
+        userType = s;
         return s;
       }
     }
@@ -531,12 +532,12 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getUserTypeBytes() {
-      java.lang.Object ref = userType_;
+      java.lang.Object ref = userType;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        userType_ = b;
+        userType = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -544,21 +545,21 @@ public final class ClaimAccountServiceOuterClass {
     }
 
     public static final int USERSUBTYPE_FIELD_NUMBER = 11;
-    private volatile java.lang.Object userSubType_;
+    private volatile java.lang.Object userSubType;
     /**
      * <code>string userSubType = 11;</code>
      * @return The userSubType.
      */
     @java.lang.Override
     public java.lang.String getUserSubType() {
-      java.lang.Object ref = userSubType_;
+      java.lang.Object ref = userSubType;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        userSubType_ = s;
+        userSubType = s;
         return s;
       }
     }
@@ -569,12 +570,12 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getUserSubTypeBytes() {
-      java.lang.Object ref = userSubType_;
+      java.lang.Object ref = userSubType;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        userSubType_ = b;
+        userSubType = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -582,21 +583,21 @@ public final class ClaimAccountServiceOuterClass {
     }
 
     public static final int AGENTID_FIELD_NUMBER = 12;
-    private volatile java.lang.Object agentId_;
+    private volatile java.lang.Object agentId;
     /**
      * <code>string agentId = 12;</code>
      * @return The agentId.
      */
     @java.lang.Override
     public java.lang.String getAgentId() {
-      java.lang.Object ref = agentId_;
+      java.lang.Object ref = agentId;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        agentId_ = s;
+        agentId = s;
         return s;
       }
     }
@@ -607,12 +608,12 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getAgentIdBytes() {
-      java.lang.Object ref = agentId_;
+      java.lang.Object ref = agentId;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        agentId_ = b;
+        agentId = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -633,38 +634,38 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(ridType_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, ridType_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(ridType)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, ridType);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(rid_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, rid_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(rid)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, rid);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(updateMobileNo_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, updateMobileNo_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(updateMobileNo)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, updateMobileNo);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(mobile_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 4, mobile_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(mobile)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 4, mobile);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveReason_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 5, approveReason_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveReason)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 5, approveReason);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveStatus_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 6, approveStatus_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveStatus)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 6, approveStatus);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveComment_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 7, approveComment_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveComment)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 7, approveComment);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestType_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 9, requestType_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestType)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 9, requestType);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(userType_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 10, userType_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(userType)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 10, userType);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(userSubType_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 11, userSubType_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(userSubType)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 11, userSubType);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(agentId_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 12, agentId_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(agentId)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 12, agentId);
       }
       getUnknownFields().writeTo(output);
     }
@@ -675,38 +676,38 @@ public final class ClaimAccountServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(ridType_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, ridType_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(ridType)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, ridType);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(rid_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, rid_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(rid)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, rid);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(updateMobileNo_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, updateMobileNo_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(updateMobileNo)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, updateMobileNo);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(mobile_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(4, mobile_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(mobile)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(4, mobile);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveReason_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(5, approveReason_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveReason)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(5, approveReason);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveStatus_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(6, approveStatus_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveStatus)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(6, approveStatus);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveComment_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(7, approveComment_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveComment)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(7, approveComment);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestType_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(9, requestType_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestType)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(9, requestType);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(userType_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(10, userType_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(userType)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(10, userType);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(userSubType_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(11, userSubType_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(userSubType)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(11, userSubType);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(agentId_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(12, agentId_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(agentId)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(12, agentId);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -745,10 +746,11 @@ public final class ClaimAccountServiceOuterClass {
           .equals(other.getUserSubType())) return false;
       if (!getAgentId()
           .equals(other.getAgentId())) return false;
-      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
-      return true;
+      return getUnknownFields().equals(other.getUnknownFields());
+
     }
 
+    @SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -870,8 +872,7 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-      Builder builder = new Builder(parent);
-      return builder;
+      return new Builder(parent);
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.ClaimAccountRequest}
@@ -906,27 +907,27 @@ public final class ClaimAccountServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        ridType_ = "";
+        ridType = "";
 
-        rid_ = "";
+        rid = "";
 
-        updateMobileNo_ = "";
+        updateMobileNo = "";
 
-        mobile_ = "";
+        mobile = "";
 
-        approveReason_ = "";
+        approveReason = "";
 
-        approveStatus_ = "";
+        approveStatus = "";
 
-        approveComment_ = "";
+        approveComment = "";
 
-        requestType_ = "";
+        requestType = "";
 
-        userType_ = "";
+        userType = "";
 
-        userSubType_ = "";
+        userSubType = "";
 
-        agentId_ = "";
+        agentId = "";
 
         return this;
       }
@@ -954,17 +955,17 @@ public final class ClaimAccountServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest buildPartial() {
         com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest result = new com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest(this);
-        result.ridType_ = ridType_;
-        result.rid_ = rid_;
-        result.updateMobileNo_ = updateMobileNo_;
-        result.mobile_ = mobile_;
-        result.approveReason_ = approveReason_;
-        result.approveStatus_ = approveStatus_;
-        result.approveComment_ = approveComment_;
-        result.requestType_ = requestType_;
-        result.userType_ = userType_;
-        result.userSubType_ = userSubType_;
-        result.agentId_ = agentId_;
+        result.ridType = ridType;
+        result.rid = rid;
+        result.updateMobileNo = updateMobileNo;
+        result.mobile = mobile;
+        result.approveReason = approveReason;
+        result.approveStatus = approveStatus;
+        result.approveComment = approveComment;
+        result.requestType = requestType;
+        result.userType = userType;
+        result.userSubType = userSubType;
+        result.agentId = agentId;
         onBuilt();
         return result;
       }
@@ -1014,47 +1015,47 @@ public final class ClaimAccountServiceOuterClass {
       public Builder mergeFrom(com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest other) {
         if (other == com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest.getDefaultInstance()) return this;
         if (!other.getRidType().isEmpty()) {
-          ridType_ = other.ridType_;
+          ridType = other.ridType;
           onChanged();
         }
         if (!other.getRid().isEmpty()) {
-          rid_ = other.rid_;
+          rid = other.rid;
           onChanged();
         }
         if (!other.getUpdateMobileNo().isEmpty()) {
-          updateMobileNo_ = other.updateMobileNo_;
+          updateMobileNo = other.updateMobileNo;
           onChanged();
         }
         if (!other.getMobile().isEmpty()) {
-          mobile_ = other.mobile_;
+          mobile = other.mobile;
           onChanged();
         }
         if (!other.getApproveReason().isEmpty()) {
-          approveReason_ = other.approveReason_;
+          approveReason = other.approveReason;
           onChanged();
         }
         if (!other.getApproveStatus().isEmpty()) {
-          approveStatus_ = other.approveStatus_;
+          approveStatus = other.approveStatus;
           onChanged();
         }
         if (!other.getApproveComment().isEmpty()) {
-          approveComment_ = other.approveComment_;
+          approveComment = other.approveComment;
           onChanged();
         }
         if (!other.getRequestType().isEmpty()) {
-          requestType_ = other.requestType_;
+          requestType = other.requestType;
           onChanged();
         }
         if (!other.getUserType().isEmpty()) {
-          userType_ = other.userType_;
+          userType = other.userType;
           onChanged();
         }
         if (!other.getUserSubType().isEmpty()) {
-          userSubType_ = other.userSubType_;
+          userSubType = other.userSubType;
           onChanged();
         }
         if (!other.getAgentId().isEmpty()) {
-          agentId_ = other.agentId_;
+          agentId = other.agentId;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -1084,68 +1085,68 @@ public final class ClaimAccountServiceOuterClass {
                 done = true;
                 break;
               case 10: {
-                ridType_ = input.readStringRequireUtf8();
+                ridType = input.readStringRequireUtf8();
 
                 break;
               } // case 10
               case 18: {
-                rid_ = input.readStringRequireUtf8();
+                rid = input.readStringRequireUtf8();
 
                 break;
               } // case 18
               case 26: {
-                updateMobileNo_ = input.readStringRequireUtf8();
+                updateMobileNo = input.readStringRequireUtf8();
 
                 break;
               } // case 26
               case 34: {
-                mobile_ = input.readStringRequireUtf8();
+                mobile = input.readStringRequireUtf8();
 
                 break;
               } // case 34
               case 42: {
-                approveReason_ = input.readStringRequireUtf8();
+                approveReason = input.readStringRequireUtf8();
 
                 break;
               } // case 42
               case 50: {
-                approveStatus_ = input.readStringRequireUtf8();
+                approveStatus = input.readStringRequireUtf8();
 
                 break;
               } // case 50
               case 58: {
-                approveComment_ = input.readStringRequireUtf8();
+                approveComment = input.readStringRequireUtf8();
 
                 break;
               } // case 58
               case 74: {
-                requestType_ = input.readStringRequireUtf8();
+                requestType = input.readStringRequireUtf8();
 
                 break;
               } // case 74
               case 82: {
-                userType_ = input.readStringRequireUtf8();
+                userType = input.readStringRequireUtf8();
 
                 break;
               } // case 82
               case 90: {
-                userSubType_ = input.readStringRequireUtf8();
+                userSubType = input.readStringRequireUtf8();
 
                 break;
               } // case 90
               case 98: {
-                agentId_ = input.readStringRequireUtf8();
+                agentId = input.readStringRequireUtf8();
 
                 break;
               } // case 98
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; // was an endgroup tag
+                  done = true; 
                 }
                 break;
-              } // default:
-            } // switch (tag)
-          } // while (!done)
+              } 
+            } 
+          } 
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
@@ -1154,18 +1155,18 @@ public final class ClaimAccountServiceOuterClass {
         return this;
       }
 
-      private java.lang.Object ridType_ = "";
+      private java.lang.Object ridType = "";
       /**
        * <code>string ridType = 1;</code>
        * @return The ridType.
        */
       public java.lang.String getRidType() {
-        java.lang.Object ref = ridType_;
+        java.lang.Object ref = ridType;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          ridType_ = s;
+          ridType = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1177,12 +1178,12 @@ public final class ClaimAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getRidTypeBytes() {
-        java.lang.Object ref = ridType_;
+        java.lang.Object ref = ridType;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          ridType_ = b;
+          ridType = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1199,7 +1200,7 @@ public final class ClaimAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        ridType_ = value;
+        ridType = value;
         onChanged();
         return this;
       }
@@ -1209,7 +1210,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder clearRidType() {
         
-        ridType_ = getDefaultInstance().getRidType();
+        ridType = getDefaultInstance().getRidType();
         onChanged();
         return this;
       }
@@ -1225,23 +1226,23 @@ public final class ClaimAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        ridType_ = value;
+        ridType = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object rid_ = "";
+      private java.lang.Object rid = "";
       /**
        * <code>string rid = 2;</code>
        * @return The rid.
        */
       public java.lang.String getRid() {
-        java.lang.Object ref = rid_;
+        java.lang.Object ref = rid;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          rid_ = s;
+          rid = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1253,12 +1254,12 @@ public final class ClaimAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getRidBytes() {
-        java.lang.Object ref = rid_;
+        java.lang.Object ref = rid;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          rid_ = b;
+          rid = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1275,7 +1276,7 @@ public final class ClaimAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        rid_ = value;
+        rid = value;
         onChanged();
         return this;
       }
@@ -1285,7 +1286,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder clearRid() {
         
-        rid_ = getDefaultInstance().getRid();
+        rid = getDefaultInstance().getRid();
         onChanged();
         return this;
       }
@@ -1301,23 +1302,23 @@ public final class ClaimAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        rid_ = value;
+        rid = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object updateMobileNo_ = "";
+      private java.lang.Object updateMobileNo = "";
       /**
        * <code>string updateMobileNo = 3;</code>
        * @return The updateMobileNo.
        */
       public java.lang.String getUpdateMobileNo() {
-        java.lang.Object ref = updateMobileNo_;
+        java.lang.Object ref = updateMobileNo;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          updateMobileNo_ = s;
+          updateMobileNo = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1329,12 +1330,12 @@ public final class ClaimAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getUpdateMobileNoBytes() {
-        java.lang.Object ref = updateMobileNo_;
+        java.lang.Object ref = updateMobileNo;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          updateMobileNo_ = b;
+          updateMobileNo = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1351,7 +1352,7 @@ public final class ClaimAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        updateMobileNo_ = value;
+        updateMobileNo = value;
         onChanged();
         return this;
       }
@@ -1361,7 +1362,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder clearUpdateMobileNo() {
         
-        updateMobileNo_ = getDefaultInstance().getUpdateMobileNo();
+        updateMobileNo = getDefaultInstance().getUpdateMobileNo();
         onChanged();
         return this;
       }
@@ -1377,23 +1378,23 @@ public final class ClaimAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        updateMobileNo_ = value;
+        updateMobileNo = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object mobile_ = "";
+      private java.lang.Object mobile = "";
       /**
        * <code>string mobile = 4;</code>
        * @return The mobile.
        */
       public java.lang.String getMobile() {
-        java.lang.Object ref = mobile_;
+        java.lang.Object ref = mobile;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          mobile_ = s;
+          mobile = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1405,12 +1406,12 @@ public final class ClaimAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getMobileBytes() {
-        java.lang.Object ref = mobile_;
+        java.lang.Object ref = mobile;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          mobile_ = b;
+          mobile = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1427,7 +1428,7 @@ public final class ClaimAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        mobile_ = value;
+        mobile = value;
         onChanged();
         return this;
       }
@@ -1437,7 +1438,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder clearMobile() {
         
-        mobile_ = getDefaultInstance().getMobile();
+        mobile = getDefaultInstance().getMobile();
         onChanged();
         return this;
       }
@@ -1453,23 +1454,23 @@ public final class ClaimAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        mobile_ = value;
+        mobile = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object approveReason_ = "";
+      private java.lang.Object approveReason = "";
       /**
        * <code>string approveReason = 5;</code>
        * @return The approveReason.
        */
       public java.lang.String getApproveReason() {
-        java.lang.Object ref = approveReason_;
+        java.lang.Object ref = approveReason;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          approveReason_ = s;
+          approveReason = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1481,12 +1482,12 @@ public final class ClaimAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getApproveReasonBytes() {
-        java.lang.Object ref = approveReason_;
+        java.lang.Object ref = approveReason;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          approveReason_ = b;
+          approveReason = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1503,7 +1504,7 @@ public final class ClaimAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        approveReason_ = value;
+        approveReason = value;
         onChanged();
         return this;
       }
@@ -1513,7 +1514,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder clearApproveReason() {
         
-        approveReason_ = getDefaultInstance().getApproveReason();
+        approveReason = getDefaultInstance().getApproveReason();
         onChanged();
         return this;
       }
@@ -1529,23 +1530,23 @@ public final class ClaimAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        approveReason_ = value;
+        approveReason = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object approveStatus_ = "";
+      private java.lang.Object approveStatus = "";
       /**
        * <code>string approveStatus = 6;</code>
        * @return The approveStatus.
        */
       public java.lang.String getApproveStatus() {
-        java.lang.Object ref = approveStatus_;
+        java.lang.Object ref = approveStatus;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          approveStatus_ = s;
+          approveStatus = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1557,12 +1558,12 @@ public final class ClaimAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getApproveStatusBytes() {
-        java.lang.Object ref = approveStatus_;
+        java.lang.Object ref = approveStatus;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          approveStatus_ = b;
+          approveStatus = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1579,7 +1580,7 @@ public final class ClaimAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        approveStatus_ = value;
+        approveStatus = value;
         onChanged();
         return this;
       }
@@ -1589,7 +1590,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder clearApproveStatus() {
         
-        approveStatus_ = getDefaultInstance().getApproveStatus();
+        approveStatus = getDefaultInstance().getApproveStatus();
         onChanged();
         return this;
       }
@@ -1605,23 +1606,23 @@ public final class ClaimAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        approveStatus_ = value;
+        approveStatus = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object approveComment_ = "";
+      private java.lang.Object approveComment = "";
       /**
        * <code>string approveComment = 7;</code>
        * @return The approveComment.
        */
       public java.lang.String getApproveComment() {
-        java.lang.Object ref = approveComment_;
+        java.lang.Object ref = approveComment;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          approveComment_ = s;
+          approveComment = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1633,12 +1634,12 @@ public final class ClaimAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getApproveCommentBytes() {
-        java.lang.Object ref = approveComment_;
+        java.lang.Object ref = approveComment;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          approveComment_ = b;
+          approveComment = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1655,7 +1656,7 @@ public final class ClaimAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        approveComment_ = value;
+        approveComment = value;
         onChanged();
         return this;
       }
@@ -1665,7 +1666,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder clearApproveComment() {
         
-        approveComment_ = getDefaultInstance().getApproveComment();
+        approveComment = getDefaultInstance().getApproveComment();
         onChanged();
         return this;
       }
@@ -1681,23 +1682,23 @@ public final class ClaimAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        approveComment_ = value;
+        approveComment = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object requestType_ = "";
+      private java.lang.Object requestType = "";
       /**
        * <code>string requestType = 9;</code>
        * @return The requestType.
        */
       public java.lang.String getRequestType() {
-        java.lang.Object ref = requestType_;
+        java.lang.Object ref = requestType;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          requestType_ = s;
+          requestType = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1709,12 +1710,12 @@ public final class ClaimAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getRequestTypeBytes() {
-        java.lang.Object ref = requestType_;
+        java.lang.Object ref = requestType;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          requestType_ = b;
+          requestType = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1731,7 +1732,7 @@ public final class ClaimAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        requestType_ = value;
+        requestType = value;
         onChanged();
         return this;
       }
@@ -1741,7 +1742,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder clearRequestType() {
         
-        requestType_ = getDefaultInstance().getRequestType();
+        requestType = getDefaultInstance().getRequestType();
         onChanged();
         return this;
       }
@@ -1757,23 +1758,23 @@ public final class ClaimAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        requestType_ = value;
+        requestType = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object userType_ = "";
+      private java.lang.Object userType = "";
       /**
        * <code>string userType = 10;</code>
        * @return The userType.
        */
       public java.lang.String getUserType() {
-        java.lang.Object ref = userType_;
+        java.lang.Object ref = userType;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          userType_ = s;
+          userType = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1785,12 +1786,12 @@ public final class ClaimAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getUserTypeBytes() {
-        java.lang.Object ref = userType_;
+        java.lang.Object ref = userType;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          userType_ = b;
+          userType = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1807,7 +1808,7 @@ public final class ClaimAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        userType_ = value;
+        userType = value;
         onChanged();
         return this;
       }
@@ -1817,7 +1818,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder clearUserType() {
         
-        userType_ = getDefaultInstance().getUserType();
+        userType = getDefaultInstance().getUserType();
         onChanged();
         return this;
       }
@@ -1833,23 +1834,23 @@ public final class ClaimAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        userType_ = value;
+        userType = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object userSubType_ = "";
+      private java.lang.Object userSubType = "";
       /**
        * <code>string userSubType = 11;</code>
        * @return The userSubType.
        */
       public java.lang.String getUserSubType() {
-        java.lang.Object ref = userSubType_;
+        java.lang.Object ref = userSubType;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          userSubType_ = s;
+          userSubType = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1861,12 +1862,12 @@ public final class ClaimAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getUserSubTypeBytes() {
-        java.lang.Object ref = userSubType_;
+        java.lang.Object ref = userSubType;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          userSubType_ = b;
+          userSubType = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1883,7 +1884,7 @@ public final class ClaimAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        userSubType_ = value;
+        userSubType = value;
         onChanged();
         return this;
       }
@@ -1893,7 +1894,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder clearUserSubType() {
         
-        userSubType_ = getDefaultInstance().getUserSubType();
+        userSubType = getDefaultInstance().getUserSubType();
         onChanged();
         return this;
       }
@@ -1909,23 +1910,23 @@ public final class ClaimAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        userSubType_ = value;
+        userSubType = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object agentId_ = "";
+      private java.lang.Object agentId = "";
       /**
        * <code>string agentId = 12;</code>
        * @return The agentId.
        */
       public java.lang.String getAgentId() {
-        java.lang.Object ref = agentId_;
+        java.lang.Object ref = agentId;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          agentId_ = s;
+          agentId = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1937,12 +1938,12 @@ public final class ClaimAccountServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getAgentIdBytes() {
-        java.lang.Object ref = agentId_;
+        java.lang.Object ref = agentId;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          agentId_ = b;
+          agentId = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1959,7 +1960,7 @@ public final class ClaimAccountServiceOuterClass {
     throw new NullPointerException();
   }
   
-        agentId_ = value;
+        agentId = value;
         onChanged();
         return this;
       }
@@ -1969,7 +1970,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder clearAgentId() {
         
-        agentId_ = getDefaultInstance().getAgentId();
+        agentId = getDefaultInstance().getAgentId();
         onChanged();
         return this;
       }
@@ -1985,7 +1986,7 @@ public final class ClaimAccountServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        agentId_ = value;
+        agentId = value;
         onChanged();
         return this;
       }
@@ -2104,14 +2105,14 @@ public final class ClaimAccountServiceOuterClass {
     }
 
     public static final int MESSAGECODE_FIELD_NUMBER = 2;
-    private int messageCode_;
+    private int messageCode;
     /**
      * <code>int32 messageCode = 2;</code>
      * @return The messageCode.
      */
     @java.lang.Override
     public int getMessageCode() {
-      return messageCode_;
+      return messageCode;
     }
 
     private byte memoizedIsInitialized = -1;
@@ -2128,8 +2129,8 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (messageCode_ != 0) {
-        output.writeInt32(2, messageCode_);
+      if (messageCode != 0) {
+        output.writeInt32(2, messageCode);
       }
       getUnknownFields().writeTo(output);
     }
@@ -2140,9 +2141,9 @@ public final class ClaimAccountServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (messageCode_ != 0) {
+      if (messageCode != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(2, messageCode_);
+          .computeInt32Size(2, messageCode);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -2161,10 +2162,10 @@ public final class ClaimAccountServiceOuterClass {
 
       if (getMessageCode()
           != other.getMessageCode()) return false;
-      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
-      return true;
+     return getUnknownFields().equals(other.getUnknownFields());
     }
 
+    @SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -2266,8 +2267,7 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-      Builder builder = new Builder(parent);
-      return builder;
+    	return new Builder(parent);
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.ClaimAccountMessageResponse}
@@ -2302,7 +2302,7 @@ public final class ClaimAccountServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        messageCode_ = 0;
+        messageCode = 0;
 
         return this;
       }
@@ -2330,7 +2330,7 @@ public final class ClaimAccountServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse buildPartial() {
         com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse result = new com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse(this);
-        result.messageCode_ = messageCode_;
+        result.messageCode = messageCode;
         onBuilt();
         return result;
       }
@@ -2409,18 +2409,18 @@ public final class ClaimAccountServiceOuterClass {
                 done = true;
                 break;
               case 16: {
-                messageCode_ = input.readInt32();
+                messageCode = input.readInt32();
 
                 break;
               } // case 16
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; // was an endgroup tag
+                  done = true; 
                 }
                 break;
-              } // default:
-            } // switch (tag)
-          } // while (!done)
+              } 
+            } 
+          } 
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
@@ -2429,14 +2429,14 @@ public final class ClaimAccountServiceOuterClass {
         return this;
       }
 
-      private int messageCode_ ;
+      private int messageCode ;
       /**
        * <code>int32 messageCode = 2;</code>
        * @return The messageCode.
        */
       @java.lang.Override
       public int getMessageCode() {
-        return messageCode_;
+        return messageCode;
       }
       /**
        * <code>int32 messageCode = 2;</code>
@@ -2445,7 +2445,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder setMessageCode(int value) {
         
-        messageCode_ = value;
+        messageCode = value;
         onChanged();
         return this;
       }
@@ -2455,7 +2455,7 @@ public final class ClaimAccountServiceOuterClass {
        */
       public Builder clearMessageCode() {
         
-        messageCode_ = 0;
+        messageCode = 0;
         onChanged();
         return this;
       }

@@ -1,7 +1,8 @@
 package com.finnomo.mw.service;
 
+import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -114,7 +115,13 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		}
 
 		log.info("updating rfi for signatories: {}", orgUpdateDetailDto.getCustomerId());
-		updateRfiForSignatories(request, orgUpdateDetailDto);
+		if(CollectionUtils.isNotEmpty(orgUpdateDetailDto.getSignatories())) updateRfiForSignatories(request, orgUpdateDetailDto.getSignatories());
+		if(orgUpdateDetailDto.getPowerOfAttorney()!=null) {
+			List<SignatoryUpdateModel> poaList = new ArrayList<>();
+			poaList.add(orgUpdateDetailDto.getPowerOfAttorney());
+			updateRfiForSignatories(request,poaList );
+		}
+
 		log.info("updated rfi for signatories: {}", orgUpdateDetailDto.getCustomerId());
 
 		if (updateDetails != null) {
@@ -259,29 +266,12 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 	}
 
-	private void updateRfiForSignatories(HttpServletRequest request, OrgUpdateDetailDto orgUpdateDetailDto) {
-		List<SignatoryUpdateModel> signatories = orgUpdateDetailDto.getSignatories();
-		if (CollectionUtils.isNotEmpty(signatories)) {
-			for (SignatoryUpdateModel signatoryUpdateModel : signatories) {
-				if (signatoryUpdateModel.getAuthSignId() == null
-						|| !Boolean.TRUE.equals(signatoryUpdateModel.getIsRfiRequired()))
-					continue;
-				Map<RFIField, String> map = new HashMap<>();
-				updateRfiFieldsForSignatory(signatoryUpdateModel, map);
-				if (MapUtils.isNotEmpty(map)) {
-					log.info("updating rfi for signatory id: {}", signatoryUpdateModel.getAuthSignId());
-					rfiService.updateRfi(request, signatoryUpdateModel.getAuthSignId(), map, null);
-				}
-			}
-
-		}
-
-		if (orgUpdateDetailDto.getPowerOfAttorney() != null) {
-			SignatoryUpdateModel signatoryUpdateModel = orgUpdateDetailDto.getPowerOfAttorney();
+	private void updateRfiForSignatories(HttpServletRequest request, List<SignatoryUpdateModel> signatories) {
+		for (SignatoryUpdateModel signatoryUpdateModel : signatories) {
 			if (signatoryUpdateModel.getAuthSignId() == null
 					|| !Boolean.TRUE.equals(signatoryUpdateModel.getIsRfiRequired()))
-				return;
-			Map<RFIField, String> map = new HashMap<>();
+				continue;
+			EnumMap<RFIField, String> map = new EnumMap<>(RFIField.class);
 			updateRfiFieldsForSignatory(signatoryUpdateModel, map);
 			if (MapUtils.isNotEmpty(map)) {
 				log.info("updating rfi for signatory id: {}", signatoryUpdateModel.getAuthSignId());
@@ -317,7 +307,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 	}
 
 	private void updateRfiForOrg(HttpServletRequest request, OrgUpdateDetailDto orgUpdateDetailDto) {
-		Map<RFIField, String> map = new HashMap<>();
+		EnumMap<RFIField, String> map = new EnumMap<>(RFIField.class);
 		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
 		if (updateDetails.getEstDate() != null) {
 			map.put(RFIField.RFI_DATEOF_EST,
@@ -417,8 +407,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
 		CustomerProfile profile = orgUpdateDetailDto.getCustomerProfile();
 		if (updateDetails != null) {
-			if (StringUtils.isNotBlank(updateDetails.getOrgName()))
-				profile.setFirstName(updateDetails.getOrgName());
+			profile.setFirstName(StringUtils.defaultIfBlank(updateDetails.getOrgName(), profile.getFirstName()));
 			if (StringUtils.isNotBlank(updateDetails.getAgentCode()))
 				profile.setAgentCode(updateDetails.getAgentCode());
 			if (StringUtils.isNotBlank(updateDetails.getLongitude()))

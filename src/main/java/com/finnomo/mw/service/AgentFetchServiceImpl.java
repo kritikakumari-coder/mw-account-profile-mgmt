@@ -213,7 +213,7 @@ public class AgentFetchServiceImpl implements FetchUserService {
 		}
 	}
 
-	public ResponseDTO getAgentDetails(HttpServletRequest request, String agentId, String api) {
+	public ResponseDTO getAgentDetails(HttpServletRequest request, String agentId) {
 		Long requestId = Utility.getRequestId(request);
 		try {
 			log.info("Fetching agent id for request id : {}", requestId);

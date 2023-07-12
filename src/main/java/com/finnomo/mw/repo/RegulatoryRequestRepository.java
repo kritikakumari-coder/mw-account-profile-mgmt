@@ -51,6 +51,7 @@ public class RegulatoryRequestRepository {
 	}
 
 	public List<RegulatoryRequest> findAllByRfiFlag(Boolean rfiFlag) {
+		log.info("flag",rfiFlag);
 		List<RegulatoryRequest> response = new ArrayList<>();
 		try {
 			ObjectMapper mapper = new ObjectMapper();

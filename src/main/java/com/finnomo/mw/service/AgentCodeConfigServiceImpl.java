@@ -3,6 +3,7 @@ package com.finnomo.mw.service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -67,14 +68,14 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap,
 				pageableUtils.createPaginationDataObj(page));
 	}
-
 	@Override
 	public ResponseDTO updateAgentCodeConfig(HttpServletRequest request, AgentCodeConfigDto agentCodeConfigDto) {
 		Long agentId = agentCodeConfigDto.getAgentId();
 		ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_REQUEST_CODE);
 		log.info("agentId: {}", agentId);
 
-		AgentCodeConfig agentCodeConfig = agentCodeConfigRepository.findById(agentId).orElseGet(null);
+		Optional<AgentCodeConfig> agentCodeConfigOpt = agentCodeConfigRepository.findById(agentId);
+		AgentCodeConfig agentCodeConfig = agentCodeConfigOpt.isPresent() ? agentCodeConfigOpt.get() : null;
 		ValidatorUtility.isNotNull(agentCodeConfig, ResponseCodeConstant.INVALID_REQUEST_CODE);
 
 		NonNullBeanUtil.copyProperties(agentCodeConfigDto, agentCodeConfig);

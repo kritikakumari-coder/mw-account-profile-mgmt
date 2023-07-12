@@ -56,5 +56,5 @@ public class OrganizationDetailsDto {
 	private String allowPaymentNotification;
 	private String isAutoStoreClearance;
 	private String storeClearanceFrequency;
-	private Long cutoff_balance;
+	private Long cutOffBalance;
 }

@@ -207,16 +207,7 @@ public class KycServiceImpl implements KycService {
 
 	private Long getResubmitTicket(HttpServletRequest request, UpdateKycDto updateKycDto,
 			UpdateKycMasterDto masterDto) {
-//		SaveCistDTO saveCistDTO = ticketService.createTicketRequest(null, updateKycDto.getCustomerId(),
-//				ApplicationConstants.RESUBMIT_KYC, "RESUBMIT KYC", "RESUBMIT KYC VIA ", masterDto.getCustomerProfile(),
-//				request.getRequestURI());
-//		ResponseDTO responseDTO = ticketService.callTicketingSystem(null, updateKycDto.getCustomerId(),
-//				request.getRequestURI(), saveCistDTO);
-//
-//		if (responseDTO.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) {
-//			SaveTicketResponse saveTicketResponse = webClient.getFirstInstance(responseDTO, SaveTicketResponse.class);
-//			return saveTicketResponse.getTicketId();
-//		}
+		log.info("{} {} {}",request,updateKycDto ,masterDto);
 		return null;
 	}
 

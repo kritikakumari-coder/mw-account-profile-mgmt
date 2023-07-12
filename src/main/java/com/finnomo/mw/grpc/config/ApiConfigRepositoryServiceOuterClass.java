@@ -7,6 +7,7 @@ public final class ApiConfigRepositoryServiceOuterClass {
   private ApiConfigRepositoryServiceOuterClass() {}
   public static void registerAllExtensions(
       com.google.protobuf.ExtensionRegistryLite registry) {
+    // TODO document why this method is empty
   }
 
   public static void registerAllExtensions(
@@ -82,9 +83,9 @@ public final class ApiConfigRepositoryServiceOuterClass {
       super(builder);
     }
     private ApiConfigRequest() {
-      actionType_ = "";
-      sourceSystem_ = "";
-      campaignName_ = "";
+      actionType = "";
+      sourceSystem = "";
+      campaignName = "";
     }
 
     @java.lang.Override
@@ -112,16 +113,16 @@ public final class ApiConfigRepositoryServiceOuterClass {
               com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigRequest.class, com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigRequest.Builder.class);
     }
 
-    private int bitField0_;
+    private int bitField0;
     public static final int ACTIONTYPE_FIELD_NUMBER = 1;
-    private volatile java.lang.Object actionType_;
+    private volatile java.lang.Object actionType;
     /**
      * <code>optional string actionType = 1;</code>
      * @return Whether the actionType field is set.
      */
     @java.lang.Override
     public boolean hasActionType() {
-      return ((bitField0_ & 0x00000001) != 0);
+      return ((bitField0 & 0x00000001) != 0);
     }
     /**
      * <code>optional string actionType = 1;</code>
@@ -129,14 +130,14 @@ public final class ApiConfigRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getActionType() {
-      java.lang.Object ref = actionType_;
+      java.lang.Object ref = actionType;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        actionType_ = s;
+        actionType = s;
         return s;
       }
     }
@@ -147,12 +148,12 @@ public final class ApiConfigRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getActionTypeBytes() {
-      java.lang.Object ref = actionType_;
+      java.lang.Object ref = actionType;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        actionType_ = b;
+        actionType = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -160,14 +161,14 @@ public final class ApiConfigRepositoryServiceOuterClass {
     }
 
     public static final int SOURCESYSTEM_FIELD_NUMBER = 2;
-    private volatile java.lang.Object sourceSystem_;
+    private volatile java.lang.Object sourceSystem;
     /**
      * <code>optional string sourceSystem = 2;</code>
      * @return Whether the sourceSystem field is set.
      */
     @java.lang.Override
     public boolean hasSourceSystem() {
-      return ((bitField0_ & 0x00000002) != 0);
+      return ((bitField0 & 0x00000002) != 0);
     }
     /**
      * <code>optional string sourceSystem = 2;</code>
@@ -175,14 +176,14 @@ public final class ApiConfigRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getSourceSystem() {
-      java.lang.Object ref = sourceSystem_;
+      java.lang.Object ref = sourceSystem;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        sourceSystem_ = s;
+        sourceSystem = s;
         return s;
       }
     }
@@ -193,12 +194,12 @@ public final class ApiConfigRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getSourceSystemBytes() {
-      java.lang.Object ref = sourceSystem_;
+      java.lang.Object ref = sourceSystem;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        sourceSystem_ = b;
+        sourceSystem = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -206,14 +207,14 @@ public final class ApiConfigRepositoryServiceOuterClass {
     }
 
     public static final int CAMPAIGNNAME_FIELD_NUMBER = 3;
-    private volatile java.lang.Object campaignName_;
+    private volatile java.lang.Object campaignName;
     /**
      * <code>optional string campaignName = 3;</code>
      * @return Whether the campaignName field is set.
      */
     @java.lang.Override
     public boolean hasCampaignName() {
-      return ((bitField0_ & 0x00000004) != 0);
+      return ((bitField0 & 0x00000004) != 0);
     }
     /**
      * <code>optional string campaignName = 3;</code>
@@ -221,14 +222,14 @@ public final class ApiConfigRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getCampaignName() {
-      java.lang.Object ref = campaignName_;
+      java.lang.Object ref = campaignName;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        campaignName_ = s;
+        campaignName = s;
         return s;
       }
     }
@@ -239,12 +240,12 @@ public final class ApiConfigRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getCampaignNameBytes() {
-      java.lang.Object ref = campaignName_;
+      java.lang.Object ref = campaignName;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        campaignName_ = b;
+        campaignName = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -265,14 +266,14 @@ public final class ApiConfigRepositoryServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (((bitField0_ & 0x00000001) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, actionType_);
+      if (((bitField0 & 0x00000001) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, actionType);
       }
-      if (((bitField0_ & 0x00000002) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, sourceSystem_);
+      if (((bitField0 & 0x00000002) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, sourceSystem);
       }
-      if (((bitField0_ & 0x00000004) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, campaignName_);
+      if (((bitField0 & 0x00000004) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, campaignName);
       }
       getUnknownFields().writeTo(output);
     }
@@ -283,14 +284,14 @@ public final class ApiConfigRepositoryServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (((bitField0_ & 0x00000001) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, actionType_);
+      if (((bitField0 & 0x00000001) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, actionType);
       }
-      if (((bitField0_ & 0x00000002) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, sourceSystem_);
+      if (((bitField0 & 0x00000002) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, sourceSystem);
       }
-      if (((bitField0_ & 0x00000004) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, campaignName_);
+      if (((bitField0 & 0x00000004) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, campaignName);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -308,25 +309,26 @@ public final class ApiConfigRepositoryServiceOuterClass {
       com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigRequest other = (com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigRequest) obj;
 
       if (hasActionType() != other.hasActionType()) return false;
-      if (hasActionType()) {
-        if (!getActionType()
-            .equals(other.getActionType())) return false;
+      if (hasActionType() && !getActionType()
+              .equals(other.getActionType())) {
+         return false;
       }
+      
       if (hasSourceSystem() != other.hasSourceSystem()) return false;
-      if (hasSourceSystem()) {
-        if (!getSourceSystem()
-            .equals(other.getSourceSystem())) return false;
+      if (hasSourceSystem() && !getSourceSystem()
+              .equals(other.getSourceSystem())) {
+         return false;
       }
       if (hasCampaignName() != other.hasCampaignName()) return false;
-      if (hasCampaignName()) {
-        if (!getCampaignName()
-            .equals(other.getCampaignName())) return false;
+      if (hasCampaignName() && !getCampaignName()
+              .equals(other.getCampaignName())) {
+         return false;
       }
-      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
-      return true;
+      return getUnknownFields().equals(other.getUnknownFields());
     }
 
-    @java.lang.Override
+    @SuppressWarnings("unchecked")
+	@java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
         return memoizedHashCode;
@@ -437,8 +439,7 @@ public final class ApiConfigRepositoryServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-      Builder builder = new Builder(parent);
-      return builder;
+      return new Builder(parent);
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.ApiConfigRequest}
@@ -473,12 +474,12 @@ public final class ApiConfigRepositoryServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        actionType_ = "";
-        bitField0_ = (bitField0_ & ~0x00000001);
-        sourceSystem_ = "";
-        bitField0_ = (bitField0_ & ~0x00000002);
-        campaignName_ = "";
-        bitField0_ = (bitField0_ & ~0x00000004);
+        actionType = "";
+        bitField0 = (bitField0 & ~0x00000001);
+        sourceSystem = "";
+        bitField0 = (bitField0 & ~0x00000002);
+        campaignName = "";
+        bitField0 = (bitField0 & ~0x00000004);
         return this;
       }
 
@@ -505,21 +506,21 @@ public final class ApiConfigRepositoryServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigRequest buildPartial() {
         com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigRequest result = new com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigRequest(this);
-        int from_bitField0_ = bitField0_;
-        int to_bitField0_ = 0;
-        if (((from_bitField0_ & 0x00000001) != 0)) {
-          to_bitField0_ |= 0x00000001;
+        int fromBitField0 = bitField0;
+        int toBitField0 = 0;
+        if (((fromBitField0 & 0x00000001) != 0)) {
+          toBitField0 |= 0x00000001;
         }
-        result.actionType_ = actionType_;
-        if (((from_bitField0_ & 0x00000002) != 0)) {
-          to_bitField0_ |= 0x00000002;
+        result.actionType = actionType;
+        if (((fromBitField0 & 0x00000002) != 0)) {
+          toBitField0 |= 0x00000002;
         }
-        result.sourceSystem_ = sourceSystem_;
-        if (((from_bitField0_ & 0x00000004) != 0)) {
-          to_bitField0_ |= 0x00000004;
+        result.sourceSystem = sourceSystem;
+        if (((fromBitField0 & 0x00000004) != 0)) {
+          toBitField0 |= 0x00000004;
         }
-        result.campaignName_ = campaignName_;
-        result.bitField0_ = to_bitField0_;
+        result.campaignName = campaignName;
+        result.bitField0 = toBitField0;
         onBuilt();
         return result;
       }
@@ -569,18 +570,18 @@ public final class ApiConfigRepositoryServiceOuterClass {
       public Builder mergeFrom(com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigRequest other) {
         if (other == com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigRequest.getDefaultInstance()) return this;
         if (other.hasActionType()) {
-          bitField0_ |= 0x00000001;
-          actionType_ = other.actionType_;
+          bitField0 |= 0x00000001;
+          actionType = other.actionType;
           onChanged();
         }
         if (other.hasSourceSystem()) {
-          bitField0_ |= 0x00000002;
-          sourceSystem_ = other.sourceSystem_;
+          bitField0 |= 0x00000002;
+          sourceSystem = other.sourceSystem;
           onChanged();
         }
         if (other.hasCampaignName()) {
-          bitField0_ |= 0x00000004;
-          campaignName_ = other.campaignName_;
+          bitField0 |= 0x00000004;
+          campaignName = other.campaignName;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -610,56 +611,56 @@ public final class ApiConfigRepositoryServiceOuterClass {
                 done = true;
                 break;
               case 10: {
-                actionType_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000001;
+                actionType = input.readStringRequireUtf8();
+                bitField0 |= 0x00000001;
                 break;
               } // case 10
               case 18: {
-                sourceSystem_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000002;
+                sourceSystem = input.readStringRequireUtf8();
+                bitField0 |= 0x00000002;
                 break;
               } // case 18
               case 26: {
-                campaignName_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000004;
+                campaignName = input.readStringRequireUtf8();
+                bitField0 |= 0x00000004;
                 break;
               } // case 26
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; // was an endgroup tag
+                  done = true; 
                 }
                 break;
-              } // default:
-            } // switch (tag)
-          } // while (!done)
+              } 
+            } 
+          } 
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
           onChanged();
-        } // finally
+        } 
         return this;
       }
-      private int bitField0_;
+      private int bitField0;
 
-      private java.lang.Object actionType_ = "";
+      private java.lang.Object actionType = "";
       /**
        * <code>optional string actionType = 1;</code>
        * @return Whether the actionType field is set.
        */
       public boolean hasActionType() {
-        return ((bitField0_ & 0x00000001) != 0);
+        return ((bitField0 & 0x00000001) != 0);
       }
       /**
        * <code>optional string actionType = 1;</code>
        * @return The actionType.
        */
       public java.lang.String getActionType() {
-        java.lang.Object ref = actionType_;
+        java.lang.Object ref = actionType;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          actionType_ = s;
+          actionType = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -671,12 +672,12 @@ public final class ApiConfigRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getActionTypeBytes() {
-        java.lang.Object ref = actionType_;
+        java.lang.Object ref = actionType;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          actionType_ = b;
+          actionType = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -692,8 +693,8 @@ public final class ApiConfigRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0_ |= 0x00000001;
-        actionType_ = value;
+  bitField0 |= 0x00000001;
+        actionType = value;
         onChanged();
         return this;
       }
@@ -702,8 +703,8 @@ public final class ApiConfigRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearActionType() {
-        bitField0_ = (bitField0_ & ~0x00000001);
-        actionType_ = getDefaultInstance().getActionType();
+        bitField0 = (bitField0 & ~0x00000001);
+        actionType = getDefaultInstance().getActionType();
         onChanged();
         return this;
       }
@@ -718,31 +719,31 @@ public final class ApiConfigRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0_ |= 0x00000001;
-        actionType_ = value;
+        bitField0 |= 0x00000001;
+        actionType = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object sourceSystem_ = "";
+      private java.lang.Object sourceSystem = "";
       /**
        * <code>optional string sourceSystem = 2;</code>
        * @return Whether the sourceSystem field is set.
        */
       public boolean hasSourceSystem() {
-        return ((bitField0_ & 0x00000002) != 0);
+        return ((bitField0 & 0x00000002) != 0);
       }
       /**
        * <code>optional string sourceSystem = 2;</code>
        * @return The sourceSystem.
        */
       public java.lang.String getSourceSystem() {
-        java.lang.Object ref = sourceSystem_;
+        java.lang.Object ref = sourceSystem;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          sourceSystem_ = s;
+          sourceSystem = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -754,12 +755,12 @@ public final class ApiConfigRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getSourceSystemBytes() {
-        java.lang.Object ref = sourceSystem_;
+        java.lang.Object ref = sourceSystem;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          sourceSystem_ = b;
+          sourceSystem = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -775,8 +776,8 @@ public final class ApiConfigRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0_ |= 0x00000002;
-        sourceSystem_ = value;
+  bitField0 |= 0x00000002;
+        sourceSystem = value;
         onChanged();
         return this;
       }
@@ -785,8 +786,8 @@ public final class ApiConfigRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearSourceSystem() {
-        bitField0_ = (bitField0_ & ~0x00000002);
-        sourceSystem_ = getDefaultInstance().getSourceSystem();
+        bitField0 = (bitField0 & ~0x00000002);
+        sourceSystem = getDefaultInstance().getSourceSystem();
         onChanged();
         return this;
       }
@@ -801,31 +802,31 @@ public final class ApiConfigRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0_ |= 0x00000002;
-        sourceSystem_ = value;
+        bitField0 |= 0x00000002;
+        sourceSystem = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object campaignName_ = "";
+      private java.lang.Object campaignName = "";
       /**
        * <code>optional string campaignName = 3;</code>
        * @return Whether the campaignName field is set.
        */
       public boolean hasCampaignName() {
-        return ((bitField0_ & 0x00000004) != 0);
+        return ((bitField0 & 0x00000004) != 0);
       }
       /**
        * <code>optional string campaignName = 3;</code>
        * @return The campaignName.
        */
       public java.lang.String getCampaignName() {
-        java.lang.Object ref = campaignName_;
+        java.lang.Object ref = campaignName;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          campaignName_ = s;
+          campaignName = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -837,12 +838,12 @@ public final class ApiConfigRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getCampaignNameBytes() {
-        java.lang.Object ref = campaignName_;
+        java.lang.Object ref = campaignName;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          campaignName_ = b;
+          campaignName = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -858,8 +859,8 @@ public final class ApiConfigRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0_ |= 0x00000004;
-        campaignName_ = value;
+  bitField0 |= 0x00000004;
+        campaignName = value;
         onChanged();
         return this;
       }
@@ -868,8 +869,8 @@ public final class ApiConfigRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearCampaignName() {
-        bitField0_ = (bitField0_ & ~0x00000004);
-        campaignName_ = getDefaultInstance().getCampaignName();
+        bitField0 = (bitField0 & ~0x00000004);
+        campaignName = getDefaultInstance().getCampaignName();
         onChanged();
         return this;
       }
@@ -884,8 +885,8 @@ public final class ApiConfigRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0_ |= 0x00000004;
-        campaignName_ = value;
+        bitField0 |= 0x00000004;
+        campaignName = value;
         onChanged();
         return this;
       }
@@ -993,7 +994,7 @@ public final class ApiConfigRepositoryServiceOuterClass {
       super(builder);
     }
     private ApiConfigResponse() {
-      responseDTO_ = "";
+      responseDTO = "";
     }
 
     @java.lang.Override
@@ -1021,27 +1022,27 @@ public final class ApiConfigRepositoryServiceOuterClass {
               com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigResponse.class, com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigResponse.Builder.class);
     }
 
-    private int bitField0_;
+    private int bitField0;
     public static final int STATUS_FIELD_NUMBER = 1;
-    private int status_;
+    private int status;
     /**
      * <code>int32 status = 1;</code>
      * @return The status.
      */
     @java.lang.Override
     public int getStatus() {
-      return status_;
+      return status;
     }
 
     public static final int RESPONSEDTO_FIELD_NUMBER = 2;
-    private volatile java.lang.Object responseDTO_;
+    private volatile java.lang.Object responseDTO;
     /**
      * <code>optional string responseDTO = 2;</code>
      * @return Whether the responseDTO field is set.
      */
     @java.lang.Override
     public boolean hasResponseDTO() {
-      return ((bitField0_ & 0x00000001) != 0);
+      return ((bitField0 & 0x00000001) != 0);
     }
     /**
      * <code>optional string responseDTO = 2;</code>
@@ -1049,14 +1050,14 @@ public final class ApiConfigRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getResponseDTO() {
-      java.lang.Object ref = responseDTO_;
+      java.lang.Object ref = responseDTO;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        responseDTO_ = s;
+        responseDTO = s;
         return s;
       }
     }
@@ -1067,12 +1068,12 @@ public final class ApiConfigRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getResponseDTOBytes() {
-      java.lang.Object ref = responseDTO_;
+      java.lang.Object ref = responseDTO;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        responseDTO_ = b;
+        responseDTO = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -1093,11 +1094,11 @@ public final class ApiConfigRepositoryServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (status_ != 0) {
-        output.writeInt32(1, status_);
+      if (status != 0) {
+        output.writeInt32(1, status);
       }
-      if (((bitField0_ & 0x00000001) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO_);
+      if (((bitField0 & 0x00000001) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO);
       }
       getUnknownFields().writeTo(output);
     }
@@ -1108,12 +1109,12 @@ public final class ApiConfigRepositoryServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (status_ != 0) {
+      if (status != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(1, status_);
+          .computeInt32Size(1, status);
       }
-      if (((bitField0_ & 0x00000001) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, responseDTO_);
+      if (((bitField0 & 0x00000001) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, responseDTO);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -1133,15 +1134,15 @@ public final class ApiConfigRepositoryServiceOuterClass {
       if (getStatus()
           != other.getStatus()) return false;
       if (hasResponseDTO() != other.hasResponseDTO()) return false;
-      if (hasResponseDTO()) {
-        if (!getResponseDTO()
-            .equals(other.getResponseDTO())) return false;
+      if (hasResponseDTO() && !getResponseDTO()
+              .equals(other.getResponseDTO())) {
+         return false;
       }
-      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
-      return true;
+      return getUnknownFields().equals(other.getUnknownFields());
     }
 
-    @java.lang.Override
+	@SuppressWarnings("unchecked")
+	@java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
         return memoizedHashCode;
@@ -1246,8 +1247,7 @@ public final class ApiConfigRepositoryServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-      Builder builder = new Builder(parent);
-      return builder;
+      return new Builder(parent);
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.ApiConfigResponse}
@@ -1282,10 +1282,10 @@ public final class ApiConfigRepositoryServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        status_ = 0;
+        status = 0;
 
-        responseDTO_ = "";
-        bitField0_ = (bitField0_ & ~0x00000001);
+        responseDTO = "";
+        bitField0 = (bitField0 & ~0x00000001);
         return this;
       }
 
@@ -1312,14 +1312,14 @@ public final class ApiConfigRepositoryServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigResponse buildPartial() {
         com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigResponse result = new com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigResponse(this);
-        int from_bitField0_ = bitField0_;
-        int to_bitField0_ = 0;
-        result.status_ = status_;
-        if (((from_bitField0_ & 0x00000001) != 0)) {
-          to_bitField0_ |= 0x00000001;
+        int fromBitField0 = bitField0;
+        int toBitField0 = 0;
+        result.status = status;
+        if (((fromBitField0 & 0x00000001) != 0)) {
+          toBitField0 |= 0x00000001;
         }
-        result.responseDTO_ = responseDTO_;
-        result.bitField0_ = to_bitField0_;
+        result.responseDTO = responseDTO;
+        result.bitField0 = toBitField0;
         onBuilt();
         return result;
       }
@@ -1372,8 +1372,8 @@ public final class ApiConfigRepositoryServiceOuterClass {
           setStatus(other.getStatus());
         }
         if (other.hasResponseDTO()) {
-          bitField0_ |= 0x00000001;
-          responseDTO_ = other.responseDTO_;
+          bitField0 |= 0x00000001;
+          responseDTO = other.responseDTO;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -1403,23 +1403,23 @@ public final class ApiConfigRepositoryServiceOuterClass {
                 done = true;
                 break;
               case 8: {
-                status_ = input.readInt32();
+                status = input.readInt32();
 
                 break;
               } // case 8
               case 18: {
-                responseDTO_ = input.readStringRequireUtf8();
-                bitField0_ |= 0x00000001;
+                responseDTO = input.readStringRequireUtf8();
+                bitField0 |= 0x00000001;
                 break;
               } // case 18
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; // was an endgroup tag
+                  done = true; 
                 }
                 break;
-              } // default:
-            } // switch (tag)
-          } // while (!done)
+              } 
+            } 
+          } 
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
@@ -1427,16 +1427,16 @@ public final class ApiConfigRepositoryServiceOuterClass {
         } // finally
         return this;
       }
-      private int bitField0_;
+      private int bitField0;
 
-      private int status_ ;
+      private int status ;
       /**
        * <code>int32 status = 1;</code>
        * @return The status.
        */
       @java.lang.Override
       public int getStatus() {
-        return status_;
+        return status;
       }
       /**
        * <code>int32 status = 1;</code>
@@ -1445,7 +1445,7 @@ public final class ApiConfigRepositoryServiceOuterClass {
        */
       public Builder setStatus(int value) {
         
-        status_ = value;
+        status = value;
         onChanged();
         return this;
       }
@@ -1455,30 +1455,30 @@ public final class ApiConfigRepositoryServiceOuterClass {
        */
       public Builder clearStatus() {
         
-        status_ = 0;
+        status = 0;
         onChanged();
         return this;
       }
 
-      private java.lang.Object responseDTO_ = "";
+      private java.lang.Object responseDTO = "";
       /**
        * <code>optional string responseDTO = 2;</code>
        * @return Whether the responseDTO field is set.
        */
       public boolean hasResponseDTO() {
-        return ((bitField0_ & 0x00000001) != 0);
+        return ((bitField0 & 0x00000001) != 0);
       }
       /**
        * <code>optional string responseDTO = 2;</code>
        * @return The responseDTO.
        */
       public java.lang.String getResponseDTO() {
-        java.lang.Object ref = responseDTO_;
+        java.lang.Object ref = responseDTO;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          responseDTO_ = s;
+          responseDTO = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1490,12 +1490,12 @@ public final class ApiConfigRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getResponseDTOBytes() {
-        java.lang.Object ref = responseDTO_;
+        java.lang.Object ref = responseDTO;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          responseDTO_ = b;
+          responseDTO = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1511,8 +1511,8 @@ public final class ApiConfigRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0_ |= 0x00000001;
-        responseDTO_ = value;
+  bitField0 |= 0x00000001;
+        responseDTO = value;
         onChanged();
         return this;
       }
@@ -1521,8 +1521,8 @@ public final class ApiConfigRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearResponseDTO() {
-        bitField0_ = (bitField0_ & ~0x00000001);
-        responseDTO_ = getDefaultInstance().getResponseDTO();
+        bitField0 = (bitField0 & ~0x00000001);
+        responseDTO = getDefaultInstance().getResponseDTO();
         onChanged();
         return this;
       }
@@ -1537,8 +1537,8 @@ public final class ApiConfigRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0_ |= 0x00000001;
-        responseDTO_ = value;
+        bitField0 |= 0x00000001;
+        responseDTO = value;
         onChanged();
         return this;
       }

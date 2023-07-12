@@ -174,7 +174,7 @@ public class CustomerKycRepository {
 
 	public ResponseDTO findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(UserType userType
 			,String ticketId,Timestamp startDateTime, Timestamp endDateTime, String ticketType, Pageable pageable) {
-		List<SearchCriteria> criterias = new ArrayList<>();
+		List<SearchCriteria> criterias ;		
 		if(ticketId != null) {
 			criterias = Arrays.asList(
 					new SearchCriteria(false,ApplicationConstants.KYC_TICKET_ID, ticketId, SearchOperation.EQUAL),

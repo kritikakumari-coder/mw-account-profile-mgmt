@@ -1,7 +1,5 @@
 package com.finnomo.mw.dto;
 
-import javax.validation.constraints.NotBlank;
-
 import com.finnomo.mw.enums.Status;
 import com.finnomo.mw.enums.TerminalCategory;
 
