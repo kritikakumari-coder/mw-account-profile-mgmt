@@ -38,5 +38,7 @@ public class TerminalDetails implements Serializable {
 	
 	@Builder.Default
 	private Boolean notificationEnabled = true;
+	
+	private Boolean isDeleted;
 
 }
