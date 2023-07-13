@@ -20,6 +20,7 @@ import org.springframework.web.util.UriBuilder;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.MSConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -302,62 +303,63 @@ public class WebClientUtility {
 		}
 	}
 
-	public ResponseDTO coreServiceFallback(List<SearchCriteria> criteria, Map<String, Object> params) {
-		log.info("Fallback {} , {} ", criteria, params);
+	
+	public ResponseDTO coreServiceFallback(String url, List<SearchCriteria> criteria, Map<String, Object> params) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "criteria: {}, params: {}", url, criteria, params);
 		return null;
 
 	}
-
+	
 	public <T> T coreServiceFallback(String url, Long ticketId, Class<T> elementClass) {
-		log.info("Fallback {} , {} ", url, ticketId, elementClass);
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "ticketId : {}, element class: {}", url, ticketId, elementClass);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, Object data) {
-		log.info("Fallback {} , {} ", url, data);
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "data : {}", url, data);
 		return null;
 
 	}
 
 	public <T> T coreServiceFallback(String url, Object data, Class<T> elementClass) {
-		log.info("Fallback {} , {} ", url, data, elementClass);
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "data :{}, element class: {}", url, data, elementClass);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, Map<String, Object> map) {
-		log.info("Fallback {} , {} ", url, map);
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "map : {}", url, map);
 		return null;
 
 	}
 
 	public <T> T coreServiceFallback(String url, Map<String, Object> updateParams, Class<T> elementClass) {
-		log.info("Fallback {} , {} ", url, updateParams, elementClass);
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "update params : {}, element class : {}", url, updateParams, elementClass);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url) {
-		log.info("Fallback {} , {} ", url);
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER, url);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, SaveCistDTO data) {
-		log.info("Fallback {} , {} ", url, data);
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "data : {}", url, data);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, SearchUserTicketDTO searchTicketDto) {
-		log.info("Fallback {} , {} ", url, searchTicketDto);
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "search ticket dto : {}", url, searchTicketDto);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, TicketDTO ticketDTO) {
-		log.info("Fallback {} , {} ", url, ticketDTO);
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "ticket dto : {}", url, ticketDTO);
 		return null;
 
 	}
