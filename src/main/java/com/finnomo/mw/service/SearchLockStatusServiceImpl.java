@@ -30,7 +30,7 @@ import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerWallet;
 import com.finnomo.mw.model.LockStatusMapping;
 import com.finnomo.mw.model.LockStatusMapping.LockStatusMapType;
-import com.finnomo.mw.model.MWLockingGrid;
+import com.finnomo.mw.model.LockingGrid;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
@@ -38,7 +38,7 @@ import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.CustomerWalletRepository;
 import com.finnomo.mw.repo.LockStatusMappingRespository;
-import com.finnomo.mw.repo.MWLockingGridRepository;
+import com.finnomo.mw.repo.LockingGridRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -67,11 +67,11 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 	@Autowired
 	private UserDetailRepository userDetailRepository;
 	@Autowired
-	private MWLockingGridRepository mwLocGridRepository;
-	@Autowired
 	private AgentDetailRepository agentDetailRepository;
 	@Autowired
 	private CustomerWalletRepository customerWalletRepository;
+	@Autowired
+	private LockingGridRepository lockingGridRepository;
 	
 	@Override
 	public ResponseDTO searchUserLockStatus(HttpServletRequest request,
@@ -335,7 +335,8 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 			}
 			
-			MWLockingGrid userLockGridStatus = mwLocGridRepository.findFirstByCustomerId(profile.getCustomerId());
+			log.info("Calling of LockingGrid initialized for the customerId : {} for Org!!", profile.getCustomerId());
+			LockingGrid userLockGridStatus = lockingGridRepository.findFirstByCustomerId(profile.getCustomerId());
 		
 			if (userLockGridStatus != null) {
 				log.info("userLockGridStatus: {}, found for the request : {}", lockStatusDetails,
@@ -438,7 +439,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 
 			log.info("Organization kyc in fc_kyc found for request : {}", profile.getCustomerId());
 			Long crExpDaysCount = null;
-			if (orgKyc.getRidExpiryDate() != null && (ResidentIdType.CR.equals(profile.getResidentIdType())
+			if (Boolean.FALSE.equals(profile.getIsDeleted()) && orgKyc.getRidExpiryDate() != null && (ResidentIdType.CR.equals(profile.getResidentIdType())
 					|| ResidentIdType.CRID.equals(profile.getResidentIdType()))) {
 				crExpDaysCount = DateUtility.getidExpiringDays(orgKyc.getRidExpiryDate());
 
@@ -472,7 +473,8 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 			}
 
-			MWLockingGrid userLockGridStatus = mwLocGridRepository.findFirstByCustomerId(profile.getCustomerId());
+			log.info("Calling of LockingGrid initialized for the customerId : {} for Org!!", profile.getCustomerId());
+			LockingGrid userLockGridStatus = lockingGridRepository.findFirstByCustomerId(profile.getCustomerId());
 
 			if (userLockGridStatus != null && userLockGridStatus.getLockEventType() != null) {
 				log.info("userLockGridStatus: {}, found for the request : {}", lockStatusDetails,
