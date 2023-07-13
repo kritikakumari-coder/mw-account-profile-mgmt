@@ -67,7 +67,7 @@ public class FetchServiceImpl implements FetchService {
 		ResponseDTO responseDto = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		FetchMasterDataObject masterData = FetchMasterDataObject.getResponseMasterDataObject(userType);
 		if (Channel.APP.equals(Utility.getChannel(request))
-				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID))) {
+				&& Utility.getCustomerId(request)!=null) {
 			fetchDto.setOrganizationId(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 			log.info("Fetching for customerid : {} from header ", fetchDto.getOrganizationId());
 		}

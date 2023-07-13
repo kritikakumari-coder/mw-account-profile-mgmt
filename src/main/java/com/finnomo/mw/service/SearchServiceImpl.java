@@ -30,6 +30,7 @@ import com.finnomo.mw.dto.UserKycListData;
 import com.finnomo.mw.dto.UserKycListPagingData;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.SearchUserEnum;
+import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
@@ -178,10 +179,18 @@ public class SearchServiceImpl implements SearchService {
 					.findAllByUserTypeAndCustomerIds(searchDto.getUserType(), searchDto.getCustomerIds()));
 		} else if (!CollectionUtils.isEmpty(searchDto.getUserSubTypes())) {
 			log.info("searching is based on userSubTypes: {}", searchDto.getUserSubTypes());
-			ResponseDTO responseDto = customerProfileRepository
-					.findAllByUserTypeAndUserSubTypeIn(searchDto.getUserType(), searchDto.getUserSubTypes(), pageable);
+			ResponseDTO responseDto =  null;
+			if(searchDto.getUserSubTypes().contains(UserSubType.ALL)) {
+				responseDto = customerProfileRepository.findAllByUserType(searchDto.getUserType(),pageable);
+			}
+			else {
+				responseDto = customerProfileRepository
+						.findAllByUserTypeAndUserSubTypeIn(searchDto.getUserType(), searchDto.getUserSubTypes(), pageable);
+				
+			}
 			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
 			customerProfilePagingDTO.setPageData(responseDto.getPageData());
+			
 		} else if (searchDto.getIdType() != null) {
 			ResponseDTO responseDto = null;
 			if (StringUtils.isNotBlank(searchDto.getIdNumber())) {

@@ -335,5 +335,15 @@ public class CustomerProfileRepository {
 				Utility.getPageableParams(pageable));
 
 	}
+	public ResponseDTO findAllByUserType(UserType userType, Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+
+		
+	}
 
 }

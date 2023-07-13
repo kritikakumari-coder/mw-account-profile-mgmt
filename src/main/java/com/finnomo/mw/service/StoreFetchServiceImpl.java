@@ -90,6 +90,9 @@ public class StoreFetchServiceImpl implements FetchUserService {
 				responseDto = customerProfileRepo.findAllStoresBySearchText(fetchDto.getSearchText(), pageable);
 				storeList = webClient.getInstances(responseDto, CustomerProfile.class);
 			}
+			else {
+				responseDto = customerProfileRepo.findAllByUserType(UserType.STORE, pageable);
+			}
 		} else {
 			log.error("No organization found with org id : {}", fetchDto.getOrganizationId());
 
