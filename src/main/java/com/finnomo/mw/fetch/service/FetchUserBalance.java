@@ -6,6 +6,7 @@ package com.finnomo.mw.fetch.service;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.APIConstants;
@@ -38,7 +39,7 @@ public class FetchUserBalance implements FetchUserService {
 	CustomerWalletRepository userWallet;
 
 	@Override
-	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
+	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,Pageable pageable) {
 
 		Long requestId = null;
 		try {

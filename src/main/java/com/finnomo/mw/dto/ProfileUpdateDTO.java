@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.finnomo.mw.enums.AccountType;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -24,57 +24,59 @@ import lombok.ToString;
 @ToString
 public class ProfileUpdateDTO {
 
+	@Schema(description = "This is customer id field")
 	private Long customerId;
+	@Schema(description = "This is app Language field")
 	private String appLanguage;
+	@Schema(description = "This is notification enabled field")
 	private Boolean isNotificationEnabled;
-	
-	@ApiModelProperty(value = "source of funds", required = false)
+
+	@Schema(description = "This is source of funds field", required = false)
 	private String sourceOfFunds;
-	
+
+	@Schema(description = "This is txn Email Notification Enabled field", required = false)
 	private Boolean isTxnEmailNotificationEnabled;
-	
-	@ApiModelProperty(value = "Account Type")
+
+	@Schema(description = "This is Account Type field")
 	private AccountType accountType;
-		
-	@ApiModelProperty(value = "country of birth", required = false)
+
+	@Schema(description = "This is country of birth field", required = false)
 	private String countryOfBirth;
-	
-	@ApiModelProperty(value = "father's name", required = false)
+
+	@Schema(description = "This is father's name field", required = false)
 	private String fatherName;
 
-	@ApiModelProperty(value = "place of birth", required = false)
+	@Schema(description = "This is place of birth field", required = false)
 	private String placeOfBirth;
-	
-	@ApiModelProperty(value = "profession", required = false)
+
+	@Schema(description = "This is profession field", required = false)
 	private String profession;
-	
-	@ApiModelProperty(value = "Sponsor")
+
+	@Schema(description = "This is Sponsor field")
 	private String sponsor;
-	
-	@ApiModelProperty(value = "expectedIncome")
+
+	@Schema(description = "This is expectedIncome field")
 	private String expectedIncome;
-	
-	@ApiModelProperty(value = "country of study", required = false)
+
+	@Schema(description = "This is country of study field", required = false)
 	private String countryOfStudy;
-	
 
-	@ApiModelProperty(value = "countryOfResidence")
+	@Schema(description = "This is countryOfResidence field")
 	private String countryOfResidence;
-	
-	@ApiModelProperty(value = "agent code", required = false)
+
+	@Schema(description = "This is agent code field", required = false)
 	private String agentCode;
-	
 
-	@ApiModelProperty(value = "customer address", required = false)
+	@Schema(description = "This is customer address field", required = false)
 	private List<CustomerAddressDTO> customerAddress;
-	
-	@ApiModelProperty(value = "additionalName", required = false)
-	private String additionalName;
-	
-	@ApiModelProperty(value = "isRfiUpdate", required = false)
-	private Boolean isRfiUpdate;
-	
-		
 
-	
+	@Schema(description = "This is additionalName field", required = false)
+	private String additionalName;
+
+	@Schema(description = "This is isRfiUpdate field", required = false)
+	private Boolean isRfiUpdate;
+
+	// consumed via diff api
+	private String mobile;
+
 }

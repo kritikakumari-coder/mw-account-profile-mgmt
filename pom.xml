@@ -205,6 +205,12 @@
 			<!-- <scope>system</scope>
     		<systemPath>/home/devopsagent/agent_tools/_work/2/s/CustomerParty-1.1.jar</systemPath> -->
 		</dependency>
+		
+		<dependency>
+			<groupId>org.modelmapper</groupId>
+			<artifactId>modelmapper</artifactId>
+			<version>3.0.0</version>
+		</dependency>
 
 
 		<dependency>

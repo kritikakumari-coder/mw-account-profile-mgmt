@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package com.finnomo.mw.grpc.config;
+
+message RegulatoryRequestStepRequest{
+    string requestDTO = 1;
+}
+
+message RegulatoryRequestStepResponse{
+    int32 status = 1;
+    optional string responseDTO = 2;
+}
+
+service RegulatoryRequestStepRepositoryService{
+    rpc save(RegulatoryRequestStepRequest) returns (RegulatoryRequestStepResponse);
+    rpc saveAndFlush(RegulatoryRequestStepRequest) returns (RegulatoryRequestStepResponse);
+}

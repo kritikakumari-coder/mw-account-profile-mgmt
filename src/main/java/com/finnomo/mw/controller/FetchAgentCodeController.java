@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +21,8 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.model.AgentCodeConfig.AgentType;
 import com.finnomo.mw.service.AgentCodeConfigService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
@@ -31,7 +34,9 @@ public class FetchAgentCodeController {
 	private AgentCodeConfigService agentCodeConfigService;
 
 	@GetMapping(value = APIConstants.FETCH)
-	public ResponseEntity<ResponseDTO> fetchAgentCodeList(HttpServletRequest request, @RequestParam AgentType agentType,
+	@Operation(summary = "This API is used to fetch agent code list")
+	public ResponseEntity<ResponseDTO> fetchAgentCodeList(HttpServletRequest request,
+			@Schema(description = "This is agent Type field") @RequestParam AgentType agentType,
 			@PageableDefault(page = 0, size = 1, sort = { "agentCode" }) Pageable pageable) {
 		log.info("fetchAgentCodeList started for agentType: {}", agentType);
 		ResponseDTO responseDTO = agentCodeConfigService.getAgentCodeConfig(request, pageable, agentType);
@@ -40,6 +45,7 @@ public class FetchAgentCodeController {
 	}
 
 	@PostMapping(value = APIConstants.UPDATE)
+	@Operation(summary = "This API is used to update agent code")
 	public ResponseEntity<ResponseDTO> updateAgentCodeConfig(HttpServletRequest request,
 			@RequestBody AgentCodeConfigDto agentCodeConfigDto) {
 		log.info("updateAgentCodeConfig started request: {}", agentCodeConfigDto);
@@ -49,12 +55,21 @@ public class FetchAgentCodeController {
 	}
 
 	@PostMapping(value = APIConstants.SAVE)
+	@Operation(summary = "This API is used to svae agent code")
 	public ResponseEntity<ResponseDTO> saveAgentCodeConfig(HttpServletRequest request,
 			@RequestBody AgentCodeConfigDto agentCodeConfigDto) {
 		log.info("saveAgentCodeConfig started request: {}", agentCodeConfigDto);
 		ResponseDTO responseDTO = agentCodeConfigService.saveAgentCodeConfig(request, agentCodeConfigDto);
 		log.info("saveAgentCodeConfig completed: {}", responseDTO);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+	}
+
+	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary = "This API is used to get agent details by agentCode")
+	public ResponseEntity<ResponseDTO> fetchAgentDetails(HttpServletRequest request) {
+		log.info("Fetching agent data");
+		ResponseDTO responseDto = agentCodeConfigService.getAgentCodeConfigDetails(request);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
 }

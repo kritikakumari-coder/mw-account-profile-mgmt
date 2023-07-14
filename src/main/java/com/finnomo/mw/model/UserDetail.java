@@ -34,6 +34,6 @@ public class UserDetail implements Serializable {
 	private UserType userType;
 	private UserSubType userSubType;
 	private Long customerId;
-	private Boolean isDeleted;
+	private boolean isDeleted;
 
 }

@@ -29,17 +29,18 @@ import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.AgentAccessRights;
+import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.model.UserDetail;
-import com.finnomo.mw.repo.AddressRepository;
+import com.finnomo.mw.repo.AgentAccessRightsRepo;
+import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
-import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.TicketDetailsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
@@ -83,13 +84,13 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 	private UserDetailRepository userDetailRepository;
 
 	@Autowired
-	private AddressRepository addressRepository;
-
-	@Autowired
 	private WebClientUtility webClient;
 
 	@Autowired
 	private Producer producer;
+
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
 
 	@Value("${brand.name}")
 	private String brandName;
@@ -153,9 +154,9 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 			log.info("ticket is autoapproved, So performing action");
 			return performAction(merchantUpgradeDto);
 		}
-
-		return responseDTOBuilder.build(ResponseCodeConstant.MERCHANT_UPGRADE_SUCCESS,
-				new Object[] { saveTicketResponse.getTicketId() }, saveTicketResponse);
+		
+		return responseDTOBuilder.build(ResponseCodeConstant.MERCHANT_UPGRADE_SUCCESS, saveTicketResponse,
+				new Object[] { String.valueOf(saveTicketResponse.getTicketId()) });
 	}
 
 	private SaveCistDTO createTicket(HttpServletRequest request, MerchantUpgradeDto merchantUpgradeDto,
@@ -188,11 +189,15 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 	private void updateTicketAsPerAgent(HttpServletRequest request, MerchantUpgradeDto merchantUpgradeDto,
 			SaveCistDTO cistDTO, AgentLevelDataDTO agentLevelData, String module) {
 		Long agentId = Utility.getAgentId(request);
-		ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_REQUEST_CODE);
+		ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_AGENT_ID);
+
+		AgentDetail agentDetail = agentDetailRepository.findByAgentId(agentId);
+		ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstant.INVALID_AGENT_DETAILS);
 
 		AgentAccessRights agentAccessRights = agentAccessRightsRepository
 				.findByUserIdAndModuleIgnoreCase(String.valueOf(agentId), module);
-		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstant.INVALID_AGENT_ID);
+		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstant.INVALID_AGENT_ACCESS_RIGHTS,
+				new Object[] { agentId, module });
 
 		if (ApplicationConstants.NO_MC.equalsIgnoreCase(agentAccessRights.getMakerChecker())) {
 			cistDTO.setRequesterUserType(ApplicationConstants.L2_USER_TYPE);
@@ -201,14 +206,14 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 			cistDTO.setTicketStatus(ApplicationConstants.APPROVED_STATUS);
 			merchantUpgradeDto.setIsAutoApproved(Boolean.TRUE);
 			agentLevelData.setL1AgentId(String.valueOf(agentId));
-			agentLevelData.setL1AgentName(null);
+			agentLevelData.setL1AgentName(agentDetail.getAgentName());
 			agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL1ApproveStatus(ApplicationConstants.APPROVED_STATUS);
 			agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
 
 			agentLevelData.setL2AgentId(String.valueOf(agentId));
-			agentLevelData.setL2AgentName(null);
+			agentLevelData.setL2AgentName(agentDetail.getAgentName());
 			agentLevelData.setL2ApproveComment(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL2ApproveReason(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL2ApproveStatus(ApplicationConstants.APPROVED_STATUS);
@@ -220,7 +225,7 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 			cistDTO.setL2Status(ApplicationConstants.PENDING_STATUS);
 			merchantUpgradeDto.setIsAutoApproved(Boolean.FALSE);
 			agentLevelData.setL1AgentId(String.valueOf(agentId));
-			agentLevelData.setL1AgentName(null);
+			agentLevelData.setL1AgentName(agentDetail.getAgentName());
 			agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL1ApproveStatus(ApplicationConstants.APPROVED_STATUS);
@@ -238,10 +243,20 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.BRAND_NAME, brandName);
 		map.put(EngagementConstants.MODULE, "Upgrade Merchant");
-		QueueDTO queueDTO = QueueDTO.builder().customerId(merchantUpgradeDto.getCustomerId())
-				.codeConstant(EngagementConstants.UPGRADE_MERCHANT).lang(customerProfile.getAppLanguage())
-				.additionalFields(map).build();
-
+		map.put(EngagementConstants.MOBILE, customerProfile.getMobile());
+		map.put(EngagementConstants.FIRST_NAME, customerProfile.getFirstName());
+		QueueDTO queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.UPGRADE_MERCHANT)
+				.lang(customerProfile.getAppLanguage()).additionalFields(map).build();
+		
+		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerProfile.getCustomerId());
+		if (agentDetail != null) {
+			log.info("admin agent found for customerId: {}", customerProfile.getCustomerId());
+			queueDTO.setAgentId(agentDetail.getAgentDetailId());
+			producer.sendEmailAndSmsToTopic(queueDTO);
+		}
+		
+		queueDTO.setAgentId(null);
+		queueDTO.setCustomerId(customerProfile.getCustomerId());
 		producer.sendEmailAndSmsToTopic(queueDTO);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);

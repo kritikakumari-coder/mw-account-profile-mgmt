@@ -1,7 +1,8 @@
 package com.finnomo.mw.dto;
 
-import com.finnomo.mw.model.Address;
+import java.util.List;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -15,7 +16,24 @@ import lombok.Setter;
 @Builder
 public class OrgUpdateDetailDto extends OrgUpdateDto {
 
+	@Schema(description = "This is org update details field")
 	private OrgUpdateRequestDto updateDetails;
-	private Address addressOfEst;
-	private Address addressOfHq;
+	
+	@Schema(description = "This is address of est field")
+	private CustomerAddressDTO addressOfEst;
+	
+	@Schema(description = "This is address of hq field")
+	private CustomerAddressDTO addressOfHq;
+	
+	@Schema(description = "This is signatories field")
+	private List<SignatoryUpdateModel> signatories;
+	
+	@Schema(description = "This is power of attorney field")
+	private SignatoryUpdateModel powerOfAttorney;
+	
+	@Schema(description = "This is image ids field")
+	private List<String> imageIds;
+	
+	@Schema(description = "This is Organisation Service Charge field")
+	private List<OrganisationServiceChargeDTO> organisationServiceCharge;
 }

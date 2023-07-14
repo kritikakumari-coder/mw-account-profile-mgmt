@@ -60,5 +60,15 @@ public class OrganizationDetailsRepository {
 
 		return webClient.getFirstInstance(responseDto, OrganizationDetails.class);
 	}
+	
+	public List<OrganizationDetails> findAllByCrNo(String crNo) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(CR_NO, crNo, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.ORGANIZATION_DETAILS,
+				criterias, null);
+
+		return webClient.getInstances(responseDto, OrganizationDetails.class);
+
+	}
 
 }

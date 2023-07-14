@@ -8,6 +8,7 @@ import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
@@ -20,23 +21,32 @@ import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.CustomerProfilePagingDTO;
+import com.finnomo.mw.dto.CustomerSearchWalletResponseDto;
+import com.finnomo.mw.dto.OrgSearchWalletResponseDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchDto;
 import com.finnomo.mw.dto.SearchMasterDataObject;
 import com.finnomo.mw.dto.UserKycListData;
 import com.finnomo.mw.dto.UserKycListPagingData;
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.SearchUserEnum;
+import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.CustomerWallet;
+import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.search.service.SearchUserFactory;
 import com.finnomo.mw.search.service.SearchUserService;
+import com.finnomo.mw.search.service.SearchUserWallet;
 import com.finnomo.mw.util.JourneyCodeUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
+import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
 
 import io.jsonwebtoken.lang.Collections;
@@ -63,6 +73,12 @@ public class SearchServiceImpl implements SearchService {
 
 	@Autowired
 	private CustomerKycRepository customerKycRepository;
+
+	@Autowired
+	private SearchUserWallet searchUserWallet;
+	
+	@Autowired
+	private OrganizationDetailsRepository organizationDetailsRepo;
 
 	@Override
 	public ResponseDTO searchSpecificDetail(HttpServletRequest request, SearchDto searchDto, Pageable pageable,
@@ -91,6 +107,9 @@ public class SearchServiceImpl implements SearchService {
 		}
 		UserType userType = searchDto.getUserType();
 		ResponseDTO responseDto = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+		log.info("adding customerId if from app");
+		setAppCustomerId(request, searchDto);
+		setCustomerIdOnCrNo(searchDto);
 		CustomerProfilePagingDTO customerProfilePagingDTO = getProfiles(searchDto, pageable);
 		responseDto.setPageData(customerProfilePagingDTO.getPageData());
 		List<CustomerProfile> profiles = customerProfilePagingDTO.getProfiles();
@@ -123,9 +142,30 @@ public class SearchServiceImpl implements SearchService {
 		return responseDto;
 	}
 
+	private void setCustomerIdOnCrNo(SearchDto searchDto) {
+		if(StringUtils.isNotBlank(searchDto.getCrNo())) {
+			log.info("searching is based on cr no: {}", searchDto.getCrNo());
+			List<OrganizationDetails> orgDetails = organizationDetailsRepo.findAllByCrNo(searchDto.getCrNo());
+			if(orgDetails !=null) {
+				List<Long> customerIds = orgDetails.stream().map(x -> x.getOrgId()).collect(Collectors.toList());
+				searchDto.getCustomerIds().addAll(customerIds);
+			}
+		}
+		
+	}
+
+	private void setAppCustomerId(HttpServletRequest request, SearchDto searchDto) {
+		Long customerId = Utility.getCustomerId(request);
+		if (Channel.APP.equals(Utility.getChannel(request)) && customerId != null) {
+			log.info("app login customerId: {}", customerId);
+			searchDto.addCustomerId(customerId);
+		}
+	}
+
 	private CustomerProfilePagingDTO getProfiles(SearchDto searchDto, Pageable pageable) {
 		CustomerProfilePagingDTO customerProfilePagingDTO = CustomerProfilePagingDTO.builder().build();
-		if (StringUtils.isNotBlank(searchDto.getMobile())) {
+		
+		 if (StringUtils.isNotBlank(searchDto.getMobile())) {
 			log.info("searching is based on mobile: {}", searchDto.getMobile());
 			customerProfilePagingDTO.setProfiles(customerProfileRepository
 					.findAllByUserTypeAndMobile(searchDto.getUserType(), searchDto.getMobile()));
@@ -139,10 +179,18 @@ public class SearchServiceImpl implements SearchService {
 					.findAllByUserTypeAndCustomerIds(searchDto.getUserType(), searchDto.getCustomerIds()));
 		} else if (!CollectionUtils.isEmpty(searchDto.getUserSubTypes())) {
 			log.info("searching is based on userSubTypes: {}", searchDto.getUserSubTypes());
-			ResponseDTO responseDto = customerProfileRepository
-					.findAllByUserTypeAndUserSubTypeIn(searchDto.getUserType(), searchDto.getUserSubTypes(), pageable);
+			ResponseDTO responseDto =  null;
+			if(searchDto.getUserSubTypes().contains(UserSubType.ALL)) {
+				responseDto = customerProfileRepository.findAllByUserType(searchDto.getUserType(),pageable);
+			}
+			else {
+				responseDto = customerProfileRepository
+						.findAllByUserTypeAndUserSubTypeIn(searchDto.getUserType(), searchDto.getUserSubTypes(), pageable);
+				
+			}
 			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
 			customerProfilePagingDTO.setPageData(responseDto.getPageData());
+			
 		} else if (searchDto.getIdType() != null) {
 			ResponseDTO responseDto = null;
 			if (StringUtils.isNotBlank(searchDto.getIdNumber())) {
@@ -167,6 +215,14 @@ public class SearchServiceImpl implements SearchService {
 		} else {
 			log.info("getProfiles(), Invalid SearchDto, all fields blank");
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+		}
+		 for(CustomerProfile profile : customerProfilePagingDTO.getProfiles()) {
+			 if(profile.getMobile().startsWith("D")) {
+				 profile.setIsDelinked(true);
+			}
+			 else {
+				 profile.setIsDelinked(false);
+			 }
 		}
 		return customerProfilePagingDTO;
 	}
@@ -194,7 +250,6 @@ public class SearchServiceImpl implements SearchService {
 			Calendar calendar = Calendar.getInstance();
 			Date endDate = new Date(searchDto.getEndDate());
 			calendar.setTime(endDate);
-			calendar.add(Calendar.DAY_OF_YEAR, 1);
 			endDate = new Date(calendar.getTime().getTime());
 			endDateTime = new Timestamp(endDate.getTime());
 		}
@@ -218,7 +273,8 @@ public class SearchServiceImpl implements SearchService {
 		try {
 			if (dateCheck) {
 				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(
-						searchDto.getUserType(), startDateTime, endDateTime, pageable);
+						searchDto.getUserType(), searchDto.getTicketIdOrMobileOrName(), startDateTime, endDateTime,
+						searchDto.getTicketType(), pageable);
 			} else {
 				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(searchDto.getUserType(),
 						searchDto.getTicketIdOrMobileOrName(), pageable);
@@ -233,30 +289,69 @@ public class SearchServiceImpl implements SearchService {
 		if (Collections.isEmpty(userKycList)) {
 			log.info("No customer kyc exists for Request: {}", searchDto);
 			return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-		}
+		}		
 
 		List<UserKycListData> userKycListData = new ArrayList<>();
 		for (CustomerKyc customerKyc : userKycList) {
-			if (customerKyc.getKycTicketId() != null) {
-				CustomerProfile userProfile = null;
-				try {
-					userProfile = customerProfileRepository.findByCustomerId(customerKyc.getCustomerId());
-				} catch (BaseException e) {
-					log.info("Exception in CORE on fetching customer id : {}, message: {}", customerKyc.getCustomerId(),
-							e.getMessage());
-				}
-				if (userProfile == null) {
-					// Skip this entry for no customer present on system
-					userProfile = new CustomerProfile();
-				}
-				UserKycListData kycListData = new UserKycListData(customerKyc, userProfile);
-				userKycListData.add(kycListData);
+			CustomerProfile userProfile = null;
+			try {
+				userProfile = customerProfileRepository.findByCustomerId(customerKyc.getCustomerId());
+			} catch (BaseException e) {
+				log.info("Exception in CORE on fetching customer id : {}, message: {}", customerKyc.getCustomerId(),
+						e.getMessage());
 			}
+			if (userProfile == null) {
+				// Skip this entry for no customer present on system
+				userProfile = new CustomerProfile();
+			}
+			UserKycListData kycListData = new UserKycListData(customerKyc, userProfile);
+			userKycListData.add(kycListData);
 		}
 		userKycPagingDTO.setKycList(userKycListData);
 		userKycPagingDTO.setPageData(responseDto.getPageData());
 
 		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, userKycPagingDTO);
+	}
+
+	@Override
+	public ResponseDTO searchWalletDetails(HttpServletRequest request, SearchDto searchDto, Pageable pageable) {
+		ResponseDTO responseDto = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+		CustomerProfilePagingDTO customerProfilePagingDTO = getProfiles(searchDto, pageable);
+		responseDto.setPageData(customerProfilePagingDTO.getPageData());
+		List<CustomerProfile> profiles = customerProfilePagingDTO.getProfiles();
+		if (CollectionUtils.isEmpty(profiles)) {
+			log.info("No profiles exists for Request: {}", searchDto);
+			return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		}
+		log.info("customer ids to search data : {}",
+				profiles.stream().mapToLong(CustomerProfile::getCustomerId).toArray());
+
+		List<CustomerWallet> wallets = new ArrayList<>();
+		for (CustomerProfile profile : profiles) {
+			try {
+				CustomerWallet customerWallet = searchUserWallet.search(profile);
+				if (customerWallet != null)
+					wallets.add(customerWallet);
+			} catch (BaseException | ValidationException e) {
+				log.info("Exception in CORE, message: {}", e.getMessage());
+			}
+		}
+
+		if (CollectionUtils.isEmpty(wallets)) {
+			log.info("No wallets exists for Request: {}", searchDto);
+			return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		}
+
+		Object data = null;
+		if (UserType.ORGANIZATION.equals(searchDto.getUserType())) {
+			log.info("org Wallets");
+			data = OrgSearchWalletResponseDto.builder().orgWallets(wallets).build();
+		} else {
+			log.info("customer Wallets");
+			data = CustomerSearchWalletResponseDto.builder().customerWallets(wallets).build();
+		}
+		responseDto.setData(data);
+		return responseDto;
 	}
 
 }

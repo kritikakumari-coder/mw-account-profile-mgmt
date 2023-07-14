@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -24,14 +25,14 @@ import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.TicketDetailsModel;
+import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
-import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.TicketDetailsRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
@@ -64,7 +65,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 	@Autowired
 	private AgentLevelDataRepository agentLevelDataRepository;
-	
+
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
 
@@ -82,18 +83,20 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 		Long agentId = Utility.getAgentId(request);
 
-		if (isSelfAgent(agentId, channel, orgUpdateDto.getCustomerId())) {
-//			direct perfom action
+		//for KYC document i.e; CR, dont update details without ticketing
+		if (isSelfAgent(agentId, channel, orgUpdateDto.getCustomerId()) && StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrNo()) && StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrExpiry())) {
+			//direct perfom action
 			log.info("self agent, So direct update no ticket required");
 			return boRequest.performAction(request, orgUpdateDto);
 		} else {
-//			ticket flow
+			//ticket flow
 			log.info("agentId: {}", agentId);
-			ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_AGENT_ID);
+			if(Channel.WEB.equals(channel))
+				ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_AGENT_ID);
 
 			log.info("checking for pending ticket");
 			SearchUserTicketDTO searchTicketDto = SearchUserTicketDTO.builder()
-					.categoryType(orgUpdateDto.getRequestType().name())
+					.ticketCategory(orgUpdateDto.getRequestType().name()).categoryType("ALL")
 					.ticketStatus(ApplicationConstants.PENDING_STATUS).customerId(orgUpdateDto.getCustomerId()).build();
 			List<TicketDetailsModel> tickets = ticketDetailsRepository.searchTickets(searchTicketDto);
 			if (!CollectionUtils.isEmpty(tickets)) {
@@ -112,7 +115,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 				return boRequest.performAction(request, orgUpdateDto);
 			}
 
-			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, saveTicketResponse);
+			return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE, new Object[] { String.valueOf(saveTicketResponse.getTicketId()) });
 		}
 	}
 
@@ -153,11 +156,15 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	protected void updateTicketAsPerAgent(HttpServletRequest request, OrgUpdateDto orgUpdateDto, SaveCistDTO cistDTO,
 			AgentLevelDataDTO agentLevelData, String module) {
 		Long agentId = Utility.getAgentId(request);
-		ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_REQUEST_CODE);
+		ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_AGENT_ID);
+
+		AgentDetail agentDetail = agentDetailRepository.findByAgentId(agentId);
+		ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstant.INVALID_AGENT_DETAILS);
 
 		AgentAccessRights agentAccessRights = agentAccessRightsRepository
 				.findByUserIdAndModuleIgnoreCase(String.valueOf(agentId), module);
-		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstant.INVALID_AGENT_ID);
+		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstant.INVALID_AGENT_ACCESS_RIGHTS,
+				new Object[] { agentId, module });
 
 		if (ApplicationConstants.NO_MC.equalsIgnoreCase(agentAccessRights.getMakerChecker())) {
 			cistDTO.setRequesterUserType(ApplicationConstants.L2_USER_TYPE);
@@ -166,14 +173,14 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			cistDTO.setTicketStatus(ApplicationConstants.APPROVED_STATUS);
 			orgUpdateDto.setIsAutoApproved(Boolean.TRUE);
 			agentLevelData.setL1AgentId(String.valueOf(agentId));
-			agentLevelData.setL1AgentName(null);
+			agentLevelData.setL1AgentName(agentDetail.getAgentName());
 			agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL1ApproveStatus(ApplicationConstants.APPROVED_STATUS);
 			agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
 
 			agentLevelData.setL2AgentId(String.valueOf(agentId));
-			agentLevelData.setL2AgentName(null);
+			agentLevelData.setL2AgentName(agentDetail.getAgentName());
 			agentLevelData.setL2ApproveComment(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL2ApproveReason(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL2ApproveStatus(ApplicationConstants.APPROVED_STATUS);
@@ -185,7 +192,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			cistDTO.setL2Status(ApplicationConstants.PENDING_STATUS);
 			orgUpdateDto.setIsAutoApproved(Boolean.FALSE);
 			agentLevelData.setL1AgentId(String.valueOf(agentId));
-			agentLevelData.setL1AgentName(null);
+			agentLevelData.setL1AgentName(agentDetail.getAgentName());
 			agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
 			agentLevelData.setL1ApproveStatus(ApplicationConstants.APPROVED_STATUS);
@@ -196,18 +203,20 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 	@Override
 	public ResponseDTO orgUpdateAccountType(HttpServletRequest request, @Valid OrgUpdateDetailDto orgUpdateDetailDto) {
-		
+
 		Channel channel = Utility.getChannel(request);
 		if (Channel.APP.equals(channel))
 			orgUpdateDetailDto.setCustomerId(Utility.getCustomerId(request));
-		
-		log.info("Update accountType request : {} for the user : {}", orgUpdateDetailDto, orgUpdateDetailDto.getCustomerId());
+
+		log.info("Update accountType request : {} for the user : {}", orgUpdateDetailDto,
+				orgUpdateDetailDto.getCustomerId());
 		ValidatorUtility.isNotNull(orgUpdateDetailDto.getCustomerId(), ResponseCodeConstant.INVALID_REQUEST_CODE);
-		CustomerProfile profile = customerProfileRepository.findByCustomerIdAndUserType(orgUpdateDetailDto.getCustomerId(), UserType.ORGANIZATION);
-		
+		CustomerProfile profile = customerProfileRepository
+				.findByCustomerIdAndUserType(orgUpdateDetailDto.getCustomerId(), UserType.ORGANIZATION);
+
 		log.info("Validating profile data fetched : {} for the user : {}", profile, orgUpdateDetailDto.getCustomerId());
 		ValidatorUtility.isNotNull(profile, ResponseCodeConstant.NO_DATA_FOUND_CODE);
-		
+
 		Map<String, Object> profileMap = new HashMap<>();
 		profileMap.put(CustomerProfileRepository.ACCOUNT_TYPE, orgUpdateDetailDto.getUpdateDetails().getAccountType());
 		log.info("Profile data set to update AccountType {} ", profileMap);

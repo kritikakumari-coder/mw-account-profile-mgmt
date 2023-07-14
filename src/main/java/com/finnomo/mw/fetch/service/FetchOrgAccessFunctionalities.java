@@ -3,11 +3,10 @@
  */
 package com.finnomo.mw.fetch.service;
 
-import java.util.Optional;
-
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -15,11 +14,12 @@ import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.OrgAccessFunctionalities;
 import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
-import com.finnomo.mw.model.OrgAccessFunctionalityConfig;
 import com.finnomo.mw.model.OrganizationDetails;
+import com.finnomo.mw.model.RolesAccessMapping;
 import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.repo.OrgAccessFunctionalityConfigRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.repo.TicketDetailsRepository;
 
 import lombok.extern.slf4j.Slf4j;
@@ -40,9 +40,12 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 
 	@Autowired
 	private TicketDetailsRepository ticketDetailsRepository;
+	
+	@Autowired
+	private RolesAccessMappingRepository rolesAccessMappingRepository;
 
 	@Override
-	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData) {
+	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,Pageable pageable) {
 		Long orgCode = fetchDto.getOrganizationId() ==null ? null :Long.valueOf(fetchDto.getOrganizationId());
 		Long ticketNumber = fetchDto.getTicketNumber()==null ? null :Long.valueOf(fetchDto.getTicketNumber());
 		try {
@@ -50,35 +53,35 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 					.getOrganizationMasterDataObject(masterData);
 
 			OrganizationDetails orgDetails = organizationDetailsRepo.findByOrgId(orgCode);
-			Optional<OrgAccessFunctionalityConfig> orgAccessFunctionalities ;
-			OrgAccessFunctionalityConfig responseData = null;
+			RolesAccessMapping orgAccessFunctionalities ;
 			if (orgDetails != null) {
 				
 				if (fetchDto.getTicketNumber() != null) {
 					TicketDetailsModel ticketDetail = fetchTicketDetailsByCustomerIdAndTicketId(orgCode, ticketNumber);
+					log.info("Organisation with ticket Id  {}  is   {}", fetchDto.getTicketNumber(),ticketDetail);
 					if (ticketDetail == null)
 						return;
-					orgAccessFunctionalities = functionalityConfigRepository
-							.findFirstByOrganizationCodeAndTicketId(orgCode, ticketNumber);
+					orgAccessFunctionalities = rolesAccessMappingRepository
+							.findByOrganizationCodeAndTicketId(orgCode, ticketNumber);
 				} else {
-					orgAccessFunctionalities = functionalityConfigRepository
-							.findFirstByOrganizationCodeAndIsActive(orgCode, true);
+					log.info(" FetchingOrganisation access fun for orgcode  {}", orgCode);
+
+					orgAccessFunctionalities = rolesAccessMappingRepository
+							.findByOrganizationCodeAndIsActive(orgCode, true);
 				}
-				if (orgAccessFunctionalities.isPresent()) {
-					responseData = orgAccessFunctionalities.get();
-				} else
-					return;
+				if (orgAccessFunctionalities ==null) return;
+					
 			} else {
 				log.info("Organisation is not registered  {}", orgCode);
 				orgMasterDataObject.setOrgAccessFunctionalities(null);
 				return;
 			}
 			orgMasterDataObject.setOrgAccessFunctionalities(OrgAccessFunctionalities.builder()
-					.cashIn(responseData.getCashIn()).cashOut(responseData.getCashOut())
-					.digitalCapabilities(responseData.getDigitalCapabilities())
-					.organizationRegistration(responseData.getOrganizationRegistration())
-					.customerRegistration(responseData.getCustomerRegistration())
-					.ticketStatus(responseData.getTicketStatus()).build());
+					.cashIn(orgAccessFunctionalities.getCashIn()).cashOut(orgAccessFunctionalities.getCashOut())
+					.digitalCapabilities(orgDetails.isDigitalCapabilities())
+					.organizationRegistration(orgAccessFunctionalities.getOrganizationRegistration())
+					.customerRegistration(orgAccessFunctionalities.getCustomerRegistration())
+					.ticketStatus(orgAccessFunctionalities.getTicketStatus()).build());
 
 		} catch (Exception e) {
 			log.info(

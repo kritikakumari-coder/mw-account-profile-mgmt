@@ -76,12 +76,20 @@ public final class APIConstants {
 	
 	public static final String WALLET_DETAILS = "/wallet-details";
 	public static final String KYC_LIST = "/kyc-list";
+	public static final String EMAIL_MOBILE = "/email-mobile";
 	public static final String EMAIL = "/email";
+
 	
 	public static final String STORES = "/store";
 	public static final String SAVE = "/save";
 	
 	public static final String TYPE = "/type";
 	public static final String UPDATE_AGENT_DETAILS = "/updateAgentDetails";
+	public static final String SLASH = "/";
+	public static final String PATH_VARIABLE_ID = "{id}";
+	public static final String ACCESS_RIGHTS = "/access-rights";
+	
+	public static final String TERMINAL = "/terminal";
 
+	public static final String LOCK_STATUS = "/lock-status";
 }

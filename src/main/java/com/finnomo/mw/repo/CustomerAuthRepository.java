@@ -65,7 +65,7 @@ public class CustomerAuthRepository {
 			log.info("No Auth Update");
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		}
-		return webClient.updateCore(CoreAPIConstants.CUSTOMER_AUTH + customerAuth.getCustomerId(), map);
+		return webClient.updateCore(CoreAPIConstants.CUSTOMER_AUTH + customerAuth.getCustomerAuthId(), map);
 
 	}
 
@@ -73,6 +73,16 @@ public class CustomerAuthRepository {
 
 		return webClientBuilder.build().post().uri(onboardURI.concat(CoreAPIConstants.CUSTOMER_AUTH))
 				.bodyValue(customerAuth).retrieve().bodyToMono(ResponseDTO.class).block();
+	}
+	
+	public ResponseDTO update(Map<String, Object> map, Long customerId) {
+
+		if (map.isEmpty()) {
+			log.info("No Auth Update");
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+		}
+		return webClient.updateCore(CoreAPIConstants.CUSTOMER_AUTH + customerId, map);
+
 	}
 
 }

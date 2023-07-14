@@ -16,6 +16,7 @@ import com.finnomo.mw.dto.DeleteBOAgentDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.AgentUpdateService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
@@ -26,14 +27,13 @@ public class ProfileDeleteController {
 	@Autowired
 	private AgentUpdateService agentUpdateService;
 
-	
 	@PostMapping(value = APIConstants.AGENT)
+	@Operation(summary = "This API is used to delete Agent")
 	public ResponseEntity<ResponseDTO> deleteAgent(HttpServletRequest request,
 			@Valid @RequestBody DeleteBOAgentDTO agentUpdateDto) {
 		log.info("updateStore() started with request: {}", agentUpdateDto);
 		ResponseDTO responseDTO = agentUpdateService.deleteAgent(request, agentUpdateDto);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
-
 
 }

@@ -12,10 +12,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.BaseException;
@@ -26,6 +28,7 @@ import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerWallet;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
+import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -45,24 +48,30 @@ public class FetchServiceImpl implements FetchService {
 
 	@Override
 	public ResponseDTO fetchSpecificDetail(HttpServletRequest request, FetchDto fetchDto,
-			SearchUserEnum searchUserEnum) {
+			SearchUserEnum searchUserEnum,Pageable pageable) {
 
 		if (!SearchUserEnum.isValidSearch(fetchDto.getUserType(), searchUserEnum)) {
 			return responseDtoBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
 
-		return fetch(request, fetchDto, Arrays.asList(searchUserEnum));
+		return fetch(request, fetchDto, Arrays.asList(searchUserEnum),pageable);
 	}
 
 	@Override
 	public ResponseDTO fetch(HttpServletRequest request, FetchDto fetchDto) {
-		return fetch(request, fetchDto, SearchUserEnum.getSearches(fetchDto.getUserType()));
+		return fetch(request, fetchDto, SearchUserEnum.getSearches(fetchDto.getUserType()), null);
 	}
 
-	private ResponseDTO fetch(HttpServletRequest request, FetchDto fetchDto,List<SearchUserEnum> searches) {
+	private ResponseDTO fetch(HttpServletRequest request, FetchDto fetchDto,List<SearchUserEnum> searches,Pageable pageable) {
 		UserType userType = fetchDto.getUserType();
 		ResponseDTO responseDto = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		FetchMasterDataObject masterData = FetchMasterDataObject.getResponseMasterDataObject(userType);
+		if (Channel.APP.equals(Utility.getChannel(request))
+				&& Utility.getCustomerId(request)!=null) {
+			fetchDto.setOrganizationId(request.getHeader(ApplicationConstants.CUSTOMER_ID));
+			log.info("Fetching for customerid : {} from header ", fetchDto.getOrganizationId());
+		}
+			if(fetchDto.getOrganizationId()!=null) request.setAttribute(ApplicationConstants.CUSTOMER_ID, Long.valueOf(fetchDto.getOrganizationId()));
 		for (SearchUserEnum searchUserEnum : searches) {
 			FetchUserService fetchUserService = fetchUserFactory.getInstance(searchUserEnum);
 			if (fetchUserService == null) {
@@ -70,7 +79,7 @@ public class FetchServiceImpl implements FetchService {
 				continue;
 			}
 			try {
-				fetchUserService.fetch(request, fetchDto, masterData);
+				fetchUserService.fetch(request, fetchDto, masterData,pageable);
 			} catch (BaseException e) {
 				log.info("Exception in CORE for searchUserEnum: {}, message: {}", searchUserEnum, e.getMessage());
 			}
@@ -82,15 +91,15 @@ public class FetchServiceImpl implements FetchService {
 	
 	@Override
 	public ResponseDTO fetchSpecificDetail(HttpServletRequest request, @Valid FetchDto fetchDto,
-			SearchUserEnum searchUserEnum, Pageable pageable) {
+			SearchUserEnum searchUserEnum) {
 		if (!SearchUserEnum.isValidSearch(fetchDto.getUserType(), searchUserEnum)) {
 			return responseDtoBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
 
-		return fetch(request, fetchDto, Arrays.asList(searchUserEnum), pageable);
+		return fetchDetails(request, fetchDto, Arrays.asList(searchUserEnum));
 	}
 
-	private ResponseDTO fetch(HttpServletRequest request, @Valid FetchDto fetchDto, List<SearchUserEnum> searches, Pageable pageable) {
+	private ResponseDTO fetchDetails(HttpServletRequest request, @Valid FetchDto fetchDto, List<SearchUserEnum> searches) {
 		CustomerProfile customerProfile = null;
 		if (StringUtils.isNotBlank(fetchDto.getMobile())) {
 			log.info("searching is based on mobile: {}", fetchDto.getMobile());

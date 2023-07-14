@@ -28,7 +28,7 @@ public class SearchUserKyc implements SearchUserService {
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 		CustomerKyc customerKyc = customerKycRepository
-				.findFirstByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
+				.findByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
 
 		if (UserType.ORGANIZATION.equals(profile.getUserType())) {
 			OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
@@ -39,7 +39,7 @@ public class SearchUserKyc implements SearchUserService {
 					.getCustomerMasterDataObject(masterData);
 			customerSearchMasterDataObject.setCustomerKyc(customerKyc);
 		}
-		log.info("Kyc setted for customerId: ", profile.getCustomerId());
+		log.info("Kyc setted for customerId: {}", profile.getCustomerId());
 	}
 
 }

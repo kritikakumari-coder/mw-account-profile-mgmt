@@ -147,6 +147,10 @@ public class Utility {
 		return (Long) request.getAttribute(ApplicationConstants.CUSTOMER_ID);
 	}
 
+	public static void setCustomerId(HttpServletRequest request, Long customerId) {
+		request.setAttribute(ApplicationConstants.CUSTOMER_ID, customerId);
+	}
+
 	public static String fetchUserNameFromCurrentReqSession() {
 		try {
 			HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())
@@ -161,12 +165,15 @@ public class Utility {
 	}
 
 	public static Long getRequestId(HttpServletRequest request) {
+		Long requestId = null;
 		try {
-			return Optional.ofNullable(request.getAttribute(ApplicationConstants.REQUEST_ID)).map(String::valueOf)
+			requestId = Optional.ofNullable(request.getAttribute(ApplicationConstants.REQUEST_ID)).map(String::valueOf)
 					.map(Long::parseLong).orElse(IdGeneration.getRequestId());
 		} catch (Exception e) {
-			return IdGeneration.getRequestId();
+			requestId = IdGeneration.getRequestId();
 		}
+		request.setAttribute(ApplicationConstants.REQUEST_ID, requestId);
+		return requestId;
 	}
 
 	public static HttpServletRequest getRequest() {
@@ -326,7 +333,7 @@ public class Utility {
 				.setExpiration(new Date(System.currentTimeMillis() + tokenValidity * 1000 * 60))
 				.signWith(SignatureAlgorithm.HS512, secretKey).compact();
 	}
-	
+
 	public static String valueOf(Object o) {
 		return o == null ? null : String.valueOf(o);
 	}

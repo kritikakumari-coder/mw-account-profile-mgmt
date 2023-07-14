@@ -1,9 +1,11 @@
 package com.finnomo.mw.repo;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
@@ -69,6 +71,12 @@ public class CustomerProfileRepository {
 	public static final String ACCOUNT_TYPE = "accountType";
 	public static final String EMAIL_VERIFICATION_DATE = "emailVerificationDate";
 	public static final String IS_EMAIL_VERIFIED = "isEmailVerified";
+	public static final String IS_ENABLED = "isEnabled";
+	public static final String SERVICE_NUMBER = "merchantIdentifierParameter";
+	public static final String STORE_TYPE = "storeType";
+	public static final String LATITUDE = "latitude";
+	public static final String LONGITUDE = "longitude";
+	public static final String CREATED_BY = "createdBy";
 
 	public CustomerProfile findFirstByReferenceIdAndUserType(String referenceId, UserType userType) {
 		List<SearchCriteria> criterias = Arrays.asList(
@@ -229,8 +237,8 @@ public class CustomerProfileRepository {
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
 	}
-	
-	public ResponseDTO findAllByUserTypeAndFirstName(UserType userType, String name , Pageable pageable) {
+
+	public ResponseDTO findAllByUserTypeAndFirstName(UserType userType, String name, Pageable pageable) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
 				new SearchCriteria(FIRST_NAME, name, SearchOperation.MATCH_IGNORE_CASE));
 
@@ -261,6 +269,81 @@ public class CustomerProfileRepository {
 				null);
 
 		return webClient.getFirstInstance(responseDto, CustomerProfile.class);
+	}
+
+	public ResponseDTO findAllByParentCustomerIdAndUserType(Long customerId, UserType userType, Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.PARENT_CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+
+	}
+
+	public List<CustomerProfile> findAllByParentCustomerId(Long customerId) {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(ApplicationConstants.PARENT_CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				null);
+
+		return webClient.getInstances(responseDto, CustomerProfile.class);
+	}
+	
+	public CustomerProfile findByCustomerId(String customerId) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				null);
+
+		return webClient.getFirstInstance(responseDto, CustomerProfile.class);
+	}
+
+	public ResponseDTO findAllStoresBySearchText(String searchText, Pageable pageable) {
+		List<SearchCriteria> criterias = new ArrayList<>();
+		criterias.add(new SearchCriteria(true, MOBILE, searchText, SearchOperation.MATCH_IGNORE_CASE));
+		criterias.add(new SearchCriteria(true, FIRST_NAME, searchText, SearchOperation.MATCH_IGNORE_CASE));
+		criterias.add(new SearchCriteria(true, EMAIL, searchText, SearchOperation.MATCH_IGNORE_CASE));
+		criterias.add(new SearchCriteria(USER_TYPE, UserType.STORE, SearchOperation.MATCH_IGNORE_CASE));
+		criterias.add(new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+		if (StringUtils.isNumeric(searchText))
+			criterias.add(new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, searchText,
+					SearchOperation.EQUAL));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+
+	}
+
+	public ResponseDTO findAllStoresBySearchTextAndOrgId(String searchText, String orgId, Pageable pageable) {
+		List<SearchCriteria> criterias = new ArrayList<>();
+		criterias.add(new SearchCriteria(true, MOBILE, searchText, SearchOperation.MATCH_IGNORE_CASE));
+		criterias.add(new SearchCriteria(true, FIRST_NAME, searchText, SearchOperation.MATCH_IGNORE_CASE));
+		criterias.add(new SearchCriteria(true, EMAIL, searchText, SearchOperation.MATCH_IGNORE_CASE));
+		criterias.add(new SearchCriteria(PARENT_CUSTOMER_ID, orgId, SearchOperation.EQUAL));
+		criterias.add(new SearchCriteria(USER_TYPE, UserType.STORE, SearchOperation.MATCH_IGNORE_CASE));
+		criterias.add(new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+		
+		if (StringUtils.isNumeric(searchText))
+			criterias.add(new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, searchText,
+					SearchOperation.EQUAL));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+
+	}
+	public ResponseDTO findAllByUserType(UserType userType, Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+
+		
 	}
 
 }

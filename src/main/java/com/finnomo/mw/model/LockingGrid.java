@@ -14,6 +14,7 @@ import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Type;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import com.finnomo.mw.enums.LockEventType;
@@ -71,6 +72,10 @@ public class LockingGrid implements Serializable {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "aml_lock")
 	private AMLLock amlLock;
+	
+	@Column(name = "is_deleted", nullable = true, columnDefinition = "NUMBER(1, 0) DEFAULT 0", length = 1)
+	@Type(type = "org.hibernate.type.NumericBooleanType")
+	private boolean deleted;
 
 	@UpdateTimestamp
 	@Column(name = "update_timestamp", nullable = false)
@@ -83,7 +88,7 @@ public class LockingGrid implements Serializable {
 	public enum ProfileLock {
 		ACTIVE, SUSPENDED, INACTIVE_TEMPLOCK, INACTIVE_PERMLOCK, INACTIVE_DORMIAT, INACTIVE_DELINKED, DEREGISTERED,
 		INACTIVE_AML, INACTIVE_FRAUD, INACTIVE_F_T, INACTIVE_BLACKLIST, INACTIVE_QCBREJECT, INACTIVE_PENDINGQCB,
-		INACTIVE_KYCPENDING, INACTIVE_KYCREJECT, INACTIVE_DEREGISTER;
+		INACTIVE_KYCPENDING, INACTIVE_KYCREJECT, INACTIVE_DEREGISTER,INACTIVE_LEAD;
 
 		public static ProfileLock getProfileLock(LockEventType lockType) {
 
@@ -91,9 +96,11 @@ public class LockingGrid implements Serializable {
 					|| LockEventType.CR_EXP_LE_30D.equals(lockType))
 				return ProfileLock.ACTIVE;
 
-			else if (LockEventType.QID_EXP_GR_30D.equals(lockType) || LockEventType.KYC_REJECTED.equals(lockType)
-					|| LockEventType.CR_EXP_GR_30D.equals(lockType))
+			else if (LockEventType.QID_EXP_GR_30D.equals(lockType) || LockEventType.CR_EXP_GR_30D.equals(lockType))
 				return ProfileLock.SUSPENDED;
+			
+			else if(LockEventType.KYC_REJECTED.equals(lockType))
+				return ProfileLock.INACTIVE_KYCREJECT;
 
 			else if (LockEventType.DORMIAT.equals(lockType))
 				return ProfileLock.INACTIVE_DORMIAT;
@@ -140,7 +147,7 @@ public class LockingGrid implements Serializable {
 	public enum TransactionLock {
 		UNLOCK, LOCK_EXPIRED, LOCK_TEMP, LOCK_PERMANENT, LOCK_DORMIAT, LOCK_DELINKED, LOCK_AML, LOCK_FRAUD,
 		LOCK_TRANSACTION, LOCK_F_T, LOCK_BLACKLIST, LOCK_QCBREJECT, INACTIVE_PENDINGQCB, LOCK_KYCPENDING,
-		LOCK_KYCREJECT, LOCK_DEREGISTER;
+		LOCK_KYCREJECT, LOCK_DEREGISTER,LOCKED_LEAD;
 
 		public static TransactionLock getTxnLock(LockEventType lockType) {
 
@@ -166,8 +173,11 @@ public class LockingGrid implements Serializable {
 			else if (LockEventType.FRD_LOCK.equals(lockType))
 				return TransactionLock.LOCK_FRAUD;
 
-			else if (LockEventType.TXN_LOCK.equals(lockType) || LockEventType.KYC_REJECTED.equals(lockType))
+			else if (LockEventType.TXN_LOCK.equals(lockType))
 				return TransactionLock.LOCK_TRANSACTION;
+			
+			else if(LockEventType.KYC_REJECTED.equals(lockType))
+				return TransactionLock.LOCK_KYCREJECT;
 
 			else if (LockEventType.FRD_TXN_LOCK.equals(lockType))
 				return TransactionLock.LOCK_F_T;
@@ -207,7 +217,8 @@ public class LockingGrid implements Serializable {
 				return KYCLock.ACTIVE;
 
 			else if (LockEventType.QID_EXP_GR_30D.equals(lockType) || LockEventType.PASSPORT_EXPIRED.equals(lockType)
-					|| LockEventType.PERM_BLACKLIST.equals(lockType) || LockEventType.CR_EXP_GR_30D.equals(lockType))
+					|| LockEventType.PERM_BLACKLIST.equals(lockType) || LockEventType.CR_EXP_GR_30D.equals(lockType)
+					|| LockEventType.KYC_REJECTED.equals(lockType))
 				return KYCLock.INACTIVE;
 
 			return KYCLock.NA;

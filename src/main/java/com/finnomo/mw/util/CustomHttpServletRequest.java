@@ -7,6 +7,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.security.Principal;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Locale;
@@ -88,7 +89,7 @@ public class CustomHttpServletRequest implements HttpServletRequest{
 
 	@Override
 	public Map<String, String[]> getParameterMap() {
-		return null;
+		return Collections.emptyMap();
 	}
 
 	@Override
@@ -369,7 +370,7 @@ public class CustomHttpServletRequest implements HttpServletRequest{
 
 	@Override
 	public Collection<Part> getParts() throws IOException, ServletException {
-		return null;
+		return Collections.emptyList();
 	}
 
 	@Override

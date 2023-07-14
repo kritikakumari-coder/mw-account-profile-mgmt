@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: account-profile-mgmt
-  namespace: dev-middleware
+  #namespace: dev-middleware
 spec:
   replicas: 1
   selector:
@@ -15,14 +15,8 @@ spec:
     spec:
       containers:
       - name: account-profile-mgmt
-        image: acripaydev.azurecr.io/mw-account-profile-mgmt:image067
-        resources:
-          requests:
-            cpu: "0.5"
-            memory: "800M"
-          limits:
-            cpu: "2"
-            memory: "3Gi"
+        image: acripaydev.azurecr.io/mw-account-profile-mgmt
+        
      
         
         
@@ -30,11 +24,15 @@ spec:
        
         ports:
         - containerPort: 9001
+        - containerPort: 9060
         env:
         - name: DB_DRIVER
           value: oracle.jdbc.driver.OracleDriver
         - name: JDBC_URL
-          value: jdbc:oracle:thin:@//10.0.4.73:1521/ServiceName=IPAYMWDB
+          valueFrom:
+            configMapKeyRef:
+              name: db-config
+              key: JDBC_URL
         envFrom:
         - secretRef:
             name: middleware-config-server

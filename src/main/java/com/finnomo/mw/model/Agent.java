@@ -3,7 +3,6 @@ package com.finnomo.mw.model;
 import java.sql.Timestamp;
 
 import com.finnomo.mw.enums.ResidentIdType;
-import com.finnomo.mw.util.DateUtility;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -45,17 +44,12 @@ public class Agent {
 	private SignatoryUserType userType;
 	private Timestamp createdTimestamp;
 	private Timestamp updatedTimestamp;
-
-	public String getDob() {
-		return DateUtility.getTimefromTimestamp(dob, DateUtility.YYYY_MM_DD);
-	}
-
-	public String getIdExpiry() {
-		return DateUtility.getTimefromTimestamp(idExpiry, DateUtility.YYYY_MM_DD);
-	}
-
-	public String getVisaExpiry() {
-		return DateUtility.getTimefromTimestamp(visaExpiry, DateUtility.YYYY_MM_DD);
-	}
+	
+	private String lastName;
+	private String otherName;
+	private String countryOfBirth;
+	private String countryOfStudy;
+	private String countryOfResidence;
+	private String profession;
 
 }

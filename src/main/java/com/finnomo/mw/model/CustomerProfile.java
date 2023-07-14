@@ -94,13 +94,13 @@ public class CustomerProfile implements Serializable {
 	private String ipAddress;
 	private String qcbStatus;
 	private Timestamp qcbCheckDateTime;
-	private boolean isActive;
+	private Boolean isActive;
 	private String mobileNumber;
 	private String customerDeviceId;
 	private Timestamp createdTimestamp;
 	private String creatorMerchantCode;
 	private String commercialRegistrationNumber;
-	private boolean isDeleted;
+	private Boolean isDeleted;
 	private UserSubType userSubType;
 	private String agentCode;
 	private Boolean isPep;
@@ -118,6 +118,8 @@ public class CustomerProfile implements Serializable {
 	private String expectedIncome;
 	private String additionalName;
 	private Boolean isTxnEmailNotificationEnabled;
+	private String storeType;
+	private Boolean isDelinked;
 
 
 	public String getFullName() {

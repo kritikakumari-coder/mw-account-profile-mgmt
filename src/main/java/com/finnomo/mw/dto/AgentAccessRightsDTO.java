@@ -16,7 +16,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class AgentAccessRightsDTO {
-	@JsonProperty(value = "ID")
+	@JsonProperty(value = "id")
 	private Long id;
 
 	@JsonProperty(value = "parentModule")

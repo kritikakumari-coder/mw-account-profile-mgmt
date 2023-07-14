@@ -91,6 +91,15 @@ public class DateUtility {
 		}
 		return null;
 	}
+	
+	public static Date getDateFromString(String dateString, String pattern) {
+		try {
+			return new SimpleDateFormat(pattern).parse(dateString);
+		} catch (Exception e) {
+			log.info("Unable to Parse getDateFromString :{}", dateString);
+		}
+		return null;
+	}
 
 	public static java.sql.Date getSqlDateFromUtilDate(Date date) {
 		return new java.sql.Date(date.getTime());
@@ -125,6 +134,28 @@ public class DateUtility {
 			log.info("Unable to Parse getTimeStamp :{}", ExceptionUtils.getStackTrace(ex));
 		}
 		return timestamp;
+	}
+
+	public static Date getUtilDate(String dateString, String pattern) {
+		try {
+			SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+			return formatter.parse(dateString);
+		} catch (Exception ex) {
+			log.info("Unable to Parse getUtilDate :{}", ExceptionUtils.getStackTrace(ex));
+		}
+		return null;
+	}
+
+	public static java.sql.Date getSqlDate(String dateString, String pattern) {
+		try {
+			Date utilDate = getUtilDate(dateString, pattern);
+			if (utilDate == null)
+				return null;
+			return new java.sql.Date(utilDate.getTime());
+		} catch (Exception ex) {
+			log.info("Unable to Parse getTimeStamp :{}", ExceptionUtils.getStackTrace(ex));
+		}
+		return null;
 	}
 
 	public static String getGEDateFromTimestamp(Long longDate) {
@@ -596,10 +627,16 @@ public class DateUtility {
 		}
 		return false;
 	}
+
 	public static Long getidExpiringDays(Date expiry) {
 
 		LocalDate currentDate = LocalDate.now();
-		LocalDate expiryDate =LocalDate.parse(getDateTimeFromPattern(expiry, DateUtility.YYYY_MM_DD));
+		LocalDate expiryDate = LocalDate.parse(getDateTimeFromPattern(expiry, DateUtility.YYYY_MM_DD));
 		return ChronoUnit.DAYS.between(currentDate, expiryDate);
 	}
+
+	public static boolean isLongDateValid(Long date) {
+		return date != null && !Long.valueOf(0).equals(date);
+	}
+
 }

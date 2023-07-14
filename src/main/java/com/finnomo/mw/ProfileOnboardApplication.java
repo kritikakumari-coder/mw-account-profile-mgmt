@@ -2,6 +2,7 @@ package com.finnomo.mw;
 
 import java.io.IOException;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
@@ -12,9 +13,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import com.finnomo.mw.grpc.controller.AgentCodeConfigController;
 import com.finnomo.mw.service.ClaimAccountServiceImpl;
 import com.finnomo.mw.service.DelinkCustomerAccountServiceImpl;
 
+import ch.qos.logback.classic.Level;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +38,15 @@ public class ProfileOnboardApplication {
 	@Value("${profile.grpc.port}")
 	String port;
 
+	@Autowired
+	private ClaimAccountServiceImpl claimAccountServiceImpl;
+
+	@Autowired
+	private DelinkCustomerAccountServiceImpl delinkCustomerAccountService;
+
+	@Autowired
+	private AgentCodeConfigController agentCodeConfig;
+
 	public static void main(String[] args) {
 		SpringApplication.run(ProfileOnboardApplication.class, args);
 	}
@@ -46,17 +58,11 @@ public class ProfileOnboardApplication {
 
 	}
 
-	@Autowired
-	private ClaimAccountServiceImpl claimAccountServiceImpl;
-
-	@Autowired
-	private DelinkCustomerAccountServiceImpl delinkCustomerAccountService;
-
 	@Bean
 	public void grpc() {
 		log.info("Starting grpc server from main");
 		Server server = ServerBuilder.forPort(Integer.parseInt(port)).addService(claimAccountServiceImpl)
-				.addService(delinkCustomerAccountService).build();
+				.addService(delinkCustomerAccountService).addService(agentCodeConfig).build();
 
 		try {
 			server.start();
@@ -65,9 +71,20 @@ public class ProfileOnboardApplication {
 				server.awaitTermination();
 			} catch (InterruptedException e1) {
 				e1.printStackTrace();
+				log.info( " {} , Interrupted! : {}",Level.WARN, e);
+			    // Restore interrupted state...
+			    Thread.currentThread().interrupt();
+
 			}
 			e.printStackTrace();
 		}
 
+	}
+
+	@Bean
+	public ModelMapper modelMapper() {
+		ModelMapper modelMapper = new ModelMapper();
+		modelMapper.getConfiguration().setAmbiguityIgnored(true);
+		return modelMapper;
 	}
 }

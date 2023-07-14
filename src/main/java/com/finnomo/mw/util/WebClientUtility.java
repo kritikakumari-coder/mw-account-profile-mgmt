@@ -11,6 +11,7 @@ import java.util.Map.Entry;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.reactive.function.client.WebClient.Builder;
@@ -19,13 +20,13 @@ import org.springframework.web.util.UriBuilder;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.MSConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.TicketDTO;
-import com.finnomo.mw.dto.UpdateCistDTO;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.exception.WebClientException;
@@ -260,6 +261,7 @@ public class WebClientUtility {
 
 	}
 
+	@Async
 	public void revokeToken() {
 		try {
 			HeadersConsumer headersConsumer = new HeadersConsumer();
@@ -273,18 +275,6 @@ public class WebClientUtility {
 	}
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
-	public ResponseDTO updateTicket(String url, UpdateCistDTO data) {
-
-		URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
-
-		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
-				.bodyToMono(ResponseDTO.class).block();
-		checkCoreException(responseDTO);
-		return responseDTO;
-
-	}
-
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseDTO saveTicket(String url, TicketDTO data) {
 
 		ResponseDTO responseDTO = webClientBuilder.build().post().uri(coreTicketBaseUrl.concat(url)).bodyValue(data)
@@ -294,62 +284,82 @@ public class WebClientUtility {
 
 	}
 
-	public ResponseDTO coreServiceFallback(String url, List<SearchCriteria> criteria, Map<String, Object> params) {
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@SuppressWarnings("unchecked")
+	public <T> T getTicketDetails(String url, Long ticketId, Class<T> elementClass) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build(ticketId);
+			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
+					.block();
+			checkCoreException(responseDTO);
+			if (responseDTO == null || responseDTO.getData() == null)
+				return null;
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
 
+		} catch (Exception e) {
+			log.info("Exception caught in getTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	
+	public ResponseDTO coreServiceFallback(String url, List<SearchCriteria> criteria, Map<String, Object> params) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "criteria: {}, params: {}", url, criteria, params);
+		return null;
+
+	}
+	
+	public <T> T coreServiceFallback(String url, Long ticketId, Class<T> elementClass) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "ticketId : {}, element class: {}", url, ticketId, elementClass);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, Object data) {
-
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "data : {}", url, data);
 		return null;
 
 	}
 
 	public <T> T coreServiceFallback(String url, Object data, Class<T> elementClass) {
-
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "data :{}, element class: {}", url, data, elementClass);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, Map<String, Object> map) {
-
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "map : {}", url, map);
 		return null;
 
 	}
 
 	public <T> T coreServiceFallback(String url, Map<String, Object> updateParams, Class<T> elementClass) {
-
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "update params : {}, element class : {}", url, updateParams, elementClass);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url) {
-
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER, url);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, SaveCistDTO data) {
-
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "data : {}", url, data);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, SearchUserTicketDTO searchTicketDto) {
-
-		return null;
-
-	}
-
-	public ResponseDTO coreServiceFallback(String url, UpdateCistDTO updateTicketDTO) {
-
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "search ticket dto : {}", url, searchTicketDto);
 		return null;
 
 	}
 
 	public ResponseDTO coreServiceFallback(String url, TicketDTO ticketDTO) {
-
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "ticket dto : {}", url, ticketDTO);
 		return null;
 
 	}

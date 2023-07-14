@@ -3,7 +3,6 @@ package com.finnomo.mw.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,7 +28,6 @@ public class Producer {
 		}
 	}
 
-	@Async
 	public void sendEmailAndSmsToTopic(QueueDTO queueRecord) {
 		queueRecord.setNotificationChannel(NotificationChannels.EMAIL);
 		sendMsgToTopic(queueRecord);

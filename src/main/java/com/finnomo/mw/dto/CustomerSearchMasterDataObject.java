@@ -31,7 +31,7 @@ public class CustomerSearchMasterDataObject extends SearchMasterDataObject {
 	private List<CustomerAddressDTO> customerAddresses;
 
 	private EventLockDataObject customerLockGrid;
-	
+
 	private CustomerVendorProfile customerVendorProfile;
 
 	private AdditionalFieldsDTO additionalFields;

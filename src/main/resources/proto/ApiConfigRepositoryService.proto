@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package com.finnomo.mw.grpc.config;
+
+message ApiConfigRequest{
+    optional string actionType = 1;
+    optional string sourceSystem = 2;
+    optional string campaignName = 3;
+}
+
+message ApiConfigResponse{
+    int32 status = 1;
+    optional string responseDTO = 2;
+}
+
+service ApiConfigRepositoryService{
+    rpc findByType(ApiConfigRequest) returns (ApiConfigResponse);
+    rpc findByTypeAndSourceSystemAndCampaignName(ApiConfigRequest) returns (ApiConfigResponse);
+}

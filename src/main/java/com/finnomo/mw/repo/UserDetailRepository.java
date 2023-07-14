@@ -1,5 +1,7 @@
 package com.finnomo.mw.repo;
 
+import static com.finnomo.mw.util.SearchCriteria.SearchOperation.EQUAL;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +29,9 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Component
 public class UserDetailRepository {
+	
+	public static final String IS_DELETED = "isDeleted";
+	private static final String CUSTOMER_ID = "customerId";
 
 	@Value("${core.profile.url}")
 	private String profileURI;
@@ -38,14 +43,15 @@ public class UserDetailRepository {
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 
-	public UserDetail findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long customerId, String username, Long custId,
+	
+	public UserDetail findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long customerId, String username,
 			String uName) {
 
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
-				new SearchCriteria(false, "userName", username, SearchOperation.MATCH),
-				new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, custId, SearchOperation.EQUAL),
-				new SearchCriteria(false, "userName", uName, SearchOperation.MATCH));
+				new SearchCriteria(true, ApplicationConstants.USERNAME, username, SearchOperation.MATCH),
+				new SearchCriteria(true, ApplicationConstants.USERNAME, uName, SearchOperation.MATCH),
+		new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.USER_DETAIL, criterias, null);
 
@@ -104,4 +110,18 @@ public class UserDetailRepository {
 						.concat(userDetails.getUserDetailId().toString()))
 				.bodyValue(userDetails).retrieve().bodyToMono(ResponseDTO.class).block();
 	}
+	
+	public List<UserDetail> findByCustomerId(Long customerId){
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(CUSTOMER_ID, customerId, EQUAL),
+				new SearchCriteria(IS_DELETED, false, EQUAL));
+
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.USER_DETAIL, criterias, null);
+
+		return webClient.getInstances(responseDTO, UserDetail.class);
+	}
+	
+	public UserDetail saveCore(UserDetail userDetail) {
+		return webClient.saveCore(CoreAPIConstants.USER_DETAIL, userDetail, UserDetail.class);
+	}
+	
 }

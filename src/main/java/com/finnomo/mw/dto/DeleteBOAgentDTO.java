@@ -2,7 +2,7 @@ package com.finnomo.mw.dto;
 
 import java.util.List;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -11,8 +11,8 @@ import lombok.ToString;
 @Setter
 @ToString
 public class DeleteBOAgentDTO {
-	
-	@ApiModelProperty(value = "agentIds", required = true)
+
+	@Schema(description = "agentIds", required = true)
 	private List<String> agentIds;
-	
+
 }

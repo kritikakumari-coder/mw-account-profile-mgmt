@@ -159,6 +159,7 @@ public class ApplicationConstants {
 	public static final String AUTO_REJECTED = "SYSTEM REJECTED";
 	public static final String SUCCESS = "SUCCESS";
 	public static final String IS_ENABLED = "isEnabled";
+	public static final String IS_DELETED = "isDeleted";
 	public static final String LOG_PREFIX_EXCEPTION = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->> exception occured at ";
 	public static final String MODULE = "module";
 	public static final String RECORD_ID = "recordId";
@@ -178,7 +179,7 @@ public class ApplicationConstants {
 
 	public static final Integer ZERO = 0;
 	public static final String UPDATE_PERIOD = "updatePeriod";
-	public static final String CUSTOMER_COUNT = "CUSTOMER COUNT";
+	public static final String CUSTOMER_COUNT = "CUSTOMER ACCOUNT";
 	public static final String NO_MC = "no_mc";
 	public static final String DELINK_ACCOUNT = "delink_account";
 
@@ -187,9 +188,37 @@ public class ApplicationConstants {
 	public static final String PENDING_STATUS = "PENDING";
 	public static final String L1_USER_TYPE = "MAKER";
 	public static final String L2_USER_TYPE = "CHECKER";
-	
+
 	public static final String KYC_TICKET_ID = "kycTicketId";
 	public static final String FIRST_NAME = "firstName";
 
+	// Terminal Update
+	public static final String STATUS = "status";
+	public static final String TERMINAL_NAME = "terminalName";
+	public static final String TERMINAL_USERNAME = "userName";
+	public static final String TERMINAL_CATEGORY = "terminalCategory";
+	public static final String SSM_ADDRESS = "ssmAddress";
+	public static final String SSM_COORDINATES = "ssmCoordinates";
+	public static final String SSM_LATITUDE = "ssmLatitude";
+	public static final String SSM_LONGITUDE = "ssmLongitude";
+	public static final String LAST_UPDATED_DATE = "lastUpdatedDate";
 
+	// CustomerAuth Update
+	public static final String UPDATE_TIMESTAMP = "updateTimestamp";
+	public static final String FAILED_ATTEMPT_COUNTER = "failedAttemptCounter";
+	public static final String TEMP_LOCK_TIMESTAMP = "tempLockTimeStamp";
+	public static final String TEMP_LOCK_COUNTER = "tempLockCounter";
+	public static final String PERMANENT_LOCK_TIMESTAMP = "permanentLockTimeStamp";
+	public static final String ACCOUNT_LOCK_TYPE = "accountLockType";
+
+	public static final String TEMPORARY_LOCK_TYPE = "TEMPORARY";
+	public static final String PERMANENT_LOCK_TYPE = "PERMANENT";
+	public static final String PASSWORD = "password";
+	public static final String ORGANIZATION_NAME = "organizationName";
+	public static final String OLD_MOBILE = "oldMobile";
+
+	public static final String LOCK_STATUS_MAPPING_LOG = "lockStatusMapping found : {}, for Request: {}";
+	public static final String DELINK_ACTION_TYPE = "DELINK MOBILE WITH QID: %s %s-%s";
+	public static final String VAT_STATUS = "vatStatus";
+	public static final String HYSTRIX_FALLBACK_LOGGER = "HYSTRIX fallBack method called for url: {} ";
 }

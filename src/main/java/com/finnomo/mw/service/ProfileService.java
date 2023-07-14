@@ -44,7 +44,6 @@ public class ProfileService {
 
 	public ResponseDTO updateMobileEmail(HttpServletRequest request, @Valid MobileEmailUpdateDTO mobileEmailUpdateDTO) {
 
-//		validateUpdateMobileEmailRequest(request, mobileEmailUpdateDTO);
 		log.info("validateUpdateMobileEmailRequest() validated successfully");
 
 		CustomerProfile profile = mobileEmailUpdateDTO.getCustomerProfile();
@@ -59,6 +58,7 @@ public class ProfileService {
 	 */
 	private ResponseDTO checkAndUpdateRetryRequest(HttpServletRequest request,
 			@Valid MobileEmailUpdateDTO mobileEmailUpdateDTO) {
+		log.info("requestId {}", Utility.getRequestId(request));
 		log.info("checkAndUpdateRetryRequest(), mobileEmailUpdateDTO: {}", mobileEmailUpdateDTO);
 		ResponseDTO responseDto = null;
 		if (StringUtils.isNotBlank(mobileEmailUpdateDTO.getMobile())) {

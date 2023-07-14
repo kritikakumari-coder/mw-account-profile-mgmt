@@ -52,6 +52,9 @@ public class RequestResponseLogger {
 	@Column(name = "customer_id")
 	private Long customerId;
 
+	@Column(name = "agent_id")
+	private Long agentId;
+
 	@CreationTimestamp
 	@Column(name = "request_date_time")
 	private Timestamp requestDateTime;
