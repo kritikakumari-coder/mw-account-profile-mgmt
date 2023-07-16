@@ -1,5 +1,6 @@
 package com.finnomo.mw.repo;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -180,7 +181,8 @@ public class AgentDetailRepository {
 	}
 
 	public ResponseDTO findAll(Pageable pageable) {
-		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, null,
+		List<SearchCriteria> criterias = new ArrayList<>();
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL,criterias ,
 				Utility.getPageableParams(pageable));
 
 	}
