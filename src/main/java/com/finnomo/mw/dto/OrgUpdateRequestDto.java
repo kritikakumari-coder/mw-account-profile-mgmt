@@ -90,5 +90,7 @@ public class OrgUpdateRequestDto {
 	private String paDeclaration;
 	@Schema(description = "This is place of est field")
 	private String placeOfEst;
+	@Schema(description = "This is place of  Biometric PopUp")
+	private Boolean isBiometricPopUp;
 
 }

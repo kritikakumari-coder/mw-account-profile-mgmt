@@ -73,6 +73,7 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 			organizationAdditionalFieldsDTO.setCrNo(orgDetails.getCrNo());
 			organizationAdditionalFieldsDTO.setCrExpiry(orgDetails.getCrExpiry());
 			organizationAdditionalFieldsDTO.setOrgName(orgDetails.getTradeName());
+			organizationAdditionalFieldsDTO.setIsBiometricPopUp(profile.getIsBiometricPopUp());
 			SearchRFIResponseDto rfiDetails = organizationSearchMasterDataObject.getRfiDetails();
 			if (rfiDetails != null) {
 				log.info("setting org rfi required fields for customerId: {}", customerId);

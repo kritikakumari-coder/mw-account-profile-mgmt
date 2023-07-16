@@ -120,7 +120,7 @@ public class CustomerProfile implements Serializable {
 	private Boolean isTxnEmailNotificationEnabled;
 	private String storeType;
 	private Boolean isDelinked;
-
+	private Boolean isBiometricPopUp;
 
 	public String getFullName() {
 		return this.firstName + (!StringUtils.isBlank(this.middelName) ? " " + this.middelName : "")
