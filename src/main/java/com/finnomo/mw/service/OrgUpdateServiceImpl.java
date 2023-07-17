@@ -282,6 +282,12 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 		TicketDTO ticket = webClient.getTicketDetails(CoreAPIConstants.VIEW_TICKET, ticketId, TicketDTO.class);
 		ValidatorUtility.isNotNull(ticket, ResponseCodeConstant.INVALID_TICKET_NUMBER);
+		
+//		No data found if ticket is closed
+		if(!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
+			log.info("ticket is closed : {}", ticketId);
+			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		}
 
 		String ticketData = ticket.getTicketData();
 		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstant.NO_DATA_FOUND_CODE);
