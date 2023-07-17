@@ -149,7 +149,7 @@ public class CustomerKycRepository {
 				CustomerKyc.class);
 	}
 
-	public ResponseDTO findAllByUserTypeAndTicketIdOrMobileOrName(UserType userType,String ticketId, Pageable pageable) {
+	public ResponseDTO findAllByUserTypeAndTicketIdOrMobileOrName(String customerId, UserType userType,String ticketId, Pageable pageable) {
 
 		List<SearchCriteria> criterias = new ArrayList<>();
 		if(ticketId != null) {
@@ -160,19 +160,21 @@ public class CustomerKycRepository {
 							new SearchCriteria(true,ApplicationConstants.FIRST_NAME, ticketId, SearchOperation.MATCH_IGNORE_CASE),
 							new SearchCriteria(false,ApplicationConstants.USER_TYPE, userType.name(), SearchOperation.EQUAL),
 							new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
-							new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL));
+							new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL),
+							new SearchCriteria(false,ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
 		}else {
 			criterias = Arrays
 					.asList(new SearchCriteria(ApplicationConstants.USER_TYPE, userType.name(), SearchOperation.EQUAL),
 							new SearchCriteria(ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL),
 							new SearchCriteria(ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
-							new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL));
+							new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL),
+							new SearchCriteria(false,ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
 		}		
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getPageableParams(pageable));
 	}
 
-	public ResponseDTO findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(UserType userType
+	public ResponseDTO findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(String customerId, UserType userType
 			,String ticketId,Timestamp startDateTime, Timestamp endDateTime, String ticketType, Pageable pageable) {
 		List<SearchCriteria> criterias ;		
 		if(ticketId != null) {
@@ -184,7 +186,8 @@ public class CustomerKycRepository {
 					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
 					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
 					new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
-					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL));
+					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL),
+					new SearchCriteria(false,ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
 		} else if(ticketType != null && !ticketType.equalsIgnoreCase("ALL")) {
 			criterias = Arrays.asList(
 					new SearchCriteria(TICKET_TYPE, ticketType, SearchOperation.EQUAL),
@@ -193,7 +196,8 @@ public class CustomerKycRepository {
 					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
 					new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
 					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL),
-					new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL)
+					new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL),
+					new SearchCriteria(false,ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL)
 					);
 		} else {
 			criterias = Arrays.asList(
@@ -202,7 +206,8 @@ public class CustomerKycRepository {
 					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
 					new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
 					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL),
-					new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL)
+					new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL),
+					new SearchCriteria(false,ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL)
 					);
 		}
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,

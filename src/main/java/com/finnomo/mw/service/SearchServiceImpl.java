@@ -19,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.CustomerProfilePagingDTO;
 import com.finnomo.mw.dto.CustomerSearchWalletResponseDto;
@@ -234,10 +235,11 @@ public class SearchServiceImpl implements SearchService {
 			return responseDtoBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		}
 
-		return search(searchDto, Arrays.asList(searchUserEnum), pageable);
+		return search(request, searchDto, Arrays.asList(searchUserEnum), pageable);
 	}
 
-	private ResponseDTO search(@Valid SearchDto searchDto, List<SearchUserEnum> searches, Pageable pageable) {
+	private ResponseDTO search(HttpServletRequest request, @Valid SearchDto searchDto, List<SearchUserEnum> searches, Pageable pageable) {
+		String customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
 		boolean dateCheck = false;
 		Timestamp startDateTime = null;
 		Timestamp endDateTime = null;
@@ -272,11 +274,11 @@ public class SearchServiceImpl implements SearchService {
 		List<CustomerKyc> userKycList = null;
 		try {
 			if (dateCheck) {
-				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(
+				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(customerId,
 						searchDto.getUserType(), searchDto.getTicketIdOrMobileOrName(), startDateTime, endDateTime,
 						searchDto.getTicketType(), pageable);
 			} else {
-				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(searchDto.getUserType(),
+				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(customerId, searchDto.getUserType(),
 						searchDto.getTicketIdOrMobileOrName(), pageable);
 			}
 			userKycList = webClient.getInstances(responseDto, CustomerKyc.class);
