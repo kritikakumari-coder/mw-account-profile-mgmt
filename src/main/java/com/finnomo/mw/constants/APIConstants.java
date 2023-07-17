@@ -92,4 +92,6 @@ public final class APIConstants {
 	public static final String TERMINAL = "/terminal";
 
 	public static final String LOCK_STATUS = "/lock-status";
+	
+	public static final String COMPARE = "/compare/{ticketId}";
 }

@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -100,7 +102,8 @@ public class OrganizationUpdateController {
 
 	@PostMapping(value = APIConstants.EMAIL_MOBILE)
 	@Operation(summary = "This API is used to update organization email/mobile")
-	public ResponseEntity<ResponseDTO> updateOrgEmail(HttpServletRequest request, @Valid @RequestBody EmailDto emailDto) {
+	public ResponseEntity<ResponseDTO> updateOrgEmail(HttpServletRequest request,
+			@Valid @RequestBody EmailDto emailDto) {
 		log.info("updateOrgEmail() started at: {} with request: {}", LocalDateTime.now(), emailDto);
 		String api = request.getRequestURI();
 		ResponseDTO responseDto = null;
@@ -138,6 +141,15 @@ public class OrganizationUpdateController {
 		log.info("upgrading merchant started, request: {}", merchantUpgradeDto);
 		ResponseDTO responseDto = merchantUpgradeService.upgradeMerchant(request, merchantUpgradeDto);
 		log.info("upgrading merchant completed, response: {}", responseDto);
+		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
+
+	@GetMapping(value = APIConstants.COMPARE, produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary = "This API is used to compare old and new Data of a ticket, ticketCategory: ORGANIZATION_UPDATE, MERCHANT_FUNCTIONALITY_MODIFICATION, ORGANIZATION_BANK_ACCOUNT_UPDATE")
+	public ResponseEntity<ResponseDTO> compareTicketData(HttpServletRequest request, @PathVariable Long ticketId) {
+		log.info("compareTicketData, request: {}", ticketId);
+		ResponseDTO responseDto = orgUpdateService.compareData(request, ticketId);
+		log.info("compareTicketData, response: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
