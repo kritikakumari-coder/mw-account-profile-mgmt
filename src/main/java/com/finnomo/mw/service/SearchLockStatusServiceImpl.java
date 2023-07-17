@@ -136,11 +136,10 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 		}
 	}
 
-	@SuppressWarnings("null")
 	private ResponseDTO searchLockStatus(CustomerProfile profile, @Valid SearchLockStatusDTO searchLockStatusDto) {
 		
 		LockStatusMapping lockStatusMap = null;
-		SearchLockStatusDTO lockStatusDetails = null;
+		SearchLockStatusDTO lockStatusDetails = new SearchLockStatusDTO();
 		try {
 			
 			log.info("searchLockStatus method started!! Data ->> Request : {}, Profile : {}", searchLockStatusDto, profile);
@@ -423,13 +422,12 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 		lockStatusDetails.setTransactionStatus(TransactionLock.UNLOCK.toString());
 		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 	}
-	
-	@SuppressWarnings("null")
+
 	private ResponseDTO searchLockStatusForOrg(CustomerProfile profile,
 			@Valid SearchLockStatusDTO searchLockStatusDto) {
 		
 		LockStatusMapping lockStatusMap = null;
-		SearchLockStatusDTO lockStatusDetails = null;
+		SearchLockStatusDTO lockStatusDetails = new SearchLockStatusDTO();
 		log.info("searchLockStatusForOrg method started!! Data ->> Request : {}, OrgProfile : {}", searchLockStatusDto, profile);
 		
 		try {
