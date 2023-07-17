@@ -9,6 +9,7 @@ import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -77,6 +78,7 @@ public class CustomerProfileRepository {
 	public static final String LATITUDE = "latitude";
 	public static final String LONGITUDE = "longitude";
 	public static final String CREATED_BY = "createdBy";
+	private static final String CREATED_DATE_TIME = "createdTimestamp";
 
 	public CustomerProfile findFirstByReferenceIdAndUserType(String referenceId, UserType userType) {
 		List<SearchCriteria> criterias = Arrays.asList(
@@ -133,7 +135,7 @@ public class CustomerProfileRepository {
 				new SearchCriteria(MOBILE, mobile, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
-				null);
+				Utility.getSortParam(CREATED_DATE_TIME, Direction.DESC));
 
 		return webClient.getInstances(responseDto, CustomerProfile.class);
 	}
