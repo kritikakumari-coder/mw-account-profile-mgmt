@@ -106,7 +106,9 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 			claimAccountDTO.setUserSubType(Utility.getUserSubType(request));
 			ResponseDTO ticket = checkAgentRights(request, claimAccountDTO, agentId, profile);
 			if (ticket != null) {
-				return ticket;
+				TicketResponseDTO ticketResponse = webClient.getFirstInstance(ticket, TicketResponseDTO.class);
+				return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE,
+						new Object[] { String.valueOf(ticketResponse.getTicketId()).replace(",", "") });
 			} else {
 				return performAction(request, claimAccountDTO, agentId);
 
