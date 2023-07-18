@@ -116,11 +116,12 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		}
 
 		log.info("updating rfi for signatories: {}", orgUpdateDetailDto.getCustomerId());
-		if(CollectionUtils.isNotEmpty(orgUpdateDetailDto.getSignatories())) updateRfiForSignatories(request, orgUpdateDetailDto.getSignatories());
-		if(orgUpdateDetailDto.getPowerOfAttorney()!=null) {
+		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getSignatories()))
+			updateRfiForSignatories(request, orgUpdateDetailDto.getSignatories());
+		if (orgUpdateDetailDto.getPowerOfAttorney() != null) {
 			List<SignatoryUpdateModel> poaList = new ArrayList<>();
 			poaList.add(orgUpdateDetailDto.getPowerOfAttorney());
-			updateRfiForSignatories(request,poaList );
+			updateRfiForSignatories(request, poaList);
 		}
 
 		log.info("updated rfi for signatories: {}", orgUpdateDetailDto.getCustomerId());
@@ -423,7 +424,8 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				profile.setIsNotificationEnabled(updateDetails.getIsNotificationEnabled());
 			if (updateDetails.getLandline() != null)
 				profile.setMobile(updateDetails.getLandline());
-			profile.setIsBiometricPopUp(ObjectUtils.defaultIfNull(updateDetails.getIsBiometricPopUp(), profile.getIsBiometricPopUp()));
+			profile.setIsBiometricPopUp(
+					ObjectUtils.defaultIfNull(updateDetails.getIsBiometricPopUp(), profile.getIsBiometricPopUp()));
 			masterData.setCustomerProfile(profile);
 		}
 	}

@@ -309,9 +309,10 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 
 			TicketResponseDTO ticketResponse = null;
 			if (rights != null) {
+				String reason= getRequestDescriptionForDelink(profile);
 				if (rights.getMakerChecker().equalsIgnoreCase(ApplicationConstants.NO_MC)) {
 					AgentLevelDataDTO agentLevelDataDTO = makerCheckerService.createAgentLevelData(delinkRequestDTO,
-							agentId, BOUserType.CHECKER);
+							agentId, BOUserType.CHECKER, reason);
 					TicketDTO ticket = TicketDTO.builder().customerId(String.valueOf(profile.getCustomerId()))
 							.comment(delinkRequestDTO.getApproveComment()).language(Utility.getLanguage(request))
 							.l1Status(delinkRequestDTO.getApproveStatus().name())
@@ -319,7 +320,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 							.nationality(profile.getCustomerNationality())
 							.reason(getRequestDescriptionForDelink(profile))
 							.requesterUserType(BOUserType.CHECKER.name())
-							.requestDescription(getRequestDescriptionForDelink(profile))
+							.requestDescription(reason)
 							.ticketCategory(BORequestType.DELINK_ACCOUNT.name()).ticketData(requestString)
 							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
 							.agentLevelDataId(agentLevelDataDTO.getAgentLevelId().toString()).build();
@@ -331,14 +332,14 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 					return null;
 				} else {
 					AgentLevelDataDTO agentLevelDataDTO = makerCheckerService.createAgentLevelData(delinkRequestDTO,
-							agentId, BOUserType.MAKER);
+							agentId, BOUserType.MAKER, reason);
 					TicketDTO ticket = TicketDTO.builder().customerId(String.valueOf(profile.getCustomerId()))
 							.comment(delinkRequestDTO.getApproveComment()).language(Utility.getLanguage(request))
 							.l1Status(delinkRequestDTO.getApproveStatus().name())
 							.nationality(profile.getCustomerNationality())
 							.reason(delinkRequestDTO.getRequestType().toString())
 							.requesterUserType(BOUserType.MAKER.name())
-							.requestDescription(getRequestDescriptionForDelink(profile))
+							.requestDescription(reason)
 							.ticketCategory(BORequestType.DELINK_ACCOUNT.name()).ticketData(requestString)
 							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
 							.agentLevelDataId(agentLevelDataDTO.getAgentLevelId().toString()).build();

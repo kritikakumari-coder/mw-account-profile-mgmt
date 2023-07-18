@@ -92,14 +92,14 @@ public class MakerCheckerService {
 	}
 
 	public AgentLevelDataDTO createAgentLevelData(DelinkRequestDTO delinkRequestDTO, String agentId,
-			BOUserType boUserType) {
+			BOUserType boUserType, String reason) {
 		AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
 		AgentLevelDataDTO agentLevelData = new AgentLevelDataDTO();
 		agentLevelData.setModule(BORequestType.QUESTION_ANSWER);
 		if (boUserType == BOUserType.CHECKER) {
 			agentLevelData.setL2ApproveComment(delinkRequestDTO.getApproveComment());
 			agentLevelData.setL2ApproveDateTime(new Timestamp(System.currentTimeMillis()));
-			agentLevelData.setL2ApproveReason(delinkRequestDTO.getApproveReason());
+			agentLevelData.setL2ApproveReason(reason);
 			agentLevelData.setL2ApproveStatus(delinkRequestDTO.getApproveStatus().name());
 			agentLevelData.setL2AgentId(agentId);
 			agentLevelData.setL2AgentName(agentDetail.getAgentName());
@@ -107,7 +107,7 @@ public class MakerCheckerService {
 
 		agentLevelData.setL1ApproveComment(delinkRequestDTO.getApproveComment());
 		agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
-		agentLevelData.setL1ApproveReason(delinkRequestDTO.getApproveReason());
+		agentLevelData.setL1ApproveReason(reason);
 		agentLevelData.setL1ApproveStatus(delinkRequestDTO.getApproveStatus().name());
 		agentLevelData.setL1AgentId(agentId);
 		agentLevelData.setL1AgentName(agentDetail.getAgentName());
