@@ -56,6 +56,7 @@ import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.CustomerWalletRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
+import com.finnomo.mw.util.QcbUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.ValidatorUtility;
@@ -226,7 +227,8 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 				StringUtils.defaultIfBlank(storeUpdateDto.getOrganizationCode(), String.valueOf(storeProfile.getParentCustomerId())));
 		storeUpdateDetails.put(CR_NO,
 				StringUtils.defaultIfBlank(storeUpdateDto.getCommercialRegistrationNumber(), storeProfile.getCommercialRegistrationNumber()));
-		storeUpdateDetails.put(SERVICE_NUMBER, StringUtils.defaultIfBlank(storeUpdateDto.getNationality(), storeProfile.getServiceNumber()));
+		String serviceNumber = StringUtils.defaultIfBlank(storeUpdateDto.getMerchantIdentifierParameter(), storeProfile.getServiceNumber());
+		storeUpdateDetails.put(SERVICE_NUMBER, QcbUtility.getServiceNumber(StringUtils.defaultIfBlank(serviceNumber, "101")));
 		storeUpdateDetails.put(LATITUDE, StringUtils.defaultIfBlank(storeUpdateDto.getLatitude(), storeProfile.getLatitude()));
 		storeUpdateDetails.put(LONGITUDE, StringUtils.defaultIfBlank(storeUpdateDto.getLongitude(), storeProfile.getLongitude()));
 		storeUpdateDetails.put(CREATED_BY, StringUtils.defaultIfBlank(storeUpdateDto.getCreatedAgentId(), storeProfile.getCreatedBy()));

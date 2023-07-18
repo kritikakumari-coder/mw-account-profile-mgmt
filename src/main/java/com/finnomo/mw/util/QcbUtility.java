@@ -103,5 +103,9 @@ public class QcbUtility {
 		}
 		return r;
 	}
+	
+	public static String getServiceNumber(String merchantIdentifier) {
+		return merchantIdentifier + IdGeneration.getTenDigitRandomNumber();
+	}
 
 }
