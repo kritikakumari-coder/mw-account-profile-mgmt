@@ -73,7 +73,7 @@ public class CustomerProfileRepository {
 	public static final String EMAIL_VERIFICATION_DATE = "emailVerificationDate";
 	public static final String IS_EMAIL_VERIFIED = "isEmailVerified";
 	public static final String IS_ENABLED = "isEnabled";
-	public static final String SERVICE_NUMBER = "merchantIdentifierParameter";
+	public static final String SERVICE_NUMBER = "serviceNumber";
 	public static final String STORE_TYPE = "storeType";
 	public static final String LATITUDE = "latitude";
 	public static final String LONGITUDE = "longitude";
