@@ -43,7 +43,7 @@ public final class JourneyCustomerIdMappingRepository {
       super(builder);
     }
     private JourneyCustomerIdMappingRequest() {
-      code = "";
+      code_ = "";
     }
 
     @java.lang.Override
@@ -72,21 +72,21 @@ public final class JourneyCustomerIdMappingRepository {
     }
 
     public static final int CODE_FIELD_NUMBER = 1;
-    private volatile java.lang.Object code;
+    private volatile java.lang.Object code_;
     /**
      * <code>string code = 1;</code>
      * @return The code.
      */
     @java.lang.Override
     public java.lang.String getCode() {
-      java.lang.Object ref = code;
+      java.lang.Object ref = code_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        code = s;
+        code_ = s;
         return s;
       }
     }
@@ -97,12 +97,12 @@ public final class JourneyCustomerIdMappingRepository {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getCodeBytes() {
-      java.lang.Object ref = code;
+      java.lang.Object ref = code_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        code = b;
+        code_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -123,8 +123,8 @@ public final class JourneyCustomerIdMappingRepository {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(code)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, code);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(code_)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, code_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -135,8 +135,8 @@ public final class JourneyCustomerIdMappingRepository {
       if (size != -1) return size;
 
       size = 0;
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(code)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, code);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(code_)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, code_);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -155,10 +155,10 @@ public final class JourneyCustomerIdMappingRepository {
 
       if (!getCode()
           .equals(other.getCode())) return false;
-      return getUnknownFields().equals(other.getUnknownFields());
+      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+      return true;
     }
 
-    @SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -260,7 +260,8 @@ public final class JourneyCustomerIdMappingRepository {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-    	return new Builder(parent);
+      Builder builder = new Builder(parent);
+      return builder;
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRequest}
@@ -295,7 +296,7 @@ public final class JourneyCustomerIdMappingRepository {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        code = "";
+        code_ = "";
 
         return this;
       }
@@ -323,7 +324,7 @@ public final class JourneyCustomerIdMappingRepository {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepository.JourneyCustomerIdMappingRequest buildPartial() {
         com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepository.JourneyCustomerIdMappingRequest result = new com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepository.JourneyCustomerIdMappingRequest(this);
-        result.code = code;
+        result.code_ = code_;
         onBuilt();
         return result;
       }
@@ -373,7 +374,7 @@ public final class JourneyCustomerIdMappingRepository {
       public Builder mergeFrom(com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepository.JourneyCustomerIdMappingRequest other) {
         if (other == com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepository.JourneyCustomerIdMappingRequest.getDefaultInstance()) return this;
         if (!other.getCode().isEmpty()) {
-          code = other.code;
+          code_ = other.code_;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -403,38 +404,38 @@ public final class JourneyCustomerIdMappingRepository {
                 done = true;
                 break;
               case 10: {
-                code = input.readStringRequireUtf8();
+                code_ = input.readStringRequireUtf8();
 
                 break;
               } // case 10
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; 
+                  done = true; // was an endgroup tag
                 }
                 break;
-              } 
-            } 
-          } 
+              } // default:
+            } // switch (tag)
+          } // while (!done)
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
           onChanged();
-        } 
+        } // finally
         return this;
       }
 
-      private java.lang.Object code = "";
+      private java.lang.Object code_ = "";
       /**
        * <code>string code = 1;</code>
        * @return The code.
        */
       public java.lang.String getCode() {
-        java.lang.Object ref = code;
+        java.lang.Object ref = code_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          code = s;
+          code_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -446,12 +447,12 @@ public final class JourneyCustomerIdMappingRepository {
        */
       public com.google.protobuf.ByteString
           getCodeBytes() {
-        java.lang.Object ref = code;
+        java.lang.Object ref = code_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          code = b;
+          code_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -468,7 +469,7 @@ public final class JourneyCustomerIdMappingRepository {
     throw new NullPointerException();
   }
   
-        code = value;
+        code_ = value;
         onChanged();
         return this;
       }
@@ -478,7 +479,7 @@ public final class JourneyCustomerIdMappingRepository {
        */
       public Builder clearCode() {
         
-        code = getDefaultInstance().getCode();
+        code_ = getDefaultInstance().getCode();
         onChanged();
         return this;
       }
@@ -494,7 +495,7 @@ public final class JourneyCustomerIdMappingRepository {
   }
   checkByteStringIsUtf8(value);
         
-        code = value;
+        code_ = value;
         onChanged();
         return this;
       }
@@ -602,7 +603,7 @@ public final class JourneyCustomerIdMappingRepository {
       super(builder);
     }
     private JourneyCustomerIdMappingResponse() {
-      responseDTO = "";
+      responseDTO_ = "";
     }
 
     @java.lang.Override
@@ -630,27 +631,27 @@ public final class JourneyCustomerIdMappingRepository {
               com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepository.JourneyCustomerIdMappingResponse.class, com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepository.JourneyCustomerIdMappingResponse.Builder.class);
     }
 
-    private int bitField0;
+    private int bitField0_;
     public static final int STATUS_FIELD_NUMBER = 1;
-    private int status;
+    private int status_;
     /**
      * <code>int32 status = 1;</code>
      * @return The status.
      */
     @java.lang.Override
     public int getStatus() {
-      return status;
+      return status_;
     }
 
     public static final int RESPONSEDTO_FIELD_NUMBER = 2;
-    private volatile java.lang.Object responseDTO;
+    private volatile java.lang.Object responseDTO_;
     /**
      * <code>optional string responseDTO = 2;</code>
      * @return Whether the responseDTO field is set.
      */
     @java.lang.Override
     public boolean hasResponseDTO() {
-      return ((bitField0 & 0x00000001) != 0);
+      return ((bitField0_ & 0x00000001) != 0);
     }
     /**
      * <code>optional string responseDTO = 2;</code>
@@ -658,14 +659,14 @@ public final class JourneyCustomerIdMappingRepository {
      */
     @java.lang.Override
     public java.lang.String getResponseDTO() {
-      java.lang.Object ref = responseDTO;
+      java.lang.Object ref = responseDTO_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        responseDTO = s;
+        responseDTO_ = s;
         return s;
       }
     }
@@ -676,12 +677,12 @@ public final class JourneyCustomerIdMappingRepository {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getResponseDTOBytes() {
-      java.lang.Object ref = responseDTO;
+      java.lang.Object ref = responseDTO_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        responseDTO = b;
+        responseDTO_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -702,11 +703,11 @@ public final class JourneyCustomerIdMappingRepository {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (status != 0) {
-        output.writeInt32(1, status);
+      if (status_ != 0) {
+        output.writeInt32(1, status_);
       }
-      if (((bitField0 & 0x00000001) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -717,12 +718,12 @@ public final class JourneyCustomerIdMappingRepository {
       if (size != -1) return size;
 
       size = 0;
-      if (status != 0) {
+      if (status_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(1, status);
+          .computeInt32Size(1, status_);
       }
-      if (((bitField0 & 0x00000001) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, responseDTO);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, responseDTO_);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -742,15 +743,14 @@ public final class JourneyCustomerIdMappingRepository {
       if (getStatus()
           != other.getStatus()) return false;
       if (hasResponseDTO() != other.hasResponseDTO()) return false;
-      if (hasResponseDTO() && !getResponseDTO()
-              .equals(other.getResponseDTO())) {
-         return false;
+      if (hasResponseDTO()) {
+        if (!getResponseDTO()
+            .equals(other.getResponseDTO())) return false;
       }
-      return getUnknownFields().equals(other.getUnknownFields());
-
+      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+      return true;
     }
 
-    @SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -856,7 +856,8 @@ public final class JourneyCustomerIdMappingRepository {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-    	return new Builder(parent);
+      Builder builder = new Builder(parent);
+      return builder;
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.JourneyCustomerIdMappingResponse}
@@ -891,10 +892,10 @@ public final class JourneyCustomerIdMappingRepository {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        status = 0;
+        status_ = 0;
 
-        responseDTO = "";
-        bitField0 = (bitField0 & ~0x00000001);
+        responseDTO_ = "";
+        bitField0_ = (bitField0_ & ~0x00000001);
         return this;
       }
 
@@ -921,14 +922,14 @@ public final class JourneyCustomerIdMappingRepository {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepository.JourneyCustomerIdMappingResponse buildPartial() {
         com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepository.JourneyCustomerIdMappingResponse result = new com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepository.JourneyCustomerIdMappingResponse(this);
-        int fromBitField0 = bitField0;
-        int toBitField0 = 0;
-        result.status = status;
-        if (((fromBitField0 & 0x00000001) != 0)) {
-          toBitField0 |= 0x00000001;
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        result.status_ = status_;
+        if (((from_bitField0_ & 0x00000001) != 0)) {
+          to_bitField0_ |= 0x00000001;
         }
-        result.responseDTO = responseDTO;
-        result.bitField0 = toBitField0;
+        result.responseDTO_ = responseDTO_;
+        result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
       }
@@ -981,8 +982,8 @@ public final class JourneyCustomerIdMappingRepository {
           setStatus(other.getStatus());
         }
         if (other.hasResponseDTO()) {
-          bitField0 |= 0x00000001;
-          responseDTO = other.responseDTO;
+          bitField0_ |= 0x00000001;
+          responseDTO_ = other.responseDTO_;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -1012,13 +1013,13 @@ public final class JourneyCustomerIdMappingRepository {
                 done = true;
                 break;
               case 8: {
-                status = input.readInt32();
+                status_ = input.readInt32();
 
                 break;
               } // case 8
               case 18: {
-                responseDTO = input.readStringRequireUtf8();
-                bitField0 |= 0x00000001;
+                responseDTO_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000001;
                 break;
               } // case 18
               default: {
@@ -1036,16 +1037,16 @@ public final class JourneyCustomerIdMappingRepository {
         } // finally
         return this;
       }
-      private int bitField0;
+      private int bitField0_;
 
-      private int status ;
+      private int status_ ;
       /**
        * <code>int32 status = 1;</code>
        * @return The status.
        */
       @java.lang.Override
       public int getStatus() {
-        return status;
+        return status_;
       }
       /**
        * <code>int32 status = 1;</code>
@@ -1054,7 +1055,7 @@ public final class JourneyCustomerIdMappingRepository {
        */
       public Builder setStatus(int value) {
         
-        status = value;
+        status_ = value;
         onChanged();
         return this;
       }
@@ -1064,30 +1065,30 @@ public final class JourneyCustomerIdMappingRepository {
        */
       public Builder clearStatus() {
         
-        status = 0;
+        status_ = 0;
         onChanged();
         return this;
       }
 
-      private java.lang.Object responseDTO = "";
+      private java.lang.Object responseDTO_ = "";
       /**
        * <code>optional string responseDTO = 2;</code>
        * @return Whether the responseDTO field is set.
        */
       public boolean hasResponseDTO() {
-        return ((bitField0 & 0x00000001) != 0);
+        return ((bitField0_ & 0x00000001) != 0);
       }
       /**
        * <code>optional string responseDTO = 2;</code>
        * @return The responseDTO.
        */
       public java.lang.String getResponseDTO() {
-        java.lang.Object ref = responseDTO;
+        java.lang.Object ref = responseDTO_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          responseDTO = s;
+          responseDTO_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1099,12 +1100,12 @@ public final class JourneyCustomerIdMappingRepository {
        */
       public com.google.protobuf.ByteString
           getResponseDTOBytes() {
-        java.lang.Object ref = responseDTO;
+        java.lang.Object ref = responseDTO_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          responseDTO = b;
+          responseDTO_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1120,8 +1121,8 @@ public final class JourneyCustomerIdMappingRepository {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000001;
-        responseDTO = value;
+  bitField0_ |= 0x00000001;
+        responseDTO_ = value;
         onChanged();
         return this;
       }
@@ -1130,8 +1131,8 @@ public final class JourneyCustomerIdMappingRepository {
        * @return This builder for chaining.
        */
       public Builder clearResponseDTO() {
-        bitField0 = (bitField0 & ~0x00000001);
-        responseDTO = getDefaultInstance().getResponseDTO();
+        bitField0_ = (bitField0_ & ~0x00000001);
+        responseDTO_ = getDefaultInstance().getResponseDTO();
         onChanged();
         return this;
       }
@@ -1146,8 +1147,8 @@ public final class JourneyCustomerIdMappingRepository {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000001;
-        responseDTO = value;
+        bitField0_ |= 0x00000001;
+        responseDTO_ = value;
         onChanged();
         return this;
       }

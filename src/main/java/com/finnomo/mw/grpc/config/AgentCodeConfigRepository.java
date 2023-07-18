@@ -7,7 +7,6 @@ public final class AgentCodeConfigRepository {
   private AgentCodeConfigRepository() {}
   public static void registerAllExtensions(
       com.google.protobuf.ExtensionRegistryLite registry) {
-    // TODO document why this method is empty
   }
 
   public static void registerAllExtensions(
@@ -44,7 +43,7 @@ public final class AgentCodeConfigRepository {
       super(builder);
     }
     private AgentCodeConfigRequest() {
-      agentType = "";
+      agentType_ = "";
     }
 
     @java.lang.Override
@@ -73,21 +72,21 @@ public final class AgentCodeConfigRepository {
     }
 
     public static final int AGENTTYPE_FIELD_NUMBER = 1;
-    private volatile java.lang.Object agentType;
+    private volatile java.lang.Object agentType_;
     /**
      * <code>string agentType = 1;</code>
      * @return The agentType.
      */
     @java.lang.Override
     public java.lang.String getAgentType() {
-      java.lang.Object ref = agentType;
+      java.lang.Object ref = agentType_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        agentType = s;
+        agentType_ = s;
         return s;
       }
     }
@@ -98,12 +97,12 @@ public final class AgentCodeConfigRepository {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getAgentTypeBytes() {
-      java.lang.Object ref = agentType;
+      java.lang.Object ref = agentType_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        agentType = b;
+        agentType_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -124,8 +123,8 @@ public final class AgentCodeConfigRepository {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(agentType)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, agentType);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(agentType_)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, agentType_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -136,8 +135,8 @@ public final class AgentCodeConfigRepository {
       if (size != -1) return size;
 
       size = 0;
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(agentType)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, agentType);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(agentType_)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, agentType_);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -156,11 +155,11 @@ public final class AgentCodeConfigRepository {
 
       if (!getAgentType()
           .equals(other.getAgentType())) return false;
-      return getUnknownFields().equals(other.getUnknownFields());
+      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+      return true;
     }
 
-    @SuppressWarnings("unchecked")
-	@java.lang.Override
+    @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
         return memoizedHashCode;
@@ -261,7 +260,8 @@ public final class AgentCodeConfigRepository {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-      return new Builder(parent);
+      Builder builder = new Builder(parent);
+      return builder;
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.AgentCodeConfigRequest}
@@ -296,7 +296,7 @@ public final class AgentCodeConfigRepository {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        agentType = "";
+        agentType_ = "";
 
         return this;
       }
@@ -324,7 +324,7 @@ public final class AgentCodeConfigRepository {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.AgentCodeConfigRepository.AgentCodeConfigRequest buildPartial() {
         com.finnomo.mw.grpc.config.AgentCodeConfigRepository.AgentCodeConfigRequest result = new com.finnomo.mw.grpc.config.AgentCodeConfigRepository.AgentCodeConfigRequest(this);
-        result.agentType = agentType;
+        result.agentType_ = agentType_;
         onBuilt();
         return result;
       }
@@ -374,7 +374,7 @@ public final class AgentCodeConfigRepository {
       public Builder mergeFrom(com.finnomo.mw.grpc.config.AgentCodeConfigRepository.AgentCodeConfigRequest other) {
         if (other == com.finnomo.mw.grpc.config.AgentCodeConfigRepository.AgentCodeConfigRequest.getDefaultInstance()) return this;
         if (!other.getAgentType().isEmpty()) {
-          agentType = other.agentType;
+          agentType_ = other.agentType_;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -404,18 +404,18 @@ public final class AgentCodeConfigRepository {
                 done = true;
                 break;
               case 10: {
-                agentType = input.readStringRequireUtf8();
+                agentType_ = input.readStringRequireUtf8();
 
                 break;
               } // case 10
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; 
+                  done = true; // was an endgroup tag
                 }
                 break;
-              } 
-            } 
-          }
+              } // default:
+            } // switch (tag)
+          } // while (!done)
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
@@ -424,18 +424,18 @@ public final class AgentCodeConfigRepository {
         return this;
       }
 
-      private java.lang.Object agentType = "";
+      private java.lang.Object agentType_ = "";
       /**
        * <code>string agentType = 1;</code>
        * @return The agentType.
        */
       public java.lang.String getAgentType() {
-        java.lang.Object ref = agentType;
+        java.lang.Object ref = agentType_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          agentType = s;
+          agentType_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -447,12 +447,12 @@ public final class AgentCodeConfigRepository {
        */
       public com.google.protobuf.ByteString
           getAgentTypeBytes() {
-        java.lang.Object ref = agentType;
+        java.lang.Object ref = agentType_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          agentType = b;
+          agentType_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -469,7 +469,7 @@ public final class AgentCodeConfigRepository {
     throw new NullPointerException();
   }
   
-        agentType = value;
+        agentType_ = value;
         onChanged();
         return this;
       }
@@ -479,7 +479,7 @@ public final class AgentCodeConfigRepository {
        */
       public Builder clearAgentType() {
         
-        agentType = getDefaultInstance().getAgentType();
+        agentType_ = getDefaultInstance().getAgentType();
         onChanged();
         return this;
       }
@@ -495,7 +495,7 @@ public final class AgentCodeConfigRepository {
   }
   checkByteStringIsUtf8(value);
         
-        agentType = value;
+        agentType_ = value;
         onChanged();
         return this;
       }
@@ -611,7 +611,7 @@ public final class AgentCodeConfigRepository {
       super(builder);
     }
     private AgentCodeConfigResponse() {
-      responseDTO = com.google.protobuf.LazyStringArrayList.EMPTY;
+      responseDTO_ = com.google.protobuf.LazyStringArrayList.EMPTY;
     }
 
     @java.lang.Override
@@ -640,32 +640,32 @@ public final class AgentCodeConfigRepository {
     }
 
     public static final int STATUS_FIELD_NUMBER = 1;
-    private int status;
+    private int status_;
     /**
      * <code>int32 status = 1;</code>
      * @return The status.
      */
     @java.lang.Override
     public int getStatus() {
-      return status;
+      return status_;
     }
 
     public static final int RESPONSEDTO_FIELD_NUMBER = 2;
-    private com.google.protobuf.LazyStringList responseDTO;
+    private com.google.protobuf.LazyStringList responseDTO_;
     /**
      * <code>repeated string responseDTO = 2;</code>
      * @return A list containing the responseDTO.
      */
     public com.google.protobuf.ProtocolStringList
         getResponseDTOList() {
-      return responseDTO;
+      return responseDTO_;
     }
     /**
      * <code>repeated string responseDTO = 2;</code>
      * @return The count of responseDTO.
      */
     public int getResponseDTOCount() {
-      return responseDTO.size();
+      return responseDTO_.size();
     }
     /**
      * <code>repeated string responseDTO = 2;</code>
@@ -673,7 +673,7 @@ public final class AgentCodeConfigRepository {
      * @return The responseDTO at the given index.
      */
     public java.lang.String getResponseDTO(int index) {
-      return responseDTO.get(index);
+      return responseDTO_.get(index);
     }
     /**
      * <code>repeated string responseDTO = 2;</code>
@@ -682,7 +682,7 @@ public final class AgentCodeConfigRepository {
      */
     public com.google.protobuf.ByteString
         getResponseDTOBytes(int index) {
-      return responseDTO.getByteString(index);
+      return responseDTO_.getByteString(index);
     }
 
     private byte memoizedIsInitialized = -1;
@@ -699,11 +699,11 @@ public final class AgentCodeConfigRepository {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (status != 0) {
-        output.writeInt32(1, status);
+      if (status_ != 0) {
+        output.writeInt32(1, status_);
       }
-      for (int i = 0; i < responseDTO.size(); i++) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO.getRaw(i));
+      for (int i = 0; i < responseDTO_.size(); i++) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO_.getRaw(i));
       }
       getUnknownFields().writeTo(output);
     }
@@ -714,16 +714,18 @@ public final class AgentCodeConfigRepository {
       if (size != -1) return size;
 
       size = 0;
-      if (status != 0) {
+      if (status_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(1, status);
+          .computeInt32Size(1, status_);
       }
-      int dataSize = 0;
-      for (int i = 0; i < responseDTO.size(); i++) {
-        dataSize += computeStringSizeNoTag(responseDTO.getRaw(i));
+      {
+        int dataSize = 0;
+        for (int i = 0; i < responseDTO_.size(); i++) {
+          dataSize += computeStringSizeNoTag(responseDTO_.getRaw(i));
+        }
+        size += dataSize;
+        size += 1 * getResponseDTOList().size();
       }
-      size += dataSize;
-      size += 1 * getResponseDTOList().size();
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
       return size;
@@ -743,11 +745,11 @@ public final class AgentCodeConfigRepository {
           != other.getStatus()) return false;
       if (!getResponseDTOList()
           .equals(other.getResponseDTOList())) return false;
-      return getUnknownFields().equals(other.getUnknownFields());
+      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+      return true;
     }
 
-    @SuppressWarnings("unchecked")
-	@java.lang.Override
+    @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
         return memoizedHashCode;
@@ -852,7 +854,8 @@ public final class AgentCodeConfigRepository {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-      return new Builder(parent);
+      Builder builder = new Builder(parent);
+      return builder;
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.AgentCodeConfigResponse}
@@ -887,10 +890,10 @@ public final class AgentCodeConfigRepository {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        status = 0;
+        status_ = 0;
 
-        responseDTO = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0 = (bitField0 & ~0x00000001);
+        responseDTO_ = com.google.protobuf.LazyStringArrayList.EMPTY;
+        bitField0_ = (bitField0_ & ~0x00000001);
         return this;
       }
 
@@ -917,12 +920,13 @@ public final class AgentCodeConfigRepository {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.AgentCodeConfigRepository.AgentCodeConfigResponse buildPartial() {
         com.finnomo.mw.grpc.config.AgentCodeConfigRepository.AgentCodeConfigResponse result = new com.finnomo.mw.grpc.config.AgentCodeConfigRepository.AgentCodeConfigResponse(this);
-        result.status = status;
-        if (((bitField0 & 0x00000001) != 0)) {
-          responseDTO = responseDTO.getUnmodifiableView();
-          bitField0 = (bitField0 & ~0x00000001);
+        int from_bitField0_ = bitField0_;
+        result.status_ = status_;
+        if (((bitField0_ & 0x00000001) != 0)) {
+          responseDTO_ = responseDTO_.getUnmodifiableView();
+          bitField0_ = (bitField0_ & ~0x00000001);
         }
-        result.responseDTO = responseDTO;
+        result.responseDTO_ = responseDTO_;
         onBuilt();
         return result;
       }
@@ -974,13 +978,13 @@ public final class AgentCodeConfigRepository {
         if (other.getStatus() != 0) {
           setStatus(other.getStatus());
         }
-        if (!other.responseDTO.isEmpty()) {
-          if (responseDTO.isEmpty()) {
-            responseDTO = other.responseDTO;
-            bitField0 = (bitField0 & ~0x00000001);
+        if (!other.responseDTO_.isEmpty()) {
+          if (responseDTO_.isEmpty()) {
+            responseDTO_ = other.responseDTO_;
+            bitField0_ = (bitField0_ & ~0x00000001);
           } else {
             ensureResponseDTOIsMutable();
-            responseDTO.addAll(other.responseDTO);
+            responseDTO_.addAll(other.responseDTO_);
           }
           onChanged();
         }
@@ -1011,14 +1015,14 @@ public final class AgentCodeConfigRepository {
                 done = true;
                 break;
               case 8: {
-                status = input.readInt32();
+                status_ = input.readInt32();
 
                 break;
               } // case 8
               case 18: {
                 java.lang.String s = input.readStringRequireUtf8();
                 ensureResponseDTOIsMutable();
-                responseDTO.add(s);
+                responseDTO_.add(s);
                 break;
               } // case 18
               default: {
@@ -1026,9 +1030,9 @@ public final class AgentCodeConfigRepository {
                   done = true; // was an endgroup tag
                 }
                 break;
-              } 
-            } 
-          } 
+              } // default:
+            } // switch (tag)
+          } // while (!done)
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
@@ -1036,16 +1040,16 @@ public final class AgentCodeConfigRepository {
         } // finally
         return this;
       }
-      private int bitField0;
+      private int bitField0_;
 
-      private int status ;
+      private int status_ ;
       /**
        * <code>int32 status = 1;</code>
        * @return The status.
        */
       @java.lang.Override
       public int getStatus() {
-        return status;
+        return status_;
       }
       /**
        * <code>int32 status = 1;</code>
@@ -1054,7 +1058,7 @@ public final class AgentCodeConfigRepository {
        */
       public Builder setStatus(int value) {
         
-        status = value;
+        status_ = value;
         onChanged();
         return this;
       }
@@ -1064,16 +1068,16 @@ public final class AgentCodeConfigRepository {
        */
       public Builder clearStatus() {
         
-        status = 0;
+        status_ = 0;
         onChanged();
         return this;
       }
 
-      private com.google.protobuf.LazyStringList responseDTO = com.google.protobuf.LazyStringArrayList.EMPTY;
+      private com.google.protobuf.LazyStringList responseDTO_ = com.google.protobuf.LazyStringArrayList.EMPTY;
       private void ensureResponseDTOIsMutable() {
-        if (((bitField0 & 0x00000001) == 0)) {
-          responseDTO = new com.google.protobuf.LazyStringArrayList(responseDTO);
-          bitField0 |= 0x00000001;
+        if (!((bitField0_ & 0x00000001) != 0)) {
+          responseDTO_ = new com.google.protobuf.LazyStringArrayList(responseDTO_);
+          bitField0_ |= 0x00000001;
          }
       }
       /**
@@ -1082,14 +1086,14 @@ public final class AgentCodeConfigRepository {
        */
       public com.google.protobuf.ProtocolStringList
           getResponseDTOList() {
-        return responseDTO.getUnmodifiableView();
+        return responseDTO_.getUnmodifiableView();
       }
       /**
        * <code>repeated string responseDTO = 2;</code>
        * @return The count of responseDTO.
        */
       public int getResponseDTOCount() {
-        return responseDTO.size();
+        return responseDTO_.size();
       }
       /**
        * <code>repeated string responseDTO = 2;</code>
@@ -1097,7 +1101,7 @@ public final class AgentCodeConfigRepository {
        * @return The responseDTO at the given index.
        */
       public java.lang.String getResponseDTO(int index) {
-        return responseDTO.get(index);
+        return responseDTO_.get(index);
       }
       /**
        * <code>repeated string responseDTO = 2;</code>
@@ -1106,7 +1110,7 @@ public final class AgentCodeConfigRepository {
        */
       public com.google.protobuf.ByteString
           getResponseDTOBytes(int index) {
-        return responseDTO.getByteString(index);
+        return responseDTO_.getByteString(index);
       }
       /**
        * <code>repeated string responseDTO = 2;</code>
@@ -1120,7 +1124,7 @@ public final class AgentCodeConfigRepository {
     throw new NullPointerException();
   }
   ensureResponseDTOIsMutable();
-        responseDTO.set(index, value);
+        responseDTO_.set(index, value);
         onChanged();
         return this;
       }
@@ -1135,7 +1139,7 @@ public final class AgentCodeConfigRepository {
     throw new NullPointerException();
   }
   ensureResponseDTOIsMutable();
-        responseDTO.add(value);
+        responseDTO_.add(value);
         onChanged();
         return this;
       }
@@ -1148,7 +1152,7 @@ public final class AgentCodeConfigRepository {
           java.lang.Iterable<java.lang.String> values) {
         ensureResponseDTOIsMutable();
         com.google.protobuf.AbstractMessageLite.Builder.addAll(
-            values, responseDTO);
+            values, responseDTO_);
         onChanged();
         return this;
       }
@@ -1157,8 +1161,8 @@ public final class AgentCodeConfigRepository {
        * @return This builder for chaining.
        */
       public Builder clearResponseDTO() {
-        responseDTO = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0 = (bitField0 & ~0x00000001);
+        responseDTO_ = com.google.protobuf.LazyStringArrayList.EMPTY;
+        bitField0_ = (bitField0_ & ~0x00000001);
         onChanged();
         return this;
       }
@@ -1174,7 +1178,7 @@ public final class AgentCodeConfigRepository {
   }
   checkByteStringIsUtf8(value);
         ensureResponseDTOIsMutable();
-        responseDTO.add(value);
+        responseDTO_.add(value);
         onChanged();
         return this;
       }

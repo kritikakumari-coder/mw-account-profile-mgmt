@@ -101,9 +101,9 @@ public final class LockingGridService {
       super(builder);
     }
     private LockingGridRequest() {
-      lockEventFromUnockEvent = "";
-      requestDTO = "";
-      requestDTOList = com.google.protobuf.LazyStringArrayList.EMPTY;
+      lockEventFromUnockEvent_ = "";
+      requestDTO_ = "";
+      requestDTOList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
     }
 
     @java.lang.Override
@@ -131,16 +131,16 @@ public final class LockingGridService {
               com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest.class, com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest.Builder.class);
     }
 
-    private int bitField0;
+    private int bitField0_;
     public static final int CUSTOMERID_FIELD_NUMBER = 1;
-    private long customerId;
+    private long customerId_;
     /**
      * <code>optional uint64 customerId = 1;</code>
      * @return Whether the customerId field is set.
      */
     @java.lang.Override
     public boolean hasCustomerId() {
-      return ((bitField0 & 0x00000001) != 0);
+      return ((bitField0_ & 0x00000001) != 0);
     }
     /**
      * <code>optional uint64 customerId = 1;</code>
@@ -148,18 +148,18 @@ public final class LockingGridService {
      */
     @java.lang.Override
     public long getCustomerId() {
-      return customerId;
+      return customerId_;
     }
 
     public static final int LOCKEVENTFROMUNOCKEVENT_FIELD_NUMBER = 2;
-    private volatile java.lang.Object lockEventFromUnockEvent;
+    private volatile java.lang.Object lockEventFromUnockEvent_;
     /**
      * <code>optional string lockEventFromUnockEvent = 2;</code>
      * @return Whether the lockEventFromUnockEvent field is set.
      */
     @java.lang.Override
     public boolean hasLockEventFromUnockEvent() {
-      return ((bitField0 & 0x00000002) != 0);
+      return ((bitField0_ & 0x00000002) != 0);
     }
     /**
      * <code>optional string lockEventFromUnockEvent = 2;</code>
@@ -167,14 +167,14 @@ public final class LockingGridService {
      */
     @java.lang.Override
     public java.lang.String getLockEventFromUnockEvent() {
-      java.lang.Object ref = lockEventFromUnockEvent;
+      java.lang.Object ref = lockEventFromUnockEvent_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        lockEventFromUnockEvent = s;
+        lockEventFromUnockEvent_ = s;
         return s;
       }
     }
@@ -185,12 +185,12 @@ public final class LockingGridService {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getLockEventFromUnockEventBytes() {
-      java.lang.Object ref = lockEventFromUnockEvent;
+      java.lang.Object ref = lockEventFromUnockEvent_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        lockEventFromUnockEvent = b;
+        lockEventFromUnockEvent_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -198,14 +198,14 @@ public final class LockingGridService {
     }
 
     public static final int REQUESTDTO_FIELD_NUMBER = 3;
-    private volatile java.lang.Object requestDTO;
+    private volatile java.lang.Object requestDTO_;
     /**
      * <code>optional string requestDTO = 3;</code>
      * @return Whether the requestDTO field is set.
      */
     @java.lang.Override
     public boolean hasRequestDTO() {
-      return ((bitField0 & 0x00000004) != 0);
+      return ((bitField0_ & 0x00000004) != 0);
     }
     /**
      * <code>optional string requestDTO = 3;</code>
@@ -213,14 +213,14 @@ public final class LockingGridService {
      */
     @java.lang.Override
     public java.lang.String getRequestDTO() {
-      java.lang.Object ref = requestDTO;
+      java.lang.Object ref = requestDTO_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        requestDTO = s;
+        requestDTO_ = s;
         return s;
       }
     }
@@ -231,12 +231,12 @@ public final class LockingGridService {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getRequestDTOBytes() {
-      java.lang.Object ref = requestDTO;
+      java.lang.Object ref = requestDTO_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        requestDTO = b;
+        requestDTO_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -244,21 +244,21 @@ public final class LockingGridService {
     }
 
     public static final int REQUESTDTOLIST_FIELD_NUMBER = 4;
-    private com.google.protobuf.LazyStringList requestDTOList;
+    private com.google.protobuf.LazyStringList requestDTOList_;
     /**
      * <code>repeated string requestDTOList = 4;</code>
      * @return A list containing the requestDTOList.
      */
     public com.google.protobuf.ProtocolStringList
         getRequestDTOListList() {
-      return requestDTOList;
+      return requestDTOList_;
     }
     /**
      * <code>repeated string requestDTOList = 4;</code>
      * @return The count of requestDTOList.
      */
     public int getRequestDTOListCount() {
-      return requestDTOList.size();
+      return requestDTOList_.size();
     }
     /**
      * <code>repeated string requestDTOList = 4;</code>
@@ -266,7 +266,7 @@ public final class LockingGridService {
      * @return The requestDTOList at the given index.
      */
     public java.lang.String getRequestDTOList(int index) {
-      return requestDTOList.get(index);
+      return requestDTOList_.get(index);
     }
     /**
      * <code>repeated string requestDTOList = 4;</code>
@@ -275,7 +275,7 @@ public final class LockingGridService {
      */
     public com.google.protobuf.ByteString
         getRequestDTOListBytes(int index) {
-      return requestDTOList.getByteString(index);
+      return requestDTOList_.getByteString(index);
     }
 
     private byte memoizedIsInitialized = -1;
@@ -292,17 +292,17 @@ public final class LockingGridService {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (((bitField0 & 0x00000001) != 0)) {
-        output.writeUInt64(1, customerId);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        output.writeUInt64(1, customerId_);
       }
-      if (((bitField0 & 0x00000002) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, lockEventFromUnockEvent);
+      if (((bitField0_ & 0x00000002) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, lockEventFromUnockEvent_);
       }
-      if (((bitField0 & 0x00000004) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, requestDTO);
+      if (((bitField0_ & 0x00000004) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, requestDTO_);
       }
-      for (int i = 0; i < requestDTOList.size(); i++) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 4, requestDTOList.getRaw(i));
+      for (int i = 0; i < requestDTOList_.size(); i++) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 4, requestDTOList_.getRaw(i));
       }
       getUnknownFields().writeTo(output);
     }
@@ -313,22 +313,24 @@ public final class LockingGridService {
       if (size != -1) return size;
 
       size = 0;
-      if (((bitField0 & 0x00000001) != 0)) {
+      if (((bitField0_ & 0x00000001) != 0)) {
         size += com.google.protobuf.CodedOutputStream
-          .computeUInt64Size(1, customerId);
+          .computeUInt64Size(1, customerId_);
       }
-      if (((bitField0 & 0x00000002) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, lockEventFromUnockEvent);
+      if (((bitField0_ & 0x00000002) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, lockEventFromUnockEvent_);
       }
-      if (((bitField0 & 0x00000004) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, requestDTO);
+      if (((bitField0_ & 0x00000004) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, requestDTO_);
       }
-      int dataSize = 0;
-      for (int i = 0; i < requestDTOList.size(); i++) {
-        dataSize += computeStringSizeNoTag(requestDTOList.getRaw(i));
+      {
+        int dataSize = 0;
+        for (int i = 0; i < requestDTOList_.size(); i++) {
+          dataSize += computeStringSizeNoTag(requestDTOList_.getRaw(i));
+        }
+        size += dataSize;
+        size += 1 * getRequestDTOListList().size();
       }
-      size += dataSize;
-      size += 1 * getRequestDTOListList().size();
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
       return size;
@@ -345,26 +347,26 @@ public final class LockingGridService {
       com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest other = (com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest) obj;
 
       if (hasCustomerId() != other.hasCustomerId()) return false;
-      if (hasCustomerId() && getCustomerId()
-              != other.getCustomerId()) {
-         return false;
+      if (hasCustomerId()) {
+        if (getCustomerId()
+            != other.getCustomerId()) return false;
       }
       if (hasLockEventFromUnockEvent() != other.hasLockEventFromUnockEvent()) return false;
-      if (hasLockEventFromUnockEvent() && !getLockEventFromUnockEvent()
-              .equals(other.getLockEventFromUnockEvent())) {
-         return false;
+      if (hasLockEventFromUnockEvent()) {
+        if (!getLockEventFromUnockEvent()
+            .equals(other.getLockEventFromUnockEvent())) return false;
       }
       if (hasRequestDTO() != other.hasRequestDTO()) return false;
-      if (hasRequestDTO() && !getRequestDTO()
-              .equals(other.getRequestDTO())) {
-         return false;
+      if (hasRequestDTO()) {
+        if (!getRequestDTO()
+            .equals(other.getRequestDTO())) return false;
       }
       if (!getRequestDTOListList()
           .equals(other.getRequestDTOListList())) return false;
-      return getUnknownFields().equals(other.getUnknownFields());
+      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+      return true;
     }
 
-    @SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -481,7 +483,8 @@ public final class LockingGridService {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-    	return new Builder(parent);
+      Builder builder = new Builder(parent);
+      return builder;
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.LockingGridRequest}
@@ -516,14 +519,14 @@ public final class LockingGridService {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        customerId = 0L;
-        bitField0 = (bitField0 & ~0x00000001);
-        lockEventFromUnockEvent = "";
-        bitField0 = (bitField0 & ~0x00000002);
-        requestDTO = "";
-        bitField0 = (bitField0 & ~0x00000004);
-        requestDTOList = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0 = (bitField0 & ~0x00000008);
+        customerId_ = 0L;
+        bitField0_ = (bitField0_ & ~0x00000001);
+        lockEventFromUnockEvent_ = "";
+        bitField0_ = (bitField0_ & ~0x00000002);
+        requestDTO_ = "";
+        bitField0_ = (bitField0_ & ~0x00000004);
+        requestDTOList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
+        bitField0_ = (bitField0_ & ~0x00000008);
         return this;
       }
 
@@ -550,26 +553,26 @@ public final class LockingGridService {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest buildPartial() {
         com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest result = new com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest(this);
-        int fromBitField0 = bitField0;
-        int toBitField0 = 0;
-        if (((fromBitField0 & 0x00000001) != 0)) {
-          result.customerId = customerId;
-          toBitField0 |= 0x00000001;
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) != 0)) {
+          result.customerId_ = customerId_;
+          to_bitField0_ |= 0x00000001;
         }
-        if (((fromBitField0 & 0x00000002) != 0)) {
-          toBitField0 |= 0x00000002;
+        if (((from_bitField0_ & 0x00000002) != 0)) {
+          to_bitField0_ |= 0x00000002;
         }
-        result.lockEventFromUnockEvent = lockEventFromUnockEvent;
-        if (((fromBitField0 & 0x00000004) != 0)) {
-          toBitField0 |= 0x00000004;
+        result.lockEventFromUnockEvent_ = lockEventFromUnockEvent_;
+        if (((from_bitField0_ & 0x00000004) != 0)) {
+          to_bitField0_ |= 0x00000004;
         }
-        result.requestDTO = requestDTO;
-        if (((bitField0 & 0x00000008) != 0)) {
-          requestDTOList = requestDTOList.getUnmodifiableView();
-          bitField0 = (bitField0 & ~0x00000008);
+        result.requestDTO_ = requestDTO_;
+        if (((bitField0_ & 0x00000008) != 0)) {
+          requestDTOList_ = requestDTOList_.getUnmodifiableView();
+          bitField0_ = (bitField0_ & ~0x00000008);
         }
-        result.requestDTOList = requestDTOList;
-        result.bitField0 = toBitField0;
+        result.requestDTOList_ = requestDTOList_;
+        result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
       }
@@ -622,22 +625,22 @@ public final class LockingGridService {
           setCustomerId(other.getCustomerId());
         }
         if (other.hasLockEventFromUnockEvent()) {
-          bitField0 |= 0x00000002;
-          lockEventFromUnockEvent = other.lockEventFromUnockEvent;
+          bitField0_ |= 0x00000002;
+          lockEventFromUnockEvent_ = other.lockEventFromUnockEvent_;
           onChanged();
         }
         if (other.hasRequestDTO()) {
-          bitField0 |= 0x00000004;
-          requestDTO = other.requestDTO;
+          bitField0_ |= 0x00000004;
+          requestDTO_ = other.requestDTO_;
           onChanged();
         }
-        if (!other.requestDTOList.isEmpty()) {
-          if (requestDTOList.isEmpty()) {
-            requestDTOList = other.requestDTOList;
-            bitField0 = (bitField0 & ~0x00000008);
+        if (!other.requestDTOList_.isEmpty()) {
+          if (requestDTOList_.isEmpty()) {
+            requestDTOList_ = other.requestDTOList_;
+            bitField0_ = (bitField0_ & ~0x00000008);
           } else {
             ensureRequestDTOListIsMutable();
-            requestDTOList.addAll(other.requestDTOList);
+            requestDTOList_.addAll(other.requestDTOList_);
           }
           onChanged();
         }
@@ -668,51 +671,51 @@ public final class LockingGridService {
                 done = true;
                 break;
               case 8: {
-                customerId = input.readUInt64();
-                bitField0 |= 0x00000001;
+                customerId_ = input.readUInt64();
+                bitField0_ |= 0x00000001;
                 break;
               } // case 8
               case 18: {
-                lockEventFromUnockEvent = input.readStringRequireUtf8();
-                bitField0 |= 0x00000002;
+                lockEventFromUnockEvent_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000002;
                 break;
               } // case 18
               case 26: {
-                requestDTO = input.readStringRequireUtf8();
-                bitField0 |= 0x00000004;
+                requestDTO_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000004;
                 break;
               } // case 26
               case 34: {
                 java.lang.String s = input.readStringRequireUtf8();
                 ensureRequestDTOListIsMutable();
-                requestDTOList.add(s);
+                requestDTOList_.add(s);
                 break;
               } // case 34
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; 
+                  done = true; // was an endgroup tag
                 }
                 break;
-              } 
-            } 
-          } 
+              } // default:
+            } // switch (tag)
+          } // while (!done)
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
           onChanged();
-        } 
+        } // finally
         return this;
       }
-      private int bitField0;
+      private int bitField0_;
 
-      private long customerId ;
+      private long customerId_ ;
       /**
        * <code>optional uint64 customerId = 1;</code>
        * @return Whether the customerId field is set.
        */
       @java.lang.Override
       public boolean hasCustomerId() {
-        return ((bitField0 & 0x00000001) != 0);
+        return ((bitField0_ & 0x00000001) != 0);
       }
       /**
        * <code>optional uint64 customerId = 1;</code>
@@ -720,7 +723,7 @@ public final class LockingGridService {
        */
       @java.lang.Override
       public long getCustomerId() {
-        return customerId;
+        return customerId_;
       }
       /**
        * <code>optional uint64 customerId = 1;</code>
@@ -728,8 +731,8 @@ public final class LockingGridService {
        * @return This builder for chaining.
        */
       public Builder setCustomerId(long value) {
-        bitField0 |= 0x00000001;
-        customerId = value;
+        bitField0_ |= 0x00000001;
+        customerId_ = value;
         onChanged();
         return this;
       }
@@ -738,31 +741,31 @@ public final class LockingGridService {
        * @return This builder for chaining.
        */
       public Builder clearCustomerId() {
-        bitField0 = (bitField0 & ~0x00000001);
-        customerId = 0L;
+        bitField0_ = (bitField0_ & ~0x00000001);
+        customerId_ = 0L;
         onChanged();
         return this;
       }
 
-      private java.lang.Object lockEventFromUnockEvent = "";
+      private java.lang.Object lockEventFromUnockEvent_ = "";
       /**
        * <code>optional string lockEventFromUnockEvent = 2;</code>
        * @return Whether the lockEventFromUnockEvent field is set.
        */
       public boolean hasLockEventFromUnockEvent() {
-        return ((bitField0 & 0x00000002) != 0);
+        return ((bitField0_ & 0x00000002) != 0);
       }
       /**
        * <code>optional string lockEventFromUnockEvent = 2;</code>
        * @return The lockEventFromUnockEvent.
        */
       public java.lang.String getLockEventFromUnockEvent() {
-        java.lang.Object ref = lockEventFromUnockEvent;
+        java.lang.Object ref = lockEventFromUnockEvent_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          lockEventFromUnockEvent = s;
+          lockEventFromUnockEvent_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -774,12 +777,12 @@ public final class LockingGridService {
        */
       public com.google.protobuf.ByteString
           getLockEventFromUnockEventBytes() {
-        java.lang.Object ref = lockEventFromUnockEvent;
+        java.lang.Object ref = lockEventFromUnockEvent_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          lockEventFromUnockEvent = b;
+          lockEventFromUnockEvent_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -795,8 +798,8 @@ public final class LockingGridService {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000002;
-        lockEventFromUnockEvent = value;
+  bitField0_ |= 0x00000002;
+        lockEventFromUnockEvent_ = value;
         onChanged();
         return this;
       }
@@ -805,8 +808,8 @@ public final class LockingGridService {
        * @return This builder for chaining.
        */
       public Builder clearLockEventFromUnockEvent() {
-        bitField0 = (bitField0 & ~0x00000002);
-        lockEventFromUnockEvent = getDefaultInstance().getLockEventFromUnockEvent();
+        bitField0_ = (bitField0_ & ~0x00000002);
+        lockEventFromUnockEvent_ = getDefaultInstance().getLockEventFromUnockEvent();
         onChanged();
         return this;
       }
@@ -821,31 +824,31 @@ public final class LockingGridService {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000002;
-        lockEventFromUnockEvent = value;
+        bitField0_ |= 0x00000002;
+        lockEventFromUnockEvent_ = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object requestDTO = "";
+      private java.lang.Object requestDTO_ = "";
       /**
        * <code>optional string requestDTO = 3;</code>
        * @return Whether the requestDTO field is set.
        */
       public boolean hasRequestDTO() {
-        return ((bitField0 & 0x00000004) != 0);
+        return ((bitField0_ & 0x00000004) != 0);
       }
       /**
        * <code>optional string requestDTO = 3;</code>
        * @return The requestDTO.
        */
       public java.lang.String getRequestDTO() {
-        java.lang.Object ref = requestDTO;
+        java.lang.Object ref = requestDTO_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          requestDTO = s;
+          requestDTO_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -857,12 +860,12 @@ public final class LockingGridService {
        */
       public com.google.protobuf.ByteString
           getRequestDTOBytes() {
-        java.lang.Object ref = requestDTO;
+        java.lang.Object ref = requestDTO_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          requestDTO = b;
+          requestDTO_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -878,8 +881,8 @@ public final class LockingGridService {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000004;
-        requestDTO = value;
+  bitField0_ |= 0x00000004;
+        requestDTO_ = value;
         onChanged();
         return this;
       }
@@ -888,8 +891,8 @@ public final class LockingGridService {
        * @return This builder for chaining.
        */
       public Builder clearRequestDTO() {
-        bitField0 = (bitField0 & ~0x00000004);
-        requestDTO = getDefaultInstance().getRequestDTO();
+        bitField0_ = (bitField0_ & ~0x00000004);
+        requestDTO_ = getDefaultInstance().getRequestDTO();
         onChanged();
         return this;
       }
@@ -904,17 +907,17 @@ public final class LockingGridService {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000004;
-        requestDTO = value;
+        bitField0_ |= 0x00000004;
+        requestDTO_ = value;
         onChanged();
         return this;
       }
 
-      private com.google.protobuf.LazyStringList requestDTOList = com.google.protobuf.LazyStringArrayList.EMPTY;
+      private com.google.protobuf.LazyStringList requestDTOList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
       private void ensureRequestDTOListIsMutable() {
-        if (((bitField0 & 0x00000008) == 0)) {
-          requestDTOList = new com.google.protobuf.LazyStringArrayList(requestDTOList);
-          bitField0 |= 0x00000008;
+        if (!((bitField0_ & 0x00000008) != 0)) {
+          requestDTOList_ = new com.google.protobuf.LazyStringArrayList(requestDTOList_);
+          bitField0_ |= 0x00000008;
          }
       }
       /**
@@ -923,14 +926,14 @@ public final class LockingGridService {
        */
       public com.google.protobuf.ProtocolStringList
           getRequestDTOListList() {
-        return requestDTOList.getUnmodifiableView();
+        return requestDTOList_.getUnmodifiableView();
       }
       /**
        * <code>repeated string requestDTOList = 4;</code>
        * @return The count of requestDTOList.
        */
       public int getRequestDTOListCount() {
-        return requestDTOList.size();
+        return requestDTOList_.size();
       }
       /**
        * <code>repeated string requestDTOList = 4;</code>
@@ -938,7 +941,7 @@ public final class LockingGridService {
        * @return The requestDTOList at the given index.
        */
       public java.lang.String getRequestDTOList(int index) {
-        return requestDTOList.get(index);
+        return requestDTOList_.get(index);
       }
       /**
        * <code>repeated string requestDTOList = 4;</code>
@@ -947,7 +950,7 @@ public final class LockingGridService {
        */
       public com.google.protobuf.ByteString
           getRequestDTOListBytes(int index) {
-        return requestDTOList.getByteString(index);
+        return requestDTOList_.getByteString(index);
       }
       /**
        * <code>repeated string requestDTOList = 4;</code>
@@ -961,7 +964,7 @@ public final class LockingGridService {
     throw new NullPointerException();
   }
   ensureRequestDTOListIsMutable();
-        requestDTOList.set(index, value);
+        requestDTOList_.set(index, value);
         onChanged();
         return this;
       }
@@ -976,7 +979,7 @@ public final class LockingGridService {
     throw new NullPointerException();
   }
   ensureRequestDTOListIsMutable();
-        requestDTOList.add(value);
+        requestDTOList_.add(value);
         onChanged();
         return this;
       }
@@ -989,7 +992,7 @@ public final class LockingGridService {
           java.lang.Iterable<java.lang.String> values) {
         ensureRequestDTOListIsMutable();
         com.google.protobuf.AbstractMessageLite.Builder.addAll(
-            values, requestDTOList);
+            values, requestDTOList_);
         onChanged();
         return this;
       }
@@ -998,8 +1001,8 @@ public final class LockingGridService {
        * @return This builder for chaining.
        */
       public Builder clearRequestDTOList() {
-        requestDTOList = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0 = (bitField0 & ~0x00000008);
+        requestDTOList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
+        bitField0_ = (bitField0_ & ~0x00000008);
         onChanged();
         return this;
       }
@@ -1015,7 +1018,7 @@ public final class LockingGridService {
   }
   checkByteStringIsUtf8(value);
         ensureRequestDTOListIsMutable();
-        requestDTOList.add(value);
+        requestDTOList_.add(value);
         onChanged();
         return this;
       }
@@ -1148,8 +1151,8 @@ public final class LockingGridService {
       super(builder);
     }
     private LockingGridResponse() {
-      responseDTO = "";
-      responseDTOList = com.google.protobuf.LazyStringArrayList.EMPTY;
+      responseDTO_ = "";
+      responseDTOList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
     }
 
     @java.lang.Override
@@ -1177,27 +1180,27 @@ public final class LockingGridService {
               com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse.class, com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse.Builder.class);
     }
 
-    private int bitField0;
+    private int bitField0_;
     public static final int STATUS_FIELD_NUMBER = 1;
-    private int status;
+    private int status_;
     /**
      * <code>int32 status = 1;</code>
      * @return The status.
      */
     @java.lang.Override
     public int getStatus() {
-      return status;
+      return status_;
     }
 
     public static final int RESPONSEDTO_FIELD_NUMBER = 2;
-    private volatile java.lang.Object responseDTO;
+    private volatile java.lang.Object responseDTO_;
     /**
      * <code>optional string responseDTO = 2;</code>
      * @return Whether the responseDTO field is set.
      */
     @java.lang.Override
     public boolean hasResponseDTO() {
-      return ((bitField0 & 0x00000001) != 0);
+      return ((bitField0_ & 0x00000001) != 0);
     }
     /**
      * <code>optional string responseDTO = 2;</code>
@@ -1205,14 +1208,14 @@ public final class LockingGridService {
      */
     @java.lang.Override
     public java.lang.String getResponseDTO() {
-      java.lang.Object ref = responseDTO;
+      java.lang.Object ref = responseDTO_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        responseDTO = s;
+        responseDTO_ = s;
         return s;
       }
     }
@@ -1223,12 +1226,12 @@ public final class LockingGridService {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getResponseDTOBytes() {
-      java.lang.Object ref = responseDTO;
+      java.lang.Object ref = responseDTO_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        responseDTO = b;
+        responseDTO_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -1236,21 +1239,21 @@ public final class LockingGridService {
     }
 
     public static final int RESPONSEDTOLIST_FIELD_NUMBER = 3;
-    private com.google.protobuf.LazyStringList responseDTOList;
+    private com.google.protobuf.LazyStringList responseDTOList_;
     /**
      * <code>repeated string responseDTOList = 3;</code>
      * @return A list containing the responseDTOList.
      */
     public com.google.protobuf.ProtocolStringList
         getResponseDTOListList() {
-      return responseDTOList;
+      return responseDTOList_;
     }
     /**
      * <code>repeated string responseDTOList = 3;</code>
      * @return The count of responseDTOList.
      */
     public int getResponseDTOListCount() {
-      return responseDTOList.size();
+      return responseDTOList_.size();
     }
     /**
      * <code>repeated string responseDTOList = 3;</code>
@@ -1258,7 +1261,7 @@ public final class LockingGridService {
      * @return The responseDTOList at the given index.
      */
     public java.lang.String getResponseDTOList(int index) {
-      return responseDTOList.get(index);
+      return responseDTOList_.get(index);
     }
     /**
      * <code>repeated string responseDTOList = 3;</code>
@@ -1267,7 +1270,7 @@ public final class LockingGridService {
      */
     public com.google.protobuf.ByteString
         getResponseDTOListBytes(int index) {
-      return responseDTOList.getByteString(index);
+      return responseDTOList_.getByteString(index);
     }
 
     private byte memoizedIsInitialized = -1;
@@ -1284,14 +1287,14 @@ public final class LockingGridService {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (status != 0) {
-        output.writeInt32(1, status);
+      if (status_ != 0) {
+        output.writeInt32(1, status_);
       }
-      if (((bitField0 & 0x00000001) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO_);
       }
-      for (int i = 0; i < responseDTOList.size(); i++) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, responseDTOList.getRaw(i));
+      for (int i = 0; i < responseDTOList_.size(); i++) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, responseDTOList_.getRaw(i));
       }
       getUnknownFields().writeTo(output);
     }
@@ -1302,19 +1305,21 @@ public final class LockingGridService {
       if (size != -1) return size;
 
       size = 0;
-      if (status != 0) {
+      if (status_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(1, status);
+          .computeInt32Size(1, status_);
       }
-      if (((bitField0 & 0x00000001) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, responseDTO);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, responseDTO_);
       }
-      int dataSize = 0;
-      for (int i = 0; i < responseDTOList.size(); i++) {
-        dataSize += computeStringSizeNoTag(responseDTOList.getRaw(i));
+      {
+        int dataSize = 0;
+        for (int i = 0; i < responseDTOList_.size(); i++) {
+          dataSize += computeStringSizeNoTag(responseDTOList_.getRaw(i));
+        }
+        size += dataSize;
+        size += 1 * getResponseDTOListList().size();
       }
-      size += dataSize;
-      size += 1 * getResponseDTOListList().size();
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
       return size;
@@ -1333,16 +1338,16 @@ public final class LockingGridService {
       if (getStatus()
           != other.getStatus()) return false;
       if (hasResponseDTO() != other.hasResponseDTO()) return false;
-      if (hasResponseDTO() && !getResponseDTO()
-              .equals(other.getResponseDTO())) {
-         return false;
+      if (hasResponseDTO()) {
+        if (!getResponseDTO()
+            .equals(other.getResponseDTO())) return false;
       }
       if (!getResponseDTOListList()
           .equals(other.getResponseDTOListList())) return false;
-      return getUnknownFields().equals(other.getUnknownFields());
+      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+      return true;
     }
 
-    @java.lang.SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -1452,7 +1457,8 @@ public final class LockingGridService {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-    	return new Builder(parent);
+      Builder builder = new Builder(parent);
+      return builder;
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.LockingGridResponse}
@@ -1487,12 +1493,12 @@ public final class LockingGridService {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        status = 0;
+        status_ = 0;
 
-        responseDTO = "";
-        bitField0 = (bitField0 & ~0x00000001);
-        responseDTOList = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0 = (bitField0 & ~0x00000002);
+        responseDTO_ = "";
+        bitField0_ = (bitField0_ & ~0x00000001);
+        responseDTOList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
+        bitField0_ = (bitField0_ & ~0x00000002);
         return this;
       }
 
@@ -1519,19 +1525,19 @@ public final class LockingGridService {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse buildPartial() {
         com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse result = new com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse(this);
-        int fromBitField0 = bitField0;
-        int toBitField0 = 0;
-        result.status = status;
-        if (((fromBitField0 & 0x00000001) != 0)) {
-          toBitField0 |= 0x00000001;
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        result.status_ = status_;
+        if (((from_bitField0_ & 0x00000001) != 0)) {
+          to_bitField0_ |= 0x00000001;
         }
-        result.responseDTO = responseDTO;
-        if (((bitField0 & 0x00000002) != 0)) {
-          responseDTOList = responseDTOList.getUnmodifiableView();
-          bitField0 = (bitField0 & ~0x00000002);
+        result.responseDTO_ = responseDTO_;
+        if (((bitField0_ & 0x00000002) != 0)) {
+          responseDTOList_ = responseDTOList_.getUnmodifiableView();
+          bitField0_ = (bitField0_ & ~0x00000002);
         }
-        result.responseDTOList = responseDTOList;
-        result.bitField0 = toBitField0;
+        result.responseDTOList_ = responseDTOList_;
+        result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
       }
@@ -1584,17 +1590,17 @@ public final class LockingGridService {
           setStatus(other.getStatus());
         }
         if (other.hasResponseDTO()) {
-          bitField0 |= 0x00000001;
-          responseDTO = other.responseDTO;
+          bitField0_ |= 0x00000001;
+          responseDTO_ = other.responseDTO_;
           onChanged();
         }
-        if (!other.responseDTOList.isEmpty()) {
-          if (responseDTOList.isEmpty()) {
-            responseDTOList = other.responseDTOList;
-            bitField0 = (bitField0 & ~0x00000002);
+        if (!other.responseDTOList_.isEmpty()) {
+          if (responseDTOList_.isEmpty()) {
+            responseDTOList_ = other.responseDTOList_;
+            bitField0_ = (bitField0_ & ~0x00000002);
           } else {
             ensureResponseDTOListIsMutable();
-            responseDTOList.addAll(other.responseDTOList);
+            responseDTOList_.addAll(other.responseDTOList_);
           }
           onChanged();
         }
@@ -1625,19 +1631,19 @@ public final class LockingGridService {
                 done = true;
                 break;
               case 8: {
-                status = input.readInt32();
+                status_ = input.readInt32();
 
                 break;
               } // case 8
               case 18: {
-                responseDTO = input.readStringRequireUtf8();
-                bitField0 |= 0x00000001;
+                responseDTO_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000001;
                 break;
               } // case 18
               case 26: {
                 java.lang.String s = input.readStringRequireUtf8();
                 ensureResponseDTOListIsMutable();
-                responseDTOList.add(s);
+                responseDTOList_.add(s);
                 break;
               } // case 26
               default: {
@@ -1655,16 +1661,16 @@ public final class LockingGridService {
         } // finally
         return this;
       }
-      private int bitField0;
+      private int bitField0_;
 
-      private int status ;
+      private int status_ ;
       /**
        * <code>int32 status = 1;</code>
        * @return The status.
        */
       @java.lang.Override
       public int getStatus() {
-        return status;
+        return status_;
       }
       /**
        * <code>int32 status = 1;</code>
@@ -1673,7 +1679,7 @@ public final class LockingGridService {
        */
       public Builder setStatus(int value) {
         
-        status = value;
+        status_ = value;
         onChanged();
         return this;
       }
@@ -1683,30 +1689,30 @@ public final class LockingGridService {
        */
       public Builder clearStatus() {
         
-        status = 0;
+        status_ = 0;
         onChanged();
         return this;
       }
 
-      private java.lang.Object responseDTO = "";
+      private java.lang.Object responseDTO_ = "";
       /**
        * <code>optional string responseDTO = 2;</code>
        * @return Whether the responseDTO field is set.
        */
       public boolean hasResponseDTO() {
-        return ((bitField0 & 0x00000001) != 0);
+        return ((bitField0_ & 0x00000001) != 0);
       }
       /**
        * <code>optional string responseDTO = 2;</code>
        * @return The responseDTO.
        */
       public java.lang.String getResponseDTO() {
-        java.lang.Object ref = responseDTO;
+        java.lang.Object ref = responseDTO_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          responseDTO = s;
+          responseDTO_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1718,12 +1724,12 @@ public final class LockingGridService {
        */
       public com.google.protobuf.ByteString
           getResponseDTOBytes() {
-        java.lang.Object ref = responseDTO;
+        java.lang.Object ref = responseDTO_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          responseDTO = b;
+          responseDTO_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1739,8 +1745,8 @@ public final class LockingGridService {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000001;
-        responseDTO = value;
+  bitField0_ |= 0x00000001;
+        responseDTO_ = value;
         onChanged();
         return this;
       }
@@ -1749,8 +1755,8 @@ public final class LockingGridService {
        * @return This builder for chaining.
        */
       public Builder clearResponseDTO() {
-        bitField0 = (bitField0 & ~0x00000001);
-        responseDTO = getDefaultInstance().getResponseDTO();
+        bitField0_ = (bitField0_ & ~0x00000001);
+        responseDTO_ = getDefaultInstance().getResponseDTO();
         onChanged();
         return this;
       }
@@ -1765,17 +1771,17 @@ public final class LockingGridService {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000001;
-        responseDTO = value;
+        bitField0_ |= 0x00000001;
+        responseDTO_ = value;
         onChanged();
         return this;
       }
 
-      private com.google.protobuf.LazyStringList responseDTOList = com.google.protobuf.LazyStringArrayList.EMPTY;
+      private com.google.protobuf.LazyStringList responseDTOList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
       private void ensureResponseDTOListIsMutable() {
-        if (((bitField0 & 0x00000002) == 0)) {
-          responseDTOList = new com.google.protobuf.LazyStringArrayList(responseDTOList);
-          bitField0 |= 0x00000002;
+        if (!((bitField0_ & 0x00000002) != 0)) {
+          responseDTOList_ = new com.google.protobuf.LazyStringArrayList(responseDTOList_);
+          bitField0_ |= 0x00000002;
          }
       }
       /**
@@ -1784,14 +1790,14 @@ public final class LockingGridService {
        */
       public com.google.protobuf.ProtocolStringList
           getResponseDTOListList() {
-        return responseDTOList.getUnmodifiableView();
+        return responseDTOList_.getUnmodifiableView();
       }
       /**
        * <code>repeated string responseDTOList = 3;</code>
        * @return The count of responseDTOList.
        */
       public int getResponseDTOListCount() {
-        return responseDTOList.size();
+        return responseDTOList_.size();
       }
       /**
        * <code>repeated string responseDTOList = 3;</code>
@@ -1799,7 +1805,7 @@ public final class LockingGridService {
        * @return The responseDTOList at the given index.
        */
       public java.lang.String getResponseDTOList(int index) {
-        return responseDTOList.get(index);
+        return responseDTOList_.get(index);
       }
       /**
        * <code>repeated string responseDTOList = 3;</code>
@@ -1808,7 +1814,7 @@ public final class LockingGridService {
        */
       public com.google.protobuf.ByteString
           getResponseDTOListBytes(int index) {
-        return responseDTOList.getByteString(index);
+        return responseDTOList_.getByteString(index);
       }
       /**
        * <code>repeated string responseDTOList = 3;</code>
@@ -1822,7 +1828,7 @@ public final class LockingGridService {
     throw new NullPointerException();
   }
   ensureResponseDTOListIsMutable();
-        responseDTOList.set(index, value);
+        responseDTOList_.set(index, value);
         onChanged();
         return this;
       }
@@ -1837,7 +1843,7 @@ public final class LockingGridService {
     throw new NullPointerException();
   }
   ensureResponseDTOListIsMutable();
-        responseDTOList.add(value);
+        responseDTOList_.add(value);
         onChanged();
         return this;
       }
@@ -1850,7 +1856,7 @@ public final class LockingGridService {
           java.lang.Iterable<java.lang.String> values) {
         ensureResponseDTOListIsMutable();
         com.google.protobuf.AbstractMessageLite.Builder.addAll(
-            values, responseDTOList);
+            values, responseDTOList_);
         onChanged();
         return this;
       }
@@ -1859,8 +1865,8 @@ public final class LockingGridService {
        * @return This builder for chaining.
        */
       public Builder clearResponseDTOList() {
-        responseDTOList = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0 = (bitField0 & ~0x00000002);
+        responseDTOList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
+        bitField0_ = (bitField0_ & ~0x00000002);
         onChanged();
         return this;
       }
@@ -1876,7 +1882,7 @@ public final class LockingGridService {
   }
   checkByteStringIsUtf8(value);
         ensureResponseDTOListIsMutable();
-        responseDTOList.add(value);
+        responseDTOList_.add(value);
         onChanged();
         return this;
       }
@@ -1971,7 +1977,7 @@ public final class LockingGridService {
       "erIdB\032\n\030_lockEventFromUnockEventB\r\n\013_req" +
       "uestDTO\"h\n\023LockingGridResponse\022\016\n\006status" +
       "\030\001 \001(\005\022\030\n\013responseDTO\030\002 \001(\tH\000\210\001\001\022\027\n\017resp" +
-      "onseDTOList\030\003 \003(\tB\016\n\014_responseDTO2\366\006\n\034Lo" +
+      "onseDTOList\030\003 \003(\tB\016\n\014_responseDTO2\342\007\n\034Lo" +
       "ckingGridRepositoryService\022x\n\025findFirstB" +
       "yCustomerId\022..com.finnomo.mw.grpc.config" +
       ".LockingGridRequest\032/.com.finnomo.mw.grp" +
@@ -1994,7 +2000,9 @@ public final class LockingGridService {
       "ckingGridResponse\022g\n\004save\022..com.finnomo." +
       "mw.grpc.config.LockingGridRequest\032/.com." +
       "finnomo.mw.grpc.config.LockingGridRespon" +
-      "seb\006proto3"
+      "se\022j\n\007saveAll\022..com.finnomo.mw.grpc.conf" +
+      "ig.LockingGridRequest\032/.com.finnomo.mw.g" +
+      "rpc.config.LockingGridResponseb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

@@ -82,9 +82,9 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
       super(builder);
     }
     private KycLimitMasterRequest() {
-      userType = "";
-      userSubType = "";
-      kycType = "";
+      userType_ = "";
+      userSubType_ = "";
+      kycType_ = "";
     }
 
     @java.lang.Override
@@ -112,16 +112,16 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
               com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterRequest.class, com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterRequest.Builder.class);
     }
 
-    private int bitField0;
+    private int bitField0_;
     public static final int USERTYPE_FIELD_NUMBER = 1;
-    private volatile java.lang.Object userType;
+    private volatile java.lang.Object userType_;
     /**
      * <code>optional string userType = 1;</code>
      * @return Whether the userType field is set.
      */
     @java.lang.Override
     public boolean hasUserType() {
-      return ((bitField0 & 0x00000001) != 0);
+      return ((bitField0_ & 0x00000001) != 0);
     }
     /**
      * <code>optional string userType = 1;</code>
@@ -129,14 +129,14 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getUserType() {
-      java.lang.Object ref = userType;
+      java.lang.Object ref = userType_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        userType = s;
+        userType_ = s;
         return s;
       }
     }
@@ -147,12 +147,12 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getUserTypeBytes() {
-      java.lang.Object ref = userType;
+      java.lang.Object ref = userType_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        userType = b;
+        userType_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -160,14 +160,14 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     }
 
     public static final int USERSUBTYPE_FIELD_NUMBER = 2;
-    private volatile java.lang.Object userSubType;
+    private volatile java.lang.Object userSubType_;
     /**
      * <code>optional string userSubType = 2;</code>
      * @return Whether the userSubType field is set.
      */
     @java.lang.Override
     public boolean hasUserSubType() {
-      return ((bitField0 & 0x00000002) != 0);
+      return ((bitField0_ & 0x00000002) != 0);
     }
     /**
      * <code>optional string userSubType = 2;</code>
@@ -175,14 +175,14 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getUserSubType() {
-      java.lang.Object ref = userSubType;
+      java.lang.Object ref = userSubType_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        userSubType = s;
+        userSubType_ = s;
         return s;
       }
     }
@@ -193,12 +193,12 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getUserSubTypeBytes() {
-      java.lang.Object ref = userSubType;
+      java.lang.Object ref = userSubType_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        userSubType = b;
+        userSubType_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -206,14 +206,14 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     }
 
     public static final int KYCTYPE_FIELD_NUMBER = 3;
-    private volatile java.lang.Object kycType;
+    private volatile java.lang.Object kycType_;
     /**
      * <code>optional string kycType = 3;</code>
      * @return Whether the kycType field is set.
      */
     @java.lang.Override
     public boolean hasKycType() {
-      return ((bitField0 & 0x00000004) != 0);
+      return ((bitField0_ & 0x00000004) != 0);
     }
     /**
      * <code>optional string kycType = 3;</code>
@@ -221,14 +221,14 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getKycType() {
-      java.lang.Object ref = kycType;
+      java.lang.Object ref = kycType_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        kycType = s;
+        kycType_ = s;
         return s;
       }
     }
@@ -239,12 +239,12 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getKycTypeBytes() {
-      java.lang.Object ref = kycType;
+      java.lang.Object ref = kycType_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        kycType = b;
+        kycType_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -265,14 +265,14 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (((bitField0 & 0x00000001) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, userType);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, userType_);
       }
-      if (((bitField0 & 0x00000002) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, userSubType);
+      if (((bitField0_ & 0x00000002) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, userSubType_);
       }
-      if (((bitField0 & 0x00000004) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, kycType);
+      if (((bitField0_ & 0x00000004) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, kycType_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -283,14 +283,14 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (((bitField0 & 0x00000001) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, userType);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, userType_);
       }
-      if (((bitField0 & 0x00000002) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, userSubType);
+      if (((bitField0_ & 0x00000002) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, userSubType_);
       }
-      if (((bitField0 & 0x00000004) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, kycType);
+      if (((bitField0_ & 0x00000004) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, kycType_);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -308,24 +308,24 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
       com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterRequest other = (com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterRequest) obj;
 
       if (hasUserType() != other.hasUserType()) return false;
-      if (hasUserType() && !getUserType()
-              .equals(other.getUserType())) {
-         return false;
+      if (hasUserType()) {
+        if (!getUserType()
+            .equals(other.getUserType())) return false;
       }
       if (hasUserSubType() != other.hasUserSubType()) return false;
-      if (hasUserSubType() && !getUserSubType()
-              .equals(other.getUserSubType())) {
-         return false;
+      if (hasUserSubType()) {
+        if (!getUserSubType()
+            .equals(other.getUserSubType())) return false;
       }
       if (hasKycType() != other.hasKycType()) return false;
-      if (hasKycType() && !getKycType()
-              .equals(other.getKycType())) {
-         return false;
+      if (hasKycType()) {
+        if (!getKycType()
+            .equals(other.getKycType())) return false;
       }
-      return getUnknownFields().equals(other.getUnknownFields());
+      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+      return true;
     }
 
-    @SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -437,7 +437,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-    	return new Builder(parent);
+      Builder builder = new Builder(parent);
+      return builder;
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.KycLimitMasterRequest}
@@ -472,12 +473,12 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        userType = "";
-        bitField0 = (bitField0 & ~0x00000001);
-        userSubType = "";
-        bitField0 = (bitField0 & ~0x00000002);
-        kycType = "";
-        bitField0 = (bitField0 & ~0x00000004);
+        userType_ = "";
+        bitField0_ = (bitField0_ & ~0x00000001);
+        userSubType_ = "";
+        bitField0_ = (bitField0_ & ~0x00000002);
+        kycType_ = "";
+        bitField0_ = (bitField0_ & ~0x00000004);
         return this;
       }
 
@@ -504,21 +505,21 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterRequest buildPartial() {
         com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterRequest result = new com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterRequest(this);
-        int fromBitField0 = bitField0;
-        int toBitField0 = 0;
-        if (((fromBitField0 & 0x00000001) != 0)) {
-          toBitField0 |= 0x00000001;
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) != 0)) {
+          to_bitField0_ |= 0x00000001;
         }
-        result.userType = userType;
-        if (((fromBitField0 & 0x00000002) != 0)) {
-          toBitField0 |= 0x00000002;
+        result.userType_ = userType_;
+        if (((from_bitField0_ & 0x00000002) != 0)) {
+          to_bitField0_ |= 0x00000002;
         }
-        result.userSubType = userSubType;
-        if (((fromBitField0 & 0x00000004) != 0)) {
-          toBitField0 |= 0x00000004;
+        result.userSubType_ = userSubType_;
+        if (((from_bitField0_ & 0x00000004) != 0)) {
+          to_bitField0_ |= 0x00000004;
         }
-        result.kycType = kycType;
-        result.bitField0 = toBitField0;
+        result.kycType_ = kycType_;
+        result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
       }
@@ -568,18 +569,18 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
       public Builder mergeFrom(com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterRequest other) {
         if (other == com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterRequest.getDefaultInstance()) return this;
         if (other.hasUserType()) {
-          bitField0 |= 0x00000001;
-          userType = other.userType;
+          bitField0_ |= 0x00000001;
+          userType_ = other.userType_;
           onChanged();
         }
         if (other.hasUserSubType()) {
-          bitField0 |= 0x00000002;
-          userSubType = other.userSubType;
+          bitField0_ |= 0x00000002;
+          userSubType_ = other.userSubType_;
           onChanged();
         }
         if (other.hasKycType()) {
-          bitField0 |= 0x00000004;
-          kycType = other.kycType;
+          bitField0_ |= 0x00000004;
+          kycType_ = other.kycType_;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -609,56 +610,56 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
                 done = true;
                 break;
               case 10: {
-                userType = input.readStringRequireUtf8();
-                bitField0 |= 0x00000001;
+                userType_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000001;
                 break;
               } // case 10
               case 18: {
-                userSubType = input.readStringRequireUtf8();
-                bitField0 |= 0x00000002;
+                userSubType_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000002;
                 break;
               } // case 18
               case 26: {
-                kycType = input.readStringRequireUtf8();
-                bitField0 |= 0x00000004;
+                kycType_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000004;
                 break;
               } // case 26
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; 
+                  done = true; // was an endgroup tag
                 }
                 break;
-              } 
-            } 
-          } 
+              } // default:
+            } // switch (tag)
+          } // while (!done)
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
           onChanged();
-        } 
+        } // finally
         return this;
       }
-      private int bitField0;
+      private int bitField0_;
 
-      private java.lang.Object userType = "";
+      private java.lang.Object userType_ = "";
       /**
        * <code>optional string userType = 1;</code>
        * @return Whether the userType field is set.
        */
       public boolean hasUserType() {
-        return ((bitField0 & 0x00000001) != 0);
+        return ((bitField0_ & 0x00000001) != 0);
       }
       /**
        * <code>optional string userType = 1;</code>
        * @return The userType.
        */
       public java.lang.String getUserType() {
-        java.lang.Object ref = userType;
+        java.lang.Object ref = userType_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          userType = s;
+          userType_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -670,12 +671,12 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getUserTypeBytes() {
-        java.lang.Object ref = userType;
+        java.lang.Object ref = userType_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          userType = b;
+          userType_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -691,8 +692,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000001;
-        userType = value;
+  bitField0_ |= 0x00000001;
+        userType_ = value;
         onChanged();
         return this;
       }
@@ -701,8 +702,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearUserType() {
-        bitField0 = (bitField0 & ~0x00000001);
-        userType = getDefaultInstance().getUserType();
+        bitField0_ = (bitField0_ & ~0x00000001);
+        userType_ = getDefaultInstance().getUserType();
         onChanged();
         return this;
       }
@@ -717,31 +718,31 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000001;
-        userType = value;
+        bitField0_ |= 0x00000001;
+        userType_ = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object userSubType = "";
+      private java.lang.Object userSubType_ = "";
       /**
        * <code>optional string userSubType = 2;</code>
        * @return Whether the userSubType field is set.
        */
       public boolean hasUserSubType() {
-        return ((bitField0 & 0x00000002) != 0);
+        return ((bitField0_ & 0x00000002) != 0);
       }
       /**
        * <code>optional string userSubType = 2;</code>
        * @return The userSubType.
        */
       public java.lang.String getUserSubType() {
-        java.lang.Object ref = userSubType;
+        java.lang.Object ref = userSubType_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          userSubType = s;
+          userSubType_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -753,12 +754,12 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getUserSubTypeBytes() {
-        java.lang.Object ref = userSubType;
+        java.lang.Object ref = userSubType_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          userSubType = b;
+          userSubType_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -774,8 +775,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000002;
-        userSubType = value;
+  bitField0_ |= 0x00000002;
+        userSubType_ = value;
         onChanged();
         return this;
       }
@@ -784,8 +785,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearUserSubType() {
-        bitField0 = (bitField0 & ~0x00000002);
-        userSubType = getDefaultInstance().getUserSubType();
+        bitField0_ = (bitField0_ & ~0x00000002);
+        userSubType_ = getDefaultInstance().getUserSubType();
         onChanged();
         return this;
       }
@@ -800,31 +801,31 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000002;
-        userSubType = value;
+        bitField0_ |= 0x00000002;
+        userSubType_ = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object kycType = "";
+      private java.lang.Object kycType_ = "";
       /**
        * <code>optional string kycType = 3;</code>
        * @return Whether the kycType field is set.
        */
       public boolean hasKycType() {
-        return ((bitField0 & 0x00000004) != 0);
+        return ((bitField0_ & 0x00000004) != 0);
       }
       /**
        * <code>optional string kycType = 3;</code>
        * @return The kycType.
        */
       public java.lang.String getKycType() {
-        java.lang.Object ref = kycType;
+        java.lang.Object ref = kycType_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          kycType = s;
+          kycType_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -836,12 +837,12 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getKycTypeBytes() {
-        java.lang.Object ref = kycType;
+        java.lang.Object ref = kycType_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          kycType = b;
+          kycType_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -857,8 +858,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000004;
-        kycType = value;
+  bitField0_ |= 0x00000004;
+        kycType_ = value;
         onChanged();
         return this;
       }
@@ -867,8 +868,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearKycType() {
-        bitField0 = (bitField0 & ~0x00000004);
-        kycType = getDefaultInstance().getKycType();
+        bitField0_ = (bitField0_ & ~0x00000004);
+        kycType_ = getDefaultInstance().getKycType();
         onChanged();
         return this;
       }
@@ -883,8 +884,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000004;
-        kycType = value;
+        bitField0_ |= 0x00000004;
+        kycType_ = value;
         onChanged();
         return this;
       }
@@ -992,7 +993,7 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
       super(builder);
     }
     private KycLimitMasterResponse() {
-      responseDTO = "";
+      responseDTO_ = "";
     }
 
     @java.lang.Override
@@ -1020,27 +1021,27 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
               com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterResponse.class, com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterResponse.Builder.class);
     }
 
-    private int bitField0;
+    private int bitField0_;
     public static final int STATUS_FIELD_NUMBER = 1;
-    private int status;
+    private int status_;
     /**
      * <code>int32 status = 1;</code>
      * @return The status.
      */
     @java.lang.Override
     public int getStatus() {
-      return status;
+      return status_;
     }
 
     public static final int RESPONSEDTO_FIELD_NUMBER = 2;
-    private volatile java.lang.Object responseDTO;
+    private volatile java.lang.Object responseDTO_;
     /**
      * <code>optional string responseDTO = 2;</code>
      * @return Whether the responseDTO field is set.
      */
     @java.lang.Override
     public boolean hasResponseDTO() {
-      return ((bitField0 & 0x00000001) != 0);
+      return ((bitField0_ & 0x00000001) != 0);
     }
     /**
      * <code>optional string responseDTO = 2;</code>
@@ -1048,14 +1049,14 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getResponseDTO() {
-      java.lang.Object ref = responseDTO;
+      java.lang.Object ref = responseDTO_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        responseDTO = s;
+        responseDTO_ = s;
         return s;
       }
     }
@@ -1066,12 +1067,12 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getResponseDTOBytes() {
-      java.lang.Object ref = responseDTO;
+      java.lang.Object ref = responseDTO_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        responseDTO = b;
+        responseDTO_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -1092,11 +1093,11 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (status != 0) {
-        output.writeInt32(1, status);
+      if (status_ != 0) {
+        output.writeInt32(1, status_);
       }
-      if (((bitField0 & 0x00000001) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -1107,12 +1108,12 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (status != 0) {
+      if (status_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(1, status);
+          .computeInt32Size(1, status_);
       }
-      if (((bitField0 & 0x00000001) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, responseDTO);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, responseDTO_);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -1132,14 +1133,14 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
       if (getStatus()
           != other.getStatus()) return false;
       if (hasResponseDTO() != other.hasResponseDTO()) return false;
-      if (hasResponseDTO() && !getResponseDTO()
-              .equals(other.getResponseDTO())) {
-         return false;
+      if (hasResponseDTO()) {
+        if (!getResponseDTO()
+            .equals(other.getResponseDTO())) return false;
       }
-      return getUnknownFields().equals(other.getUnknownFields());
+      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+      return true;
     }
 
-    @SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -1245,7 +1246,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-    	return new Builder(parent);
+      Builder builder = new Builder(parent);
+      return builder;
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.KycLimitMasterResponse}
@@ -1280,10 +1282,10 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        status = 0;
+        status_ = 0;
 
-        responseDTO = "";
-        bitField0 = (bitField0 & ~0x00000001);
+        responseDTO_ = "";
+        bitField0_ = (bitField0_ & ~0x00000001);
         return this;
       }
 
@@ -1310,14 +1312,14 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterResponse buildPartial() {
         com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterResponse result = new com.finnomo.mw.grpc.config.KycLimitMasterRepositoryServiceOuterClass.KycLimitMasterResponse(this);
-        int fromBitField0 = bitField0;
-        int toBitField0 = 0;
-        result.status = status;
-        if (((fromBitField0 & 0x00000001) != 0)) {
-          toBitField0 |= 0x00000001;
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        result.status_ = status_;
+        if (((from_bitField0_ & 0x00000001) != 0)) {
+          to_bitField0_ |= 0x00000001;
         }
-        result.responseDTO = responseDTO;
-        result.bitField0 = toBitField0;
+        result.responseDTO_ = responseDTO_;
+        result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
       }
@@ -1370,8 +1372,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
           setStatus(other.getStatus());
         }
         if (other.hasResponseDTO()) {
-          bitField0 |= 0x00000001;
-          responseDTO = other.responseDTO;
+          bitField0_ |= 0x00000001;
+          responseDTO_ = other.responseDTO_;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -1401,13 +1403,13 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
                 done = true;
                 break;
               case 8: {
-                status = input.readInt32();
+                status_ = input.readInt32();
 
                 break;
               } // case 8
               case 18: {
-                responseDTO = input.readStringRequireUtf8();
-                bitField0 |= 0x00000001;
+                responseDTO_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000001;
                 break;
               } // case 18
               default: {
@@ -1425,16 +1427,16 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
         } // finally
         return this;
       }
-      private int bitField0;
+      private int bitField0_;
 
-      private int status ;
+      private int status_ ;
       /**
        * <code>int32 status = 1;</code>
        * @return The status.
        */
       @java.lang.Override
       public int getStatus() {
-        return status;
+        return status_;
       }
       /**
        * <code>int32 status = 1;</code>
@@ -1443,7 +1445,7 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
        */
       public Builder setStatus(int value) {
         
-        status = value;
+        status_ = value;
         onChanged();
         return this;
       }
@@ -1453,30 +1455,30 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
        */
       public Builder clearStatus() {
         
-        status = 0;
+        status_ = 0;
         onChanged();
         return this;
       }
 
-      private java.lang.Object responseDTO = "";
+      private java.lang.Object responseDTO_ = "";
       /**
        * <code>optional string responseDTO = 2;</code>
        * @return Whether the responseDTO field is set.
        */
       public boolean hasResponseDTO() {
-        return ((bitField0 & 0x00000001) != 0);
+        return ((bitField0_ & 0x00000001) != 0);
       }
       /**
        * <code>optional string responseDTO = 2;</code>
        * @return The responseDTO.
        */
       public java.lang.String getResponseDTO() {
-        java.lang.Object ref = responseDTO;
+        java.lang.Object ref = responseDTO_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          responseDTO = s;
+          responseDTO_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1488,12 +1490,12 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getResponseDTOBytes() {
-        java.lang.Object ref = responseDTO;
+        java.lang.Object ref = responseDTO_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          responseDTO = b;
+          responseDTO_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1509,8 +1511,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000001;
-        responseDTO = value;
+  bitField0_ |= 0x00000001;
+        responseDTO_ = value;
         onChanged();
         return this;
       }
@@ -1519,8 +1521,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearResponseDTO() {
-        bitField0 = (bitField0 & ~0x00000001);
-        responseDTO = getDefaultInstance().getResponseDTO();
+        bitField0_ = (bitField0_ & ~0x00000001);
+        responseDTO_ = getDefaultInstance().getResponseDTO();
         onChanged();
         return this;
       }
@@ -1535,8 +1537,8 @@ public final class KycLimitMasterRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000001;
-        responseDTO = value;
+        bitField0_ |= 0x00000001;
+        responseDTO_ = value;
         onChanged();
         return this;
       }
