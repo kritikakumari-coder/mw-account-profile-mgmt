@@ -16,5 +16,7 @@ public interface OrgUpdateService {
 	ResponseDTO orgUpdate(HttpServletRequest request, OrgUpdateDto orgUpdateDto);
 
 	ResponseDTO orgUpdateAccountType(HttpServletRequest request, @Valid OrgUpdateDetailDto orgUpdateDetailDto);
+	
+	ResponseDTO compareData(HttpServletRequest request, Long ticketId);
 
 }

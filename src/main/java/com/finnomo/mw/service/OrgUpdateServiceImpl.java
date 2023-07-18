@@ -1,9 +1,13 @@
 package com.finnomo.mw.service;
 
+import java.lang.reflect.Field;
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
@@ -14,29 +18,54 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
+import com.finnomo.mw.dto.CompareDataResponseDto;
+import com.finnomo.mw.dto.CustomerAddressDTO;
+import com.finnomo.mw.dto.ImageDTO;
+import com.finnomo.mw.dto.OldNewValueDto;
+import com.finnomo.mw.dto.OrgUpdateBankDto;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateDto;
+import com.finnomo.mw.dto.OrgUpdateFunctionalityDto;
+import com.finnomo.mw.dto.OrgUpdateRequestDto;
+import com.finnomo.mw.dto.OrganisationServiceChargeDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.dto.TicketDTO;
+import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.enums.ImageType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.Address;
+import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.OrgCommission;
+import com.finnomo.mw.model.OrganisationBeneficiaryBank;
+import com.finnomo.mw.model.OrganizationDetails;
+import com.finnomo.mw.model.RolesAccessMapping;
 import com.finnomo.mw.model.TicketDetailsModel;
+import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.ImageRepository;
+import com.finnomo.mw.repo.OrgCommissionRepository;
+import com.finnomo.mw.repo.OrganisationBankRepository;
+import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.repo.TicketDetailsRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.ValidatorUtility;
+import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -69,6 +98,27 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
 
+	@Autowired
+	private WebClientUtility webClient;
+
+	@Autowired
+	private OrganizationDetailsRepository organizationDetailsRepository;
+
+	@Autowired
+	private OrganisationBankRepository organisationBankRepository;
+
+	@Autowired
+	private OrgCommissionRepository orgCommissionRepository;
+
+	@Autowired
+	private ImageRepository imageRepository;
+
+	@Autowired
+	private AddressRepository addressRepository;
+
+	@Autowired
+	private RolesAccessMappingRepository rolesAccessMappingRepository;
+
 	@Override
 	public ResponseDTO orgUpdate(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
 		Channel channel = Utility.getChannel(request);
@@ -83,15 +133,17 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 		Long agentId = Utility.getAgentId(request);
 
-		//for KYC document i.e; CR, dont update details without ticketing
-		if (isSelfAgent(agentId, channel, orgUpdateDto.getCustomerId()) && StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrNo()) && StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrExpiry())) {
-			//direct perfom action
+		// for KYC document i.e; CR, dont update details without ticketing
+		if (isSelfAgent(agentId, channel, orgUpdateDto.getCustomerId())
+				&& StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrNo())
+				&& StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrExpiry())) {
+			// direct perfom action
 			log.info("self agent, So direct update no ticket required");
 			return boRequest.performAction(request, orgUpdateDto);
 		} else {
-			//ticket flow
+			// ticket flow
 			log.info("agentId: {}", agentId);
-			if(Channel.WEB.equals(channel))
+			if (Channel.WEB.equals(channel))
 				ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_AGENT_ID);
 
 			log.info("checking for pending ticket");
@@ -115,7 +167,8 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 				return boRequest.performAction(request, orgUpdateDto);
 			}
 
-			return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE, new Object[] { String.valueOf(saveTicketResponse.getTicketId()) });
+			return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE,
+					new Object[] { String.valueOf(saveTicketResponse.getTicketId()) });
 		}
 	}
 
@@ -224,4 +277,258 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 	}
 
+	@Override
+	public ResponseDTO compareData(HttpServletRequest request, Long ticketId) {
+
+		TicketDTO ticket = webClient.getTicketDetails(CoreAPIConstants.VIEW_TICKET, ticketId, TicketDTO.class);
+		ValidatorUtility.isNotNull(ticket, ResponseCodeConstant.INVALID_TICKET_NUMBER);
+		
+//		No data found if ticket is closed
+		if(!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
+			log.info("ticket is closed : {}", ticketId);
+			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		}
+
+		String ticketData = ticket.getTicketData();
+		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstant.NO_DATA_FOUND_CODE);
+
+		Long customerId = getCustomerIdFromTicket(ticket);
+		ValidatorUtility.isNotNull(customerId, ResponseCodeConstant.NO_DATA_FOUND_CODE);
+
+		if (BORequestType.ORGANIZATION_UPDATE.name().equalsIgnoreCase(ticket.getTicketCategory())) {
+			return compareOrgUpdateData(customerId, ticketData);
+		} else if (BORequestType.ORGANIZATION_BANK_ACCOUNT_UPDATE.name().equalsIgnoreCase(ticket.getTicketCategory())) {
+			return compareOrgBankUpdateData(customerId, ticketData);
+		} else if (BORequestType.MERCHANT_FUNCTIONALITY_MODIFICATION.name()
+				.equalsIgnoreCase(ticket.getTicketCategory())) {
+			return compareOrgFunctionalityUpdateData(customerId, ticketData);
+		}
+
+		log.info("invalid ticket Category: {}", ticket.getTicketCategory());
+		return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+	}
+
+	private ResponseDTO compareOrgUpdateData(Long customerId, String ticketData) {
+		log.info("compareOrgUpdateData started customerId: {}", customerId);
+
+		OrgUpdateDetailDto orgUpdateDetailDto = Utility.getObjectFromTicketData(ticketData, OrgUpdateDetailDto.class);
+		ValidatorUtility.isNotNull(orgUpdateDetailDto, ResponseCodeConstant.INVALID_REQUEST_CODE);
+
+		CustomerProfile profile = customerProfileRepository.findByCustomerId(customerId);
+		ValidatorUtility.isNotNull(profile, ResponseCodeConstant.NO_DATA_FOUND_CODE);
+
+		OrganizationDetails organizationDetails = organizationDetailsRepository.findByOrgId(customerId);
+		ValidatorUtility.isNotNull(organizationDetails, ResponseCodeConstant.NO_DATA_FOUND_CODE);
+
+		CompareDataResponseDto compareDataResponseDto = new CompareDataResponseDto();
+		if (orgUpdateDetailDto.getUpdateDetails() != null) {
+			compareDataResponseDto.setOrgData(
+					setOldAndNewOrgData(profile, organizationDetails, orgUpdateDetailDto.getUpdateDetails()));
+		}
+
+		if (!CollectionUtils.isEmpty(orgUpdateDetailDto.getOrganisationServiceCharge())) {
+			List<OrgCommission> serviceCharge = orgCommissionRepository.findAllByOrgCode(String.valueOf(customerId));
+			log.info("Searching org service charge/commision for orgid : {} started", customerId);
+			List<OrganisationServiceChargeDTO> orgServiceCharge = new ArrayList<>();
+			if (!CollectionUtils.isEmpty(serviceCharge)) {
+				orgServiceCharge = serviceCharge.stream()
+						.map(x -> OrganisationServiceChargeDTO.builder().startRange(x.getSlabStart())
+								.endRange(x.getSlabEnd()).vodafoneComm(x.getCommissionValue())
+								.commisionType(x.getCommissionType()).vodafoneCommFlat(x.getCommissionValueFlat())
+								.build())
+						.collect(Collectors.toList());
+			}
+			compareDataResponseDto.setOldCommisionDetails(orgServiceCharge);
+			compareDataResponseDto.setNewCommisionDetails(orgUpdateDetailDto.getOrganisationServiceCharge());
+		}
+
+		if (!CollectionUtils.isEmpty(orgUpdateDetailDto.getImageIds())) {
+			compareDataResponseDto.setImagesData(getOldNewImages(customerId, orgUpdateDetailDto.getImageIds()));
+		}
+
+		if (orgUpdateDetailDto.getAddressOfEst() != null)
+			compareDataResponseDto.setAddressOfEst(
+					setOldAndNewAddress(customerId, orgUpdateDetailDto.getAddressOfEst(), AddressTypeEnum.PRIMARY));
+
+		if (orgUpdateDetailDto.getAddressOfHq() != null)
+			compareDataResponseDto.setAddressOfHq(
+					setOldAndNewAddress(customerId, orgUpdateDetailDto.getAddressOfEst(), AddressTypeEnum.SECONDARY));
+
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, compareDataResponseDto);
+	}
+
+	private OldNewValueDto getOldNewImages(Long customerId, List<String> imageIds) {
+		List<ImageDTO> images = imageRepository.findByImageIdsIn(imageIds);
+		if (!CollectionUtils.isEmpty(images)) {
+			log.info("images are present");
+			List<ImageType> imageTypes = images.stream().map(ImageDTO::getImageType).collect(Collectors.toList());
+			List<ImageDTO> oldImages = imageRepository.findByCustomerIdAndImageTypeIn(customerId, imageTypes);
+			List<String> oldImageIds = oldImages.stream().map(img -> String.valueOf(img.getImageId()))
+					.collect(Collectors.toList());
+			return OldNewValueDto.builder().key("imageIds").oldValue(oldImageIds).newValue(imageIds).build();
+		}
+		return null;
+	}
+
+	private List<OldNewValueDto> setOldAndNewOrgData(CustomerProfile profile, OrganizationDetails organizationDetails,
+			OrgUpdateRequestDto updateDetails) {
+		List<OldNewValueDto> orgCompareData = new ArrayList<>();
+		Map<String, Object> map = Utility.getMapOfObject(updateDetails);
+		for (Entry<String, Object> entry : map.entrySet()) {
+			if (entry.getValue() == null)
+				continue;
+			log.info("non null key: {}", entry.getKey());
+			Object oldValue = null;
+			switch (entry.getKey()) {
+			case "agentCode":
+				oldValue = profile.getAgentCode();
+				break;
+			case "longitude":
+				oldValue = profile.getLongitude();
+				break;
+			case "latitude":
+				oldValue = profile.getLatitude();
+				break;
+			case "appLanguage":
+				oldValue = profile.getAppLanguage();
+				break;
+			case "isTxnEmailNotificationEnabled":
+				oldValue = profile.getIsTxnEmailNotificationEnabled();
+				break;
+			case "isNotificationEnabled":
+				oldValue = profile.getIsNotificationEnabled();
+				break;
+			case "landline":
+				oldValue = profile.getMobile();
+				break;
+			case "isBiometricPopUp":
+				oldValue = profile.getIsBiometricPopUp();
+				break;
+			default:
+				break;
+			}
+			if (oldValue == null)
+				oldValue = getFieldValue(organizationDetails, entry.getKey());
+
+			log.info("non null key: {}, oldValue: {}, newValue: {}", entry.getKey(), oldValue, entry.getValue());
+			OldNewValueDto oldNewValueDto = OldNewValueDto.builder().key(entry.getKey()).newValue(entry.getValue())
+					.oldValue(oldValue).build();
+			orgCompareData.add(oldNewValueDto);
+		}
+		return orgCompareData.isEmpty() ? null : orgCompareData;
+	}
+
+	private List<OldNewValueDto> setOldAndNewAddress(Long customerId, CustomerAddressDTO addressDto,
+			AddressTypeEnum addressType) {
+		Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressType(customerId, addressType);
+		if (address == null)
+			address = new Address();
+		List<OldNewValueDto> compareAddressValues = new ArrayList<>();
+		if (StringUtils.isNotBlank(addressDto.getCustomerTown()))
+			compareAddressValues.add(OldNewValueDto.builder().key("customerTown").oldValue(address.getCity())
+					.newValue(addressDto.getCustomerTown()).build());
+		if (StringUtils.isNotBlank(addressDto.getCustomerBuildingName()))
+			compareAddressValues.add(OldNewValueDto.builder().key("customerBuildingName").oldValue(address.getHouseNo())
+					.newValue(addressDto.getCustomerBuildingName()).build());
+		if (StringUtils.isNotBlank(addressDto.getCustomerPinCode()))
+			compareAddressValues.add(OldNewValueDto.builder().key("customerPinCode").oldValue(address.getPinCode())
+					.newValue(addressDto.getCustomerPinCode()).build());
+		if (StringUtils.isNotBlank(addressDto.getZoneNumber()))
+			compareAddressValues.add(OldNewValueDto.builder().key("zoneNumber").oldValue(address.getZoneNumber())
+					.newValue(addressDto.getZoneNumber()).build());
+		if (StringUtils.isNotBlank(addressDto.getCustomerStreet()))
+			compareAddressValues.add(OldNewValueDto.builder().key("customerStreet").oldValue(address.getStreetNumber())
+					.newValue(addressDto.getCustomerStreet()).build());
+		if (StringUtils.isNotBlank(addressDto.getUnitNumber()))
+			compareAddressValues.add(OldNewValueDto.builder().key("unitNumber").oldValue(address.getUnitNumber())
+					.newValue(addressDto.getUnitNumber()).build());
+		if (StringUtils.isNotBlank(addressDto.getCountry()))
+			compareAddressValues.add(OldNewValueDto.builder().key("country").oldValue(address.getCountry())
+					.newValue(addressDto.getCountry()).build());
+		if (StringUtils.isNotBlank(addressDto.getBuildingNumber()))
+			compareAddressValues.add(OldNewValueDto.builder().key("buildingNumber")
+					.oldValue(address.getBuildingNumber()).newValue(addressDto.getBuildingNumber()).build());
+		return compareAddressValues.isEmpty() ? null : compareAddressValues;
+	}
+
+	private ResponseDTO compareOrgBankUpdateData(Long customerId, String ticketData) {
+		log.info("compareOrgBankUpdateData started customerId: {}", customerId);
+		OrgUpdateBankDto orgUpdateBankDto = Utility.getObjectFromTicketData(ticketData, OrgUpdateBankDto.class);
+		ValidatorUtility.isNotNull(orgUpdateBankDto, ResponseCodeConstant.INVALID_REQUEST_CODE);
+
+		CompareDataResponseDto compareDataResponseDto = new CompareDataResponseDto();
+		if (orgUpdateBankDto.getUpdateBank() != null
+				&& orgUpdateBankDto.getUpdateBank().getOrganizationSubAccountType() != null) {
+			OrganisationBeneficiaryBank orgBank = organisationBankRepository
+					.findFirstByOrganisationCodeAndIsActiveAndOrganisationSubAccountType(customerId, true,
+							orgUpdateBankDto.getUpdateBank().getOrganizationSubAccountType());
+			ValidatorUtility.isNotNull(orgBank, ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			List<OldNewValueDto> bankDetails = new ArrayList<>();
+			Map<String, Object> map = Utility.getMapOfObject(orgUpdateBankDto.getUpdateBank());
+			for (Entry<String, Object> entry : map.entrySet()) {
+				if (entry.getValue() == null)
+					continue;
+				bankDetails.add(
+						new OldNewValueDto(entry.getKey(), getFieldValue(orgBank, entry.getKey()), entry.getValue()));
+			}
+			compareDataResponseDto.setBankDetails(bankDetails.isEmpty() ? null : bankDetails);
+		}
+
+		if (!CollectionUtils.isEmpty(orgUpdateBankDto.getImageIds()))
+			compareDataResponseDto.setImagesData(getOldNewImages(customerId, orgUpdateBankDto.getImageIds()));
+
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, compareDataResponseDto);
+	}
+
+	private ResponseDTO compareOrgFunctionalityUpdateData(Long customerId, String ticketData) {
+		log.info("compareOrgFunctionalityUpdateData started customerId: {}", customerId);
+		OrgUpdateFunctionalityDto functionalityDto = Utility.getObjectFromTicketData(ticketData,
+				OrgUpdateFunctionalityDto.class);
+		ValidatorUtility.isNotNull(functionalityDto, ResponseCodeConstant.INVALID_REQUEST_CODE);
+		OrganizationDetails organizationDetails = organizationDetailsRepository.findByOrgId(customerId);
+		ValidatorUtility.isNotNull(organizationDetails, ResponseCodeConstant.NO_DATA_FOUND_CODE);
+
+		CompareDataResponseDto compareDataResponseDto = new CompareDataResponseDto();
+		if (functionalityDto.getFunctionality() != null) {
+			Map<String, Object> map = Utility.getMapOfObject(functionalityDto.getFunctionality());
+			RolesAccessMapping rolesAccessMapping = rolesAccessMappingRepository
+					.findByOrganizationCodeAndIsActive(customerId, true);
+			List<OldNewValueDto> functionality = new ArrayList<>();
+			if (rolesAccessMapping == null)
+				rolesAccessMapping = new RolesAccessMapping();
+			for (Entry<String, Object> entry : map.entrySet()) {
+				if (entry.getValue() == null)
+					continue;
+				Object oldValue = null;
+				if ("digitalCapabilities".equals(entry.getKey()))
+					oldValue = organizationDetails.isDigitalCapabilities();
+				else
+					oldValue = getFieldValue(rolesAccessMapping, entry.getKey());
+				functionality.add(OldNewValueDto.builder().key(entry.getKey()).oldValue(oldValue)
+						.newValue(entry.getValue()).build());
+			}
+			compareDataResponseDto.setFunctionality(functionality.isEmpty() ? null : functionality);
+		}
+
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, compareDataResponseDto);
+	}
+
+	private Long getCustomerIdFromTicket(TicketDTO ticket) {
+		if (StringUtils.isNumeric(ticket.getCustomerId()))
+			return Long.valueOf(ticket.getCustomerId());
+		return null;
+	}
+
+	private Object getFieldValue(Object object, String fieldName) {
+		try {
+			Field field = object.getClass().getDeclaredField(fieldName);
+			if (field != null) {
+				field.setAccessible(true);
+				return field.get(object);
+			}
+		} catch (Exception e) {
+			log.info("error in getValueOfField,: {}, : {}", object.getClass().getSimpleName(), fieldName);
+		}
+		return null;
+	}
 }
