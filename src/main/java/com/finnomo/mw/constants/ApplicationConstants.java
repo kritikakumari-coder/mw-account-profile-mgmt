@@ -226,4 +226,6 @@ public class ApplicationConstants {
 	public static final String AGENT_CODE_LIST = "agentCodeList";
 	public static final String CUSTOMER_AGENT_CODE_HEADERS = "AGENT_CODE,AGENT_CHANNEL,DISTRIBUTOR";
 	public static final String MERCHANT_AGENT_CODE_HEADERS = "AGENT_CODE,DISTRIBUTOR,MOBILE_NUM,AGENT_CHANNEL";
+	
+	public static final String GRPC_RESPONSE_STATUS = "Received status from grpc as : {}";	
 }

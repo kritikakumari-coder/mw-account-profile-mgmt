@@ -1,42 +1,80 @@
 package com.finnomo.mw.repo;
 
-import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
-import com.finnomo.mw.enums.LockEventType;
-import com.finnomo.mw.model.LockingGrid.KYCLock;
-import com.finnomo.mw.model.LockingGrid.ProfileLock;
-import com.finnomo.mw.model.LockingGrid.TransactionLock;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.LoggerConstants;
+import com.finnomo.mw.grpc.config.LockingGridRepositoryServiceGrpc;
+import com.finnomo.mw.grpc.config.LockingGridRepositoryServiceGrpc.LockingGridRepositoryServiceBlockingStub;
+import com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest;
+import com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse;
 import com.finnomo.mw.model.MWLockingGrid;
 
-public interface MWLockingGridRepository extends JpaRepository<MWLockingGrid, Long> {
+import io.grpc.ManagedChannel;
+import io.grpc.ManagedChannelBuilder;
+import lombok.extern.slf4j.Slf4j;
 
-	MWLockingGrid findFirstByCustomerId(Long customerId);
+@Slf4j
+@Component
+public class MWLockingGridRepository {
 
-	MWLockingGrid findFirstByCustomerIdAndLockEventType(Long customerId, LockEventType lockType);
+	@Value("${mw.registration.url}")
+	private String url;
 
-	List<MWLockingGrid> findAllByCustomerIdOrderByCreationTimestampDesc(Long customerId);
+	@Value("${registration.grpc.port}")
+	private String port;
+	
+	public List<MWLockingGrid> findAllByCustomerId(Long customerId){
+		List<MWLockingGrid> response = new ArrayList<>();
+		try {
+			ObjectMapper mapper = new ObjectMapper();
+			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
+					.build();
 
-	MWLockingGrid findFirstByCustomerIdAndProfileLockNotOrderByCreationTimestampDesc(Long customerId, ProfileLock active);
+			LockingGridRepositoryServiceBlockingStub stub = LockingGridRepositoryServiceGrpc.newBlockingStub(channel);
 
-	MWLockingGrid findFirstByCustomerIdAndKycLockNotOrderByCreationTimestampDesc(Long customerId, KYCLock active);
+			LockingGridResponse grpcResponse = stub
+					.findAllByCustomerId(LockingGridRequest.newBuilder().setCustomerId(customerId).build());
 
-	MWLockingGrid findFirstByCustomerIdAndTxnLockNotOrderByCreationTimestampDesc(Long customerId, TransactionLock active);
-
-	MWLockingGrid findFirstByCustomerIdAndProfileLock(Long customerId, ProfileLock profileLock);
-
-	MWLockingGrid findFirstByCustomerIdAndKycLock(Long customerId, KYCLock kycLock);
-
-	MWLockingGrid findFirstByCustomerIdAndTxnLock(Long customerId, TransactionLock txnLock);
-
-	List<MWLockingGrid> findAllByLockEventTypeAndCreationTimestampLessThan(LockEventType temporaryLockType,
-			Timestamp fifteenMinuteStamp);
-
-	List<MWLockingGrid> findAllByCustomerIdAndLockEventType(Long customerId, LockEventType lockEventFromUnockEvent);
-
-	List<MWLockingGrid> findAllByCustomerId(Long customerId);
-
-	MWLockingGrid findFirstByCustomerIdOrderByUpdateTimestampDesc(Long customerId);
+			channel.shutdown();
+			log.info(LoggerConstants.GRPC_RESPONSE_STATUS, grpcResponse.getStatus());
+			int resultSize = grpcResponse.getResponseDTOListCount();
+			for (int i = 0; i < resultSize; i++) {
+				response.add(mapper.readValue(grpcResponse.getResponseDTOList(i), MWLockingGrid.class));
+			}
+			return response;
+		} catch (Exception e) {
+			log.error("Error occured while fetching locking grid data for customer id : {}", customerId);
+			return response;
+		}
+	}
+	
+	public void deleteAll(List<MWLockingGrid> lockGrid) {
+		try {
+			ObjectMapper mapper = new ObjectMapper();
+			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
+					.build();
+			
+			LockingGridRequest.Builder request = LockingGridRequest.newBuilder();
+			
+			for (MWLockingGrid reqResLog : lockGrid) {
+				request.addRequestDTOList(mapper.writeValueAsString(reqResLog));
+			}
+			
+			LockingGridRepositoryServiceBlockingStub stub = LockingGridRepositoryServiceGrpc
+					.newBlockingStub(channel);
+			
+			LockingGridResponse grpcResponse = stub.deleteAll(request.build());
+			
+			channel.shutdown();
+			log.info(ApplicationConstants.GRPC_RESPONSE_STATUS, grpcResponse.getStatus());
+		} catch (Exception e) {
+			log.error("unlockGrid Error:{}", e);
+		}
+	}
 }
