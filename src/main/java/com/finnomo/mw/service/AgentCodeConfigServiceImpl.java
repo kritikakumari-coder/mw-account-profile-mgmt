@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentCodeConfigDto;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -61,13 +62,14 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 		if (CollectionUtils.isEmpty(agentCodeConfigList))
 			return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		Map<String, Object> responseMap = new HashMap<>();
-		responseMap.put("agentCodeList", agentCodeConfigList);
+		responseMap.put(ApplicationConstants.AGENT_CODE_LIST, agentCodeConfigList);
 
 		if (page == null)
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap);
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap,
 				pageableUtils.createPaginationDataObj(page));
 	}
+
 	@Override
 	public ResponseDTO updateAgentCodeConfig(HttpServletRequest request, AgentCodeConfigDto agentCodeConfigDto) {
 		Long agentId = agentCodeConfigDto.getAgentId();
@@ -91,8 +93,8 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 		if (StringUtils.isBlank(agentCode))
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 
-		AgentCodeConfig agentCodeConfig = agentCodeConfigRepository.findByAgentCodeIgnoreCaseAndAgentType(agentCode,
-				agentCodeConfigDto.getAgentType());
+		AgentCodeConfig agentCodeConfig = agentCodeConfigRepository
+				.findFirstByAgentCodeIgnoreCaseAndAgentType(agentCode, agentCodeConfigDto.getAgentType());
 		ValidatorUtility.isNull(agentCodeConfig, ResponseCodeConstant.INVALID_AGENT_CODE);
 
 		agentCodeConfig = AgentCodeConfig.builder().agentCode(agentCode).agentType(agentCodeConfigDto.getAgentType())
@@ -117,7 +119,7 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			String agentCode = orgDetail.getAgentCode();
 			log.info(this.getClass().getSimpleName() + " get() agentCode: {}", orgDetail.getAgentCode());
-			AgentCodeConfig agent = agentCodeConfigRepository.findByAgentCode(agentCode);
+			AgentCodeConfig agent = agentCodeConfigRepository.findFirstByAgentCodeIgnoreCase(agentCode);
 			if (agent == null)
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, agent);
@@ -125,6 +127,60 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 			log.error("AgentCodeConfigService , error : {}", e.getLocalizedMessage());
 			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
+	}
+
+	@Override
+	public ResponseDTO searchAgentCodeConfig(HttpServletRequest request, AgentType agentType, String searchText,
+			Pageable pageable) {
+//		for customer search via agentcode/distibutor
+//		for merchant search via agentcode/mobile
+		Page<AgentCodeConfig> page = null;
+		if (StringUtils.isBlank(searchText)) {
+			page = agentCodeConfigRepository.findAllByAgentType(agentType, pageable);
+		} else if (AgentType.CUSTOMER.equals(agentType)) {
+			page = agentCodeConfigRepository
+					.findAllByAgentTypeAndAgentCodeContainingIgnoreCaseOrAgentTypeAndDistributorContainingIgnoreCase(
+							agentType, searchText, agentType, searchText, pageable);
+		} else if (AgentType.MERCHANT.equals(agentType)) {
+			page = agentCodeConfigRepository
+					.findAllByAgentTypeAndAgentCodeContainingIgnoreCaseOrAgentTypeAndMobileNumContainingIgnoreCase(
+							agentType, searchText, agentType, searchText, pageable);
+		} else
+			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+
+		if (page == null || CollectionUtils.isEmpty(page.getContent()))
+			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		Map<String, Object> responseMap = new HashMap<>();
+		responseMap.put(ApplicationConstants.AGENT_CODE_LIST, page.getContent());
+
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap,
+				pageableUtils.createPaginationDataObj(page));
+	}
+
+	@Override
+	public ResponseDTO deleteAgentCodeConfig(HttpServletRequest request, Long agentId) {
+		Optional<AgentCodeConfig> agentCodeOptional = agentCodeConfigRepository.findById(agentId);
+		if (!agentCodeOptional.isPresent()) {
+			log.info("No agentCode config exist for agentId: {}", agentId);
+			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+		}
+		agentCodeConfigRepository.delete(agentCodeOptional.get());
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+	}
+
+	@Override
+	public String getSampleData(HttpServletRequest request, AgentType agentType) {
+		if (AgentType.CUSTOMER.equals(agentType)) {
+			return ApplicationConstants.CUSTOMER_AGENT_CODE_HEADERS + "\n"
+					+ "zubair.tazzamobiles,Mass Market,VFQ - Vendome Mall\n"
+					+ "zubair.alkhozamatrading,Mass Market,VFQ - Vendome Mall\n"
+					+ "zootalkmobile.01,Mass Market,VFQ - Vendome Mall\n"
+					+ "zone.logic,Mass Market,VFQ - Vendome Mall\n";
+		} else if (AgentType.MERCHANT.equals(agentType))
+			return ApplicationConstants.MERCHANT_AGENT_CODE_HEADERS + "\n" + "AE001,Allied Enterprises,70650065,EBU\n"
+					+ "AE002,Allied Enterprises,30050662,EBU\n" + "AE003,Allied Enterprises,30042798,EBU\n"
+					+ "AE000,Allied Enterprises,77288718,EBU\n";
+		throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 	}
 
 }

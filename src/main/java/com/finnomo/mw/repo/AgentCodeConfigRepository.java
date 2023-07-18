@@ -11,14 +11,20 @@ import com.finnomo.mw.model.AgentCodeConfig.AgentType;
 
 public interface AgentCodeConfigRepository extends JpaRepository<AgentCodeConfig, Long> {
 
-	AgentCodeConfig findByAgentCode(String agentCode);
+	AgentCodeConfig findFirstByAgentCodeIgnoreCase(String agentCode);
 
 	Page<AgentCodeConfig> findAllByAgentType(AgentType agentType, Pageable pageable);
 
 	List<AgentCodeConfig> findByAgentTypeOrderByAgentCode(AgentType agentType);
 
-	AgentCodeConfig findByAgentCodeIgnoreCaseAndAgentType(String agentCode, AgentType agentType);
-	
+	AgentCodeConfig findFirstByAgentCodeIgnoreCaseAndAgentType(String agentCode, AgentType agentType);
+
 	List<AgentCodeConfig> findByAgentType(AgentType agentType);
+
+	Page<AgentCodeConfig> findAllByAgentTypeAndAgentCodeContainingIgnoreCaseOrAgentTypeAndDistributorContainingIgnoreCase(
+			AgentType agentType, String agentCode, AgentType agentType2, String distributor, Pageable pageable);
+
+	Page<AgentCodeConfig> findAllByAgentTypeAndAgentCodeContainingIgnoreCaseOrAgentTypeAndMobileNumContainingIgnoreCase(
+			AgentType agentType, String agentCode, AgentType agentType2, String mobileNum, Pageable pageable);
 
 }

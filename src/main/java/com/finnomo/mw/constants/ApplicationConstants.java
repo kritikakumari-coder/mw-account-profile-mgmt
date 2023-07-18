@@ -221,5 +221,9 @@ public class ApplicationConstants {
 	public static final String DELINK_ACTION_TYPE = "DELINK MOBILE WITH %s %s-%s";
 	public static final String VAT_STATUS = "vatStatus";
 	public static final String HYSTRIX_FALLBACK_LOGGER = "HYSTRIX fallBack method called for url: {} ";
-	public static final String CREATOR_MERCHANT_CODE = "creatorMerchantCode";	
+	public static final String CREATOR_MERCHANT_CODE = "creatorMerchantCode";
+	
+	public static final String AGENT_CODE_LIST = "agentCodeList";
+	public static final String CUSTOMER_AGENT_CODE_HEADERS = "AGENT_CODE,AGENT_CHANNEL,DISTRIBUTOR";
+	public static final String MERCHANT_AGENT_CODE_HEADERS = "AGENT_CODE,DISTRIBUTOR,MOBILE_NUM,AGENT_CHANNEL";
 }

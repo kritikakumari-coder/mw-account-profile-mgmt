@@ -39,7 +39,7 @@ public class SearchUserOrgAgentCode implements SearchUserService {
 				.getOrganizationMasterDataObject(masterData);
 
 		AgentCodeConfig agentCodeDetails = agentCodeConfigRepository
-				.findByAgentCodeIgnoreCaseAndAgentType(profile.getAgentCode(), AgentType.MERCHANT);
+				.findFirstByAgentCodeIgnoreCaseAndAgentType(profile.getAgentCode(), AgentType.MERCHANT);
 
 		organizationSearchMasterDataObject.setAgentCodeDetails(agentCodeDetails);
 		log.info("agentCode Details added for customerId: {}, agentCode: {}", profile.getCustomerId(),

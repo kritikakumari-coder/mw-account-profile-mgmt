@@ -18,4 +18,11 @@ public interface AgentCodeConfigService {
 
 	ResponseDTO getAgentCodeConfigDetails(HttpServletRequest request);
 
+	ResponseDTO searchAgentCodeConfig(HttpServletRequest request, AgentType agentType, String searchText,
+			Pageable pageable);
+
+	ResponseDTO deleteAgentCodeConfig(HttpServletRequest request, Long agentId);
+	
+	String getSampleData(HttpServletRequest request, AgentType agentType);
+
 }
