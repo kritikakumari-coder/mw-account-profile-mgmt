@@ -220,7 +220,7 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 				if (Boolean.TRUE.equals(uploadAgentCodeDto.getIsHeader())) {
 					String[] data = line.split(ApplicationConstants.Delimiters.COMMA);
 					if (data.length != headersCount || !line.equalsIgnoreCase(headers)) {
-						return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+						return responseDTOBuilder.build(ResponseCodeConstant.INVALID_HEADERS);
 					}
 					uploadAgentCodeDto.setIsHeader(false);
 					continue;
