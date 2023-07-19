@@ -54,6 +54,8 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 	
 	@Value("${dormant.acct.day.count}")
 	private Integer dormantAccDayCount;
+	@Value("${cr.kyc.grace.period}")
+	private Integer crKycGracePeriod;
 	
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
@@ -466,11 +468,10 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 
 			log.info("Organization kyc in fc_kyc found for request : {}", profile.getCustomerId());
 			Long crExpDaysCount = null;
-			if (Boolean.FALSE.equals(profile.getIsDeleted()) && orgKyc.getRidExpiryDate() != null && (ResidentIdType.CR.equals(profile.getResidentIdType())
-					|| ResidentIdType.CRID.equals(profile.getResidentIdType()))) {
+			if (Boolean.FALSE.equals(profile.getIsDeleted()) && orgKyc.getRidExpiryDate() != null) {
 				crExpDaysCount = DateUtility.getidExpiringDays(orgKyc.getRidExpiryDate());
 
-				if (0 > crExpDaysCount && crExpDaysCount >= -30) {
+				if (0 > crExpDaysCount && crExpDaysCount >= -crKycGracePeriod) {
 					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE23);
 					if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 					lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
@@ -478,7 +479,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgKyc.getRidExpiryDate());
 					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 
-				} else if (crExpDaysCount < -30) {
+				} else if (crExpDaysCount < -crKycGracePeriod) {
 					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE24);
 					if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 					lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
