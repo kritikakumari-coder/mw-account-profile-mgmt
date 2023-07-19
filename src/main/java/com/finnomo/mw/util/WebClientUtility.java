@@ -81,19 +81,6 @@ public class WebClientUtility {
 		return responseDTO;
 
 	}
-	
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
-	public ResponseDTO getDataFromCoreCommonWithCriteria(String url, List<SearchCriteria> criteria,
-			Map<String, Object> params) {
-
-		URI uri = buildCoreCommonUrl(url, params);
-		log.info("getDataFromCoreCommonWithCriteria(), uri: {}", uri);
-		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
-				.bodyToMono(ResponseDTO.class).block();
-		checkCoreException(responseDTO);
-		return responseDTO;
-
-	}
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseDTO saveCore(String url, Object data) {
@@ -184,20 +171,6 @@ public class WebClientUtility {
 	@SuppressWarnings("rawtypes")
 	private URI buildCoreUrl(String url, Map<String, Object> queryParams) {
 		UriBuilder uriBuilder = new DefaultUriBuilderFactory(coreProfileBaseUrl).builder().path(url);
-		if (queryParams == null)
-			return uriBuilder.build();
-		for (Entry<String, Object> queryParam : queryParams.entrySet()) {
-			if (queryParam.getValue() instanceof Collection)
-				uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue());
-			else
-				uriBuilder.queryParam(queryParam.getKey(), queryParam.getValue());
-		}
-		return uriBuilder.build();
-	}
-	
-	@SuppressWarnings("rawtypes")
-	private URI buildCoreCommonUrl(String url, Map<String, Object> queryParams) {
-		UriBuilder uriBuilder = new DefaultUriBuilderFactory(coreCommonBaseUrl).builder().path(url);
 		if (queryParams == null)
 			return uriBuilder.build();
 		for (Entry<String, Object> queryParam : queryParams.entrySet()) {
