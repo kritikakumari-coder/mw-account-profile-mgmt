@@ -145,7 +145,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 		profile.setMobile(
 				!StringUtils.isEmpty(updateValues.getMobile()) ? updateValues.getMobile() : profile.getMobile());
 		profile.setAdditionalName(
-				!StringUtils.isEmpty(updateValues.getSiebelUsername()) ? updateValues.getSiebelUsername()
+				!StringUtils.isEmpty(updateValues.getSiebelUserName()) ? updateValues.getSiebelUserName()
 						: profile.getAdditionalName());
 		profile.setStoreId(updateValues.getStoreId() != null ? updateValues.getStoreId() : profile.getStoreId());
 		return profile;
