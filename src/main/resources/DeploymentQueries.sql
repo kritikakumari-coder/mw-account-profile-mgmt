@@ -22,4 +22,5 @@ update mw_properties set application='application' , profile = 'global' where ke
 delete from mw_properties where key = 'is.soap.active' and application ='account-profile-mgmt';
 
 
+INSERT INTO "IPAYACCTPFLMGMTUSER"."MW_MESSAGES" (CODE, MESSAGE_EN, MESSAGE_HI, MESSAGE_AR) VALUES ('789', 'Invalid Headers of file, Please download the sample format for your reference', 'फ़ाइल के अमान्य शीर्षलेख, कृपया अपने संदर्भ के लिए नमूना प्रारूप डाउनलोड करे', 'رؤوس الملف غير صالحة ، يرجى تنزيل نموذج التنسيق للرجوع إليه')
 
