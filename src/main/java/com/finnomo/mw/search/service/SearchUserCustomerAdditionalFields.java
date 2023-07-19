@@ -85,7 +85,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			WalletData walletData;
 			Long customerId = profile.getCustomerId();
 			CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(customerId);
-			walletData = walletDataRepository.findByCustomerId(customerId);
+			walletData = walletDataRepository.findByCustomerId(0);
 			String walletLimit = walletData != null ? walletData.getWalletLimit() : null;
 			isBiometricEnabled = customerAuth != null ? customerAuth.getIsBiometricEnabled() : Boolean.FALSE;
 			List<Address> customerAddressLst = addressRepository.findAllByCustomerId(customerId);
