@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -206,7 +207,8 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 		throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 	}
 
-	private ResponseDTO saveAgentCodes(AgentType agentType, UploadAgentCodeDto uploadAgentCodeDto, String headers,
+	@Transactional
+	public ResponseDTO saveAgentCodes(AgentType agentType, UploadAgentCodeDto uploadAgentCodeDto, String headers,
 			int headersCount) {
 		BufferedReader bufferedReader = null;
 		try {
