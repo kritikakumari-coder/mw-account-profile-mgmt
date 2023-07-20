@@ -135,7 +135,10 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 
 		ClaimAccountMessageResponse.Builder response = ClaimAccountMessageResponse.newBuilder();
 		if (responseDTO != null) {
+			log.info("Claim account action performed. Returning response from profile.");
 			response.setMessageCode(responseDTO.getStatusCode());
+			response.setMessage(responseDTO.getMessage());
+			response.setStatus(responseDTO.getStatus());
 		}
 		responseObserver.onNext(response.build());
 		responseObserver.onCompleted();
