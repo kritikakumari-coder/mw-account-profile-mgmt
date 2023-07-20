@@ -1,6 +1,7 @@
 package com.finnomo.mw.service;
 
 import java.sql.Date;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -10,7 +11,12 @@ import javax.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.APIConstants;
@@ -24,10 +30,12 @@ import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.DelinkHistoryDTO;
 import com.finnomo.mw.dto.DelinkRequestDTO;
 import com.finnomo.mw.dto.NotificationWrapper;
+import com.finnomo.mw.dto.QcbRequestDTO;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.TicketDTO;
 import com.finnomo.mw.dto.TicketResponseDTO;
+import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.ApprovalStatus;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.BOUserType;
@@ -85,9 +93,6 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 	private MakerCheckerService makerCheckerService;
 
 	@Autowired
-	private UserService userService;
-
-	@Autowired
 	private ModuleService moduleService;
 
 	@Autowired
@@ -105,6 +110,8 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 	private AgentAccessRightsRepository agentAccessRightsRepo;
 	@Autowired
 	private Producer producer;
+	@Value("${qcb.deregister.url}")
+	private String qcbDeregisterURL;
 
 	@Override
 	public ResponseDTO delinkCustomerAccount(HttpServletRequest request, DelinkRequestDTO delinkRequestDTO,
@@ -183,8 +190,22 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 				log.info(ApplicationConstants.LOG_PREFIX + " , Module under maintainence", api, requestId, null);
 				return responseDTOBuilder.build(ResponseCodeConstant.MODULE_DISABLED);
 			}
-
-			responseDTO = userService.deregisterAtQcb(api, requestId, profile, ModuleName.DELINK_ACCOUNT);
+			
+			QcbRequestDTO qcbRequestDTO = QcbRequestDTO.builder().channel(Utility.getChannel(request))
+					.moduleName(ModuleName.DELINK_ACCOUNT).thirdPartyAction(ActionType.DE_REGISTRATION)
+					.requestId(Utility.getRequestId(request)).customerId(profile.getCustomerId()).build();
+			RestTemplate restTemplate = new RestTemplate();
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+			HttpEntity<Object> entity = new HttpEntity<>(qcbRequestDTO, headers);
+			log.info("RequestId:{}, hitting Registration's DEREGISTER with request : {}", qcbRequestDTO.getRequestId(),
+					qcbRequestDTO);
+			ResponseEntity<ResponseDTO> qcbResponseEntity = restTemplate.postForEntity(qcbDeregisterURL, entity,
+					ResponseDTO.class);
+			responseDTO = qcbResponseEntity.getBody();
+			log.info("RequestId:{}, qcb response from Registration's Delink : {}", qcbRequestDTO.getRequestId(),
+					responseDTO);
 
 			log.info(ApplicationConstants.LOG_PREFIX + " Qcb deregistering responseDto : {}", api, requestId,
 					profile.getCustomerId(), responseDTO);
@@ -245,12 +266,12 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 			customerAuthRepository.update(updateParams, customerAuth);
 			log.info("Auth table successfully updated for customer id : {}", profile.getCustomerId());
 			eventLockSevice.lockByEvent(requestId, profile.getCustomerId(), LockEventType.DELINKED);
+			customerCommunications(requestId, responseDTO, profile, locale);
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		} else if (responseDTO.getStatusCode() == ResponseCodeConstant.PENDING_CODE) {
 			customerCommunications(requestId, responseDTO, profile, locale);
 			return responseDTOBuilder.build(ResponseCodeConstant.PENDING_CUSTOMER_DELINK);
 		} else {
-			customerCommunications(requestId, responseDTO, profile, locale);
 			return responseDTOBuilder.build(ResponseCodeConstant.CUSTOMER_DELINK_FAILED);
 		}
 	}
