@@ -131,7 +131,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	private AgentRepository agentRepository;
 
 	private static Set<String> signatoryIgnoreFields = new HashSet<>(Arrays.asList("idDetails", "currentAddress",
-			"permanentAddress", "isRfiRequired", "rfiFields", "signatoryId", "signatoryImageIds"));
+			"permanentAddress", "isRfiRequired", "rfiFields", "signatoryId", "signatoryImageIds", "authSignId", "dob"));
 
 	@Override
 	public ResponseDTO orgUpdate(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
@@ -401,18 +401,26 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	}
 
 	private List<OldNewValueDto> getComparisionOfSignatory(SignatoryUpdateModel signatoryDto) {
+		List<OldNewValueDto> list = new ArrayList<>();
 		Agent signatory = agentRepository.findById(signatoryDto.getAuthSignId());
 		if (signatory == null)
-			return null;
+			return list;
 		Map<String, Object> map = Utility.getMapOfObject(signatoryDto);
-		List<OldNewValueDto> list = new ArrayList<>();
 		for (Entry<String, Object> entry : map.entrySet()) {
 			if (entry.getValue() == null || signatoryIgnoreFields.contains(entry.getKey()))
 				continue;
 			Object oldValue = getFieldValue(signatory, entry.getKey());
+			if (oldValue instanceof Enum)
+				oldValue = String.valueOf(oldValue);
 			if (entry.getValue().equals(oldValue))
 				continue;
 			list.add(new OldNewValueDto(entry.getKey(), oldValue, entry.getValue()));
+		}
+		
+		if(signatoryDto.getDob()!=null) {
+			Timestamp dob = DateUtility.getTimestampFromLong(signatoryDto.getDob());
+			if (dob != null && !dob.equals(signatory.getDob()))
+				list.add(new OldNewValueDto("dob", signatory.getDob(), dob));
 		}
 
 		addIdDetailsFields(signatory, signatoryDto, list);
@@ -425,9 +433,10 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			return;
 
 		IdDetail idDetail = signatoryDto.getIdDetails();
-		if (!idDetail.getIdType().equals(signatory.getIdType()))
+//		Do no remove these null checks for sonar bugs 
+		if (idDetail.getIdType()!=null && !idDetail.getIdType().equals(signatory.getIdType()))
 			list.add(new OldNewValueDto("idType", signatory.getIdType(), idDetail.getIdType()));
-		if (!idDetail.getIdNumber().equals(signatory.getIdNumber()))
+		if (idDetail.getIdNumber()!=null && !idDetail.getIdNumber().equals(signatory.getIdNumber()))
 			list.add(new OldNewValueDto("idNumber", signatory.getIdNumber(), idDetail.getIdNumber()));
 		if (idDetail.getVisaNumber() != null && !idDetail.getVisaNumber().equals(signatory.getVisaNumber()))
 			list.add(new OldNewValueDto("visaNumber", signatory.getVisaNumber(), idDetail.getVisaNumber()));
@@ -460,7 +469,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		List<OldNewValueDto> orgCompareData = new ArrayList<>();
 		Map<String, Object> map = Utility.getMapOfObject(updateDetails);
 		for (Entry<String, Object> entry : map.entrySet()) {
-			if (entry.getValue() == null)
+			if (entry.getValue() == null || "isRfiRequired".equals(entry.getKey()))
 				continue;
 			log.info("non null key: {}", entry.getKey());
 			Object oldValue = null;
@@ -489,13 +498,26 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			case "isBiometricPopUp":
 				oldValue = profile.getIsBiometricPopUp();
 				break;
+			case "orgName":
+				oldValue= profile.getFirstName();
+				break;
 			default:
 				break;
 			}
+			
+			if("estDate".equals(entry.getKey()) && entry.getValue() instanceof Long) {
+				Long estDate= (Long) entry.getValue();
+				oldValue= organizationDetails.getDateOfEst();
+				entry.setValue(DateUtility.getDateFromLong(estDate, DateUtility.DD_MM_YYYY));
+			}
+			
 			if (oldValue == null)
 				oldValue = getFieldValue(organizationDetails, entry.getKey());
 
 			log.info("non null key: {}, oldValue: {}, newValue: {}", entry.getKey(), oldValue, entry.getValue());
+			if (oldValue instanceof Enum)
+				oldValue = String.valueOf(oldValue);
+
 			if (entry.getValue().equals(oldValue))
 				continue;
 
