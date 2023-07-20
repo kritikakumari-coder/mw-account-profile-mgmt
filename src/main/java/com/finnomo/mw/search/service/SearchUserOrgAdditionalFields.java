@@ -65,6 +65,7 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 				.isNotificationEnabled(profile.getIsNotificationEnabled()).build();
 		Long customerId = profile.getCustomerId();
 
+		organizationAdditionalFieldsDTO.setIsBiometricPopUp(profile.getIsBiometricPopUp());
 		if (organizationSearchMasterDataObject.getOrgDetails() != null) {
 //			this block means that user is hitting search/organization API, So no extra core call
 			log.info("org details are already fetched for customerId: {}", customerId);
@@ -73,7 +74,6 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 			organizationAdditionalFieldsDTO.setCrNo(orgDetails.getCrNo());
 			organizationAdditionalFieldsDTO.setCrExpiry(orgDetails.getCrExpiry());
 			organizationAdditionalFieldsDTO.setOrgName(orgDetails.getTradeName());
-			organizationAdditionalFieldsDTO.setIsBiometricPopUp(profile.getIsBiometricPopUp());
 			SearchRFIResponseDto rfiDetails = organizationSearchMasterDataObject.getRfiDetails();
 			if (rfiDetails != null) {
 				log.info("setting org rfi required fields for customerId: {}", customerId);
