@@ -364,7 +364,8 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getQcbStatus());
 				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 			} else if (profile.getQcbStatus() != null
-					&& ThirdPartyStatus.REJECT.toString().equals(profile.getQcbStatus())) {
+					&& (ThirdPartyStatus.REJECT.toString().equals(profile.getQcbStatus())
+							|| ThirdPartyStatus.FAILED.toString().equals(profile.getQcbStatus()))) {
 
 				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE21);
 				if (lockStatusMap == null)
@@ -628,7 +629,8 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getQcbStatus());
 				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 			} else if (profile.getQcbStatus() != null
-					&& ThirdPartyStatus.REJECT.toString().equals(profile.getQcbStatus())) {
+					&& (ThirdPartyStatus.REJECT.toString().equals(profile.getQcbStatus())
+							|| ThirdPartyStatus.FAILED.toString().equals(profile.getQcbStatus()))) {
 
 				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE32);
 				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
