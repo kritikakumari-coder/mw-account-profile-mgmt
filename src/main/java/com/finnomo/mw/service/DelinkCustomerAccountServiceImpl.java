@@ -4,7 +4,6 @@ import java.sql.Date;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.transaction.Transactional;
@@ -29,7 +28,6 @@ import com.finnomo.mw.dto.AgentAccessRightsDTO;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.DelinkHistoryDTO;
 import com.finnomo.mw.dto.DelinkRequestDTO;
-import com.finnomo.mw.dto.NotificationWrapper;
 import com.finnomo.mw.dto.QcbRequestDTO;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -40,12 +38,9 @@ import com.finnomo.mw.enums.ApprovalStatus;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.BOUserType;
 import com.finnomo.mw.enums.Channel;
-import com.finnomo.mw.enums.ClickAction;
-import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.ModuleName;
 import com.finnomo.mw.enums.NotificationChannels;
-import com.finnomo.mw.enums.NotificationType;
 import com.finnomo.mw.grpc.config.DelinkAccountServiceGrpc.DelinkAccountServiceImplBase;
 import com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkMessageResponse;
 import com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkRequest;
@@ -97,9 +92,6 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 
 	@Autowired
 	private UserBasedMessageService userBasedMessageService;
-
-	@Autowired
-	private EngagementMasterService engagementMasterService;
 
 	@Autowired
 	private EventLockService eventLockSevice;
@@ -258,19 +250,15 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 			coreResponse = webClientUtility.updateCore(
 					CoreAPIConstants.CUSTOMER_PROFILE.concat(profile.getCustomerProfileId().toString()), updateParams);
 			validateCoreDataSave(coreResponse);
-			coreResponse = webClientUtility.updateCore(
-					CoreAPIConstants.USER_DETAIL.concat(userDetail.getUserDetailId().toString()), updateParams);
-			validateCoreDataSave(coreResponse);
 			log.info("Updating customer auth for auth id :{}", customerAuth.getCustomerAuthId());
 			updateParams.remove(ApplicationConstants.MOBILE);
-			customerAuthRepository.update(updateParams, customerAuth);
+			coreResponse = webClientUtility.updateCore(CoreAPIConstants.CUSTOMER_AUTH.concat(ApplicationConstants.FORWARD_SLASH)
+					.concat(customerAuth.getCustomerAuthId().toString()), updateParams);
+			validateCoreDataSave(coreResponse);
 			log.info("Auth table successfully updated for customer id : {}", profile.getCustomerId());
 			eventLockSevice.lockByEvent(requestId, profile.getCustomerId(), LockEventType.DELINKED);
 			customerCommunications(requestId, responseDTO, profile, locale);
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
-		} else if (responseDTO.getStatusCode() == ResponseCodeConstant.PENDING_CODE) {
-			customerCommunications(requestId, responseDTO, profile, locale);
-			return responseDTOBuilder.build(ResponseCodeConstant.PENDING_CUSTOMER_DELINK);
 		} else {
 			return responseDTOBuilder.build(ResponseCodeConstant.CUSTOMER_DELINK_FAILED);
 		}
@@ -286,34 +274,33 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 
 	private void customerCommunications(Long requestId, ResponseDTO responseDTO, CustomerProfile profile,
 			String locale) {
-		Map<String, String> map = new HashMap<>();
+		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.CUST_NAME, profile.getFirstName());
 		map.put(EngagementConstants.MOBILE, profile.getMobile());
 		map.put(EngagementConstants.BRAND_NAME,
 				userBasedMessageService.getLocalizedMsg(ResponseCodeConstant.BRAND_NAME));
 		map.put(EngagementConstants.DATE_TIME,
 				DateUtility.getDateTimeFromPattern(new Date(System.currentTimeMillis()), "dd MMMM yy hh:mm:ss aa"));
+		HttpServletRequest requestBody = new CustomHttpServletRequest();
+		requestBody.setAttribute(ApplicationConstants.REQUEST_ID, requestId);
 		if (responseDTO.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) {
-			engagementMasterService.sendEmailSmsAsync(requestId, LanguagesEnum.valueOf(locale),
-					EngagementConstants.SUCCESS_CUSTOMER_DELINK, profile, map, ClickAction.DELINK_ACCOUNT);
-		} else {
-			engagementMasterService.sendEmailSmsAsync(requestId, LanguagesEnum.valueOf(locale),
-					EngagementConstants.FAILED_CUSTOMER_DELINK, profile, map, ClickAction.DELINK_ACCOUNT);
+			QueueDTO notificationDTO = QueueDTO.builder().customerId(profile.getCustomerId())
+					.additionalFields(map).codeConstant(EngagementConstants.SUCCESS_CUSTOMER_DELINK)
+					.lang(locale).requestId(Utility.getRequestId(requestBody))
+					.notificationChannel(NotificationChannels.EMAIL).build();
+			producer.sendMsgToTopic(notificationDTO);
+			notificationDTO.setNotificationChannel(NotificationChannels.INAPP);
+			producer.sendMsgToTopic(notificationDTO);
 		}
-
-		NotificationWrapper notifictionObj = NotificationWrapper.builder().customerProfile(profile)
-				.key(ClickAction.DELINK_ACCOUNT.toString()).notificationType(NotificationType.INAPP.toString())
-				.lang(locale).build();
-		String lang = Optional.ofNullable(notifictionObj).map(NotificationWrapper::getLang).orElse("");
-		QueueDTO queueDTOReq = new QueueDTO();
-		queueDTOReq.setCustomerId(profile.getCustomerId());
-		queueDTOReq.setLang(profile.getAppLanguage());
-		queueDTOReq.setActionType(ClickAction.DELINK_ACCOUNT.name());
-		queueDTOReq.setNotificationChannel(NotificationChannels.INAPP);
-		queueDTOReq.setLang(lang);
-		queueDTOReq.setCodeConstant(EngagementConstants.NOTIFICATION_LINK_VERIFICATION_BODY);
-		producer.sendMsgToTopic(queueDTOReq);
-		log.info(ApplicationConstants.NOTIFICATION_WRAPPER_LOG_PREFIX, requestId, notifictionObj);
+		else {
+			QueueDTO notificationDTO = QueueDTO.builder().customerId(profile.getCustomerId())
+					.additionalFields(map).codeConstant(EngagementConstants.FAILED_CUSTOMER_DELINK)
+					.lang(locale).requestId(Utility.getRequestId(requestBody))
+					.notificationChannel(NotificationChannels.EMAIL).build();
+			producer.sendMsgToTopic(notificationDTO);
+			notificationDTO.setNotificationChannel(NotificationChannels.INAPP);
+			producer.sendMsgToTopic(notificationDTO);
+		}
 	}
 
 	private ResponseDTO checkAgentRights(HttpServletRequest request, DelinkRequestDTO delinkRequestDTO,
