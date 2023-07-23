@@ -1,8 +1,8 @@
 package com.finnomo.mw.service;
 
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -18,7 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -199,32 +198,30 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 
 		if (AgentType.CUSTOMER.equals(agentType))
-			return saveAgentCodes(agentType, uploadAgentCodeDto, ApplicationConstants.CUSTOMER_AGENT_CODE_HEADERS,
+			return saveAgentCode(agentType, uploadAgentCodeDto, ApplicationConstants.CUSTOMER_AGENT_CODE_HEADERS,
 					ApplicationConstants.NUMBER_OF_COLUMNS_CUSTOMER_AGENT);
 		if (AgentType.MERCHANT.equals(agentType))
-			return saveAgentCodes(agentType, uploadAgentCodeDto, ApplicationConstants.MERCHANT_AGENT_CODE_HEADERS,
+			return saveAgentCode(agentType, uploadAgentCodeDto, ApplicationConstants.MERCHANT_AGENT_CODE_HEADERS,
 					ApplicationConstants.NUMBER_OF_COLUMNS_MERCHANT_AGENT);
 		throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 	}
 
-	@Transactional
-	public ResponseDTO saveAgentCodes(AgentType agentType, UploadAgentCodeDto uploadAgentCodeDto, String headers,
+	private ResponseDTO saveAgentCode(AgentType agentType, UploadAgentCodeDto uploadAgentCodeDto, String headers,
 			int headersCount) {
-		BufferedReader bufferedReader = null;
-		try {
-			bufferedReader = new BufferedReader(new InputStreamReader(uploadAgentCodeDto.getFile().getInputStream()));
+		try (BufferedReader bufferedReader = new BufferedReader(
+				new InputStreamReader(uploadAgentCodeDto.getFile().getInputStream()))) {
 			String line;
 			Set<String> failedLines = new HashSet<>();
-			while ((line = bufferedReader.readLine()) != null) {
-//				skipping header line if true
-				if (Boolean.TRUE.equals(uploadAgentCodeDto.getIsHeader())) {
-					String[] data = line.split(ApplicationConstants.Delimiters.COMMA);
-					if (data.length != headersCount || !line.equalsIgnoreCase(headers)) {
-						return responseDTOBuilder.build(ResponseCodeConstant.INVALID_HEADERS);
-					}
-					uploadAgentCodeDto.setIsHeader(false);
-					continue;
+
+			if (Boolean.TRUE.equals(uploadAgentCodeDto.getIsHeader())) {
+				line = bufferedReader.readLine();
+				String[] data = line.split(ApplicationConstants.Delimiters.COMMA);
+				if (data.length != headersCount || !line.equalsIgnoreCase(headers)) {
+					return responseDTOBuilder.build(ResponseCodeConstant.INVALID_HEADERS);
 				}
+			}
+			List<AgentCodeConfig> agentCodeConfigs = new ArrayList<>();
+			while ((line = bufferedReader.readLine()) != null) {
 				String[] data = line.split(ApplicationConstants.Delimiters.COMMA);
 				if (data.length != headersCount) {
 					log.error("line length is not {}, line: {}", ApplicationConstants.NUMBER_OF_COLUMNS_CUSTOMER_AGENT,
@@ -233,9 +230,10 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 					continue;
 				}
 
-				AgentCodeConfig agentCodeConfig = getAgentCodeFromLine(data, agentType);
-				agentCodeConfigRepository.save(agentCodeConfig);
+				agentCodeConfigs.add(getAgentCodeFromLine(data, agentType));
 			}
+
+			agentCodeConfigRepository.saveAll(agentCodeConfigs);
 
 			if (CollectionUtils.isEmpty(failedLines))
 				return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
@@ -244,15 +242,6 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 		} catch (Exception e) {
 			log.error("error while saving agentCodeConfigs: {}", e.getMessage());
 			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE, e.getMessage());
-		} finally {
-			if (bufferedReader != null) {
-				try {
-					bufferedReader.close();
-				} catch (IOException e) {
-					log.error("error while closing buffer Reader: {}", e.getMessage());
-				}
-			}
-
 		}
 	}
 
