@@ -175,7 +175,8 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			log.info("creating ticket");
 			SaveCistDTO cistDTO = createTicket(request, orgUpdateDto, orgUpdateDto.getCustomerProfile());
 			SaveTicketResponse saveTicketResponse = ticketDetailsRepository.saveTicket(cistDTO);
-
+			orgUpdateDto.setSaveTicketResponse(saveTicketResponse);
+			;
 			if (Boolean.TRUE.equals(orgUpdateDto.getIsAutoApproved())) {
 				log.info("performing action due to autoapproved case");
 				return boRequest.performAction(request, orgUpdateDto);

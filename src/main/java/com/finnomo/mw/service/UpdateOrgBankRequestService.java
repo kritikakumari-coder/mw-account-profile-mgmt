@@ -1,21 +1,29 @@
 package com.finnomo.mw.service;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.OrgUpdateBankDto;
 import com.finnomo.mw.dto.OrgUpdateDto;
+import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganisationBeneficiaryBank;
 import com.finnomo.mw.model.OrganisationBeneficiaryBank.OrganizationSubAccountType;
+import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.OrganisationBankRepository;
 import com.finnomo.mw.util.NonNullBeanUtil;
 
@@ -30,6 +38,15 @@ public class UpdateOrgBankRequestService extends BORequest {
 
 	@Autowired
 	private OrganisationBankRepository organisationBankRepository;
+
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
+
+	@Value("${call.center.help.details}")
+	private String customerCareHelp;
+
+	@Autowired
+	private Producer producer;
 
 	@Override
 	public void validateBoRequest(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
@@ -81,6 +98,19 @@ public class UpdateOrgBankRequestService extends BORequest {
 		}
 
 		organisationBankRepository.save(orgBank);
+
+		AgentDetail adminAgent = agentDetailRepository.findAdminAgent(orgUpdateBankDto.getCustomerId());
+		if (adminAgent != null) {
+			Map<String, Object> map = new HashMap<>();
+			map.put(EngagementConstants.FIRST_NAME, orgUpdateBankDto.getCustomerProfile().getFirstName());
+			map.put(EngagementConstants.TICKET_ID, orgUpdateBankDto.getSaveTicketResponse() == null ? ""
+					: orgUpdateBankDto.getSaveTicketResponse().getTicketId());
+			map.put(EngagementConstants.CC_DETAILS, customerCareHelp);
+			QueueDTO queueDTO = QueueDTO.builder().additionalFields(map)
+					.codeConstant(EngagementConstants.UPDATE_BANK_SUCCESS).agentId(adminAgent.getAgentDetailId())
+					.build();
+			producer.sendEmailAndSmsToTopic(queueDTO);
+		}
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 	}
