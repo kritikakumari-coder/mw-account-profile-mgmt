@@ -48,6 +48,9 @@ public class EngagementConstants {
 	public static final String STORE_NAME = "storeName";
 	public static final String FIRST_NAME = "firstName";
 
+	public static final String TICKET_NUM = "ticketNum";
+	public static final String CLAIM_ACCOUNT_SUCCESS_MESSAGE = "20020";
+	
 	private EngagementConstants() {
 
 	}
