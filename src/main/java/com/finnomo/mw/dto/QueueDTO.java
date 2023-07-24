@@ -35,5 +35,6 @@ public class QueueDTO {
 	private Map<String, Object> additionalFields;
 
 	private byte[] emailAttachment;
+	private String notificationType;
 
 }
