@@ -50,6 +50,9 @@ public class EngagementConstants {
 	public static final String TICKET_ID = "ticketNum";
 	public static final String UPDATE_BANK_SUCCESS = "1001";
 
+	public static final String TICKET_NUM = "ticketNum";
+	public static final String CLAIM_ACCOUNT_SUCCESS_MESSAGE = "20020";
+	
 	private EngagementConstants() {
 
 	}
