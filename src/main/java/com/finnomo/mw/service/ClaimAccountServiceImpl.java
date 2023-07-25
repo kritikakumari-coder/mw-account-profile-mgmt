@@ -223,11 +223,11 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 			log.info(ApplicationConstants.LOG_PREFIX + ", pushing qcb request-{} into topic-{}",
 					qcbRequestDTO.getThirdPartyAction(), qcbRequestDTO.getRequestId(), qcbRequestDTO.getCustomerId(),
 					qcbRequestDTO, topicQcbCheck);
-			kafkaTemplate.send(topicQcbCheck, objectMapper.writeValueAsString(qcbRequestDTO));
+//			kafkaTemplate.send(topicQcbCheck, objectMapper.writeValueAsString(qcbRequestDTO));
 
 			// send claim_account success notification
 			SearchUserTicketDTO searchUserTicketDto = SearchUserTicketDTO.builder().customerId(profile.getCustomerId())
-					.ticketCategory(ModuleName.CLAIM_ACCOUNT.toString()).ticketStatus(TicketStatus.SUCCESS.name())
+					.ticketCategory(ModuleName.CLAIM_ACCOUNT.toString()).ticketStatus(TicketStatus.CLOSED.name())
 					.build();
 			
 			TicketDetailsModel ticketDetail = ticketDetailsRepository.searchExistingTicket(searchUserTicketDto);
