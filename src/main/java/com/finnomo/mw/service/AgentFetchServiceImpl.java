@@ -136,9 +136,16 @@ public class AgentFetchServiceImpl implements FetchUserService {
 
 	private void getAllAgentsOfOrgOfType(FetchDto fetchDto, OrganizationFetchMasterDataObject orgMasterDataObject,
 			Pageable pageable) {
-		ResponseDTO responseDTO = agentDetailsRepo.findAllByCustomerIdAndAgentLevelIn(
-				Long.valueOf(fetchDto.getOrganizationId()), Arrays.asList(fetchDto.getAgentLevel(), AgentLevel.BOTH),
-				pageable);
+		ResponseDTO responseDTO = null;
+		if(fetchDto.getUserSubType() == null) {
+			responseDTO = agentDetailsRepo.findAllByCustomerIdAndAgentLevelIn(
+					Long.valueOf(fetchDto.getOrganizationId()), Arrays.asList(fetchDto.getAgentLevel(), AgentLevel.BOTH),
+					pageable);
+		}else {
+			responseDTO = agentDetailsRepo.findAllByCustomerIdAndUserSubTypeAndAgentLevelIn(
+					Long.valueOf(fetchDto.getOrganizationId()),fetchDto.getUserSubType(), Arrays.asList(fetchDto.getAgentLevel(), AgentLevel.BOTH),
+					pageable);
+		}
 		log.info("response fetched from core");
 		List<AgentDetail> agentDetailList = webClient.getInstances(responseDTO, AgentDetail.class);
 		log.info("agentDetail List size: {}", agentDetailList.size());
