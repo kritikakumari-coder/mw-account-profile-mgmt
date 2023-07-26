@@ -110,12 +110,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 					
 					return searchLockStatusForAgent(agent, searchLockStatusDto);
 
-				} else {
-
-					log.info("searching is based on mobile : {} for the userType : {}", searchLockStatusDto.getMobile(),
-							searchLockStatusDto.getUserType());
-					profile = customerProfileRepository.findByMobile(searchLockStatusDto.getMobile());
-				}
+				} 
 			} else {
 				log.info("customerId or else mobile with userType required, thus not a valid request! Request: {}", searchLockStatusDto);
 				return responseDtoBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
