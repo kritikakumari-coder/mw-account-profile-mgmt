@@ -17,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -208,7 +209,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 			log.info(ApplicationConstants.LOG_PREFIX + " responseDto after processQcbDeRegistrationResponse : {}", api,
 					requestId, profile.getCustomerId(), responseDTO);
 
-			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+			return responseDTO;
 
 		} catch (Exception ex) {
 			log.error(ApplicationConstants.LOG_PREFIX + "Error while performing action in delinkCustomerAccount : {}",
@@ -288,6 +289,12 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 					.additionalFields(map).codeConstant(EngagementConstants.SUCCESS_CUSTOMER_DELINK)
 					.lang(locale).requestId(Utility.getRequestId(requestBody))
 					.notificationChannel(NotificationChannels.EMAIL).build();
+			ObjectMapper mapper = new ObjectMapper();
+			try {
+				log.info(mapper.writeValueAsString(notificationDTO));
+			} catch (JsonProcessingException e) {
+				e.printStackTrace();
+			}
 			producer.sendMsgToTopic(notificationDTO);
 			notificationDTO.setNotificationChannel(NotificationChannels.INAPP);
 			producer.sendMsgToTopic(notificationDTO);
