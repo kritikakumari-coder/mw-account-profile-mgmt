@@ -25,10 +25,13 @@ import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.TicketDTO;
+import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.fetch.service.FetchUserService;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.AgentDetail.AgentLevel;
+import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.LockStatusMapping.LockStatusType;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
@@ -167,20 +170,35 @@ public class AgentFetchServiceImpl implements FetchUserService {
 							log.info("userdetailid : {} : {}", agent.getUsername(), agent.getUserDetailId());
 							Optional.ofNullable(customerAuthRepository.findByUserDetailId(agent.getUserDetailId()))
 									.ifPresent(auth -> {
-										agentdetail.setAgentStatus(
-												Boolean.TRUE.equals(auth.getIsEnabled()) ? "ACTIVE" : "INACTIVE");
+										String agentStatus = getAgentStatus(auth);
+										agentdetail.setAgentStatus(agentStatus);
 										agentdetail.setLastLogin(auth.getCustomerLastLoginDateTime());
 									});
 						});
+
 				if (agentdetail.getStoreId() != null) {
 					Optional.ofNullable(customerProfileRepo.findByCustomerId(agentdetail.getStoreId()))
 							.ifPresent(store -> agentdetail.setStoreName(store.getFullName()));
+				}
+				if (agentdetail.getAgentStatus() == null) {
+					agentdetail.setAgentStatus("INACTIVE");
 				}
 
 			}
 
 		}
 
+	}
+
+	private String getAgentStatus(CustomerAuth auth) {
+		String agentStatus = null;
+		if (ApplicationConstants.TEMPORARY_LOCK_TYPE.equals(auth.getAccountLockType())) {
+			agentStatus = ApplicationConstants.INACTIVE_TEMP_LOCK;
+		} else {
+			agentStatus = Boolean.TRUE.equals(auth.getIsEnabled()) ? "ACTIVE" : "INACTIVE";
+		}
+
+		return agentStatus;
 	}
 
 	public ResponseDTO getAgentData(HttpServletRequest request, FetchAgentDTO agentDTO, String api) {

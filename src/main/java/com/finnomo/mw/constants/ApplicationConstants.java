@@ -232,4 +232,6 @@ public class ApplicationConstants {
 	public static final String GRPC_RESPONSE_STATUS = "Received status from grpc as : {}";
 	public static final String CSV = "csv";
 	public static final String FORWARD_SLASH = "/";
+	
+	public static final String INACTIVE_TEMP_LOCK = "Inactive_Templock";
 }
