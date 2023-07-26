@@ -145,4 +145,6 @@ public final class ResponseCodeConstant {
 	public static final int TICKET_SUCCESS_RESPONSE = 20003;
 	public static final int NO_ACTIVE_TERMINAL_FOUND_CODE = 912;
 	public static final int INVALID_HEADERS = 789;
+	
+	public static final int CANNOT_DELETE_ADMIN_AGENT = 4789;
 }
