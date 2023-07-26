@@ -185,7 +185,8 @@ public class CustomerProfileRepository {
 
 	public CustomerProfile findByMobile(String mobile) {
 
-		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MOBILE, mobile, SearchOperation.EQUAL));
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MOBILE, mobile, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				null);

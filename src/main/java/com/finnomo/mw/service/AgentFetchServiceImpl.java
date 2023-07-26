@@ -196,12 +196,12 @@ public class AgentFetchServiceImpl implements FetchUserService {
 			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.REQUEST_LOG_SAVED_FOR_MOBILE, api, requestId,
 					null, agentDTO.getMobile());
 
-			CustomerProfile profile = customerProfileRepo.findByMobile(agentDTO.getMobile());
+			AgentDetail profile = agentDetailsRepo.findByMobile(agentDTO.getMobile());
 			if (profile == null)
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
 
 			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.REQUEST_LOG_SAVED_FOR_MOBILE, api, requestId,
-					profile.getCustomerProfileId());
+					profile.getAgentDetailId());
 
 			AgentLevelDataDTO agentLevelData = agentLevelDataRepo
 					.findAllByCustomerIdAndRecordIdAndModuleOrderByCreationDateTimeDesc(profile.getCustomerId(),
