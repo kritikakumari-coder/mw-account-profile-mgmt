@@ -234,4 +234,5 @@ public class ApplicationConstants {
 	public static final String FORWARD_SLASH = "/";
 	
 	public static final String INACTIVE_TEMP_LOCK = "Inactive_Templock";
+	public static final String KYC_STATUS = "kycStatus";
 }

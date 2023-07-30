@@ -274,12 +274,10 @@ public class SearchServiceImpl implements SearchService {
 		List<CustomerKyc> userKycList = null;
 		try {
 			if (dateCheck) {
-				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(customerId,
-						searchDto.getUserType(), searchDto.getTicketIdOrMobileOrName(), startDateTime, endDateTime,
-						searchDto.getTicketType(), pageable);
+				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(
+						customerId, searchDto, startDateTime, endDateTime, pageable);
 			} else {
-				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(customerId, searchDto.getUserType(),
-						searchDto.getTicketIdOrMobileOrName(), pageable);
+				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(customerId, searchDto, pageable);
 			}
 			userKycList = webClient.getInstances(responseDto, CustomerKyc.class);
 		} catch (BaseException e) {
