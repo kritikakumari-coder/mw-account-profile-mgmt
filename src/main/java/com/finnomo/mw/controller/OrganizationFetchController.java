@@ -122,7 +122,7 @@ public class OrganizationFetchController {
 	}
 
 	private void setOrganizationUserType(FetchDto fetchDto) {
-		fetchDto.setUserType(UserType.ORGANIZATION);
+		fetchDto.setUserType(fetchDto.getUserType()==null?UserType.ORGANIZATION:fetchDto.getUserType());
 	}
 
 	@PostMapping(value = APIConstants.AGENTS, produces = MediaType.APPLICATION_JSON_VALUE)
