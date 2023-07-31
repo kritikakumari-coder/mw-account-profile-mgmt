@@ -96,4 +96,5 @@ public final class APIConstants {
 	public static final String COMPARE = "/compare/{ticketId}";
 	public static final String AGENT_ID = "/{agentId}";
 	public static final String SAMPLE = "/sample";
+	public static final String UPLOAD = "/upload";
 }

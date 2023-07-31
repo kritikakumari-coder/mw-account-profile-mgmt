@@ -1,12 +1,18 @@
 package com.finnomo.mw.service;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -18,6 +24,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentCodeConfigDto;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.UploadAgentCodeDto;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.AgentCodeConfig;
 import com.finnomo.mw.model.AgentCodeConfig.AgentType;
@@ -181,6 +188,69 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 					+ "AE002,Allied Enterprises,30050662,EBU\n" + "AE003,Allied Enterprises,30042798,EBU\n"
 					+ "AE000,Allied Enterprises,77288718,EBU\n";
 		throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+	}
+
+	@Override
+	public ResponseDTO saveAgentCodeConfigsViaFile(HttpServletRequest request, AgentType agentType,
+			UploadAgentCodeDto uploadAgentCodeDto) {
+		String ext = FilenameUtils.getExtension(uploadAgentCodeDto.getFile().getOriginalFilename());
+		if (!ApplicationConstants.CSV.equalsIgnoreCase(ext))
+			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+
+		if (AgentType.CUSTOMER.equals(agentType))
+			return saveAgentCode(agentType, uploadAgentCodeDto, ApplicationConstants.CUSTOMER_AGENT_CODE_HEADERS,
+					ApplicationConstants.NUMBER_OF_COLUMNS_CUSTOMER_AGENT);
+		if (AgentType.MERCHANT.equals(agentType))
+			return saveAgentCode(agentType, uploadAgentCodeDto, ApplicationConstants.MERCHANT_AGENT_CODE_HEADERS,
+					ApplicationConstants.NUMBER_OF_COLUMNS_MERCHANT_AGENT);
+		throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+	}
+
+	private ResponseDTO saveAgentCode(AgentType agentType, UploadAgentCodeDto uploadAgentCodeDto, String headers,
+			int headersCount) {
+		try (BufferedReader bufferedReader = new BufferedReader(
+				new InputStreamReader(uploadAgentCodeDto.getFile().getInputStream()))) {
+			String line;
+			Set<String> failedLines = new HashSet<>();
+
+			if (Boolean.TRUE.equals(uploadAgentCodeDto.getIsHeader())) {
+				line = bufferedReader.readLine();
+				String[] data = line.split(ApplicationConstants.Delimiters.COMMA);
+				if (data.length != headersCount || !line.equalsIgnoreCase(headers)) {
+					return responseDTOBuilder.build(ResponseCodeConstant.INVALID_HEADERS);
+				}
+			}
+			List<AgentCodeConfig> agentCodeConfigs = new ArrayList<>();
+			while ((line = bufferedReader.readLine()) != null) {
+				String[] data = line.split(ApplicationConstants.Delimiters.COMMA);
+				if (data.length != headersCount) {
+					log.error("line length is not {}, line: {}", ApplicationConstants.NUMBER_OF_COLUMNS_CUSTOMER_AGENT,
+							line);
+					failedLines.add(line);
+					continue;
+				}
+
+				agentCodeConfigs.add(getAgentCodeFromLine(data, agentType));
+			}
+
+			agentCodeConfigRepository.saveAll(agentCodeConfigs);
+
+			if (CollectionUtils.isEmpty(failedLines))
+				return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+			return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE, failedLines);
+
+		} catch (Exception e) {
+			log.error("error while saving agentCodeConfigs: {}", e.getMessage());
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE, e.getMessage());
+		}
+	}
+
+	private AgentCodeConfig getAgentCodeFromLine(String[] data, AgentType agentType) {
+		if (AgentType.CUSTOMER.equals(agentType))
+			return AgentCodeConfig.builder().agentCode(data[0]).agentChannel(data[1]).distributor(data[2])
+					.agentType(agentType).build();
+		return AgentCodeConfig.builder().agentCode(data[0]).distributor(data[1]).mobileNum(data[2])
+				.agentChannel(data[3]).agentType(agentType).build();
 	}
 
 }

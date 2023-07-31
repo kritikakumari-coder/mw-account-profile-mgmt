@@ -138,7 +138,8 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 					.findFirstByOrganizationIdAndAgentRoleLike(String.valueOf(profile.getCustomerId()), "admin");
 			if (agentDetail != null)
 				organizationAdditionalFieldsDTO.setAdminAgentName(agentDetail.getAgentName());
-
+			//set organization mobile number
+			organizationAdditionalFieldsDTO.setOrgMobile(profile.getMobile());
 		}
 
 		organizationSearchMasterDataObject.setOrgAdditionalFields(organizationAdditionalFieldsDTO);

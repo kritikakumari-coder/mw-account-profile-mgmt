@@ -48,6 +48,7 @@ public enum SearchUserEnum {
 			result = isValidCustomerSearch(searchUserEnum);
 			break;
 		case ORGANIZATION:
+		case STORE:
 			result = isValidOrganizationSearch(searchUserEnum);
 			break;
 		default:

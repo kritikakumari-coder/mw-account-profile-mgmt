@@ -3,10 +3,13 @@ package com.finnomo.mw.service;
 import java.lang.reflect.Field;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
@@ -23,6 +26,7 @@ import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.CompareDataResponseDto;
 import com.finnomo.mw.dto.CustomerAddressDTO;
+import com.finnomo.mw.dto.IdDetail;
 import com.finnomo.mw.dto.ImageDTO;
 import com.finnomo.mw.dto.OldNewValueDto;
 import com.finnomo.mw.dto.OrgUpdateBankDto;
@@ -35,6 +39,7 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.dto.SignatoryUpdateModel;
 import com.finnomo.mw.dto.TicketDTO;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
@@ -43,6 +48,7 @@ import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
+import com.finnomo.mw.model.Agent;
 import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
@@ -55,6 +61,7 @@ import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
+import com.finnomo.mw.repo.AgentRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.ImageRepository;
 import com.finnomo.mw.repo.OrgCommissionRepository;
@@ -62,6 +69,7 @@ import com.finnomo.mw.repo.OrganisationBankRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.repo.TicketDetailsRepository;
+import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.ValidatorUtility;
@@ -119,6 +127,12 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	@Autowired
 	private RolesAccessMappingRepository rolesAccessMappingRepository;
 
+	@Autowired
+	private AgentRepository agentRepository;
+
+	private static Set<String> signatoryIgnoreFields = new HashSet<>(Arrays.asList("idDetails", "currentAddress",
+			"permanentAddress", "isRfiRequired", "rfiFields", "signatoryId", "signatoryImageIds", "authSignId", "dob"));
+
 	@Override
 	public ResponseDTO orgUpdate(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
 		Channel channel = Utility.getChannel(request);
@@ -161,7 +175,8 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			log.info("creating ticket");
 			SaveCistDTO cistDTO = createTicket(request, orgUpdateDto, orgUpdateDto.getCustomerProfile());
 			SaveTicketResponse saveTicketResponse = ticketDetailsRepository.saveTicket(cistDTO);
-
+			orgUpdateDto.setSaveTicketResponse(saveTicketResponse);
+			;
 			if (Boolean.TRUE.equals(orgUpdateDto.getIsAutoApproved())) {
 				log.info("performing action due to autoapproved case");
 				return boRequest.performAction(request, orgUpdateDto);
@@ -282,9 +297,9 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 		TicketDTO ticket = webClient.getTicketDetails(CoreAPIConstants.VIEW_TICKET, ticketId, TicketDTO.class);
 		ValidatorUtility.isNotNull(ticket, ResponseCodeConstant.INVALID_TICKET_NUMBER);
-		
+
 //		No data found if ticket is closed
-		if(!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
+		if (!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
 			log.info("ticket is closed : {}", ticketId);
 			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
@@ -354,7 +369,87 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			compareDataResponseDto.setAddressOfHq(
 					setOldAndNewAddress(customerId, orgUpdateDetailDto.getAddressOfEst(), AddressTypeEnum.SECONDARY));
 
+		if (!CollectionUtils.isEmpty(orgUpdateDetailDto.getSignatories()))
+			compareDataResponseDto
+					.setSignatories(setOldAndNewSignatories(customerId, orgUpdateDetailDto.getSignatories()));
+
+		if (orgUpdateDetailDto.getPowerOfAttorney() != null)
+			compareDataResponseDto.setPowerOfAtorney(
+					setOldAndNewPowerOfAttorney(customerId, orgUpdateDetailDto.getPowerOfAttorney()));
+
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, compareDataResponseDto);
+	}
+
+	private Map<Long, List<OldNewValueDto>> setOldAndNewSignatories(Long customerId,
+			List<SignatoryUpdateModel> signatories) {
+		Map<Long, List<OldNewValueDto>> map = new HashMap<>();
+		for (SignatoryUpdateModel signatoryUpdateModel : signatories) {
+			if (signatoryUpdateModel.getAuthSignId() != null) {
+				List<OldNewValueDto> list = getComparisionOfSignatory(signatoryUpdateModel);
+				if (!CollectionUtils.isEmpty(list))
+					map.put(signatoryUpdateModel.getAuthSignId(), list);
+			}
+		}
+		return map.isEmpty() ? null : map;
+	}
+
+	private List<OldNewValueDto> setOldAndNewPowerOfAttorney(Long customerId, SignatoryUpdateModel powerOfAttorney) {
+		if (powerOfAttorney.getAuthSignId() != null) {
+			List<OldNewValueDto> list = getComparisionOfSignatory(powerOfAttorney);
+			return CollectionUtils.isEmpty(list) ? null : list;
+		}
+		return null;
+	}
+
+	private List<OldNewValueDto> getComparisionOfSignatory(SignatoryUpdateModel signatoryDto) {
+		List<OldNewValueDto> list = new ArrayList<>();
+		Agent signatory = agentRepository.findById(signatoryDto.getAuthSignId());
+		if (signatory == null)
+			return list;
+		Map<String, Object> map = Utility.getMapOfObject(signatoryDto);
+		for (Entry<String, Object> entry : map.entrySet()) {
+			if (entry.getValue() == null || signatoryIgnoreFields.contains(entry.getKey()))
+				continue;
+			Object oldValue = getFieldValue(signatory, entry.getKey());
+			if (oldValue instanceof Enum)
+				oldValue = String.valueOf(oldValue);
+			if (entry.getValue().equals(oldValue))
+				continue;
+			list.add(new OldNewValueDto(entry.getKey(), oldValue, entry.getValue()));
+		}
+		
+		if(signatoryDto.getDob()!=null) {
+			Timestamp dob = DateUtility.getTimestampFromLong(signatoryDto.getDob());
+			if (dob != null && !dob.equals(signatory.getDob()))
+				list.add(new OldNewValueDto("dob", signatory.getDob(), dob));
+		}
+
+		addIdDetailsFields(signatory, signatoryDto, list);
+
+		return list;
+	}
+
+	private void addIdDetailsFields(Agent signatory, SignatoryUpdateModel signatoryDto, List<OldNewValueDto> list) {
+		if (signatoryDto.getIdDetails() == null)
+			return;
+
+		IdDetail idDetail = signatoryDto.getIdDetails();
+//		Do no remove these null checks for sonar bugs 
+		if (idDetail.getIdType()!=null && !idDetail.getIdType().equals(signatory.getIdType()))
+			list.add(new OldNewValueDto("idType", signatory.getIdType(), idDetail.getIdType()));
+		if (idDetail.getIdNumber()!=null && !idDetail.getIdNumber().equals(signatory.getIdNumber()))
+			list.add(new OldNewValueDto("idNumber", signatory.getIdNumber(), idDetail.getIdNumber()));
+		if (idDetail.getVisaNumber() != null && !idDetail.getVisaNumber().equals(signatory.getVisaNumber()))
+			list.add(new OldNewValueDto("visaNumber", signatory.getVisaNumber(), idDetail.getVisaNumber()));
+		Timestamp newIdExpiry = DateUtility.getTimestampFromLong(idDetail.getIdExpiry());
+		if (newIdExpiry != null && !newIdExpiry.equals(signatory.getIdExpiry()))
+			list.add(new OldNewValueDto("idExpiry", signatory.getIdExpiry(), newIdExpiry));
+		if (idDetail.getVisaExpiry() != null) {
+			Timestamp newVisaExpiry = DateUtility.getTimestampFromLong(idDetail.getVisaExpiry());
+			if (newVisaExpiry != null && !newVisaExpiry.equals(signatory.getVisaExpiry()))
+				list.add(new OldNewValueDto("visaExpiry", signatory.getVisaExpiry(), newVisaExpiry));
+		}
+
 	}
 
 	private OldNewValueDto getOldNewImages(Long customerId, List<String> imageIds) {
@@ -375,7 +470,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		List<OldNewValueDto> orgCompareData = new ArrayList<>();
 		Map<String, Object> map = Utility.getMapOfObject(updateDetails);
 		for (Entry<String, Object> entry : map.entrySet()) {
-			if (entry.getValue() == null)
+			if (entry.getValue() == null || "isRfiRequired".equals(entry.getKey()))
 				continue;
 			log.info("non null key: {}", entry.getKey());
 			Object oldValue = null;
@@ -404,13 +499,29 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			case "isBiometricPopUp":
 				oldValue = profile.getIsBiometricPopUp();
 				break;
+			case "orgName":
+				oldValue= profile.getFirstName();
+				break;
 			default:
 				break;
 			}
+			
+			if("estDate".equals(entry.getKey()) && entry.getValue() instanceof Long) {
+				Long estDate= (Long) entry.getValue();
+				oldValue= organizationDetails.getDateOfEst();
+				entry.setValue(DateUtility.getDateFromLong(estDate, DateUtility.DD_MM_YYYY));
+			}
+			
 			if (oldValue == null)
 				oldValue = getFieldValue(organizationDetails, entry.getKey());
 
 			log.info("non null key: {}, oldValue: {}, newValue: {}", entry.getKey(), oldValue, entry.getValue());
+			if (oldValue instanceof Enum)
+				oldValue = String.valueOf(oldValue);
+
+			if (entry.getValue().equals(oldValue))
+				continue;
+
 			OldNewValueDto oldNewValueDto = OldNewValueDto.builder().key(entry.getKey()).newValue(entry.getValue())
 					.oldValue(oldValue).build();
 			orgCompareData.add(oldNewValueDto);
@@ -424,28 +535,35 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		if (address == null)
 			address = new Address();
 		List<OldNewValueDto> compareAddressValues = new ArrayList<>();
-		if (StringUtils.isNotBlank(addressDto.getCustomerTown()))
+		if (StringUtils.isNotBlank(addressDto.getCustomerTown())
+				&& !addressDto.getCustomerTown().equals(address.getCity()))
 			compareAddressValues.add(OldNewValueDto.builder().key("customerTown").oldValue(address.getCity())
 					.newValue(addressDto.getCustomerTown()).build());
-		if (StringUtils.isNotBlank(addressDto.getCustomerBuildingName()))
+		if (StringUtils.isNotBlank(addressDto.getCustomerBuildingName())
+				&& !addressDto.getCustomerBuildingName().equals(address.getHouseNo()))
 			compareAddressValues.add(OldNewValueDto.builder().key("customerBuildingName").oldValue(address.getHouseNo())
 					.newValue(addressDto.getCustomerBuildingName()).build());
-		if (StringUtils.isNotBlank(addressDto.getCustomerPinCode()))
+		if (StringUtils.isNotBlank(addressDto.getCustomerPinCode())
+				&& !addressDto.getCustomerPinCode().equals(address.getPinCode()))
 			compareAddressValues.add(OldNewValueDto.builder().key("customerPinCode").oldValue(address.getPinCode())
 					.newValue(addressDto.getCustomerPinCode()).build());
-		if (StringUtils.isNotBlank(addressDto.getZoneNumber()))
+		if (StringUtils.isNotBlank(addressDto.getZoneNumber())
+				&& !addressDto.getZoneNumber().equals(address.getZoneNumber()))
 			compareAddressValues.add(OldNewValueDto.builder().key("zoneNumber").oldValue(address.getZoneNumber())
 					.newValue(addressDto.getZoneNumber()).build());
-		if (StringUtils.isNotBlank(addressDto.getCustomerStreet()))
+		if (StringUtils.isNotBlank(addressDto.getCustomerStreet())
+				&& !addressDto.getCustomerStreet().equals(address.getStreetNumber()))
 			compareAddressValues.add(OldNewValueDto.builder().key("customerStreet").oldValue(address.getStreetNumber())
 					.newValue(addressDto.getCustomerStreet()).build());
-		if (StringUtils.isNotBlank(addressDto.getUnitNumber()))
+		if (StringUtils.isNotBlank(addressDto.getUnitNumber())
+				&& !addressDto.getUnitNumber().equals(address.getUnitNumber()))
 			compareAddressValues.add(OldNewValueDto.builder().key("unitNumber").oldValue(address.getUnitNumber())
 					.newValue(addressDto.getUnitNumber()).build());
-		if (StringUtils.isNotBlank(addressDto.getCountry()))
+		if (StringUtils.isNotBlank(addressDto.getCountry()) && !addressDto.getCountry().equals(address.getCountry()))
 			compareAddressValues.add(OldNewValueDto.builder().key("country").oldValue(address.getCountry())
 					.newValue(addressDto.getCountry()).build());
-		if (StringUtils.isNotBlank(addressDto.getBuildingNumber()))
+		if (StringUtils.isNotBlank(addressDto.getBuildingNumber())
+				&& !addressDto.getBuildingNumber().equals(address.getBuildingNumber()))
 			compareAddressValues.add(OldNewValueDto.builder().key("buildingNumber")
 					.oldValue(address.getBuildingNumber()).newValue(addressDto.getBuildingNumber()).build());
 		return compareAddressValues.isEmpty() ? null : compareAddressValues;
@@ -468,8 +586,10 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			for (Entry<String, Object> entry : map.entrySet()) {
 				if (entry.getValue() == null)
 					continue;
-				bankDetails.add(
-						new OldNewValueDto(entry.getKey(), getFieldValue(orgBank, entry.getKey()), entry.getValue()));
+				Object oldValue = getFieldValue(orgBank, entry.getKey());
+				if (entry.getValue().equals(oldValue))
+					continue;
+				bankDetails.add(new OldNewValueDto(entry.getKey(), oldValue, entry.getValue()));
 			}
 			compareDataResponseDto.setBankDetails(bankDetails.isEmpty() ? null : bankDetails);
 		}
@@ -504,6 +624,9 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 					oldValue = organizationDetails.isDigitalCapabilities();
 				else
 					oldValue = getFieldValue(rolesAccessMapping, entry.getKey());
+
+				if (entry.getValue().equals(oldValue))
+					continue;
 				functionality.add(OldNewValueDto.builder().key(entry.getKey()).oldValue(oldValue)
 						.newValue(entry.getValue()).build());
 			}

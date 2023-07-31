@@ -144,4 +144,8 @@ public final class ResponseCodeConstant {
 	public static final int ATTACHMENT_IMAGE_DOESNT_EXISTS = 4026;
 	public static final int TICKET_SUCCESS_RESPONSE = 20003;
 	public static final int NO_ACTIVE_TERMINAL_FOUND_CODE = 912;
+	public static final int INVALID_HEADERS = 789;
+	
+	public static final int CANNOT_DELETE_ADMIN_AGENT = 4789;
+	public static final int MOBILE_NUMBER_ALREADY_REGISTERED = 1237;
 }

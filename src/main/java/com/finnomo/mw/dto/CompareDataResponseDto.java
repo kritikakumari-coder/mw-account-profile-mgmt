@@ -1,6 +1,7 @@
 package com.finnomo.mw.dto;
 
 import java.util.List;
+import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -29,6 +30,8 @@ public class CompareDataResponseDto {
 	private OldNewValueDto imagesData;
 	private List<OldNewValueDto> bankDetails;
 	private List<OldNewValueDto> functionality;
+	private Map<Long, List<OldNewValueDto>> signatories;
+	private List<OldNewValueDto> powerOfAtorney;
 	private List<OrganisationServiceChargeDTO> oldCommisionDetails;
 	private List<OrganisationServiceChargeDTO> newCommisionDetails;
 

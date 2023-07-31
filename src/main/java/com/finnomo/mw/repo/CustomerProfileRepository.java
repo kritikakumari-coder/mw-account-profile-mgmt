@@ -185,7 +185,8 @@ public class CustomerProfileRepository {
 
 	public CustomerProfile findByMobile(String mobile) {
 
-		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MOBILE, mobile, SearchOperation.EQUAL));
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MOBILE, mobile, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				null);
@@ -347,5 +348,14 @@ public class CustomerProfileRepository {
 
 		
 	}
+	
+	public ResponseDTO findAllByUserSubTypeAndFirstName(List<UserSubType> userSubTypes, String name, Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_SUB_TYPE, userSubTypes, SearchOperation.IN),
+				new SearchCriteria(FIRST_NAME, name, SearchOperation.MATCH_IGNORE_CASE));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+	}
+	
 
 }

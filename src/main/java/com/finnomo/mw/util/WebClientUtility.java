@@ -51,6 +51,9 @@ public class WebClientUtility {
 
 	@Value("${core.profile.url}")
 	private String coreProfileBaseUrl;
+	
+	@Value("${core.common.url}")
+	private String coreCommonBaseUrl;
 
 	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;

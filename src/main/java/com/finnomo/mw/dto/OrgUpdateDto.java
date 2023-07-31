@@ -27,5 +27,8 @@ public class OrgUpdateDto {
 	
 	@JsonIgnore
 	private OrganizationDetails orgDetails;
+	
+	@JsonIgnore
+	private SaveTicketResponse saveTicketResponse;
 
 }

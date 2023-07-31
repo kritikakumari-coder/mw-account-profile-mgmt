@@ -5,7 +5,7 @@ package com.finnomo.mw.enums;
  */
 public enum UserType {
 
-	CUSTOMER, STORE, ORGANIZATION, AGENT, SIGNATORY, BENEFICIARY, ORG_ADMIN;
+	CUSTOMER, STORE, ORGANIZATION, AGENT, SIGNATORY, BENEFICIARY, ORG_ADMIN, CUSTOMER_LEAD;
 
 	public static boolean contains(String s) {
 		for (UserType userType : values())

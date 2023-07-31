@@ -1,6 +1,7 @@
 package com.finnomo.mw.controller;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.dto.AgentCodeConfigDto;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.UploadAgentCodeDto;
 import com.finnomo.mw.model.AgentCodeConfig.AgentType;
 import com.finnomo.mw.service.AgentCodeConfigService;
 
@@ -31,7 +34,7 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @RequestMapping(value = APIConstants.API_VERSIONING + APIConstants.AGENT)
 @Slf4j
-public class FetchAgentCodeController {
+public class AgentCodeController {
 
 	@Autowired
 	private AgentCodeConfigService agentCodeConfigService;
@@ -101,6 +104,17 @@ public class FetchAgentCodeController {
 			return new ResponseEntity<>(response, headers, HttpStatus.OK);
 		else
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+	}
+
+	@PostMapping(APIConstants.UPLOAD)
+	@Operation(summary = "This API is used to upload a file to add agentCodeConfigs")
+	public ResponseEntity<ResponseDTO> saveAgentCodeConfigsViaFile(HttpServletRequest request,
+			@RequestParam AgentType agentType, @Valid @ModelAttribute UploadAgentCodeDto uploadAgentCodeDto) {
+		log.info("saveAgentCodeConfigsViaFile started agentType: {}", agentType);
+		ResponseDTO responseDTO = agentCodeConfigService.saveAgentCodeConfigsViaFile(request, agentType,
+				uploadAgentCodeDto);
+		log.info("saveAgentCodeConfigsViaFile completed: {}", responseDTO);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)

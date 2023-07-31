@@ -225,7 +225,14 @@ public class ApplicationConstants {
 	
 	public static final String AGENT_CODE_LIST = "agentCodeList";
 	public static final String CUSTOMER_AGENT_CODE_HEADERS = "AGENT_CODE,AGENT_CHANNEL,DISTRIBUTOR";
+	public static final int NUMBER_OF_COLUMNS_CUSTOMER_AGENT = 3;
 	public static final String MERCHANT_AGENT_CODE_HEADERS = "AGENT_CODE,DISTRIBUTOR,MOBILE_NUM,AGENT_CHANNEL";
+	public static final int NUMBER_OF_COLUMNS_MERCHANT_AGENT = 4;
 	
-	public static final String GRPC_RESPONSE_STATUS = "Received status from grpc as : {}";	
+	public static final String GRPC_RESPONSE_STATUS = "Received status from grpc as : {}";
+	public static final String CSV = "csv";
+	public static final String FORWARD_SLASH = "/";
+	
+	public static final String INACTIVE_TEMP_LOCK = "Inactive_Templock";
+	public static final String KYC_STATUS = "kycStatus";
 }

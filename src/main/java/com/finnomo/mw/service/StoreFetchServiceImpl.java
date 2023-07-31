@@ -34,6 +34,7 @@ import com.finnomo.mw.repo.AgentLevelDataRepository;
 import com.finnomo.mw.repo.AlertConfigRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.CustomerWalletRepository;
+import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
 
@@ -55,6 +56,9 @@ public class StoreFetchServiceImpl implements FetchUserService {
 	private AlertConfigRepository alertConfigRepo;
 	@Autowired
 	private WebClientUtility webClient;
+	
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Override
 	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,
@@ -175,7 +179,8 @@ public class StoreFetchServiceImpl implements FetchUserService {
 				.storeId(profile.getCustomerId()).storeName(profile.getFullName())
 				.organizationId(profile.getParentCustomerId()).residentId(profile.getResidentId())
 				.longitude(profile.getLongitude()).latitude(profile.getLatitude())
-				.organizationName(orgProfile.getFullName()).storeType(profile.getUserSubType().name())
+				.organizationName(orgProfile.getFullName()).storeSubType(profile.getUserSubType().name())
+				.storeType(profile.getUserType().name())
 				.storeLevel(profile.getStoreType()).createdagentId(profile.getCreatedBy()).build();
 		if (orgProfile.getUserSubType() == UserSubType.LFR_MERCHANT) {
 			Optional.ofNullable(customerWalletRepository.findByCustomerId(profile.getCustomerId()))
@@ -232,7 +237,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		StoreFetch store = buildStoreResponse(profile, orgProfile);
 		store.setStoreLocation(location);
 
-		return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).data(store).build();
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, store);
 	}
 
 }

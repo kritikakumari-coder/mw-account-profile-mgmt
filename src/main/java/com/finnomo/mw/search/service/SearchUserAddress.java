@@ -54,7 +54,7 @@ public class SearchUserAddress implements SearchUserService {
 		return CustomerAddressDTO.builder().country(address.getCountry()).customerAddressType(address.getAddressType())
 				.customerBuildingName(address.getHouseNo()).customerCity(address.getCity()).customerTown(address.getCity())
 				.customerPinCode(address.getPinCode()).customerStreet(address.getStreetNumber())
-				.unitNumber(address.getUnitNumber()).zoneNumber(address.getZoneNumber()).build();
+				.unitNumber(address.getUnitNumber()).zoneNumber(address.getZoneNumber()).buildingNumber(address.getHouseNo()).build();
 
 	}
 

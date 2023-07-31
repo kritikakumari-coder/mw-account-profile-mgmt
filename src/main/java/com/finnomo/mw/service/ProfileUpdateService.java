@@ -11,6 +11,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
@@ -130,7 +131,10 @@ public class ProfileUpdateService {
 		if (Channel.APP.equals(Utility.getChannel(request))
 				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
 			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
-
+		
+		if(profileUpdateDTO.getMobile()!=null && checkIfMobileAlreadyRegisteredWithOtherOrg(profileUpdateDTO.getMobile()))
+			return responseDtoBuilder.build(ResponseCodeConstant.MOBILE_NUMBER_ALREADY_REGISTERED);
+		
 		CustomerProfile profile = validateProfile(customerId);
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.OLD_MOBILE, profile.getMobile());
@@ -490,6 +494,10 @@ public class ProfileUpdateService {
 			emailVerifyRequestRepository.update(map, previousEmailVerifyRequest);
 		}
 		log.info("CustomerId {} ,Email request saved successfully", newEmailVerifyRequest.getCustomerId());
+	}
+	
+	private boolean checkIfMobileAlreadyRegisteredWithOtherOrg(String mobile) {
+		return Optional.ofNullable(customerProfileRepository.findAllByUserTypeAndMobile(UserType.ORGANIZATION, mobile)).isPresent();
 	}
 
 }
