@@ -67,6 +67,7 @@ public class TicketDetailsRepository {
 			ResponseDTO responseDTO = webClient.searchTicketDetailsFromCore(CoreAPIConstants.SEARCH_TICKET,
 					searchUserTicketDto);
 
+			log.info("ResponseDTO found is : {}", responseDTO);
 			List<TicketDetailsModel> ticketList = webClient.getInstances(responseDTO, TicketDetailsModel.class);
 
 			Comparator<TicketDetailsModel> comparator = Comparator
