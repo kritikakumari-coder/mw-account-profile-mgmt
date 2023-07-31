@@ -121,7 +121,7 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		log.info("Notification queued in kafka");
 		}
 		catch(Exception e) {
-			log.error("Error while putting notification in kafka");
+			log.error("Error while putting notification in kafka : {}",e.getMessage());
 		}
 	}
 	
