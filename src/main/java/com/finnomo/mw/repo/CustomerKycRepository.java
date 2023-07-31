@@ -227,7 +227,10 @@ public class CustomerKycRepository {
 						new SearchCriteria(false,ApplicationConstants.KYC_STATUS, searchDto.getKycStatus(), SearchOperation.EQUAL):
 							new SearchCriteria(false,ApplicationConstants.KYC_STATUS, null, SearchOperation.NOT_NULL)
 					);
-		}		
+		}
+		//add criteria for ticket type
+		if(!StringUtils.isEmpty(searchDto.getTicketType()))
+				criterias.add(new SearchCriteria(TICKET_TYPE, searchDto.getTicketType(), SearchOperation.EQUAL));
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getPageableParams(pageable));
 	}
