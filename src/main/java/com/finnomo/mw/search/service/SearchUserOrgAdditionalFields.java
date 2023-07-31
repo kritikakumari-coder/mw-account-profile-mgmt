@@ -66,6 +66,7 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 		Long customerId = profile.getCustomerId();
 
 		organizationAdditionalFieldsDTO.setIsBiometricPopUp(profile.getIsBiometricPopUp());
+		organizationAdditionalFieldsDTO.setWPSCapability(profile.getIsWpsEnabled());
 		if (organizationSearchMasterDataObject.getOrgDetails() != null) {
 //			this block means that user is hitting search/organization API, So no extra core call
 			log.info("org details are already fetched for customerId: {}", customerId);
