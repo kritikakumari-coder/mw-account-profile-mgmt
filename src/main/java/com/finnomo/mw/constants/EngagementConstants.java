@@ -52,6 +52,13 @@ public class EngagementConstants {
 
 	public static final String TICKET_NUM = "ticketNum";
 	public static final String CLAIM_ACCOUNT_SUCCESS_MESSAGE = "20020";
+	public static final String ORGANIZATION_NAME = "organizationName";
+	public static final String CASH_IN = "cashIn";
+	public static final String CASH_OUT = "cashOut";
+	public static final String ORG_REG = "organizationRegistration";
+	public static final String CUST_REG = "customerRegistration";
+	public static final String ACTION = "action";
+	public static final String ORG_ACCESS_FUNCTIONALITY_STATUS_UPDATE = "20123";
 	
 	private EngagementConstants() {
 
