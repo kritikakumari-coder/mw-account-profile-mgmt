@@ -147,4 +147,5 @@ public final class ResponseCodeConstant {
 	public static final int INVALID_HEADERS = 789;
 	
 	public static final int CANNOT_DELETE_ADMIN_AGENT = 4789;
+	public static final int MOBILE_NUMBER_ALREADY_REGISTERED = 1237;
 }

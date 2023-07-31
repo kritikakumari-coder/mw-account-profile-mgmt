@@ -178,21 +178,20 @@ public class SearchServiceImpl implements SearchService {
 			log.info("searching is based on customerIds: {}", searchDto.getCustomerIds());
 			customerProfilePagingDTO.setProfiles(customerProfileRepository
 					.findAllByUserTypeAndCustomerIds(searchDto.getUserType(), searchDto.getCustomerIds()));
-		} else if (!CollectionUtils.isEmpty(searchDto.getUserSubTypes())) {
-			log.info("searching is based on userSubTypes: {}", searchDto.getUserSubTypes());
+		}  else if (!CollectionUtils.isEmpty(searchDto.getUserSubTypes()) && StringUtils.isNotBlank(searchDto.getName())) {
+			log.info("searching is based on name and UserSubTypes: {}", searchDto.getName(), searchDto.getUserSubTypes());
 			ResponseDTO responseDto =  null;
 			if(searchDto.getUserSubTypes().contains(UserSubType.ALL)) {
-				responseDto = customerProfileRepository.findAllByUserType(searchDto.getUserType(),pageable);
+				responseDto = customerProfileRepository.findAllByUserTypeAndFirstName(searchDto.getUserType(),
+						searchDto.getName(), pageable);
+			} else {
+				responseDto = customerProfileRepository.findAllByUserSubTypeAndFirstName(searchDto.getUserSubTypes(),
+						searchDto.getName(), pageable);
 			}
-			else {
-				responseDto = customerProfileRepository
-						.findAllByUserTypeAndUserSubTypeIn(searchDto.getUserType(), searchDto.getUserSubTypes(), pageable);
-				
-			}
-			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
-			customerProfilePagingDTO.setPageData(responseDto.getPageData());
 			
-		} else if (searchDto.getIdType() != null) {
+			customerProfilePagingDTO.setPageData(responseDto.getPageData());
+			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+		}  else if (searchDto.getIdType() != null) {
 			ResponseDTO responseDto = null;
 			if (StringUtils.isNotBlank(searchDto.getIdNumber())) {
 				log.info("searching is based on idType: {} and idNumber: {}", searchDto.getIdType(),
@@ -207,12 +206,26 @@ public class SearchServiceImpl implements SearchService {
 			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
 			customerProfilePagingDTO.setPageData(responseDto.getPageData());
 
-		} else if (StringUtils.isNotBlank(searchDto.getName())) {
+		} else if (StringUtils.isNotBlank(searchDto.getName()) && CollectionUtils.isEmpty(searchDto.getUserSubTypes())) {
 			log.info("searching is based on name: {}", searchDto.getName());
 			ResponseDTO responseDto = customerProfileRepository.findAllByUserTypeAndFirstName(searchDto.getUserType(),
 					searchDto.getName(), pageable);
 			customerProfilePagingDTO.setPageData(responseDto.getPageData());
 			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+		} else if (!CollectionUtils.isEmpty(searchDto.getUserSubTypes()) && StringUtils.isBlank(searchDto.getName())) {
+			log.info("searching is based on userSubTypes: {}", searchDto.getUserSubTypes());
+			ResponseDTO responseDto =  null;
+			if(searchDto.getUserSubTypes().contains(UserSubType.ALL)) {
+				responseDto = customerProfileRepository.findAllByUserType(searchDto.getUserType(),pageable);
+			}
+			else {
+				responseDto = customerProfileRepository
+						.findAllByUserTypeAndUserSubTypeIn(searchDto.getUserType(), searchDto.getUserSubTypes(), pageable);
+				
+			}
+			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+			customerProfilePagingDTO.setPageData(responseDto.getPageData());
+			
 		} else {
 			log.info("getProfiles(), Invalid SearchDto, all fields blank");
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);

@@ -348,5 +348,14 @@ public class CustomerProfileRepository {
 
 		
 	}
+	
+	public ResponseDTO findAllByUserSubTypeAndFirstName(List<UserSubType> userSubTypes, String name, Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_SUB_TYPE, userSubTypes, SearchOperation.IN),
+				new SearchCriteria(FIRST_NAME, name, SearchOperation.MATCH_IGNORE_CASE));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+	}
+	
 
 }
