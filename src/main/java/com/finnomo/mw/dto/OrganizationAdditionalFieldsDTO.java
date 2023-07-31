@@ -16,5 +16,7 @@ public class OrganizationAdditionalFieldsDTO {
 	private String adminAgentName;
 	private String orgRfiMessage;
 	private Boolean isBiometricPopUp;
+	private Boolean WPSCapability;
+	
 	private String orgMobile;
 }
