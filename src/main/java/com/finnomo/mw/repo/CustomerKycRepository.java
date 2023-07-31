@@ -187,7 +187,7 @@ public class CustomerKycRepository {
 			,Timestamp startDateTime, Timestamp endDateTime, Pageable pageable) {
 		List<SearchCriteria> criterias;		
 		if(searchDto.getTicketIdOrMobileOrName() != null) {
-			criterias = Arrays.asList(
+			criterias = new ArrayList<>(Arrays.asList(
 					new SearchCriteria(false,ApplicationConstants.KYC_TICKET_ID, searchDto.getTicketIdOrMobileOrName(), SearchOperation.EQUAL),
 					new SearchCriteria(true,ApplicationConstants.MOBILE, searchDto.getTicketIdOrMobileOrName(), SearchOperation.EQUAL),
 					new SearchCriteria(true,ApplicationConstants.FIRST_NAME, searchDto.getTicketIdOrMobileOrName(), SearchOperation.MATCH_IGNORE_CASE),
@@ -199,9 +199,9 @@ public class CustomerKycRepository {
 					new SearchCriteria(false,ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
 					!StringUtils.isEmpty(searchDto.getKycStatus())?
 							new SearchCriteria(false,ApplicationConstants.KYC_STATUS, searchDto.getKycStatus(), SearchOperation.EQUAL):
-								new SearchCriteria(false,ApplicationConstants.KYC_STATUS, null, SearchOperation.NOT_NULL));
+								new SearchCriteria(false,ApplicationConstants.KYC_STATUS, null, SearchOperation.NOT_NULL)));
 		} else if(searchDto.getTicketIdOrMobileOrName() != null && !searchDto.getTicketIdOrMobileOrName().equalsIgnoreCase("ALL")) {
-			criterias = Arrays.asList(
+			criterias = new ArrayList<>(Arrays.asList(
 					new SearchCriteria(TICKET_TYPE, searchDto.getTicketType(), SearchOperation.EQUAL),
 					new SearchCriteria(ApplicationConstants.USER_TYPE, searchDto.getUserType(), SearchOperation.EQUAL),
 					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
@@ -213,9 +213,9 @@ public class CustomerKycRepository {
 					!StringUtils.isEmpty(searchDto.getKycStatus())?
 							new SearchCriteria(false,ApplicationConstants.KYC_STATUS, searchDto.getKycStatus(), SearchOperation.EQUAL):
 								new SearchCriteria(false,ApplicationConstants.KYC_STATUS, null, SearchOperation.NOT_NULL)
-					);
+					));
 		} else {
-			criterias = Arrays.asList(
+			criterias = new ArrayList<>(Arrays.asList(
 					new SearchCriteria(ApplicationConstants.USER_TYPE, searchDto.getUserType(), SearchOperation.EQUAL),
 					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
 					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
@@ -226,11 +226,11 @@ public class CustomerKycRepository {
 					!StringUtils.isEmpty(searchDto.getKycStatus())?
 						new SearchCriteria(false,ApplicationConstants.KYC_STATUS, searchDto.getKycStatus(), SearchOperation.EQUAL):
 							new SearchCriteria(false,ApplicationConstants.KYC_STATUS, null, SearchOperation.NOT_NULL)
-					);
+					));
 		}
 		//add criteria for ticket type
-		if(!StringUtils.isEmpty(searchDto.getTicketType()))
-				criterias.add(new SearchCriteria(TICKET_TYPE, searchDto.getTicketType(), SearchOperation.EQUAL));
+		if(!StringUtils.isEmpty(searchDto.getTicketType()) && !searchDto.getTicketType().equalsIgnoreCase("ALL"))
+			criterias.add(new SearchCriteria(TICKET_TYPE, searchDto.getTicketType(), SearchOperation.EQUAL));
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getPageableParams(pageable));
 	}
