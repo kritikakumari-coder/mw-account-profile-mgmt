@@ -223,14 +223,16 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 			log.info(ApplicationConstants.LOG_PREFIX + ", pushing qcb request-{} into topic-{}",
 					qcbRequestDTO.getThirdPartyAction(), qcbRequestDTO.getRequestId(), qcbRequestDTO.getCustomerId(),
 					qcbRequestDTO, topicQcbCheck);
-//			kafkaTemplate.send(topicQcbCheck, objectMapper.writeValueAsString(qcbRequestDTO));
+			kafkaTemplate.send(topicQcbCheck, objectMapper.writeValueAsString(qcbRequestDTO));
 
 			// send claim_account success notification
 			SearchUserTicketDTO searchUserTicketDto = SearchUserTicketDTO.builder().customerId(profile.getCustomerId())
 					.ticketCategory(ModuleName.CLAIM_ACCOUNT.toString()).ticketStatus(TicketStatus.CLOSED.name())
 					.build();
-			
+			log.info("searchUserTicketDto for searchCriteria on searchTicket api is : {}", searchUserTicketDto);
 			TicketDetailsModel ticketDetail = ticketDetailsRepository.searchExistingTicket(searchUserTicketDto);
+			log.info("TicketDetail fetching response : {}", ticketDetail);
+			
 			if (ticketDetail != null) {
 				log.info("Ticket exists with request : {}", searchUserTicketDto);
 				sendClaimAccountSuccessNotification(qcbRequestDTO, ticketDetail, oldMobile, profile);
@@ -330,6 +332,8 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 			queueDTO.setCodeConstant(EngagementConstants.CLAIM_ACCOUNT_SUCCESS_MESSAGE);
 			producer.sendEmailAndSmsToTopic(queueDTO);
 
+			log.info("RequestId:{}, sendClaimAccountSuccessNotification For Claim Account completed!",
+					qcbRequestDTO.getRequestId());
 		} catch (Exception e) {
 			e.printStackTrace();
 			log.info("error in sending notification for claim account, ERROR : {}", e.getMessage());
