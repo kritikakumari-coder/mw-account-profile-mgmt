@@ -357,5 +357,17 @@ public class CustomerProfileRepository {
 				Utility.getPageableParams(pageable));
 	}
 	
+	public CustomerProfile findAllByUserSubTypeAndEmail(UserSubType userSubType, String email) {
+
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_SUB_TYPE, userSubType, SearchOperation.EQUAL),
+				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL_IGNORE_CASE));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				null);
+
+		return webClient.getFirstInstance(responseDto, CustomerProfile.class);
+	}
+
+	
 
 }
