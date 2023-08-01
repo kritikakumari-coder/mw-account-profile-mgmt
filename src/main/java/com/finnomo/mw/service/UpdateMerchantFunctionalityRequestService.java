@@ -21,8 +21,10 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.NotificationChannels;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.RolesAccessMapping;
+import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.util.NonNullBeanUtil;
@@ -42,6 +44,9 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 	
 	@Autowired
 	private OrganizationDetailsRepository organizationDetailsRepo;
+	
+	@Autowired
+	private AgentDetailRepository agentDetailRepo;
 	
 	@Autowired
 	private Producer producer;
@@ -91,13 +96,15 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		}
 		CustomerProfile orgProfile = customerProfileRepository.findByCustomerIdAndUserType(orgUpdateDto.getCustomerId(),
 				UserType.ORGANIZATION);
-		Locale language = orgProfile.getAppLanguage() != null ? new Locale(orgProfile.getAppLanguage()) : new Locale("en");
-		sendSuccessCommForUpdateFunctionality(Utility.getRequestId(request), functionality, orgProfile, "approved", language);
+		AgentDetail agentDetail = agentDetailRepo.findAdminAgent(orgProfile.getCustomerId());
+		String email = agentDetail.getEmail() == null ? orgProfile.getEmail() : agentDetail.getEmail();
+		log.info("Sending email to agent id : {} and email id : {}",agentDetail.getAgentDetailId(),email);
+		sendSuccessCommForUpdateFunctionality(Utility.getRequestId(request), functionality, orgProfile, "approved", email);
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 	}
 
 	private void sendSuccessCommForUpdateFunctionality(Long requestId,
-			MerchantFunctionalityDTO currentConfig, CustomerProfile customerProfile, String ticketAction, Locale appLang) {
+			MerchantFunctionalityDTO currentConfig, CustomerProfile customerProfile, String ticketAction, String email) {
 
 		try {
 		log.info(ApplicationConstants.LOG_PREFIX + "sendSuccessCommForUpdateFunctionality started", requestId);
@@ -113,7 +120,8 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		payerMap.put(EngagementConstants.CUST_REG,
 				getFunctionalityStatus(String.valueOf(currentConfig.getCustomerRegistration())));
 		payerMap.put(EngagementConstants.ACTION, ticketAction);
-		QueueDTO notification = QueueDTO.builder().email(customerProfile.getEmail())
+		QueueDTO notification = QueueDTO.builder().email(email)
+				.lang(customerProfile.getAppLanguage() != null ? customerProfile.getAppLanguage() : "en")
 				.notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap)
 				.codeConstant(EngagementConstants.ORG_ACCESS_FUNCTIONALITY_STATUS_UPDATE).build();
 		producer.sendEmailAndSmsToTopic(notification);
