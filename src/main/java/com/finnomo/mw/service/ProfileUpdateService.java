@@ -367,7 +367,7 @@ public class ProfileUpdateService {
 			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 		
 		CustomerProfile profile = validateProfile(customerId);
-		if(verifyIfEmailExistsWithSameOrgType(profile,email)) {
+		if(!verifyIfEmailExistsWithSameOrgType(profile,email)) {
 			return responseDtoBuilder.build(ResponseCodeConstant.EMAIL_ALREDY_EXISTS_CODE);
 		}
 		log.info(ApplicationConstants.LOG_PREFIX + "Profile found", api, requestId, customerId);
