@@ -365,8 +365,11 @@ public class ProfileUpdateService {
 		if (Channel.APP.equals(Utility.getChannel(request))
 				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
 			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
-
+		
 		CustomerProfile profile = validateProfile(customerId);
+		if(verifyIfEmailExistsWithSameOrgType(profile,email)) {
+			return responseDtoBuilder.build(ResponseCodeConstant.EMAIL_ALREDY_EXISTS_CODE);
+		}
 		log.info(ApplicationConstants.LOG_PREFIX + "Profile found", api, requestId, customerId);
 
 		if (isEmailAlreadyVerified(email, profile)) {
@@ -394,6 +397,11 @@ public class ProfileUpdateService {
 				.collect(Collectors.toList());
 		return updateEmailAndSendNotification(requestId, customerId, statusCode, api, profile, token,
 				emailVerifyRequests);
+	}
+
+	private boolean verifyIfEmailExistsWithSameOrgType(CustomerProfile profile, String email) {
+		CustomerProfile emailProfile = customerProfileRepository.findAllByUserSubTypeAndEmail(profile.getUserSubType(), email);
+		return emailProfile==null;
 	}
 
 	private ResponseDTO updateEmailAndSendNotification(Long requestId, Long customerId, Integer statusCode, String api,
