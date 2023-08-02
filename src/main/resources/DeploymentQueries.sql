@@ -31,7 +31,7 @@ INSERT INTO "IPAYNOTFNMGMTUSER"."MW_NOTIFICATION_ENGAGEMENT_MASTER" (ID, ARABIC_
 commit;
 
 // 27-07-2023(PRASHANT)
-INSERT INTO IPAYMWUSER.MW_MESSAGES (CODE, MESSAGE_EN, MESSAGE_HI, MESSAGE_AR) VALUES('4789', 'Cannot delete Admin Agent for this Organisation', 'इस संगठन के लिए व्यवस्थापक एजेंट को हटाया नहीं जा सकता', 'لا يمكن حذف وكيل المسؤول لهذه المنظمة');
+INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES (CODE, MESSAGE_EN, MESSAGE_HI, MESSAGE_AR) VALUES('4789', 'Cannot delete Admin Agent for this Organisation', 'इस संगठन के लिए व्यवस्थापक एजेंट को हटाया नहीं जा सकता', 'لا يمكن حذف وكيل المسؤول لهذه المنظمة');
 
 // 31-07-2023(PRASHANT)
-INSERT INTO IPAYMWUSER.MW_MESSAGES (CODE, MESSAGE_EN, MESSAGE_HI, MESSAGE_AR) VALUES('1237', 'Mobile number is already registered', 'मोबाइल नंबर पहले से ही पंजीकृत है', 'رقم الهاتف الجوال مسجل بالفعل');
+INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES (CODE, MESSAGE_EN, MESSAGE_HI, MESSAGE_AR) VALUES('1237', 'Mobile number is already registered', 'मोबाइल नंबर पहले से ही पंजीकृत है', 'رقم الهاتف الجوال مسجل بالفعل');
