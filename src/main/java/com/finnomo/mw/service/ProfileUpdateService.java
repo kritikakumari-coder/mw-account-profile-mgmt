@@ -505,7 +505,9 @@ public class ProfileUpdateService {
 	}
 	
 	private boolean checkIfMobileAlreadyRegisteredWithOtherOrg(String mobile) {
-		return Optional.ofNullable(customerProfileRepository.findAllByUserTypeAndMobile(UserType.ORGANIZATION, mobile)).isPresent();
+		Optional<List<CustomerProfile>> profile = Optional.ofNullable(customerProfileRepository.findAllByUserTypeAndMobile(UserType.ORGANIZATION, mobile));
+		if(profile.isPresent()) return CollectionUtils.isNotEmpty(profile.get());
+		return false;
 	}
 
 }
