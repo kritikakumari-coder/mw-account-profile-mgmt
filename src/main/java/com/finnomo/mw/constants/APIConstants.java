@@ -90,6 +90,7 @@ public final class APIConstants {
 	public static final String ACCESS_RIGHTS = "/access-rights";
 	
 	public static final String TERMINAL = "/terminal";
+	public static final String REGULATORY_REQUEST = "/regulatoryRequest/";
 
 	public static final String LOCK_STATUS = "/lock-status";
 	
