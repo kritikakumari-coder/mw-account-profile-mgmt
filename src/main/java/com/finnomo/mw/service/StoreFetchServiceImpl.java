@@ -80,11 +80,11 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		}
 
 		response = validateProfile(orgProfile);
-		if (response.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
+		if (fetchDto.getOrganizationId() != null && response.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
 			orgMasterDataObject.setStoreList(null);
 			throw new ValidationException(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
 		}
-		log.info("RequestId :{} , Organization Id : {} ", requestId, orgProfile.getReferenceId());
+		
 
 
 		ResponseDTO responseDto = null;
@@ -103,7 +103,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		}
 
 		if (orgProfile != null) {
-
+			log.info("RequestId :{} , Organization Id : {} ", requestId, orgProfile.getReferenceId());
 			if (StringUtils.isBlank(fetchDto.getSearchText())) {
 				responseDto = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(),
 						UserType.STORE, pageable);
@@ -145,6 +145,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 								profile.getCustomerId());
 					}
 					String location = address == null ? null : address.getCity();
+					orgProfile = customerProfileRepo.findByCustomerId(profile.getCustomerId());
 					StoreFetch store = buildStoreResponse(profile, orgProfile);
 					store.setStoreLocation(location);
 					allStores.add(Store.builder().storeProfile(store).storeAddress(buildStoreAddress(address)).build());
