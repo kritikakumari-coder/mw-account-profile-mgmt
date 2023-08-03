@@ -55,8 +55,7 @@ public class CustomerProfileApp {
 	private String additionalName;
 	private Boolean isTxnEmailNotificationEnabled;
 	private Boolean isBiometricPopUp;
-	private Boolean isWpsEnabled;
-
+	
 	public String getFullName() {
 		return this.firstName + (!StringUtils.isBlank(this.middelName) ? " " + this.middelName : "")
 				+ (!StringUtils.isBlank(this.lastName) ? " " + this.lastName : "");

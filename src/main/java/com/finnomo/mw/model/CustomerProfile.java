@@ -121,7 +121,6 @@ public class CustomerProfile implements Serializable {
 	private String storeType;
 	private Boolean isDelinked;
 	private Boolean isBiometricPopUp;
-	private Boolean isWpsEnabled;
 
 	public String getFullName() {
 		return this.firstName + (!StringUtils.isBlank(this.middelName) ? " " + this.middelName : "")
