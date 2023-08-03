@@ -315,12 +315,6 @@ public class CustomerProfileRepository {
 		if (StringUtils.isNumeric(searchText))
 			criterias.add(new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, searchText,
 					SearchOperation.EQUAL));
-		
-		else if(searchText.equalsIgnoreCase("all")) {
-			criterias = new ArrayList<>();
-			criterias.add(new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
-		}
-
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
 

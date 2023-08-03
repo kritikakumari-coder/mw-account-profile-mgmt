@@ -80,13 +80,10 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		}
 
 		response = validateProfile(orgProfile);
-		if (fetchDto.getOrganizationId() != null && response.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
+		if (orgProfile != null && response.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
 			orgMasterDataObject.setStoreList(null);
 			throw new ValidationException(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
 		}
-		
-
-
 		ResponseDTO responseDto = null;
 		List<CustomerProfile> storeList = new ArrayList<>();
 		if (fetchDto.getOrganizationId() == null ) {
@@ -96,6 +93,11 @@ public class StoreFetchServiceImpl implements FetchUserService {
 			}
 			else {
 				responseDto = customerProfileRepo.findAllByUserType(UserType.STORE, pageable);
+				storeList = webClient.getInstances(responseDto, CustomerProfile.class);
+			}
+			if (storeList.isEmpty()) {
+				orgMasterDataObject.setStoreList(null);
+				throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
 		} else {
 			log.error("No organization found with org id : {}", fetchDto.getOrganizationId());
@@ -115,10 +117,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		}
 		log.info("RequestId :{} , Store List : {} ", requestId, storeList.size());
 
-		if (storeList.isEmpty()) {
-			orgMasterDataObject.setStoreList(null);
-			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-		}
+		
 
 		try {
 			if (StringUtils.isNoneBlank(fetchDto.getStoreMobileNo()))

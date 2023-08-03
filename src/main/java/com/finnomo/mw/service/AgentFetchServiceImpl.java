@@ -105,7 +105,7 @@ public class AgentFetchServiceImpl implements FetchUserService {
 					responseDto = agentDetailsRepo.findAllBySearchText(fetchDto.getSearchText(), pageable);
 
 				} else
-					responseDto = agentDetailsRepo.findAll(pageable);
+					responseDto = agentDetailsRepo.findAllBySearchText(fetchDto.getSearchText(),pageable);
 				agentDetailList = webClient.getInstances(responseDto, AgentDetail.class);
 			} else if (orgDetail == null) {
 				log.error("No organization found with org id : {}", customerId);
