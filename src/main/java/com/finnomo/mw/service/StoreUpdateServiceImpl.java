@@ -227,7 +227,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 				StringUtils.defaultIfBlank(storeUpdateDto.getOrganizationCode(), String.valueOf(storeProfile.getParentCustomerId())));
 		storeUpdateDetails.put(CR_NO,
 				StringUtils.defaultIfBlank(storeUpdateDto.getCommercialRegistrationNumber(), storeProfile.getCommercialRegistrationNumber()));
-		if(StringUtils.isEmpty(storeUpdateDto.getMerchantIdentifierParameter())) {
+		if(!StringUtils.isEmpty(storeUpdateDto.getMerchantIdentifierParameter())) {
 			storeUpdateDetails.put(SERVICE_NUMBER, QcbUtility.getServiceNumber(storeUpdateDto.getMerchantIdentifierParameter()));
 		}
 		storeUpdateDetails.put(LATITUDE, StringUtils.defaultIfBlank(storeUpdateDto.getLatitude(), storeProfile.getLatitude()));
