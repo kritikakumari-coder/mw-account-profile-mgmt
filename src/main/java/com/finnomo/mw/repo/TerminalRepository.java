@@ -1,6 +1,8 @@
 package com.finnomo.mw.repo;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -64,7 +66,12 @@ public class TerminalRepository {
 						new SearchCriteria(ApplicationConstants.IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
 				null);
-		return webClient.getInstances(responseDTO, TerminalDTO.class);
+		List<TerminalDTO> terminalList = webClient.getInstances(responseDTO, TerminalDTO.class);
+		Comparator<TerminalDTO> comparator = Comparator
+				.comparing(TerminalDTO::getLastUpdatedDate, Comparator.nullsLast(Comparator.naturalOrder()))
+				.reversed();
+		Collections.sort(terminalList, comparator);
+		return terminalList;
 	}
 	
 	public List<TerminalDTO> findAllByParentOrganizationIdAndTerminalId(Long parentOorganizationId, Long termianlId) {

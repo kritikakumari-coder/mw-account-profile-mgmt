@@ -315,7 +315,9 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 					addressUpdateDetails);
 
 		}
-
+		if (responseDTO.getStatusCode() > ResponseCodeConstant.SUCCESS_CODE) {
+			responseDTO.setMessage("Store updated succesfully");
+		}
 		userDetailRepository.save(storeAgent);
 		queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.SUCCESS_STORE_UPDATION)
 				.customerId(masterDto.getStore().getCustomerId()).lang(masterDto.getStore().getAppLanguage())
