@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaBuilder.In;
-import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Path;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
@@ -26,7 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 public class GenericCriteriaBuilder<T> {
 	static ObjectMapper MAPPER= new ObjectMapper();
 	@SuppressWarnings({ "unchecked", "rawtypes" })
-	public Predicate getCriteriaBuilder(SearchCriteria criteria, Root<T> root, CriteriaQuery<?> query,
+	public Predicate getCriteriaBuilder(SearchCriteria criteria, Root<T> root,
 			CriteriaBuilder builder) {
 		Class<? extends T> x = root.getJavaType();
 		Class y = null;
@@ -101,7 +100,7 @@ public class GenericCriteriaBuilder<T> {
 		Object criteriaValue = criteria.getValue();
 		if (!(criteriaValue instanceof List))
 			return null;
-		List values = (List) criteriaValue;
+		List<?> values = (List<?>) criteriaValue;
 		In in = builder.in(getExpression(criteria.getKey(), root));
 		for (Object value : values) {
 			in = in.value(value);
@@ -114,9 +113,11 @@ public class GenericCriteriaBuilder<T> {
 		Path expression = null;
 		if (key.contains(".")) {
 			String[] names = StringUtils.split(key, ".");
-			expression = root.get(names[0]);
-			for (int i = 1; i < names.length; i++) {
-				expression = expression.get(names[i]);
+			if (names != null) {
+				expression = root.get(names[0]);
+				for (int i = 1; i < names.length; i++) {
+					expression = expression.get(names[i]);
+				}
 			}
 		} else {
 			expression = root.get(key);

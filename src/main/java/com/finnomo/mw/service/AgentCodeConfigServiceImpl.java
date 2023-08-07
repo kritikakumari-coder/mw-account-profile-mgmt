@@ -88,8 +88,9 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 		ValidatorUtility.isNotNull(agentCodeConfig, ResponseCodeConstant.INVALID_REQUEST_CODE);
 
 		NonNullBeanUtil.copyProperties(agentCodeConfigDto, agentCodeConfig);
-		agentCodeConfig = agentCodeConfigRepository.save(agentCodeConfig);
-
+		if(agentCodeConfig != null) {
+			agentCodeConfig = agentCodeConfigRepository.save(agentCodeConfig);
+		}
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, agentCodeConfig);
 	}
 

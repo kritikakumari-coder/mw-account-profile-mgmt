@@ -30,7 +30,7 @@ public class GenericSpecification<T> implements Specification<T> {
 	@Override
 	public Predicate toPredicate(Root<T> root, CriteriaQuery<?> query, CriteriaBuilder builder) {
 		GenericCriteriaBuilder<T> genericCriteriaBuilder = new GenericCriteriaBuilder<>();
-		return genericCriteriaBuilder.getCriteriaBuilder(criteria, root, query, builder);
+		return genericCriteriaBuilder.getCriteriaBuilder(criteria, root, builder);
 	}
 
 	@Override

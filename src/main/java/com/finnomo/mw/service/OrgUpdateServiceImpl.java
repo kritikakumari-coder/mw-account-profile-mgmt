@@ -371,16 +371,16 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 		if (!CollectionUtils.isEmpty(orgUpdateDetailDto.getSignatories()))
 			compareDataResponseDto
-					.setSignatories(setOldAndNewSignatories(customerId, orgUpdateDetailDto.getSignatories()));
+					.setSignatories(setOldAndNewSignatories(orgUpdateDetailDto.getSignatories()));
 
 		if (orgUpdateDetailDto.getPowerOfAttorney() != null)
 			compareDataResponseDto.setPowerOfAtorney(
-					setOldAndNewPowerOfAttorney(customerId, orgUpdateDetailDto.getPowerOfAttorney()));
+					setOldAndNewPowerOfAttorney(orgUpdateDetailDto.getPowerOfAttorney()));
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, compareDataResponseDto);
 	}
 
-	private Map<Long, List<OldNewValueDto>> setOldAndNewSignatories(Long customerId,
+	private Map<Long, List<OldNewValueDto>> setOldAndNewSignatories(
 			List<SignatoryUpdateModel> signatories) {
 		Map<Long, List<OldNewValueDto>> map = new HashMap<>();
 		for (SignatoryUpdateModel signatoryUpdateModel : signatories) {
@@ -393,12 +393,12 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		return map.isEmpty() ? null : map;
 	}
 
-	private List<OldNewValueDto> setOldAndNewPowerOfAttorney(Long customerId, SignatoryUpdateModel powerOfAttorney) {
+	private List<OldNewValueDto> setOldAndNewPowerOfAttorney(SignatoryUpdateModel powerOfAttorney) {
+		List<OldNewValueDto> list = new ArrayList<>();
 		if (powerOfAttorney.getAuthSignId() != null) {
-			List<OldNewValueDto> list = getComparisionOfSignatory(powerOfAttorney);
-			return CollectionUtils.isEmpty(list) ? null : list;
+			list = getComparisionOfSignatory(powerOfAttorney);
 		}
-		return null;
+		return CollectionUtils.isEmpty(list) ? null : list;
 	}
 
 	private List<OldNewValueDto> getComparisionOfSignatory(SignatoryUpdateModel signatoryDto) {
