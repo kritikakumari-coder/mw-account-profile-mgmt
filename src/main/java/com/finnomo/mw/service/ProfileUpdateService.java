@@ -231,7 +231,7 @@ public class ProfileUpdateService {
 						address.getCustomerAddressType());
 				if (customerAddress != null) {
 					Map<String, Object> addressMap = new HashMap<>();
-					setAddressfields(addressMap, address);
+					Utility.setAddressfields(addressMap, address);
 					addressRepository.update(addressMap, customerAddress.getId());
 
 				} else {
@@ -255,30 +255,7 @@ public class ProfileUpdateService {
 
 	}
 
-	private void setAddressfields(Map<String, Object> addressMap, CustomerAddressDTO address) {
-		if (!StringUtils.isBlank(address.getCountry())) {
-			addressMap.put(AddressRepository.COUNTRY, address.getCountry());
-		}
-		if (!StringUtils.isBlank(address.getCustomerPinCode())) {
-			addressMap.put(AddressRepository.PIN_CODE, address.getCustomerPinCode());
-		}
-		if (!StringUtils.isBlank(address.getUnitNumber())) {
-			addressMap.put(AddressRepository.UNIT_NUMBER, address.getUnitNumber());
-		}
-		if (!StringUtils.isBlank(address.getZoneNumber())) {
-			addressMap.put(AddressRepository.ZONE_NUMBER, address.getZoneNumber());
-		}
-		if (!StringUtils.isBlank(address.getCustomerStreet())) {
-			addressMap.put(AddressRepository.STREET_NUMBER, address.getCustomerStreet());
-		}
-		if (!StringUtils.isBlank(address.getCustomerCity())) {
-			addressMap.put(AddressRepository.CITY, address.getCustomerCity());
-		}
-		if (!StringUtils.isBlank(address.getCustomerBuildingName())) {
-			addressMap.put(AddressRepository.HOUSE_NO, address.getCustomerBuildingName());
-		}
-
-	}
+	
 
 	private CustomerProfile validateProfile(Long customerId) {
 		if (customerId == null || customerId == 0) {

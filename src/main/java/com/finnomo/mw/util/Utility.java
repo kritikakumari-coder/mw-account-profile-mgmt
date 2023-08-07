@@ -27,6 +27,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.OrgBankUpdateDTO;
 import com.finnomo.mw.dto.OrgDetailUpdateDTO;
 import com.finnomo.mw.dto.OrgFunctionalityUpdateDTO;
@@ -34,6 +35,7 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.repo.AddressRepository;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -343,5 +345,30 @@ public class Utility {
 
 	public static String valueOf(Object o) {
 		return o == null ? null : String.valueOf(o);
+	}
+	
+	public static void setAddressfields(Map<String, Object> addressMap, CustomerAddressDTO address) {
+		if (!StringUtils.isBlank(address.getCountry())) {
+			addressMap.put(AddressRepository.COUNTRY, address.getCountry());
+		}
+		if (!StringUtils.isBlank(address.getCustomerPinCode())) {
+			addressMap.put(AddressRepository.PIN_CODE, address.getCustomerPinCode());
+		}
+		if (!StringUtils.isBlank(address.getUnitNumber())) {
+			addressMap.put(AddressRepository.UNIT_NUMBER, address.getUnitNumber());
+		}
+		if (!StringUtils.isBlank(address.getZoneNumber())) {
+			addressMap.put(AddressRepository.ZONE_NUMBER, address.getZoneNumber());
+		}
+		if (!StringUtils.isBlank(address.getCustomerStreet())) {
+			addressMap.put(AddressRepository.STREET_NUMBER, address.getCustomerStreet());
+		}
+		if (!StringUtils.isBlank(address.getCustomerCity())) {
+			addressMap.put(AddressRepository.CITY, address.getCustomerCity());
+		}
+		if (!StringUtils.isBlank(address.getCustomerBuildingName())) {
+			addressMap.put(AddressRepository.HOUSE_NO, address.getCustomerBuildingName());
+		}
+
 	}
 }

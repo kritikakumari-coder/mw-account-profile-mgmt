@@ -14,9 +14,11 @@ import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.OrgAccessFunctionalities;
 import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
+import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.RolesAccessMapping;
 import com.finnomo.mw.model.TicketDetailsModel;
+import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.OrgAccessFunctionalityConfigRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.RolesAccessMappingRepository;
@@ -40,37 +42,43 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 
 	@Autowired
 	private TicketDetailsRepository ticketDetailsRepository;
-	
+
 	@Autowired
 	private RolesAccessMappingRepository rolesAccessMappingRepository;
 
+	@Autowired
+	private CustomerProfileRepository customerProfileRepo;
+
 	@Override
-	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,Pageable pageable) {
-		Long orgCode = fetchDto.getOrganizationId() ==null ? null :Long.valueOf(fetchDto.getOrganizationId());
-		Long ticketNumber = fetchDto.getTicketNumber()==null ? null :Long.valueOf(fetchDto.getTicketNumber());
+	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,
+			Pageable pageable) {
+		Long orgCode = fetchDto.getOrganizationId() == null ? null : Long.valueOf(fetchDto.getOrganizationId());
+		Long ticketNumber = fetchDto.getTicketNumber() == null ? null : Long.valueOf(fetchDto.getTicketNumber());
 		try {
 			OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
 					.getOrganizationMasterDataObject(masterData);
 
 			OrganizationDetails orgDetails = organizationDetailsRepo.findByOrgId(orgCode);
-			RolesAccessMapping orgAccessFunctionalities ;
-			if (orgDetails != null) {
-				
+			CustomerProfile profile = customerProfileRepo.findByCustomerId(orgCode);
+			RolesAccessMapping orgAccessFunctionalities;
+			if (orgDetails != null && profile != null) {
+
 				if (fetchDto.getTicketNumber() != null) {
 					TicketDetailsModel ticketDetail = fetchTicketDetailsByCustomerIdAndTicketId(orgCode, ticketNumber);
-					log.info("Organisation with ticket Id  {}  is   {}", fetchDto.getTicketNumber(),ticketDetail);
+					log.info("Organisation with ticket Id  {}  is   {}", fetchDto.getTicketNumber(), ticketDetail);
 					if (ticketDetail == null)
 						return;
-					orgAccessFunctionalities = rolesAccessMappingRepository
-							.findByOrganizationCodeAndTicketId(orgCode, ticketNumber);
+					orgAccessFunctionalities = rolesAccessMappingRepository.findByOrganizationCodeAndTicketId(orgCode,
+							ticketNumber);
 				} else {
 					log.info(" FetchingOrganisation access fun for orgcode  {}", orgCode);
 
-					orgAccessFunctionalities = rolesAccessMappingRepository
-							.findByOrganizationCodeAndIsActive(orgCode, true);
+					orgAccessFunctionalities = rolesAccessMappingRepository.findByOrganizationCodeAndIsActive(orgCode,
+							true);
 				}
-				if (orgAccessFunctionalities ==null) return;
-					
+				if (orgAccessFunctionalities == null)
+					return;
+
 			} else {
 				log.info("Organisation is not registered  {}", orgCode);
 				orgMasterDataObject.setOrgAccessFunctionalities(null);
@@ -81,7 +89,8 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 					.digitalCapabilities(orgDetails.isDigitalCapabilities())
 					.organizationRegistration(orgAccessFunctionalities.getOrganizationRegistration())
 					.customerRegistration(orgAccessFunctionalities.getCustomerRegistration())
-					.ticketStatus(orgAccessFunctionalities.getTicketStatus()).build());
+					.wpsCapability(profile.getIsWpsEnabled()).ticketStatus(orgAccessFunctionalities.getTicketStatus())
+					.build());
 
 		} catch (Exception e) {
 			log.info(

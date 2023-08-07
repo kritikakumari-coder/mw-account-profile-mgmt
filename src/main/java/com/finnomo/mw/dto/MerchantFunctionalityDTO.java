@@ -28,5 +28,13 @@ public class MerchantFunctionalityDTO {
 	@ApiModelProperty(value = "digitalCapabilities enabled true/false")
 	@Schema(description = "This is digitalCapabilities  field")
 	private Boolean digitalCapabilities;
+	
+	@ApiModelProperty(value = "wpsCapability enabled true/false")
+	@Schema(description = "This is wpsCapability  field")
+	private Boolean wpsCapability;
+	
+	private Long agentId;
+	
+	private CustomerAddressDTO cardDeliveryAddress;
 
 }
