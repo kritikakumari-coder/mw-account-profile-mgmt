@@ -101,7 +101,7 @@ public class GenericCriteriaBuilder<T> {
 		if (!(criteriaValue instanceof List))
 			return null;
 		List<?> values = (List<?>) criteriaValue;
-		In in = builder.in(getExpression(criteria.getKey(), root));
+		In<Object> in = builder.in(getExpression(criteria.getKey(), root));
 		for (Object value : values) {
 			in = in.value(value);
 		}
