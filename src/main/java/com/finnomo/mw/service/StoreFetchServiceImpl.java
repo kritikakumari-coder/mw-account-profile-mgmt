@@ -144,6 +144,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 								profile.getCustomerId());
 					}
 					String location = address == null ? null : address.getCity();
+					orgProfile = customerProfileRepo.findByCustomerId(profile.getParentCustomerId());
 					StoreFetch store = buildStoreResponse(profile, orgProfile);
 					store.setStoreLocation(location);
 					allStores.add(Store.builder().storeProfile(store).storeAddress(buildStoreAddress(address)).build());

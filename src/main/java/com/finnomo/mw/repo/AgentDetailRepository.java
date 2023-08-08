@@ -220,4 +220,11 @@ public class AgentDetailRepository {
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
 
+	public ResponseDTO findAllActiveAgents(Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
+		
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL,criterias ,
+				Utility.getPageableParams(pageable));
+	}
+
 }
