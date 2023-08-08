@@ -83,8 +83,7 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 
 			
 			List<UserDetail> userDetails =  userDetailRepository.findByCustomerId(terminalDetails.getStoreId());
-			Integer tempLockCounter = Optional.ofNullable(auth).map(CustomerAuth::getTempLockCounter).orElse(0);
-
+			
 			for (UserDetail userDetail : userDetails) {
 
 				if (!StringUtils.isBlank(userDetail.getUsername())
@@ -120,16 +119,11 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 						Status.INACTIVE.name())) {
 					updateTerminalParamMap.put(ApplicationConstants.STATUS, ApplicationConstants.Status.INACTIVE);
 					if(auth !=null) {
-						Map<String, Object> updateParamMap = new HashMap<>();
-						updateParamMap.put(ApplicationConstants.ACCOUNT_LOCK_TYPE, ApplicationConstants.TEMPORARY_LOCK_TYPE);
-						updateParamMap.put(ApplicationConstants.TEMP_LOCK_TIMESTAMP, DateUtility.getCurrentTimeStamp());
-						updateParamMap.put(ApplicationConstants.TEMP_LOCK_COUNTER,tempLockCounter + 1 );
-						updateParamMap.put(ApplicationConstants.FAILED_ATTEMPT_COUNTER, 0);					
+						Map<String, Object> updateParamMap = new HashMap<>();				
 						updateParamMap.put(ApplicationConstants.IS_ENABLED, false);
 						updateParamMap.put(ApplicationConstants.UPDATE_TIMESTAMP, DateUtility.getCurrentTimeStamp());
 						customerAuthRepository.update(updateParamMap,auth.getCustomerAuthId());		
 					}
-					eventLockService.lockByEvent(requestId, terminalDetails.getStoreId(), LockEventType.TEMP_LOCK);
 
 				}
 			}
