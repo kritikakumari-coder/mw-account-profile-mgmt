@@ -203,8 +203,7 @@ public class OrganizationFetchController {
 	@Operation(summary = "This API is used to fetch terminal")
 	public ResponseEntity<ResponseDTO> viewOrgTerminalList(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
-			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
-					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE) Pageable pageable) {
 		log.info("viewOrgTerminalList started-> request: {}", fetchDto);
 		if (fetchDto.getUserType() == null) {
 			setOrganizationUserType(fetchDto);
