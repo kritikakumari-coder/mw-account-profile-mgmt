@@ -256,7 +256,7 @@ public class SearchServiceImpl implements SearchService {
 		boolean dateCheck = false;
 		Timestamp startDateTime = null;
 		Timestamp endDateTime = null;
-
+		log.info("User enum list size : {}",searches.size());
 		if (searchDto.getStartDate() != null) {
 			startDateTime = new Timestamp(searchDto.getStartDate());
 		}

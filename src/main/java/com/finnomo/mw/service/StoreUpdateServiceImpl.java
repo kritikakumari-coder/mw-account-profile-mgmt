@@ -110,7 +110,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		validateMobile(request, storeUpdateDto);
 		validateEmail(storeUpdateDto);
 		validateOrganization(storeUpdateDto, masterDto);
-		validateAddress(storeUpdateDto, masterDto);
+		validateAddress(masterDto);
 		validateUserDetail(masterDto);
 		validateCustomerAuth(masterDto);
 	}
@@ -175,7 +175,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 
 	}
 
-	private void validateAddress(StoreUpdateDto storeUpdateDto, StoreUpdateMasterDto masterDto) {
+	private void validateAddress(StoreUpdateMasterDto masterDto) {
 		Address storeAddress = addressRepository.findFirstByCustomerId(masterDto.getStore().getCustomerId());
 		if (storeAddress == null) {
 			log.info("Store address does not exist customerId: {}", masterDto.getStore().getCustomerId());

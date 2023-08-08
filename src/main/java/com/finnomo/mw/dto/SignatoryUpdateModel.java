@@ -48,7 +48,7 @@ public class SignatoryUpdateModel {
 	@Schema(description = "This is residence field")
 	private String residence;
 	@Schema(description = "This is attachment field")
-	@Pattern(regexp = "Y|N", message = "value either Y or N")
+	@Pattern(regexp = "[YN]", message = "value either Y or N")
 	private String attachment;
 	@Schema(description = "This is current address field")
 	private CustomerAddressDTO currentAddress;
