@@ -3,7 +3,6 @@
  */
 package com.finnomo.mw.fetch.service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -45,14 +44,13 @@ public class FetchAgentAccessRights implements FetchUserService {
 				log.error("Please provide correct agentId");
 				return;
 			}
-			List<AgentAccessRightsDTO> rightList = new ArrayList<>();
 			requestId = Utility.getRequestId(request);
 			String agentId = fetchDto.getAgentId();
 			log.info("Fetching agent access rights for requestId : {}, agent id : {}", requestId,agentId);
 			OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
 					.getOrganizationMasterDataObject(masterData);
 			
-			rightList = agentAccessRightsRepository.findAllByUserId(agentId);
+			List<AgentAccessRightsDTO> rightList = agentAccessRightsRepository.findAllByUserId(agentId);
 			if(CollectionUtils.isEmpty(rightList)) {
 				log.error("No rights present for agentId: {}",agentId);
 			}
