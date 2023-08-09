@@ -71,7 +71,7 @@ public class TerminalFetchServiceImpl implements FetchUserService {
 				terminalDetailList = filterTerminalListForStoreId(fetchDto.getStoreId(), terminalDetailList);
 			}else if (CollectionUtils.isEmpty(fetchDto.getStoreId()) && StringUtils.isBlank(fetchDto.getOrganizationId())
 					&& fetchDto.getTerminalId()==null ) {
-				terminalDetailList = terminalRepository.findNonDeletedTerminals(pageable);
+				terminalDetailList = terminalRepository.findNonDeletedTerminals();
 			}
 			else {
 				terminalDetailList = terminalRepository.findAllByParentOrganizationId(customerId);

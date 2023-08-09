@@ -87,11 +87,11 @@ public class TerminalRepository {
 	}
 
 
-	public List<TerminalDTO> findNonDeletedTerminals(Pageable pageable) {
+	public List<TerminalDTO> findNonDeletedTerminals() {
 		List<SearchCriteria> criterias = Arrays
 				.asList(new SearchCriteria(ApplicationConstants.IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
-				Utility.getPageableParams(pageable));
+				null);
 		return webClient.getInstances(responseDTO, TerminalDTO.class);
 	}
 	
