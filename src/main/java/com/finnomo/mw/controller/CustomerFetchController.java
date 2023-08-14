@@ -61,8 +61,7 @@ public class CustomerFetchController {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewCustomerAmlRfiData started-> request: {}", fetchDto);
 		setCustomerUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.UPDATED_ORG_DTLS,
-				pageable);
+		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.AML_RFI, pageable);
 
 		log.info("viewCustomerAmlRfiData completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
