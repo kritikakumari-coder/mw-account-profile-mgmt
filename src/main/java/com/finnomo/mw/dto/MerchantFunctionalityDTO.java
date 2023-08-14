@@ -33,6 +33,10 @@ public class MerchantFunctionalityDTO {
 	@Schema(description = "This is wpsCapability  field")
 	private Boolean wpsCapability;
 	
+	@ApiModelProperty(value = "storeTerminalManagement enabled true/false")
+	@Schema(description = "This is storeTerminalManagement  field")
+	private Boolean storeTerminalManagement;
+	
 	private Long agentId;
 	
 	private CustomerAddressDTO cardDeliveryAddress;

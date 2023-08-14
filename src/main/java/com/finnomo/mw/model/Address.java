@@ -19,7 +19,7 @@ import lombok.ToString;
 public class Address {
 
 	public enum AddressTypeEnum {
-		PRIMARY, SECONDARY, OTHER
+		PRIMARY, SECONDARY, OTHER,DELIVERY
 	}
 
 	@Schema(description = "This is address id field")

@@ -86,7 +86,7 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 			}
 			orgMasterDataObject.setOrgAccessFunctionalities(OrgAccessFunctionalities.builder()
 					.cashIn(orgAccessFunctionalities.getCashIn()).cashOut(orgAccessFunctionalities.getCashOut())
-					.digitalCapabilities(orgDetails.isDigitalCapabilities())
+					.digitalCapabilities(orgDetails.isDigitalCapabilities()).storeTerminalManagement(orgAccessFunctionalities.getStoreTerminalManagement())
 					.organizationRegistration(orgAccessFunctionalities.getOrganizationRegistration())
 					.customerRegistration(orgAccessFunctionalities.getCustomerRegistration())
 					.wpsCapability(profile.getIsWpsEnabled()).ticketStatus(orgAccessFunctionalities.getTicketStatus())

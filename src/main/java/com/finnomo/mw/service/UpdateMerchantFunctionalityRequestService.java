@@ -23,6 +23,7 @@ import com.finnomo.mw.enums.NotificationChannels;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
+import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.RolesAccessMapping;
@@ -104,9 +105,7 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 			rolesAccessMapping.setAgentId(functionality.getAgentId());
 			customerProfileRepository.update(map, orgProfile);
 			if (functionality.getCardDeliveryAddress() != null) {
-				// This part is pending because address type of card delivery address not
-				// defined
-				functionality.getCardDeliveryAddress().setCustomerAddressType(null);
+				functionality.getCardDeliveryAddress().setCustomerAddressType(AddressTypeEnum.DELIVERY);
 				updateAddress(functionality.getCardDeliveryAddress(),orgUpdateFunctionalityDto.getCustomerId(),request);
 			}
 		}
@@ -132,6 +131,8 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 			payerMap.put(EngagementConstants.BRAND_NAME, brandName);
 			payerMap.put(EngagementConstants.WPS_CAPABILITY,
 					getFunctionalityStatus(String.valueOf(currentConfig.getWpsCapability())));
+			payerMap.put(EngagementConstants.STORE_TERMINAL_MGMT,
+					getFunctionalityStatus(String.valueOf(currentConfig.getStoreTerminalManagement())));
 			payerMap.put(EngagementConstants.CASH_IN,
 					getFunctionalityStatus(String.valueOf(currentConfig.getCashIn())));
 			payerMap.put(EngagementConstants.CASH_OUT,

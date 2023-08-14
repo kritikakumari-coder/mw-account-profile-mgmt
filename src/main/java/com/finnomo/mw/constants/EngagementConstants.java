@@ -60,6 +60,7 @@ public class EngagementConstants {
 	public static final String ACTION = "action";
 	public static final String ORG_ACCESS_FUNCTIONALITY_STATUS_UPDATE = "20123";
 	public static final String WPS_CAPABILITY = "wpsCapability";
+	public static final String STORE_TERMINAL_MGMT = "storeTerminalManagement";
 	
 	private EngagementConstants() {
 

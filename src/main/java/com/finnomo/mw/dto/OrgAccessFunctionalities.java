@@ -31,4 +31,5 @@ public class OrgAccessFunctionalities {
 	private Boolean digitalCapabilities;
 	private TicketStatus ticketStatus;
 	private Boolean wpsCapability;
+	private Boolean storeTerminalManagement;
 }

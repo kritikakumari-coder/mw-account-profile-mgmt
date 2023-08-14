@@ -35,6 +35,8 @@ public class RolesAccessMapping {
 	private Boolean digitalCapabilities;
 	private Timestamp creationDateTime;
 	private Timestamp updatedDateTime;
+	private Boolean storeTerminalManagement;
+
 	
 
 	private UserType userType;
