@@ -62,7 +62,7 @@ public class FetchUserAmlRfi implements FetchUserService {
 					regulatoryRequest.size());
 
 			updateProfileList(regulatoryRequest, fetchDto, profileList);
-
+			log.info("profile list size : {}",profileList.size());
 			if (profileList.isEmpty()) {
 				masterData.setAmlRfiResponseList(null);
 				return;
