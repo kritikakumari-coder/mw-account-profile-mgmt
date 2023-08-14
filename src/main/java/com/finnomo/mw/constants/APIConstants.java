@@ -98,4 +98,6 @@ public final class APIConstants {
 	public static final String AGENT_ID = "/{agentId}";
 	public static final String SAMPLE = "/sample";
 	public static final String UPLOAD = "/upload";
+	
+	public static final String CUSTOMER_WALLET_TO_SYSTEM_WALLET = "/customerWalletToSystemWalletTransaction";
 }

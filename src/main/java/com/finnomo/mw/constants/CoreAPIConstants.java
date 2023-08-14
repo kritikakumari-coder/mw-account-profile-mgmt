@@ -87,4 +87,6 @@ public class CoreAPIConstants {
 	
 	public static final String VIEW_TICKET = "/view/{ticketId}";
 	public static final String MODULE_DROPOWN = "/module/disability";
+	
+	public static final String MERCHANT_PAYMENT_LINK = "/merchant-payment-link/";
 }

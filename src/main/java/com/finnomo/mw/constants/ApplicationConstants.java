@@ -235,4 +235,6 @@ public class ApplicationConstants {
 	
 	public static final String INACTIVE_TEMP_LOCK = "Inactive_Templock";
 	public static final String KYC_STATUS = "kycStatus";
+	public static final String MPL_REST_TEMPLATE = "RestTemplate";
+	public static final String REST_LOG_PREFIX = "RequestID {}, Rest service config not defined for service : {}";
 }
