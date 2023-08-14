@@ -62,7 +62,7 @@ public class RegulatoryRequestRepository {
 
 			RegulatoryResponse grpcResponse = stub
 					.findAllByRfiFlag(com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryRequest
-							.newBuilder().setRfiFlag(false).build());
+							.newBuilder().setRfiFlag(rfiFlag).build());
 
 			channel.shutdown();
 			log.info(LoggerConstants.GRPC_RESPONSE_STATUS, grpcResponse.getStatus());
