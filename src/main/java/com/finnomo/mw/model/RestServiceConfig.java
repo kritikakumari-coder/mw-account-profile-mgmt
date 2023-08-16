@@ -55,7 +55,7 @@ public class RestServiceConfig implements Serializable{
 	private Channel channel;
 	
 	@Enumerated(EnumType.STRING)
-	@Column(name = "trsanction_type", nullable = false)
+	@Column(name = "transaction_type", nullable = false)
 	private TransactionType trsanctionType;
 
 	@Column(name = "corporate_code", nullable = false)
@@ -71,7 +71,7 @@ public class RestServiceConfig implements Serializable{
 	@Enumerated(EnumType.STRING)
 	private BankVendorName serviceVendor;
 	
-	@Column(name = "user_name", nullable = false)	
+	@Column(name = "username", nullable = false)	
 	private String userName;
 	
 	@Column(name = "password", nullable = false)	

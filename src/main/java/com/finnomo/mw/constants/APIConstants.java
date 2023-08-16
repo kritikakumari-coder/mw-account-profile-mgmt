@@ -100,4 +100,12 @@ public final class APIConstants {
 	public static final String UPLOAD = "/upload";
 	
 	public static final String CUSTOMER_WALLET_TO_SYSTEM_WALLET = "/customerWalletToSystemWalletTransaction";
+	
+	public static final String CREATE_PAYMENT_LINK = "/create-payment-link";
+	public static final String UPDATE_MERCHANT_PAYMENT_LINK_FAVOURITE = "/update-merchant-paymentlink-favourite";
+	public static final String FETCH_PREVIOUS_LINKS = "/fetch-previous-links";
+	public static final String DELETE_MERCHANT_PAYMENT_LINK = "/delete-merchant-paymentlink";
+	public static final String GET_MERCHANT_PAYMENT_LINK_TRANSACTION_HISTORY = "/get-merchant-paymentlink-transactionHistory";
+	public static final String FETCH_PAYMENT_LINK_BY_COMMENT = "/fetch-paymentlink-by-comment";
+	public static final String PAYMENT_LINK_EXPIRY = "/expire-paymentlink";
 }

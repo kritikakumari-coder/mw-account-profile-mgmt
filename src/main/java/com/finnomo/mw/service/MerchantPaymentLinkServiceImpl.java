@@ -42,11 +42,12 @@ import com.finnomo.mw.dto.ShortPaymentLinkRQDTO;
 import com.finnomo.mw.dto.ShortUrlDAO;
 import com.finnomo.mw.dto.TransactionHistoryDTO;
 import com.finnomo.mw.dto.UpdatePaymentLinkFavouriteRQDTO;
+import com.finnomo.mw.dto.UserTypeDetailsForVelocity;
+import com.finnomo.mw.dto.UserValidationDto;
 import com.finnomo.mw.enums.BankServiceName;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.TransactionAction;
 import com.finnomo.mw.enums.TransactionStatus;
-import com.finnomo.mw.enums.TransactionType;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.RestServiceConfig;
@@ -62,6 +63,7 @@ import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.VelocityServiceUtility;
+import com.finnomo.mw.util.WalletEncryption;
 
 
 
@@ -160,29 +162,17 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 						responseDTOBuilder.build(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE),
 						HttpStatus.OK);
 			}
+			UserTypeDetailsForVelocity userTypeDetails = UserTypeDetailsForVelocity.builder()
+					.userType(customerProfile.getUserType()).userSubType(customerProfile.getUserSubType()).build();			
+			UserValidationDto userValidation = UserValidationDto.builder().identifier(customerProfile.getMobile())
+					.userTypeDetails(userTypeDetails).build();
+			responseDTO = velocityService.customerKycCheck(userValidation);
 
-			responseDTO = velocityService.customerKycCheck(customerProfile, TransactionAction.CREDIT,
-					TransactionType.PEERTOMERCHANT_TRANSFER);
-
-			//
-
-			// Merchant kyc check
-			if (responseDTO.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
-				log.info(ApplicationConstants.LOG_PREFIX + " KYC Check failed : {} with statusCode:{}", api, requestId,
-						customerId, responseDTO.getStatusCode());
-				if (ResponseCodeConstant.KYC_DISABLED_CODE == responseDTO.getStatusCode()) {
-					responseDTO.setStatusCode(ResponseCodeConstant.KYC_DISABLED_CODE);
-				} else if (ResponseCodeConstant.KYC_ID_EXPIRED_CODE == responseDTO.getStatusCode()) {
-					responseDTO.setStatusCode(ResponseCodeConstant.KYC_ID_EXPIRED_CODE);
-				} else if (ResponseCodeConstant.KYC_PENDING_CODE == responseDTO.getStatusCode()) {
-					responseDTO.setStatusCode(ResponseCodeConstant.KYC_PENDING_CODE);
-				} else if (ResponseCodeConstant.KYC_NOT_EXIST_CODE == responseDTO.getStatusCode()) {
-					responseDTO.setStatusCode(ResponseCodeConstant.KYC_NOT_EXIST_CODE);
-				}
+			if (responseDTO.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 				return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 			}
 
-			parsedAmount = AmountUtility.convertAmount(paymentDTO.getAmount());
+			parsedAmount = AmountUtility.convertAmount(WalletEncryption.decrypt(paymentDTO.getAmount()));
 
 			paymentModel.setAmount(parsedAmount);
 			if (!StringUtils.isEmpty(paymentDTO.getComment()) && paymentDTO.getComment().trim().length() != 0
@@ -332,7 +322,7 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 			txnObj.setAction(TransactionAction.CREDIT);
 			List<TransactionHistoryDTO> txnHistory = transactionHistoryRepository
 					.findAllByMerchantPaymentCodeAndTransactionStatusAndTransactionActionOrderByTransactionDateTimeDesc(
-							paymentDTO.getPaymentCode(), txnObj.getTxnStatus(), txnObj.getAction());
+							paymentDTO, txnObj.getTxnStatus(), txnObj.getAction());
 			if (txnHistory == null) {
 				log.info("No transaction history found for payment code : {}", paymentDTO.getPaymentCode());
 				return new ResponseEntity<>(ResponseCodeConstant.NO_DATA_FOUND_CODE, HttpStatus.OK);
@@ -481,23 +471,29 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 				log.error("Error while generating short URL");
 				return null;
 			}
-			
-			return response.getBody().getShortLink();
+			ShortUrlDAO firebaseResponse = response.getBody();
+			if(firebaseResponse != null) {
+				return firebaseResponse.getShortLink();
+			}
+			return null;
 		} catch (Exception e) {
-			log.info("API Encountered an error {}", e.getMessage());
+			log.info("API Encountered an error {}", e.getLocalizedMessage());
 			return null;
 		} finally {
-			String jsonRequest = Utility.getJsonFromObject(BankServiceName.MERCHANT_PAYMENT_LINK.toString(), shortLink);
-			String jsonResponse = Utility.getJsonFromObject(BankServiceName.MERCHANT_PAYMENT_LINK.toString(),
-					response.getBody());
-			ThirdPartyRequestResponseLogger thirdPartyResponse = ThirdPartyRequestResponseLogger.builder()
-					.apiName(BankServiceName.MERCHANT_PAYMENT_LINK.toString()).apiURL(restConfig.getServiceURI())
-					.channel(channel.toString()).customerId(customerId).requestBody(jsonRequest)
-					.requestDateTime(DateUtility.getCurrentTimeStamp()).corelationId(Utility.getCorrelationId())
-					.responseBody(jsonResponse).requestId(requestId).responseCode(response.getStatusCode().toString())
-					.build();
-			thirdPartyLogger.save(thirdPartyResponse);
-			log.info("Request and response saved in third party request response log table");
+			if (response != null) {
+				String jsonRequest = Utility.getJsonFromObject(BankServiceName.MERCHANT_PAYMENT_LINK.toString(),
+						shortLink);
+				String jsonResponse = Utility.getJsonFromObject(BankServiceName.MERCHANT_PAYMENT_LINK.toString(),
+						response.getBody());
+				ThirdPartyRequestResponseLogger thirdPartyResponse = ThirdPartyRequestResponseLogger.builder()
+						.apiName(BankServiceName.MERCHANT_PAYMENT_LINK.toString()).apiURL(restConfig.getServiceURI())
+						.channel(channel.toString()).customerId(customerId).requestBody(jsonRequest)
+						.requestDateTime(DateUtility.getCurrentTimeStamp()).corelationId(Utility.getCorrelationId())
+						.responseBody(jsonResponse).requestId(requestId)
+						.responseCode(response.getStatusCode().toString()).build();
+				thirdPartyLogger.save(thirdPartyResponse);
+				log.info("Request and response saved in third party request response log table");
+			}
 		}
 	}
 	
