@@ -30,10 +30,6 @@
 			<artifactId>protobuf-java-util</artifactId>
 			<version>3.21.12</version> <!--$NO-MVN-MAN-VER$-->
 		</dependency>
-		<dependency>
-			<groupId>org.springframework.cloud</groupId>
-			<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
-		</dependency>
 
 		<dependency>
 			<groupId>io.grpc</groupId>
@@ -197,14 +193,6 @@
 			<artifactId>commons-beanutils</artifactId>
 			<version>1.9.4</version>
 		</dependency>
-
-		<dependency>
-			<groupId>CustomerParty</groupId>
-			<artifactId>CustomerParty</artifactId>
-			<version>1.1</version>
-			<!-- <scope>system</scope>
-    		<systemPath>/home/devopsagent/agent_tools/_work/2/s/CustomerParty-1.1.jar</systemPath> -->
-		</dependency>
 		
 		<dependency>
 			<groupId>org.modelmapper</groupId>
@@ -223,6 +211,23 @@
 
 			<artifactId>spring-cloud-starter-netflix-hystrix-dashboard</artifactId>
 
+		</dependency>
+		
+		<!-- QR Code Util dependency -->
+		<dependency>
+			<groupId>com.google.zxing</groupId>
+			<artifactId>core</artifactId>
+			<version>3.3.0</version>
+		</dependency>
+		<dependency>
+			<groupId>com.google.zxing</groupId>
+			<artifactId>javase</artifactId>
+			<version>3.3.0</version>
+		</dependency>
+		<dependency>
+			<groupId>com.itextpdf</groupId>
+			<artifactId>itextpdf</artifactId>
+			<version>5.0.6</version>
 		</dependency>
 
 	</dependencies>

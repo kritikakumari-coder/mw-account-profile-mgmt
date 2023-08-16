@@ -87,4 +87,9 @@ public class CoreAPIConstants {
 	
 	public static final String VIEW_TICKET = "/view/{ticketId}";
 	public static final String MODULE_DROPOWN = "/module/disability";
+	public static final String USER_VALIDATION = "/user/validation";
+	public static final String VELOCITY_CHECK = "/user/velocity/check";
+	public static final String SAVE_QR = "/qr/save";
+	public static final String GET_QR = "/qr/get";
+	
 }

@@ -23,10 +23,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.MSConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.QrCoreDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.TicketDTO;
+import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.exception.WebClientException;
@@ -57,6 +59,9 @@ public class WebClientUtility {
 
 	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
+	
+	@Value("${core.velocity.url}")
+	private String coreVelocityBaseUrl;
 
 	@Value("${core.ticket.url}")
 	private String coreTicketBaseUrl;
@@ -86,7 +91,7 @@ public class WebClientUtility {
 	public ResponseDTO saveCore(String url, Object data) {
 
 		URI uri = new DefaultUriBuilderFactory(coreOnboardBaseUrl).builder().path(url).build();
-		log.info("saveCore(), uri: {}", uri);
+		log.info("saveCore()  , uri: {}", uri);
 
 		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
 				.bodyToMono(ResponseDTO.class).block();
@@ -364,6 +369,30 @@ public class WebClientUtility {
 	public ResponseDTO coreServiceFallback(String url, TicketDTO ticketDTO) {
 		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "ticket dto : {}", url, ticketDTO);
 		return null;
+
+	}
+	
+	public ResponseDTO validateUser(String url, VelocityDTO velocityDTO) {
+
+		URI uri = new DefaultUriBuilderFactory(coreVelocityBaseUrl).builder().path(url).build();
+		log.info("validateUser(), uri: {}", uri);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(velocityDTO).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+
+		checkCoreException(responseDTO);
+		return responseDTO;
+
+	}
+
+	public ResponseDTO saveQR(String url, QrCoreDTO qrCodeObject) {
+
+		URI uri = new DefaultUriBuilderFactory(coreProfileBaseUrl).builder().path(url).build();
+		log.info("saveCore(), uri: {}", uri);
+
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(qrCodeObject).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
 
 	}
 

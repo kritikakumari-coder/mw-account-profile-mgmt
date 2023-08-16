@@ -35,3 +35,11 @@ INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES (CODE, MESSAGE_EN, MESSAGE_HI, MESSA
 
 // 31-07-2023(PRASHANT)
 INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES (CODE, MESSAGE_EN, MESSAGE_HI, MESSAGE_AR) VALUES('1237', 'Mobile number is already registered', 'मोबाइल नंबर पहले से ही पंजीकृत है', 'رقم الهاتف الجوال مسجل بالفعل');
+
+//15-8-23(abid)
+insert into mw_properties values ((select max(id) +1 from mw_properties),'account-profile-mgmt','development',1,'qr.code.merchant.city','Doha');
+insert into mw_properties values ((select max(id) +1 from mw_properties),'account-profile-mgmt','development',1,'vodafone.comm.settlemet.credit.acc.currency','QAR');
+INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES  VALUES ('4106', 'Transaction cannot be completed due to your profile has been disabled','आपकी प्रोफ़ाइल अक्षम कर दिए जाने के कारण लेन-देन पूरा नहीं किया जा सकता','لا يمكن إتمام المعاملة بسبب تعطيل ملف التعريف الخاص بك');
+INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES  VALUES ('484', 'Incomplete profile.','अपूर्ण प्रोफ़ाइल.','الملف الشخصي غير مكتمل.');
+INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES  VALUES ('1302', 'Please ask {0} to share different QR Code to complete the transaction','कृपया लेन-देन पूरा करने के लिए {0} से दोबारा  क्यूआर कोड शेयर करने के लिए कहें','يُرجى مطالبة {0} باستخدام رمز QR مختلف لإكمال المعاملة');
+INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES  VALUES ('4201', 'QR code not readable.','QR कोड पढ़ा नहीं जा सका।','لا يمكن قراءة رمز QR.');

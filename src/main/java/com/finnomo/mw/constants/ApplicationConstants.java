@@ -235,4 +235,5 @@ public class ApplicationConstants {
 	
 	public static final String INACTIVE_TEMP_LOCK = "Inactive_Templock";
 	public static final String KYC_STATUS = "kycStatus";
+	public static final String AES_CBC_PKCS5PADDING = "AES/CBC/PKCS5PADDING";
 }
