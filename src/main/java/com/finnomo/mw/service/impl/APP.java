@@ -21,11 +21,11 @@ public class APP implements ChannelAbstract{
 		{
 			qrDTO.setId(Long.parseLong(headers.get(ApplicationConstants.CUSTOMER_ID.toLowerCase())));
 			qrDTO.setQrCodeFor(UserType.CUSTOMER);
-			if(QRType.DYNAMIC.equals(qrDTO.getQrType()))
-			{
-				qrDTO.setDecryptedAmount(Double.parseDouble(One97PayWalletEncription.decrypt(qrDTO.getAmount())));
-				qrDTO.setDecryptedFee(Double.parseDouble(One97PayWalletEncription.decrypt(qrDTO.getConvenienceFee())));
-			}
+		}
+		if(QRType.DYNAMIC.equals(qrDTO.getQrType()))
+		{
+			qrDTO.setDecryptedAmount(Double.parseDouble(One97PayWalletEncription.decrypt(qrDTO.getAmount())));
+			qrDTO.setDecryptedFee(Double.parseDouble(One97PayWalletEncription.decrypt(qrDTO.getConvenienceFee())));
 		}
 		return qrDTO;
 	}

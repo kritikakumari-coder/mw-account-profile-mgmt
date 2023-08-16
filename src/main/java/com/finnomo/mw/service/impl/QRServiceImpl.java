@@ -109,7 +109,7 @@ public class QRServiceImpl implements QRService {
 			}
 			log.info("user validation passed. Response received from core valocity check : {}",userValidationResp);
 			
-			CustomerProfile cp=customerProfileRepository.findByCustomerIdAndUserType(qrDTO.getId(),qrDTO.getQrCodeFor());
+			CustomerProfile cp=customerProfileRepository.findByCustomerIdAndUserType(qrDTO.getId(),UserType.TERMINAL.equals(qrDTO.getQrCodeFor())?UserType.STORE:qrDTO.getQrCodeFor());
 			if(cp==null)
 				throw new OnboardException(ResponseCodeConstant.PROFILE_DOES_NOT_EXIST_CODE);
 			
