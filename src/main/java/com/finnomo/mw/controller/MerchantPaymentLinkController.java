@@ -8,9 +8,11 @@ import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.backgroundjobs.MerchantPaymentLinkCronService;
@@ -90,6 +92,17 @@ public class MerchantPaymentLinkController {
 
 		log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
 		return merchantPaymentLinkService.updateMerchantPaymentLinkFavourite(api, request, paymentDTO);
+	}
+	
+	@GetMapping(APIConstants.DECODE_PAYMENT_CODE)
+	@ApiOperation(value = "This endpoint allows to generate merchant payment link")
+	public ResponseEntity<Object> decodePaymentCode(
+			@RequestParam(name = "s" , required =true) String paymentCode,
+			HttpServletRequest request) {
+		String api = APIConstants.DECODE_PAYMENT_CODE;
+
+		log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
+		return merchantPaymentLinkService.decodePaymentCode(api, request, paymentCode);
 	}
 	
 	@PostMapping(APIConstants.PAYMENT_LINK_EXPIRY)
