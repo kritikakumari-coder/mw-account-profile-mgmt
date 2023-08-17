@@ -109,7 +109,6 @@ public class RegulatoryRequest implements Serializable {
 	@Column(name = "regulatory_request_type")
 	private RegulatoryRequestType regulatoryRequestType;
 
-	@JsonIgnore
 	@CreationTimestamp
 	@Column(name = "creation_timestamp", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
 	private Timestamp creationTimestamp;
