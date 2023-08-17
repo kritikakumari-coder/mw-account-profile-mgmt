@@ -54,7 +54,6 @@ public class QrDTO {
 	private String qrCode;
 	
 	//for response
-	private QRType qrCodeType;
 	private QRCodeAttributes genericQRCodeData;
 	
 	//internal use

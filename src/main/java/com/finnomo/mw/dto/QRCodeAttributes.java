@@ -50,8 +50,6 @@ public class QRCodeAttributes {
 		tLVString.append(merchantCity!=null?merchantCity.getTLVString():"");
 		tLVString.append(postalCode!=null?postalCode.getTLVString():"");
 		tLVString.append(additionalDataField!=null?additionalDataField.getTLVString():"");
-		//  tLVString.append(crc!=null?crc.getTLVString():"");
-
 		return tLVString.toString();
 	}
 }

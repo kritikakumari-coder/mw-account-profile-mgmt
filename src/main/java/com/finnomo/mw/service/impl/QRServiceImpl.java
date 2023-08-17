@@ -436,7 +436,7 @@ public class QRServiceImpl implements QRService {
 		if(customerId==null || StringUtils.isEmpty(qrDTO.getQrCode()))
 			throw new OnboardException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		log.info("Inside parseQRCode with qrDTO: {} ",qrDTO);
-		qrDTO.setQrCodeType(QRType.GENERIC);
+		qrDTO.setQrType(QRType.GENERIC);
 		
 		String language = request.getHeader(ApplicationConstants.LANGUAGE_NAME);
 		Locale locale = Utility.getLocale(language);
