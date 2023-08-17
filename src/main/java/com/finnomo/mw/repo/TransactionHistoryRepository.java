@@ -1,8 +1,10 @@
 package com.finnomo.mw.repo;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,7 +18,8 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.TransactionHistoryDTO;
 import com.finnomo.mw.enums.TransactionAction;
 import com.finnomo.mw.enums.TransactionStatus;
-import com.finnomo.mw.util.HeadersConsumer;
+import com.finnomo.mw.util.SearchCriteria;
+import com.finnomo.mw.util.SearchCriteria.SearchOperation;
 import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
@@ -29,31 +32,34 @@ public class TransactionHistoryRepository {
 	private String coreInternalPaymentUrl;
 
 	@Autowired
+	private WebClientUtility webClient;
+	
+	@Autowired
 	private Builder webClientBuilder;
 
-	@Autowired
-	private WebClientUtility webClientUtility;
-
-	private static final String TRANSACTION_HISTORY_BY_PAYMENTCODE = "/txnHistoryByMerchantPaymentCode";
+	private static final String MERCHANT_PAYMENT_LINK = "merchantPaymentCode";
+	private static final String TRANSACTION_STATUS = "transactionStatus";
+	private static final String TRANSACTION_ACTION = "transactionAction";
+	private static final String TRANSACTION_HISTORY_BY_PAYMENTCODE = "/transaction-history/";
 
 	public List<TransactionHistoryDTO> findAllByMerchantPaymentCodeAndTransactionStatusAndTransactionActionOrderByTransactionDateTimeDesc(
 			GetTransactionRQDTO paymentCode, TransactionStatus txnStatus, TransactionAction action) {
 		List<TransactionHistoryDTO> transaction = new ArrayList<>();
-		try {
-			log.info("Checking transaction history for payment link : {}", paymentCode.getPaymentCode());
-			HeadersConsumer headersConsumer = new HeadersConsumer();
-			UriBuilder uriBuilder = new DefaultUriBuilderFactory(coreInternalPaymentUrl).builder()
-					.path(TRANSACTION_HISTORY_BY_PAYMENTCODE);
-			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uriBuilder.build()).bodyValue(paymentCode).headers(headersConsumer)
-					.retrieve().bodyToMono(ResponseDTO.class).block();
+		try{
+			UriBuilder uriBuilder = new DefaultUriBuilderFactory(coreInternalPaymentUrl).builder().path(TRANSACTION_HISTORY_BY_PAYMENTCODE);
+			List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MERCHANT_PAYMENT_LINK, paymentCode.getPaymentCode(), SearchOperation.EQUAL),
+					new SearchCriteria(TRANSACTION_STATUS, txnStatus, SearchOperation.EQUAL),
+					new SearchCriteria(TRANSACTION_ACTION, action, SearchOperation.EQUAL));
+
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uriBuilder.build()).bodyValue(criterias).retrieve()
+					.bodyToMono(ResponseDTO.class).block();	
+			
 			if (responseDTO != null) {
 				log.info("transaction history response from core for payment link : {} is {}",
 						paymentCode.getPaymentCode(), responseDTO.getStatusCode());
-				transaction = webClientUtility.getInstances(responseDTO, TransactionHistoryDTO.class);
-				
-				return  transaction.stream()
-			            .filter(obj -> obj.getTransactionStatus() == txnStatus && obj.getTransactionAction() == action)
-			            .collect(Collectors.toList());
+				transaction = webClient.getInstances(responseDTO, TransactionHistoryDTO.class);
+				Collections.sort(transaction, Comparator.comparing(TransactionHistoryDTO::getTransactionDateTime).reversed());
+				return  transaction;
 			}
 			return transaction;
 		} catch (Exception e) {

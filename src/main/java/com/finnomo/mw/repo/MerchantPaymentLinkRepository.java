@@ -12,11 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Component;
-import org.springframework.web.reactive.function.client.WebClient.Builder;
-import org.springframework.web.util.DefaultUriBuilderFactory;
 
 import com.finnomo.mw.constants.CoreAPIConstants;
-import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.MerchantPaymentLinkDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.util.SearchCriteria;
@@ -32,9 +29,6 @@ public class MerchantPaymentLinkRepository {
 	
 	@Autowired
 	private WebClientUtility webClient;
-	
-	@Autowired
-	private Builder webClientBuilder;
 	
 	@Value("${core.profile.url}")
 	private String coreProfileBaseUrl;
