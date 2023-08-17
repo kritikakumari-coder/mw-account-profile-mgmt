@@ -17,7 +17,10 @@ public class WEB implements ChannelAbstract{
 		if(QRType.DYNAMIC.equals(qrDTO.getQrType()))
 		{
 			qrDTO.setDecryptedAmount(Double.parseDouble(One97PayWalletWebEncription.decrypt(qrDTO.getAmount())));
-			qrDTO.setDecryptedFee(Double.parseDouble(One97PayWalletWebEncription.decrypt(qrDTO.getConvenienceFee())));
+			if(qrDTO.getConvenienceFee()!=null)
+				qrDTO.setDecryptedFee(Double.parseDouble(One97PayWalletWebEncription.decrypt(qrDTO.getConvenienceFee())));
+			else
+				qrDTO.setDecryptedFee(0.0);
 		}
 		return qrDTO;
 		

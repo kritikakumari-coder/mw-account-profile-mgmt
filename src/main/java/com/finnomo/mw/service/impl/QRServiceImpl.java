@@ -93,7 +93,7 @@ public class QRServiceImpl implements QRService {
 		log.info("Inside generateQRCode with requestId : {},dto : {} and headers : {}",requestId,qrDTO,headers.toString());
 		try
 		{
-			ChannelAbstract channelAbstract=validateRequest(qrDTO,headers);
+			ChannelAbstract channelAbstract=validateGenerateQrRequest(qrDTO,headers);
 			qrDTO=channelAbstract.setQRRequestAtttibutes(qrDTO,headers);
 			setOtherAttributes(qrDTO);
 			log.info("qrDTO after channel wise request setting",qrDTO);
@@ -131,7 +131,8 @@ public class QRServiceImpl implements QRService {
 		
 	}
 
-	private ChannelAbstract validateRequest(QrDTO qrDTO, Map<String, String> headers) {
+	private ChannelAbstract validateGenerateQrRequest(QrDTO qrDTO, Map<String, String> headers) {
+		
 		
 		log.info("validating qr request,qrDTO : {} ",qrDTO);
 		if(!headers.containsKey(ApplicationConstants.CHANNEL) 
@@ -142,7 +143,7 @@ public class QRServiceImpl implements QRService {
 		if(channelAbstract==null)
 			throw new OnboardException(ResponseCodeConstant.INVALID_HEADERS);
 		
-		if(QRType.DYNAMIC.equals(qrDTO.getQrType()) && (qrDTO.getAmount()==null ||qrDTO.getConvenienceFee()==null))
+		if(qrDTO.getQrType()==null || (QRType.DYNAMIC.equals(qrDTO.getQrType()) && qrDTO.getAmount()==null))
 			throw new OnboardException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		return channelAbstract;
 	}
@@ -432,6 +433,8 @@ public class QRServiceImpl implements QRService {
 
 		Long requestId=Utility.getRequestId(request);
 		Long customerId = Long.parseLong(headers.get(ApplicationConstants.CUSTOMER_ID.toLowerCase()));
+		if(customerId==null || StringUtils.isEmpty(qrDTO.getQrCode()))
+			throw new OnboardException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 		log.info("Inside parseQRCode with qrDTO: {} ",qrDTO);
 		qrDTO.setQrCodeType(QRType.GENERIC);
 		
