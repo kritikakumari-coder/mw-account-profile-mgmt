@@ -43,3 +43,60 @@ INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES  VALUES ('4106', 'Transaction cannot
 INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES  VALUES ('484', 'Incomplete profile.','अपूर्ण प्रोफ़ाइल.','الملف الشخصي غير مكتمل.');
 INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES  VALUES ('1302', 'Please ask {0} to share different QR Code to complete the transaction','कृपया लेन-देन पूरा करने के लिए {0} से दोबारा  क्यूआर कोड शेयर करने के लिए कहें','يُرجى مطالبة {0} باستخدام رمز QR مختلف لإكمال المعاملة');
 INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES  VALUES ('4201', 'QR code not readable.','QR कोड पढ़ा नहीं जा सका।','لا يمكن قراءة رمز QR.');
+
+
+//17-8-23(Gaurav)
+CREATE TABLE "IPAYACCTPFLMGMTUSER"."MW_REST_CONFIG" 
+   (	"CONFIG_ID" NUMBER(19,0) NOT NULL ENABLE, 
+	"CHANNEL" VARCHAR2(255 CHAR) NOT NULL ENABLE, 
+	"COMMISION_ACCOUNT" VARCHAR2(255 CHAR), 
+	"CORPORATE_CODE" VARCHAR2(255 CHAR) NOT NULL ENABLE, 
+	"CREATION_DATE_TIME" TIMESTAMP (6) NOT NULL ENABLE, 
+	"ESCROW_ACCOUNT" VARCHAR2(255 CHAR), 
+	"IMT_ACCOUNT" VARCHAR2(255 CHAR), 
+	"IS_ENCRYPTED" NUMBER(1,0) NOT NULL ENABLE, 
+	"PASSWORD" VARCHAR2(255 CHAR) NOT NULL ENABLE, 
+	"PREFUNDED_ACCOUNT" VARCHAR2(255 CHAR), 
+	"SERVICE_NAME" VARCHAR2(255 CHAR) NOT NULL ENABLE, 
+	"SERVICE_URI" VARCHAR2(255 CHAR) NOT NULL ENABLE, 
+	"SERVICE_VENDOR" VARCHAR2(255 CHAR) NOT NULL ENABLE, 
+	"TRSANCTION_TYPE" VARCHAR2(255 CHAR) NOT NULL ENABLE, 
+	"UPDATE_TIMESTAMP" TIMESTAMP (6) NOT NULL ENABLE, 
+	"USER_NAME" VARCHAR2(255 CHAR) NOT NULL ENABLE
+   );
+
+Insert into IPAYACCTPFLMGMTUSER.MW_REST_CONFIG (CONFIG_ID,CHANNEL,COMMISION_ACCOUNT,CORPORATE_CODE,CREATION_DATE_TIME,ESCROW_ACCOUNT,IMT_ACCOUNT,IS_ENCRYPTED,PASSWORD,PREFUNDED_ACCOUNT,SERVICE_NAME,SERVICE_URI,SERVICE_VENDOR,TRSANCTION_TYPE,UPDATE_TIMESTAMP,USER_NAME) values (1,'EXT',null,'A4637',to_timestamp('30-11-22 6:41:03.000000000 PM','DD-MM-RR fmHH12:fmMI:SSXFF AM'),null,null,0,'StH#qFmfnc8N>@(8',null,'MERCHANT_PAYMENT_LINK','https://firebasedynamiclinks.googleapis.com/v1/shortLinks?','MPL','PEERTOMERCHANT_TRANSFER',to_timestamp('30-11-22 6:41:03.000000000 PM','DD-MM-RR fmHH12:fmMI:SSXFF AM'),'VFQ01');
+
+  CREATE TABLE "IPAYACCTPFLMGMTUSER"."THIRD_PARTY_REQUEST_RESPONSE_LOGGER" 
+   (	"ID" NUMBER(19,0) NOT NULL ENABLE, 
+	"API_NAME" VARCHAR2(255 CHAR), 
+	"API_URL" VARCHAR2(255 CHAR), 
+	"CHANNEL" VARCHAR2(255 CHAR), 
+	"CORELATION_ID" VARCHAR2(255 CHAR), 
+	"CUSTOMER_ID" NUMBER(19,0), 
+	"DEVICE_IDENTIFIER" VARCHAR2(255 CHAR), 
+	"REQUEST_BODY" CLOB, 
+	"REQUEST_DATE_TIME" TIMESTAMP (6), 
+	"REQUEST_ID" NUMBER(19,0), 
+	"REQUEST_IP" VARCHAR2(255 CHAR), 
+	"RESPONSE_BODY" CLOB, 
+	"RESPONSE_CODE" VARCHAR2(255 CHAR), 
+	"RESPONSE_DATE_TIME" TIMESTAMP (6), 
+	"RESPONSE_MESSAGE" VARCHAR2(255 CHAR), 
+	"SERVICE_TYPE" VARCHAR2(255 CHAR), 
+	"TXN_ID" VARCHAR2(255 CHAR), 
+	"UPDATE_TIMESTAMP" TIMESTAMP (6) DEFAULT SYSTIMESTAMP NOT NULL ENABLE, 
+	 PRIMARY KEY ("ID"));
+
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102366,'account-profile-mgmt','development','1','system.host.name','localhost');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102365,'account-profile-mgmt','development','1','merchant.payment.link.expiry.days','365');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102364,'account-profile-mgmt','development','1','merchant.payment.link.expiry','0 15 0 * * ?');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102363,'account-profile-mgmt','development','1','firebase.ios.appstore.id','1581998579');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102362,'account-profile-mgmt','development','1','firebase.ios.bundle.id','com.vodafone.wallet.ipay');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102361,'account-profile-mgmt','development','1','firebase.android.package.name','com.mwallet.vfq');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102360,'account-profile-mgmt','development','1','merchant.payment.link','https://ipay.qa/?');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102359,'account-profile-mgmt','development','1','merchant.domain.uri.prefix','https://ipayqatar.page.link');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102358,'account-profile-mgmt','development','1','merchant.payment.link.size','50');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102357,'account-profile-mgmt','development','1','merchant.link.comment.validator','^[a-zA-Z0-9 .]*$');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102356,'account-profile-mgmt','development','1','merchant.firebase.key','AIzaSyAdR9ZTAVN23ObkGFlD8oTpEg4f0D5fTEY');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102355,'application','global','1','core.internal.payment.url','http://localhost:8089/internal-payment-mgmt/v1');
