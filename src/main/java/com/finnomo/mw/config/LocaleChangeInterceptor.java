@@ -32,7 +32,7 @@ public class LocaleChangeInterceptor extends HandlerInterceptorAdapter{
 			
 			requestId = Utility.getRequestId(request);
 		} catch (Exception ex) {
-			logger.debug("Request Id error {}", ex);
+			logger.debug("Request Id error : {}", ex.getLocalizedMessage());
 		}
 		logger.info("RequestId {} ,Locale sent {}",requestId,newLocale);
 		if (newLocale != null) {
@@ -45,7 +45,7 @@ public class LocaleChangeInterceptor extends HandlerInterceptorAdapter{
 					localeResolver.setLocale(request, response, parseLocaleValue(newLocale));
 				}
 				catch (IllegalArgumentException ex) {
-							logger.debug("Ignoring invalid locale value [" + newLocale + "]: " + ex.getMessage());
+							logger.debug("Ignoring invalid locale value [' {} ']: {}" ,newLocale, ex.getMessage());
 				}
 			}
 		return true;

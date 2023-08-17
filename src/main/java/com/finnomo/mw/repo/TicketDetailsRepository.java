@@ -3,6 +3,8 @@
  */
 package com.finnomo.mw.repo;
 
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,11 +18,14 @@ import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.util.WebClientUtility;
 
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * @author shiv1.pandey
  *
  */
 @Component
+@Slf4j
 public class TicketDetailsRepository {
 
 	@Autowired
@@ -55,5 +60,29 @@ public class TicketDetailsRepository {
 	public SaveTicketResponse saveTicket(SaveCistDTO saveCistDTO) {
 		ResponseDTO responseDTO = webClient.saveTicket(CoreAPIConstants.SAVE_TICKET, saveCistDTO);
 		return webClient.getFirstInstance(responseDTO, SaveTicketResponse.class);
+	}
+	
+	public TicketDetailsModel searchExistingTicket(SearchUserTicketDTO searchUserTicketDto) {
+		try {
+			ResponseDTO responseDTO = webClient.searchTicketDetailsFromCore(CoreAPIConstants.SEARCH_TICKET,
+					searchUserTicketDto);
+
+			log.info("ResponseDTO found is : {}", responseDTO);
+			List<TicketDetailsModel> ticketList = webClient.getInstances(responseDTO, TicketDetailsModel.class);
+
+			Comparator<TicketDetailsModel> comparator = Comparator
+					.comparing(TicketDetailsModel::getRequestDate, Comparator.nullsLast(Comparator.naturalOrder()))
+					.reversed();
+			Collections.sort(ticketList, comparator);
+			if (!ticketList.isEmpty()) {
+				return ticketList.get(0);
+			} else {
+				return null;
+			}
+
+		} catch (Exception e) {
+			log.error("Exception occured while checking for existing ticket : {}", e.getMessage());
+			return null;
+		}
 	}
 }

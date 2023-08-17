@@ -6,6 +6,7 @@ import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
@@ -68,7 +69,11 @@ public class TerminalFetchServiceImpl implements FetchUserService {
 			} else if (CollectionUtils.isNotEmpty(fetchDto.getStoreId())) {
 				terminalDetailList = terminalRepository.findAllByParentOrganizationId(customerId);
 				terminalDetailList = filterTerminalListForStoreId(fetchDto.getStoreId(), terminalDetailList);
-			} else {
+			}else if (CollectionUtils.isEmpty(fetchDto.getStoreId()) && StringUtils.isBlank(fetchDto.getOrganizationId())
+					&& fetchDto.getTerminalId()==null ) {
+				terminalDetailList = terminalRepository.findNonDeletedTerminals();
+			}
+			else {
 				terminalDetailList = terminalRepository.findAllByParentOrganizationId(customerId);
 			}
 			orgMasterDataObject.setTerminal(terminalDetailList);

@@ -1,17 +1,23 @@
 package com.finnomo.mw.service;
 
 import java.sql.Date;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -23,21 +29,19 @@ import com.finnomo.mw.dto.AgentAccessRightsDTO;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.DelinkHistoryDTO;
 import com.finnomo.mw.dto.DelinkRequestDTO;
-import com.finnomo.mw.dto.NotificationWrapper;
+import com.finnomo.mw.dto.QcbRequestDTO;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.TicketDTO;
 import com.finnomo.mw.dto.TicketResponseDTO;
+import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.ApprovalStatus;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.BOUserType;
 import com.finnomo.mw.enums.Channel;
-import com.finnomo.mw.enums.ClickAction;
-import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.ModuleName;
 import com.finnomo.mw.enums.NotificationChannels;
-import com.finnomo.mw.enums.NotificationType;
 import com.finnomo.mw.grpc.config.DelinkAccountServiceGrpc.DelinkAccountServiceImplBase;
 import com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkMessageResponse;
 import com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkRequest;
@@ -85,16 +89,10 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 	private MakerCheckerService makerCheckerService;
 
 	@Autowired
-	private UserService userService;
-
-	@Autowired
 	private ModuleService moduleService;
 
 	@Autowired
 	private UserBasedMessageService userBasedMessageService;
-
-	@Autowired
-	private EngagementMasterService engagementMasterService;
 
 	@Autowired
 	private EventLockService eventLockSevice;
@@ -105,6 +103,8 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 	private AgentAccessRightsRepository agentAccessRightsRepo;
 	@Autowired
 	private Producer producer;
+	@Value("${qcb.deregister.url}")
+	private String qcbDeregisterURL;
 
 	@Override
 	public ResponseDTO delinkCustomerAccount(HttpServletRequest request, DelinkRequestDTO delinkRequestDTO,
@@ -183,8 +183,22 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 				log.info(ApplicationConstants.LOG_PREFIX + " , Module under maintainence", api, requestId, null);
 				return responseDTOBuilder.build(ResponseCodeConstant.MODULE_DISABLED);
 			}
-
-			responseDTO = userService.deregisterAtQcb(api, requestId, profile, ModuleName.DELINK_ACCOUNT);
+			
+			QcbRequestDTO qcbRequestDTO = QcbRequestDTO.builder().channel(Utility.getChannel(request))
+					.moduleName(ModuleName.DELINK_ACCOUNT).thirdPartyAction(ActionType.DE_REGISTRATION)
+					.requestId(Utility.getRequestId(request)).customerId(profile.getCustomerId()).build();
+			RestTemplate restTemplate = new RestTemplate();
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+			HttpEntity<Object> entity = new HttpEntity<>(qcbRequestDTO, headers);
+			log.info("RequestId:{}, hitting Registration's DEREGISTER with request : {}", qcbRequestDTO.getRequestId(),
+					qcbRequestDTO);
+			ResponseEntity<ResponseDTO> qcbResponseEntity = restTemplate.postForEntity(qcbDeregisterURL, entity,
+					ResponseDTO.class);
+			responseDTO = qcbResponseEntity.getBody();
+			log.info("RequestId:{}, qcb response from Registration's Delink : {}", qcbRequestDTO.getRequestId(),
+					responseDTO);
 
 			log.info(ApplicationConstants.LOG_PREFIX + " Qcb deregistering responseDto : {}", api, requestId,
 					profile.getCustomerId(), responseDTO);
@@ -195,7 +209,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 			log.info(ApplicationConstants.LOG_PREFIX + " responseDto after processQcbDeRegistrationResponse : {}", api,
 					requestId, profile.getCustomerId(), responseDTO);
 
-			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+			return responseDTO;
 
 		} catch (Exception ex) {
 			log.error(ApplicationConstants.LOG_PREFIX + "Error while performing action in delinkCustomerAccount : {}",
@@ -237,20 +251,16 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 			coreResponse = webClientUtility.updateCore(
 					CoreAPIConstants.CUSTOMER_PROFILE.concat(profile.getCustomerProfileId().toString()), updateParams);
 			validateCoreDataSave(coreResponse);
-			coreResponse = webClientUtility.updateCore(
-					CoreAPIConstants.USER_DETAIL.concat(userDetail.getUserDetailId().toString()), updateParams);
-			validateCoreDataSave(coreResponse);
 			log.info("Updating customer auth for auth id :{}", customerAuth.getCustomerAuthId());
 			updateParams.remove(ApplicationConstants.MOBILE);
-			customerAuthRepository.update(updateParams, customerAuth);
+			coreResponse = webClientUtility.updateCore(CoreAPIConstants.CUSTOMER_AUTH.concat(ApplicationConstants.FORWARD_SLASH)
+					.concat(customerAuth.getCustomerAuthId().toString()), updateParams);
+			validateCoreDataSave(coreResponse);
 			log.info("Auth table successfully updated for customer id : {}", profile.getCustomerId());
 			eventLockSevice.lockByEvent(requestId, profile.getCustomerId(), LockEventType.DELINKED);
+			customerCommunications(requestId, responseDTO, profile, locale);
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
-		} else if (responseDTO.getStatusCode() == ResponseCodeConstant.PENDING_CODE) {
-			customerCommunications(requestId, responseDTO, profile, locale);
-			return responseDTOBuilder.build(ResponseCodeConstant.PENDING_CUSTOMER_DELINK);
 		} else {
-			customerCommunications(requestId, responseDTO, profile, locale);
 			return responseDTOBuilder.build(ResponseCodeConstant.CUSTOMER_DELINK_FAILED);
 		}
 	}
@@ -265,34 +275,39 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 
 	private void customerCommunications(Long requestId, ResponseDTO responseDTO, CustomerProfile profile,
 			String locale) {
-		Map<String, String> map = new HashMap<>();
+		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.CUST_NAME, profile.getFirstName());
 		map.put(EngagementConstants.MOBILE, profile.getMobile());
 		map.put(EngagementConstants.BRAND_NAME,
 				userBasedMessageService.getLocalizedMsg(ResponseCodeConstant.BRAND_NAME));
 		map.put(EngagementConstants.DATE_TIME,
 				DateUtility.getDateTimeFromPattern(new Date(System.currentTimeMillis()), "dd MMMM yy hh:mm:ss aa"));
+		HttpServletRequest requestBody = new CustomHttpServletRequest();
+		requestBody.setAttribute(ApplicationConstants.REQUEST_ID, requestId);
 		if (responseDTO.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) {
-			engagementMasterService.sendEmailSmsAsync(requestId, LanguagesEnum.valueOf(locale),
-					EngagementConstants.SUCCESS_CUSTOMER_DELINK, profile, map, ClickAction.DELINK_ACCOUNT);
-		} else {
-			engagementMasterService.sendEmailSmsAsync(requestId, LanguagesEnum.valueOf(locale),
-					EngagementConstants.FAILED_CUSTOMER_DELINK, profile, map, ClickAction.DELINK_ACCOUNT);
+			QueueDTO notificationDTO = QueueDTO.builder().customerId(profile.getCustomerId())
+					.additionalFields(map).codeConstant(EngagementConstants.SUCCESS_CUSTOMER_DELINK)
+					.lang(locale).requestId(Utility.getRequestId(requestBody))
+					.notificationChannel(NotificationChannels.EMAIL).build();
+			ObjectMapper mapper = new ObjectMapper();
+			try {
+				log.info(mapper.writeValueAsString(notificationDTO));
+			} catch (JsonProcessingException e) {
+				e.printStackTrace();
+			}
+			producer.sendMsgToTopic(notificationDTO);
+			notificationDTO.setNotificationChannel(NotificationChannels.INAPP);
+			producer.sendMsgToTopic(notificationDTO);
 		}
-
-		NotificationWrapper notifictionObj = NotificationWrapper.builder().customerProfile(profile)
-				.key(ClickAction.DELINK_ACCOUNT.toString()).notificationType(NotificationType.INAPP.toString())
-				.lang(locale).build();
-		String lang = Optional.ofNullable(notifictionObj).map(NotificationWrapper::getLang).orElse("");
-		QueueDTO queueDTOReq = new QueueDTO();
-		queueDTOReq.setCustomerId(profile.getCustomerId());
-		queueDTOReq.setLang(profile.getAppLanguage());
-		queueDTOReq.setActionType(ClickAction.DELINK_ACCOUNT.name());
-		queueDTOReq.setNotificationChannel(NotificationChannels.INAPP);
-		queueDTOReq.setLang(lang);
-		queueDTOReq.setCodeConstant(EngagementConstants.NOTIFICATION_LINK_VERIFICATION_BODY);
-		producer.sendMsgToTopic(queueDTOReq);
-		log.info(ApplicationConstants.NOTIFICATION_WRAPPER_LOG_PREFIX, requestId, notifictionObj);
+		else {
+			QueueDTO notificationDTO = QueueDTO.builder().customerId(profile.getCustomerId())
+					.additionalFields(map).codeConstant(EngagementConstants.FAILED_CUSTOMER_DELINK)
+					.lang(locale).requestId(Utility.getRequestId(requestBody))
+					.notificationChannel(NotificationChannels.EMAIL).build();
+			producer.sendMsgToTopic(notificationDTO);
+			notificationDTO.setNotificationChannel(NotificationChannels.INAPP);
+			producer.sendMsgToTopic(notificationDTO);
+		}
 	}
 
 	private ResponseDTO checkAgentRights(HttpServletRequest request, DelinkRequestDTO delinkRequestDTO,
@@ -309,9 +324,10 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 
 			TicketResponseDTO ticketResponse = null;
 			if (rights != null) {
+				String reason= getRequestDescriptionForDelink(profile);
 				if (rights.getMakerChecker().equalsIgnoreCase(ApplicationConstants.NO_MC)) {
 					AgentLevelDataDTO agentLevelDataDTO = makerCheckerService.createAgentLevelData(delinkRequestDTO,
-							agentId, BOUserType.CHECKER);
+							agentId, BOUserType.CHECKER, reason);
 					TicketDTO ticket = TicketDTO.builder().customerId(String.valueOf(profile.getCustomerId()))
 							.comment(delinkRequestDTO.getApproveComment()).language(Utility.getLanguage(request))
 							.l1Status(delinkRequestDTO.getApproveStatus().name())
@@ -319,7 +335,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 							.nationality(profile.getCustomerNationality())
 							.reason(getRequestDescriptionForDelink(profile))
 							.requesterUserType(BOUserType.CHECKER.name())
-							.requestDescription(getRequestDescriptionForDelink(profile))
+							.requestDescription(reason)
 							.ticketCategory(BORequestType.DELINK_ACCOUNT.name()).ticketData(requestString)
 							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
 							.agentLevelDataId(agentLevelDataDTO.getAgentLevelId().toString()).build();
@@ -331,14 +347,14 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 					return null;
 				} else {
 					AgentLevelDataDTO agentLevelDataDTO = makerCheckerService.createAgentLevelData(delinkRequestDTO,
-							agentId, BOUserType.MAKER);
+							agentId, BOUserType.MAKER, reason);
 					TicketDTO ticket = TicketDTO.builder().customerId(String.valueOf(profile.getCustomerId()))
 							.comment(delinkRequestDTO.getApproveComment()).language(Utility.getLanguage(request))
 							.l1Status(delinkRequestDTO.getApproveStatus().name())
 							.nationality(profile.getCustomerNationality())
 							.reason(delinkRequestDTO.getRequestType().toString())
 							.requesterUserType(BOUserType.MAKER.name())
-							.requestDescription(getRequestDescriptionForDelink(profile))
+							.requestDescription(reason)
 							.ticketCategory(BORequestType.DELINK_ACCOUNT.name()).ticketData(requestString)
 							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
 							.agentLevelDataId(agentLevelDataDTO.getAgentLevelId().toString()).build();

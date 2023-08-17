@@ -10,34 +10,11 @@ import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.enums.ThirdPartyStatus;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.CustomerProfile.OrganizationWalletType;
 import com.finnomo.mw.model.RegulatoryRequestSteps;
 
 @Service
 public class QcbUtility {
 	private QcbUtility() {
-	}
-
-	public static String getQcbCustomerType(CustomerProfile profile) {
-		if (profile.getUserType().equals(UserType.ORGANIZATION)) {
-			if (profile.getReferenceId().equals("1")) {
-				return QCBParameter.CustomerType.TELLER.getValue();
-			} else if (profile.getOrgWalletType().equals(OrganizationWalletType.BUSINESS)) {
-				return QCBParameter.CustomerType.BUSINESS.getValue();
-			} else {
-				return QCBParameter.CustomerType.MERCHANT.getValue();
-			}
-		} else if (profile.getUserType().equals(UserType.STORE)) {
-			return QCBParameter.CustomerType.MERCHANT.getValue();
-		} else if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)
-				|| profile.getResidentIdType().equals(ResidentIdType.PP)
-		/* || profile.getResidentIdType().equals(ResidentIdType.GCCID) */) {
-			return QCBParameter.CustomerType.VISNONGCC.getValue();
-		} else if (profile.getResidentIdType().equals(ResidentIdType.GCCID)) {
-			return QCBParameter.CustomerType.VISGCC.getValue();
-		}
-
-		return QCBParameter.CustomerType.PERSON.getValue();
 	}
 
 	public static String getQcbAccountType(CustomerProfile profile) {
@@ -88,17 +65,6 @@ public class QcbUtility {
 		return profile.getMobile();
 	}
 
-	public static String getQcbCustomerAccountRegcode(Long qcbCustomerAccountRegcode,
-			String qcbCustomerAccountRegcodePrefix) {
-
-		if (qcbCustomerAccountRegcode < 1000) {
-			String tmp = String.valueOf(1000 + qcbCustomerAccountRegcode);
-			return qcbCustomerAccountRegcodePrefix + tmp.substring(1);
-		}
-
-		return null;
-	}
-
 	public static String getQcbIdIssuingCountryCode(CustomerProfile profile, String defaultQcbCountryCode,
 			String nationalityCountryCode) {
 		if (profile.getResidentIdType() == null) {
@@ -112,30 +78,6 @@ public class QcbUtility {
 			return nationalityCountryCode;
 		}
 		return defaultQcbCountryCode;
-	}
-
-	public static Boolean isRecordOpen(List<RegulatoryRequestSteps> qcbRequestSteps) {
-		Boolean r = false;
-		for (RegulatoryRequestSteps qcbRequestStep : qcbRequestSteps) {
-			if (qcbRequestStep.getStatus().equals(ThirdPartyStatus.SUCCESS)
-					&& qcbRequestStep.getRequestType().equals(RequestType.RECORD_OPENING)) {
-				r = true;
-				break;
-			}
-		}
-		return r;
-	}
-
-	public static Boolean isAccountOpen(List<RegulatoryRequestSteps> qcbRequestSteps) {
-		Boolean r = false;
-		for (RegulatoryRequestSteps qcbRequestStep : qcbRequestSteps) {
-			if (qcbRequestStep.getStatus().equals(ThirdPartyStatus.SUCCESS)
-					&& qcbRequestStep.getRequestType().equals(RequestType.ACCOUNT_OPENING)) {
-				r = true;
-				break;
-			}
-		}
-		return r;
 	}
 
 	public static Boolean isRecordClosed(List<RegulatoryRequestSteps> qcbRequestSteps) {
@@ -160,6 +102,10 @@ public class QcbUtility {
 			}
 		}
 		return r;
+	}
+	
+	public static String getServiceNumber(String merchantIdentifier) {
+		return merchantIdentifier + IdGeneration.getTenDigitRandomNumber();
 	}
 
 }

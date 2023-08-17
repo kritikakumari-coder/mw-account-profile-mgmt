@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.dto.CustomerSearchMasterDataObject;
 import com.finnomo.mw.dto.OrganizationSearchMasterDataObject;
 import com.finnomo.mw.dto.SearchMasterDataObject;
+import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerProfile;
 
@@ -29,6 +30,10 @@ public class SearchUserProfile implements SearchUserService {
 		} else {
 			CustomerSearchMasterDataObject customerSearchMasterDataObject = SearchMasterDataObject
 					.getCustomerMasterDataObject(masterData);
+			// change userType wrt MM-7075
+			if(UserSubType.LEAD.equals(profile.getUserSubType())){
+				profile.setUserType(UserType.CUSTOMER_LEAD);
+			}
 			customerSearchMasterDataObject.setCustomerProfile(profile);
 		}
 		log.info("profile setted for customerId: {}", profile.getCustomerId());

@@ -51,13 +51,14 @@ public class SignatoryUpdateDTO implements Serializable {
 	
 	private String residence;
 	
-	@Pattern(regexp = "Y|N", message="value either Y or N")
+	@Pattern(regexp = "[YN]", message = "value either Y or N")
+
 	private String attachment;
 
 	@NotNull
 	@NotBlank
 	@NotEmpty
-	@Pattern(regexp = "Y|N", message="value either Y or N")
+	@Pattern(regexp = "[YN]", message = "value either Y or N")
 	private String rfiFlagSignatory;
 
 	private String rfiOtherNames;

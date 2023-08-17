@@ -10,10 +10,8 @@ import static com.finnomo.mw.repo.CustomerProfileRepository.CREATED_BY;
 import static com.finnomo.mw.repo.CustomerProfileRepository.CR_NO;
 import static com.finnomo.mw.repo.CustomerProfileRepository.EMAIL;
 import static com.finnomo.mw.repo.CustomerProfileRepository.FIRST_NAME;
-import static com.finnomo.mw.repo.CustomerProfileRepository.LAST_NAME;
 import static com.finnomo.mw.repo.CustomerProfileRepository.LATITUDE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.LONGITUDE;
-import static com.finnomo.mw.repo.CustomerProfileRepository.MIDDLE_NAME;
 import static com.finnomo.mw.repo.CustomerProfileRepository.MOBILE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.NATIONALITY;
 import static com.finnomo.mw.repo.CustomerProfileRepository.PARENT_CUSTOMER_ID;
@@ -58,6 +56,7 @@ import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.CustomerWalletRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
+import com.finnomo.mw.util.QcbUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.ValidatorUtility;
@@ -111,7 +110,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		validateMobile(request, storeUpdateDto);
 		validateEmail(storeUpdateDto);
 		validateOrganization(storeUpdateDto, masterDto);
-		validateAddress(storeUpdateDto, masterDto);
+		validateAddress(masterDto);
 		validateUserDetail(masterDto);
 		validateCustomerAuth(masterDto);
 	}
@@ -176,7 +175,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 
 	}
 
-	private void validateAddress(StoreUpdateDto storeUpdateDto, StoreUpdateMasterDto masterDto) {
+	private void validateAddress(StoreUpdateMasterDto masterDto) {
 		Address storeAddress = addressRepository.findFirstByCustomerId(masterDto.getStore().getCustomerId());
 		if (storeAddress == null) {
 			log.info("Store address does not exist customerId: {}", masterDto.getStore().getCustomerId());
@@ -205,6 +204,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 
 	private void updateStoreDetails(StoreUpdateDto storeUpdateDto, Map<String, Object> storeUpdateDetails,
 			StoreUpdateMasterDto masterDto) {
+		CustomerProfile storeProfile = masterDto.getStore();
 		if (StringUtils.isNotBlank(storeUpdateDto.getMobile())) {
 			storeUpdateDetails.put(MOBILE, storeUpdateDto.getMobile());
 			masterDto.getUserDetail().setMobile(storeUpdateDto.getMobile());
@@ -217,33 +217,22 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 			if (StringUtils.equals(masterDto.getStore().getEmail(), masterDto.getUserDetail().getUsername()))
 				masterDto.getUserDetail().setUsername(storeUpdateDto.getEmail());
 		}
-
-		if (StringUtils.isNotBlank(storeUpdateDto.getFirstName()))
-			storeUpdateDetails.put(FIRST_NAME, storeUpdateDto.getFirstName());
-		if (StringUtils.isNotBlank(storeUpdateDto.getLastName()))
-			storeUpdateDetails.put(LAST_NAME, storeUpdateDto.getLastName());
-		if (StringUtils.isNotBlank(storeUpdateDto.getMiddleName()))
-			storeUpdateDetails.put(MIDDLE_NAME, storeUpdateDto.getMiddleName());
-		if (StringUtils.isNotBlank(storeUpdateDto.getNationality()))
-			storeUpdateDetails.put(NATIONALITY, storeUpdateDto.getNationality());
-		if (StringUtils.isNotBlank(storeUpdateDto.getStoreLevel()))
-			storeUpdateDetails.put(STORE_TYPE, storeUpdateDto.getStoreLevel());
 		if (storeUpdateDto.getUserSubType() != null)
 			storeUpdateDetails.put(USER_SUB_TYPE, storeUpdateDto.getUserSubType());
-		if (StringUtils.isNotBlank(storeUpdateDto.getResidentId()))
-			storeUpdateDetails.put(RESIDENT_ID, storeUpdateDto.getResidentId());
-		if (StringUtils.isNotBlank(storeUpdateDto.getOrganizationCode()))
-			storeUpdateDetails.put(PARENT_CUSTOMER_ID, storeUpdateDto.getOrganizationCode());
-		if (StringUtils.isNotBlank(storeUpdateDto.getCommercialRegistrationNumber()))
-			storeUpdateDetails.put(CR_NO, storeUpdateDto.getCommercialRegistrationNumber());
-		if (StringUtils.isNotBlank(storeUpdateDto.getMerchantIdentifierParameter()))
-			storeUpdateDetails.put(SERVICE_NUMBER, storeUpdateDto.getMerchantIdentifierParameter());
-		if (StringUtils.isNotBlank(storeUpdateDto.getLatitude()))
-			storeUpdateDetails.put(LATITUDE, storeUpdateDto.getLatitude());
-		if (StringUtils.isNotBlank(storeUpdateDto.getLongitude()))
-			storeUpdateDetails.put(LONGITUDE, storeUpdateDto.getLongitude());
-		if (StringUtils.isNotBlank(storeUpdateDto.getCreatedAgentId()))
-			storeUpdateDetails.put(CREATED_BY, storeUpdateDto.getCreatedAgentId());
+		storeUpdateDetails.put(FIRST_NAME, StringUtils.defaultIfBlank(storeUpdateDto.getFirstName(), storeProfile.getFirstName()));
+		storeUpdateDetails.put(NATIONALITY, StringUtils.defaultIfBlank(storeUpdateDto.getNationality(), storeProfile.getCustomerNationality()));
+		storeUpdateDetails.put(STORE_TYPE, StringUtils.defaultIfBlank(storeUpdateDto.getStoreLevel(), storeProfile.getStoreType()));
+		storeUpdateDetails.put(RESIDENT_ID, StringUtils.defaultIfBlank(storeUpdateDto.getResidentId(), storeProfile.getResidentId()));
+		storeUpdateDetails.put(PARENT_CUSTOMER_ID,
+				StringUtils.defaultIfBlank(storeUpdateDto.getOrganizationCode(), String.valueOf(storeProfile.getParentCustomerId())));
+		storeUpdateDetails.put(CR_NO,
+				StringUtils.defaultIfBlank(storeUpdateDto.getCommercialRegistrationNumber(), storeProfile.getCommercialRegistrationNumber()));
+		if(!StringUtils.isEmpty(storeUpdateDto.getMerchantIdentifierParameter())) {
+			storeUpdateDetails.put(SERVICE_NUMBER, QcbUtility.getServiceNumber(storeUpdateDto.getMerchantIdentifierParameter()));
+		}
+		storeUpdateDetails.put(LATITUDE, StringUtils.defaultIfBlank(storeUpdateDto.getLatitude(), storeProfile.getLatitude()));
+		storeUpdateDetails.put(LONGITUDE, StringUtils.defaultIfBlank(storeUpdateDto.getLongitude(), storeProfile.getLongitude()));
+		storeUpdateDetails.put(CREATED_BY, StringUtils.defaultIfBlank(storeUpdateDto.getCreatedAgentId(), storeProfile.getCreatedBy()));
 		if (masterDto.getOrganization().getUserSubType() == UserSubType.LFR_MERCHANT) {
 			Optional.ofNullable(customerWalletRepository.findByCustomerId(masterDto.getStore().getCustomerId()))
 					.ifPresent(
@@ -264,20 +253,14 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 			StoreUpdateMasterDto masterDto) {
 		CustomerAddressDTO addressDTO = storeUpdateDto.getAddress();
 		if (masterDto.getAddress() != null && addressDTO != null) {
-			if (StringUtils.isNotBlank(addressDTO.getCustomerCity()))
-				addressUpdateDetails.put(CITY, addressDTO.getCustomerCity());
-			if (StringUtils.isNotBlank(addressDTO.getZoneNumber()))
-				addressUpdateDetails.put(ZONE_NUMBER, addressDTO.getZoneNumber());
-			if (StringUtils.isNotBlank(addressDTO.getUnitNumber()))
-				addressUpdateDetails.put(UNIT_NUMBER, addressDTO.getUnitNumber());
-			if (StringUtils.isNotBlank(addressDTO.getCustomerBuildingName()))
-				addressUpdateDetails.put(HOUSE_NO, addressDTO.getCustomerBuildingName());
-			if (StringUtils.isNotBlank(addressDTO.getBuildingNumber()))
-				addressUpdateDetails.put(HOUSE_NO, addressDTO.getBuildingNumber());
-			if (StringUtils.isNotBlank(addressDTO.getCustomerPinCode()))
-				addressUpdateDetails.put(PIN_CODE, addressDTO.getCustomerPinCode());
-			if (StringUtils.isNotBlank(addressDTO.getCustomerStreet()))
-				addressUpdateDetails.put(STREET_NUMBER, addressDTO.getCustomerStreet());
+			Address address = masterDto.getAddress();
+			addressUpdateDetails.put(CITY,  StringUtils.defaultIfBlank(addressDTO.getCustomerCity(),address.getCity()));
+			addressUpdateDetails.put(ZONE_NUMBER, StringUtils.defaultIfBlank(addressDTO.getZoneNumber(),address.getZoneNumber()));
+			addressUpdateDetails.put(UNIT_NUMBER,  StringUtils.defaultIfBlank(addressDTO.getUnitNumber(),address.getUnitNumber()));
+			addressUpdateDetails.put(HOUSE_NO,  StringUtils.defaultIfBlank(addressDTO.getBuildingNumber(),address.getBuildingNumber()));
+			addressUpdateDetails.put(PIN_CODE,  StringUtils.defaultIfBlank(addressDTO.getCustomerPinCode(),address.getPinCode()));
+			addressUpdateDetails.put(STREET_NUMBER,  StringUtils.defaultIfBlank(addressDTO.getCustomerStreet(),address.getStreetNumber()));
+
 		} else if (masterDto.getAddress() == null) {
 			if (addressDTO == null) {
 				addressDTO = CustomerAddressDTO.builder().customerCity(storeUpdateDto.getLocation())
@@ -332,7 +315,9 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 					addressUpdateDetails);
 
 		}
-
+		if (responseDTO.getStatusCode() > ResponseCodeConstant.SUCCESS_CODE) {
+			responseDTO.setMessage("Store updated succesfully");
+		}
 		userDetailRepository.save(storeAgent);
 		queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.SUCCESS_STORE_UPDATION)
 				.customerId(masterDto.getStore().getCustomerId()).lang(masterDto.getStore().getAppLanguage())

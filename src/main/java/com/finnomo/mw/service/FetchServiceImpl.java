@@ -67,7 +67,7 @@ public class FetchServiceImpl implements FetchService {
 		ResponseDTO responseDto = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		FetchMasterDataObject masterData = FetchMasterDataObject.getResponseMasterDataObject(userType);
 		if (Channel.APP.equals(Utility.getChannel(request))
-				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID))) {
+				&& Utility.getCustomerId(request)!=null) {
 			fetchDto.setOrganizationId(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 			log.info("Fetching for customerid : {} from header ", fetchDto.getOrganizationId());
 		}
@@ -103,8 +103,8 @@ public class FetchServiceImpl implements FetchService {
 		CustomerProfile customerProfile = null;
 		if (StringUtils.isNotBlank(fetchDto.getMobile())) {
 			log.info("searching is based on mobile: {}", fetchDto.getMobile());
-			customerProfile = getCustomerProfile(customerProfileRepository
-					.findAllByUserTypeAndMobile(fetchDto.getUserType(), fetchDto.getMobile()));
+			customerProfile = customerProfileRepository
+					.findFirstByMobileAndUserTypeAndUserSubType(fetchDto.getMobile(),fetchDto.getUserType(),fetchDto.getUserSubType());
 		} else if (StringUtils.isNotBlank(fetchDto.getEmailId())) {
 			log.info("searching is based on email: {}", fetchDto.getEmailId());
 			customerProfile = getCustomerProfile(

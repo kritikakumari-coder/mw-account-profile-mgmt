@@ -3,6 +3,7 @@ package com.finnomo.mw.service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -24,9 +25,11 @@ import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
@@ -51,6 +54,9 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 
 	@Autowired
 	private UserDetailRepository userDetailRepository;
+	
+	@Autowired
+	private OrganizationDetailsRepository organizationDetailsRepository;
 
 	@Override
 	public ResponseDTO updateAgent(HttpServletRequest request, AgentUpdateReqDTO agentUpdateDto) {
@@ -145,12 +151,13 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 		profile.setMobile(
 				!StringUtils.isEmpty(updateValues.getMobile()) ? updateValues.getMobile() : profile.getMobile());
 		profile.setAdditionalName(
-				!StringUtils.isEmpty(updateValues.getSiebelUsername()) ? updateValues.getSiebelUsername()
+				!StringUtils.isEmpty(updateValues.getSiebelUserName()) ? updateValues.getSiebelUserName()
 						: profile.getAdditionalName());
 		profile.setStoreId(updateValues.getStoreId() != null ? updateValues.getStoreId() : profile.getStoreId());
 		return profile;
 	}
 
+	@SuppressWarnings("unused")
 	@Override
 	public ResponseDTO deleteAgent(HttpServletRequest request, DeleteBOAgentDTO agentUpdateDto) {
 
@@ -167,19 +174,25 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 				log.info("no agent-detail entry found for {}", agentId);
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
-
+			
+			if(checkForOrgAdminAgentBasedOnMobile(agentDetail.getCustomerId(),agentDetail.getMobile()))
+					return responseDTOBuilder.build(ResponseCodeConstant.CANNOT_DELETE_ADMIN_AGENT);
+			
 			Map<String, Object> updateParamMap = new HashMap<>();
 			updateParamMap.put("isDeleted", Boolean.TRUE);
 			try {
 				updateResponse = agentDetailRepository.updateAgentProfile(String.valueOf(agentDetail.getAgentDetailId()),
 						updateParamMap);
 			} catch (Exception e) {
-				// TODO: handle exception
 				log.info("error in deleting agent profile : {}", e.getMessage());
 				return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 			}
 		}
 		return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS);
+	}
+	
+	private boolean checkForOrgAdminAgentBasedOnMobile(Long customerId , String agentMobile) {
+		return Optional.ofNullable(organizationDetailsRepository.findByOrgIdAndAgentMobile(customerId, agentMobile)).isPresent();		
 	}
 
 }

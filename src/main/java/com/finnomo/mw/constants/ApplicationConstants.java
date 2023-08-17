@@ -218,5 +218,22 @@ public class ApplicationConstants {
 	public static final String OLD_MOBILE = "oldMobile";
 
 	public static final String LOCK_STATUS_MAPPING_LOG = "lockStatusMapping found : {}, for Request: {}";
-	public static final String DELINK_ACTION_TYPE = "DELINK MOBILE WITH QID: %s %s-%s";
+	public static final String DELINK_ACTION_TYPE = "DELINK MOBILE WITH %s %s-%s";
+	public static final String VAT_STATUS = "vatStatus";
+	public static final String HYSTRIX_FALLBACK_LOGGER = "HYSTRIX fallBack method called for url: {} ";
+	public static final String CREATOR_MERCHANT_CODE = "creatorMerchantCode";
+	
+	public static final String AGENT_CODE_LIST = "agentCodeList";
+	public static final String CUSTOMER_AGENT_CODE_HEADERS = "AGENT_CODE,AGENT_CHANNEL,DISTRIBUTOR";
+	public static final int NUMBER_OF_COLUMNS_CUSTOMER_AGENT = 3;
+	public static final String MERCHANT_AGENT_CODE_HEADERS = "AGENT_CODE,DISTRIBUTOR,MOBILE_NUM,AGENT_CHANNEL";
+	public static final int NUMBER_OF_COLUMNS_MERCHANT_AGENT = 4;
+	
+	public static final String GRPC_RESPONSE_STATUS = "Received status from grpc as : {}";
+	public static final String CSV = "csv";
+	public static final String FORWARD_SLASH = "/";
+	
+	public static final String INACTIVE_TEMP_LOCK = "Inactive_Templock";
+	public static final String KYC_STATUS = "kycStatus";
+	public static final String AES_CBC_PKCS5PADDING = "AES/CBC/PKCS5PADDING";
 }

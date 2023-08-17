@@ -134,4 +134,28 @@ public class LockingGridRepository {
 			return null;
 		}
 	}
+
+	public LockingGrid findFirstByCustomerId(Long customerId) {
+
+		LockingGrid response = new LockingGrid();
+		try {
+			ObjectMapper mapper = new ObjectMapper();
+			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
+					.build();
+
+			LockingGridRepositoryServiceBlockingStub stub = LockingGridRepositoryServiceGrpc.newBlockingStub(channel);
+
+			LockingGridResponse grpcResponse = stub
+					.findFirstByCustomerId(LockingGridRequest.newBuilder().setCustomerId(customerId).build());
+
+			channel.shutdown();
+			log.info(LoggerConstants.GRPC_RESPONSE_STATUS, grpcResponse.getStatus());
+
+			response = mapper.readValue(grpcResponse.getResponseDTO() , LockingGrid.class);
+			return response;
+		} catch (Exception e) {
+			log.error("Error occured while fetching first locking grid data for customer id : {}", customerId);
+			return response;
+		}
+	}
 }

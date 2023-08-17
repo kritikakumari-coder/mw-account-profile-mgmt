@@ -20,7 +20,6 @@ public class OauthAccessToken implements Serializable {
 
 	private String tokenId;
 
-//	private DefaultOAuth2AccessToken accessToken;
 
 	private String authenticationId;
 
@@ -38,7 +37,6 @@ public class OauthAccessToken implements Serializable {
 	
 	private String userType;
 	
-//	private DefaultOAuth2RefreshToken refreshToken;
 	
 	private Timestamp updateTimestamp;
 
@@ -46,9 +44,6 @@ public class OauthAccessToken implements Serializable {
 		return authentication;
 	}
 
-//	public void setAuthentication(OAuth2Authentication authentication) {
-//		this.authentication = SerializableObjectConverter.serialize(authentication);
-//	}
 
 	public void setAuthentication(String authentication) {
 		this.authentication = authentication;

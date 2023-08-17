@@ -9,6 +9,7 @@ import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -72,11 +73,12 @@ public class CustomerProfileRepository {
 	public static final String EMAIL_VERIFICATION_DATE = "emailVerificationDate";
 	public static final String IS_EMAIL_VERIFIED = "isEmailVerified";
 	public static final String IS_ENABLED = "isEnabled";
-	public static final String SERVICE_NUMBER = "merchantIdentifierParameter";
+	public static final String SERVICE_NUMBER = "serviceNumber";
 	public static final String STORE_TYPE = "storeType";
 	public static final String LATITUDE = "latitude";
 	public static final String LONGITUDE = "longitude";
 	public static final String CREATED_BY = "createdBy";
+	private static final String CREATED_DATE_TIME = "createdTimestamp";
 
 	public CustomerProfile findFirstByReferenceIdAndUserType(String referenceId, UserType userType) {
 		List<SearchCriteria> criterias = Arrays.asList(
@@ -130,10 +132,10 @@ public class CustomerProfileRepository {
 	public List<CustomerProfile> findAllByUserTypeAndMobile(UserType userType, String mobile) {
 
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
-				new SearchCriteria(MOBILE, mobile, SearchOperation.EQUAL));
+				new SearchCriteria(MOBILE, mobile, SearchOperation.MATCH));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
-				null);
+				Utility.getSortParam(CREATED_DATE_TIME, Direction.DESC));
 
 		return webClient.getInstances(responseDto, CustomerProfile.class);
 	}
@@ -183,7 +185,8 @@ public class CustomerProfileRepository {
 
 	public CustomerProfile findByMobile(String mobile) {
 
-		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MOBILE, mobile, SearchOperation.EQUAL));
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MOBILE, mobile, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				null);
@@ -312,7 +315,6 @@ public class CustomerProfileRepository {
 		if (StringUtils.isNumeric(searchText))
 			criterias.add(new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, searchText,
 					SearchOperation.EQUAL));
-
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
 
@@ -335,5 +337,36 @@ public class CustomerProfileRepository {
 				Utility.getPageableParams(pageable));
 
 	}
+	public ResponseDTO findAllByUserType(UserType userType, Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+
+		
+	}
+	
+	public ResponseDTO findAllByUserSubTypeAndFirstName(List<UserSubType> userSubTypes, String name, Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_SUB_TYPE, userSubTypes, SearchOperation.IN),
+				new SearchCriteria(FIRST_NAME, name, SearchOperation.MATCH_IGNORE_CASE));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+	}
+	
+	public CustomerProfile findAllByUserSubTypeAndEmail(UserSubType userSubType, String email) {
+
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_SUB_TYPE, userSubType, SearchOperation.EQUAL),
+				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL_IGNORE_CASE));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				null);
+
+		return webClient.getFirstInstance(responseDto, CustomerProfile.class);
+	}
+
+	
 
 }

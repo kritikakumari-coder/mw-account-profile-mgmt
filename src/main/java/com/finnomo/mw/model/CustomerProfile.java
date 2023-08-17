@@ -6,7 +6,6 @@ import java.sql.Timestamp;
 
 import org.apache.commons.lang3.StringUtils;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.finnomo.mw.enums.AccountType;
 import com.finnomo.mw.enums.AmlDisplayStatus;
 import com.finnomo.mw.enums.ResidentIdType;
@@ -121,7 +120,7 @@ public class CustomerProfile implements Serializable {
 	private Boolean isTxnEmailNotificationEnabled;
 	private String storeType;
 	private Boolean isDelinked;
-
+	private Boolean isBiometricPopUp;
 
 	public String getFullName() {
 		return this.firstName + (!StringUtils.isBlank(this.middelName) ? " " + this.middelName : "")

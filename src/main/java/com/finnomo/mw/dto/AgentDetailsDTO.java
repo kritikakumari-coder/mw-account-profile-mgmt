@@ -33,7 +33,7 @@ public class AgentDetailsDTO {
 	private String userMobile;
 
 	@NotNull(message = "Agent's name is mandatory")
-	@Pattern(regexp = "^[^0-9]+$", message = "value can contain only alphabets and special chars+space")
+	@Pattern(regexp = "^\\D+$", message = "value can contain only alphabets and special chars+space")
 	private String name;
 
 //	@ApiParam(value = "Resident ID", required = true)

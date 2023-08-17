@@ -7,9 +7,11 @@ import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED;
 import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED_TIME;
 
 import java.sql.Timestamp;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
@@ -129,7 +131,10 @@ public class ProfileUpdateService {
 		if (Channel.APP.equals(Utility.getChannel(request))
 				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
 			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
-
+		
+		if(profileUpdateDTO.getMobile()!=null && checkIfMobileAlreadyRegisteredWithOtherOrg(profileUpdateDTO.getMobile()))
+			return responseDtoBuilder.build(ResponseCodeConstant.MOBILE_NUMBER_ALREADY_REGISTERED);
+		
 		CustomerProfile profile = validateProfile(customerId);
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.OLD_MOBILE, profile.getMobile());
@@ -166,7 +171,7 @@ public class ProfileUpdateService {
 
 	private ResponseDTO updateRfiDetails(HttpServletRequest request, ProfileUpdateDTO profileUpdateDTO,
 			Long customerId) {
-		Map<RFIField, String> map = new HashMap<>();
+		EnumMap<RFIField, String> map = new EnumMap<>(RFIField.class);
 		if (profileUpdateDTO.getProfession() != null)
 			map.put(RFIField.RFI_PROFESSION, profileUpdateDTO.getProfession());
 		if (profileUpdateDTO.getPlaceOfBirth() != null)
@@ -360,8 +365,11 @@ public class ProfileUpdateService {
 		if (Channel.APP.equals(Utility.getChannel(request))
 				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
 			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
-
+		
 		CustomerProfile profile = validateProfile(customerId);
+		if(!verifyIfEmailExistsWithSameOrgType(profile,email)) {
+			return responseDtoBuilder.build(ResponseCodeConstant.EMAIL_ALREDY_EXISTS_CODE);
+		}
 		log.info(ApplicationConstants.LOG_PREFIX + "Profile found", api, requestId, customerId);
 
 		if (isEmailAlreadyVerified(email, profile)) {
@@ -389,6 +397,11 @@ public class ProfileUpdateService {
 				.collect(Collectors.toList());
 		return updateEmailAndSendNotification(requestId, customerId, statusCode, api, profile, token,
 				emailVerifyRequests);
+	}
+
+	private boolean verifyIfEmailExistsWithSameOrgType(CustomerProfile profile, String email) {
+		CustomerProfile emailProfile = customerProfileRepository.findAllByUserSubTypeAndEmail(profile.getUserSubType(), email);
+		return emailProfile==null;
 	}
 
 	private ResponseDTO updateEmailAndSendNotification(Long requestId, Long customerId, Integer statusCode, String api,
@@ -489,6 +502,12 @@ public class ProfileUpdateService {
 			emailVerifyRequestRepository.update(map, previousEmailVerifyRequest);
 		}
 		log.info("CustomerId {} ,Email request saved successfully", newEmailVerifyRequest.getCustomerId());
+	}
+	
+	private boolean checkIfMobileAlreadyRegisteredWithOtherOrg(String mobile) {
+		Optional<List<CustomerProfile>> profile = Optional.ofNullable(customerProfileRepository.findAllByUserTypeAndMobile(UserType.ORGANIZATION, mobile));
+		if(profile.isPresent()) return CollectionUtils.isNotEmpty(profile.get());
+		return false;
 	}
 
 }

@@ -23,6 +23,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.AgentActionDto;
@@ -45,7 +46,8 @@ public class Utility {
 	private Utility() {
 	}
 
-	private static ObjectMapper objectMapper = new ObjectMapper();
+	private static ObjectMapper objectMapper = new ObjectMapper()
+			.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
 	public static Channel getChannel(HttpServletRequest request) {
 		try {
@@ -320,6 +322,11 @@ public class Utility {
 			log.info("error while converting String to Object, reason: {}", e.getMessage());
 		}
 		return null;
+	}
+	
+	@SuppressWarnings("unchecked")
+	public static Map<String, Object> getMapOfObject(Object data){
+		return objectMapper.convertValue(data, Map.class);
 	}
 
 	public static String generateToken(String customerId, String secretKey, int tokenValidity) {

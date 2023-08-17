@@ -27,6 +27,7 @@ public class OrganizationDetailsRepository {
 	private static final String NOTIFICATION_EMAIL = "notificationEmail";
 	public static final String CR_NO="crNo";
 	public static final String CR_EXPIRY="crExpiry";
+	public static final String AGENT_MOBILE_NUMBER = "agentMobileNumber";
 
 	public OrganizationDetails findByOrgId(Long customerId) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(ORG_ID, customerId, SearchOperation.EQUAL));
@@ -68,6 +69,17 @@ public class OrganizationDetailsRepository {
 				criterias, null);
 
 		return webClient.getInstances(responseDto, OrganizationDetails.class);
+
+	}
+	
+	public OrganizationDetails findByOrgIdAndAgentMobile(Long customerId, String agentMobile) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(ORG_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(AGENT_MOBILE_NUMBER, agentMobile, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.ORGANIZATION_DETAILS,
+				criterias, null);
+
+		return webClient.getFirstInstance(responseDto, OrganizationDetails.class);
 
 	}
 

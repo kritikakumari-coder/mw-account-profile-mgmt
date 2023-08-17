@@ -10,11 +10,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.SearchDto;
 import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerKyc;
@@ -149,62 +151,78 @@ public class CustomerKycRepository {
 				CustomerKyc.class);
 	}
 
-	public ResponseDTO findAllByUserTypeAndTicketIdOrMobileOrName(UserType userType,String ticketId, Pageable pageable) {
+	public ResponseDTO findAllByUserTypeAndTicketIdOrMobileOrName(String customerId, SearchDto searchDto, Pageable pageable) {
 
-		List<SearchCriteria> criterias = new ArrayList<>();
-		if(ticketId != null) {
+		List<SearchCriteria> criterias ;
+		if(searchDto.getTicketIdOrMobileOrName() != null) {
 			criterias = Arrays
 					.asList(
-							new SearchCriteria(true,ApplicationConstants.KYC_TICKET_ID, ticketId, SearchOperation.EQUAL),
-							new SearchCriteria(true,ApplicationConstants.MOBILE, ticketId, SearchOperation.EQUAL),
-							new SearchCriteria(true,ApplicationConstants.FIRST_NAME, ticketId, SearchOperation.MATCH_IGNORE_CASE),
-							new SearchCriteria(false,ApplicationConstants.USER_TYPE, userType.name(), SearchOperation.EQUAL),
+							new SearchCriteria(true,ApplicationConstants.KYC_TICKET_ID, searchDto.getTicketIdOrMobileOrName(), SearchOperation.EQUAL),
+							new SearchCriteria(true,ApplicationConstants.MOBILE, searchDto.getTicketIdOrMobileOrName(), SearchOperation.EQUAL),
+							new SearchCriteria(true,ApplicationConstants.FIRST_NAME, searchDto.getTicketIdOrMobileOrName(), SearchOperation.MATCH_IGNORE_CASE),
+							new SearchCriteria(false,ApplicationConstants.USER_TYPE, searchDto.getUserType(), SearchOperation.EQUAL),
 							new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
-							new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL));
+							new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL),
+							new SearchCriteria(false,ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+							!StringUtils.isEmpty(searchDto.getKycStatus())?
+									new SearchCriteria(false,ApplicationConstants.KYC_STATUS, searchDto.getKycStatus(), SearchOperation.EQUAL):
+										new SearchCriteria(false,ApplicationConstants.KYC_STATUS, null, SearchOperation.NOT_NULL));
 		}else {
 			criterias = Arrays
-					.asList(new SearchCriteria(ApplicationConstants.USER_TYPE, userType.name(), SearchOperation.EQUAL),
+					.asList(new SearchCriteria(ApplicationConstants.USER_TYPE, searchDto.getUserType(), SearchOperation.EQUAL),
 							new SearchCriteria(ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL),
 							new SearchCriteria(ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
-							new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL));
-		}		
+							new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL),
+							new SearchCriteria(false,ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+							!StringUtils.isEmpty(searchDto.getKycStatus())?
+									new SearchCriteria(false,ApplicationConstants.KYC_STATUS, searchDto.getKycStatus(), SearchOperation.EQUAL):
+										new SearchCriteria(false,ApplicationConstants.KYC_STATUS, null, SearchOperation.NOT_NULL));
+		}
+		
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getPageableParams(pageable));
 	}
 
-	public ResponseDTO findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(UserType userType
-			,String ticketId,Timestamp startDateTime, Timestamp endDateTime, String ticketType, Pageable pageable) {
-		List<SearchCriteria> criterias = new ArrayList<>();
-		if(ticketId != null) {
-			criterias = Arrays.asList(
-					new SearchCriteria(false,ApplicationConstants.KYC_TICKET_ID, ticketId, SearchOperation.EQUAL),
-					new SearchCriteria(true,ApplicationConstants.MOBILE, ticketId, SearchOperation.EQUAL),
-					new SearchCriteria(true,ApplicationConstants.FIRST_NAME, ticketId, SearchOperation.MATCH_IGNORE_CASE),
-					new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
-					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
-					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
-					new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
-					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL));
-		} else if(ticketType != null && !ticketType.equalsIgnoreCase("ALL")) {
-			criterias = Arrays.asList(
-					new SearchCriteria(TICKET_TYPE, ticketType, SearchOperation.EQUAL),
-					new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
+	public ResponseDTO findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(String customerId, SearchDto searchDto
+			,Timestamp startDateTime, Timestamp endDateTime, Pageable pageable) {
+		List<SearchCriteria> criterias;		
+		if(searchDto.getTicketIdOrMobileOrName() != null) {
+			criterias = new ArrayList<>(Arrays.asList(
+					new SearchCriteria(false,ApplicationConstants.KYC_TICKET_ID, searchDto.getTicketIdOrMobileOrName(), SearchOperation.EQUAL),
+					new SearchCriteria(true,ApplicationConstants.MOBILE, searchDto.getTicketIdOrMobileOrName(), SearchOperation.EQUAL),
+					new SearchCriteria(true,ApplicationConstants.FIRST_NAME, searchDto.getTicketIdOrMobileOrName(), SearchOperation.MATCH_IGNORE_CASE),
+					new SearchCriteria(ApplicationConstants.USER_TYPE, searchDto.getUserType(), SearchOperation.EQUAL),
 					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
 					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
 					new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
 					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL),
-					new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL)
-					);
+					new SearchCriteria(false,ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL)));
+		} else if(searchDto.getTicketIdOrMobileOrName() != null && !searchDto.getTicketIdOrMobileOrName().equalsIgnoreCase("ALL")) {
+			criterias = new ArrayList<>(Arrays.asList(
+					new SearchCriteria(TICKET_TYPE, searchDto.getTicketType(), SearchOperation.EQUAL),
+					new SearchCriteria(ApplicationConstants.USER_TYPE, searchDto.getUserType(), SearchOperation.EQUAL),
+					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
+					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
+					new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
+					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL),
+					new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL),
+					new SearchCriteria(false,ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL)));
 		} else {
-			criterias = Arrays.asList(
-					new SearchCriteria(ApplicationConstants.USER_TYPE, userType, SearchOperation.EQUAL),
+			criterias = new ArrayList<>(Arrays.asList(
+					new SearchCriteria(ApplicationConstants.USER_TYPE, searchDto.getUserType(), SearchOperation.EQUAL),
 					new SearchCriteria(CREATION_DATE_TIME, startDateTime, SearchOperation.GREATER_THAN_EQUAL),
 					new SearchCriteria(CREATION_DATE_TIME, endDateTime, SearchOperation.LESS_THAN_EQUAL),
 					new SearchCriteria(false,ApplicationConstants.IS_DELETED,1, SearchOperation.NOT_EQUAL),
 					new SearchCriteria(false,ApplicationConstants.IS_ENABLED,0, SearchOperation.NOT_EQUAL),
-					new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL)
-					);
+					new SearchCriteria(ApplicationConstants.KYC_TICKET_ID, null, SearchOperation.NOT_NULL),
+					new SearchCriteria(false,ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL)));
 		}
+		//add criteria for ticket type
+		if(!StringUtils.isEmpty(searchDto.getTicketType()) && !searchDto.getTicketType().equalsIgnoreCase("ALL"))
+			criterias.add(new SearchCriteria(TICKET_TYPE, searchDto.getTicketType(), SearchOperation.EQUAL));
+		//add criteria for kyc status
+		if(!StringUtils.isEmpty(searchDto.getKycStatus()) && !searchDto.getKycStatus().name().equalsIgnoreCase("ALL"))
+			criterias.add(new SearchCriteria(KYC_STATUS, searchDto.getKycStatus(), SearchOperation.EQUAL));
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_KYC, criterias,
 				Utility.getPageableParams(pageable));
 	}

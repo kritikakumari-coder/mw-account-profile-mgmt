@@ -6,19 +6,26 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
+import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentAccessRightsDTO;
 import com.finnomo.mw.dto.AgentLevelDataDTO;
 import com.finnomo.mw.dto.ClaimAccountDTO;
 import com.finnomo.mw.dto.DelinkHistoryDTO;
+import com.finnomo.mw.dto.QcbRequestDTO;
+import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.TicketDTO;
 import com.finnomo.mw.dto.TicketResponseDTO;
 import com.finnomo.mw.dto.UserDetailDTO;
@@ -29,7 +36,9 @@ import com.finnomo.mw.enums.BOUserType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.ModuleName;
+import com.finnomo.mw.enums.NotificationChannels;
 import com.finnomo.mw.enums.ResidentIdType;
+import com.finnomo.mw.enums.TicketStatus;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceGrpc.ClaimAccountServiceImplBase;
@@ -37,12 +46,13 @@ import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMess
 import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.RegulatoryRequest;
+import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.AgentAccessRightsRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.DelinkHistoryRepository;
+import com.finnomo.mw.repo.TicketDetailsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.CustomHttpServletRequest;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -58,13 +68,19 @@ import lombok.extern.slf4j.Slf4j;
 public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase implements ClaimAccountService {
 
 	@Autowired
-	private MOIValidationService moiValidationService;
-
-	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
 	@Autowired
 	private MakerCheckerService makerCheckerService;
+	private static final ObjectMapper objectMapper = new ObjectMapper()
+			.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
+	@Autowired
+	KafkaTemplate<String, String> kafkaTemplate;
+	@Value("${topic.trigger.qcb.check}")
+	private String topicQcbCheck;
+	@Value("${brand.name}")
+	private String brandName;
+	
 	@Autowired
 	private DelinkHistoryRepository delinkHistoryRepository;
 
@@ -74,8 +90,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 	private CustomerAuthRepository customerAuthRepository;
 	@Autowired
 	private CustomerProfileService customerProfileService;
-	@Autowired
-	private QCBService qcbService;
+
 	@Autowired
 	private AgentAccessRightsRepository agentAccessRightsRepo;
 
@@ -85,6 +100,12 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 	private ResponseDTOBuilder responseDTOBuilder;
 	@Autowired
 	private WebClientUtility webClient;
+	
+	@Autowired
+	private TicketDetailsRepository ticketDetailsRepository;
+	@Autowired
+	private Producer producer;
+	
 
 	@Override
 	public ResponseDTO claimAccount(HttpServletRequest request, ClaimAccountDTO claimAccountDTO, String api) {
@@ -96,7 +117,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 		try {
 
 			CustomerProfile profile = customerProfileRepository.findByMobile(claimAccountDTO.getMobile());
-			
+
 			claimAccountDTO.setUserType(Utility.getUserType(request));
 			claimAccountDTO.setUserSubType(Utility.getUserSubType(request));
 			ResponseDTO ticket = checkAgentRights(request, claimAccountDTO, agentId, profile);
@@ -114,7 +135,8 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 	}
 
 	@Override
-	public void performGrpcAction(ClaimAccountRequest request, StreamObserver<ClaimAccountMessageResponse> responseObserver) {
+	public void performGrpcAction(ClaimAccountRequest request,
+			StreamObserver<ClaimAccountMessageResponse> responseObserver) {
 		ClaimAccountDTO claimAccountDTO = ClaimAccountDTO.builder().mobile(request.getMobile())
 				.updateMobileNo(request.getUpdateMobileNo()).approveReason(request.getApproveReason())
 				.approveStatus(ApprovalStatus.valueOf(request.getApproveStatus()))
@@ -123,13 +145,16 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 				.userType(UserType.valueOf(request.getUserType()))
 				.userSubType(UserSubType.valueOf(request.getUserSubType())).rid(request.getRid())
 				.ridType(ResidentIdType.valueOf(request.getRidType())).build();
-		
+
 		HttpServletRequest requestBody = new CustomHttpServletRequest();
 		ResponseDTO responseDTO = performAction(requestBody, claimAccountDTO, APIConstants.CLAIM_ACCOUNT);
 
 		ClaimAccountMessageResponse.Builder response = ClaimAccountMessageResponse.newBuilder();
 		if (responseDTO != null) {
+			log.info("Claim account action performed. Returning response from profile.");
 			response.setMessageCode(responseDTO.getStatusCode());
+			response.setMessage(responseDTO.getMessage());
+			response.setStatus(responseDTO.getStatus());
 		}
 		responseObserver.onNext(response.build());
 		responseObserver.onCompleted();
@@ -162,19 +187,13 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 			if (responseDTO.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE)
 				return responseDTO;
 			CustomerProfile profile = (CustomerProfile) responseDTO.getData();
+			String oldMobile = profile.getMobile();
 			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.PROFILE_INSTANCE, api, requestId,
 					profile.getCustomerId());
 
 			if (!profile.getResidentId().equalsIgnoreCase(claimAccountDTO.getRid()))
 				return ResponseDTO.builder().statusCode(ResponseCodeConstant.INVALID_RID_CODE)
 						.data(new Object[] { claimAccountDTO.getRid() }).build();
-
-			// VerifyQIDAndMobile at PPQ
-			request.setAttribute(ApplicationConstants.CUSTOMER_ID, profile.getCustomerId());
-			responseDTO = moiValidationService.getQidDetailsFromSoapAPI(request, requestId, claimAccountDTO.getRid(),
-					api);
-			if (responseDTO == null || (responseDTO.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE))
-				return responseDTO;
 
 			UserDetail userDetailData = userDetailRepository.findFirstByCustomerId(profile.getCustomerId());
 			auth = customerAuthRepository.findByUserDetailId(userDetailData.getUserDetailId());
@@ -195,11 +214,30 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 			customerAuthRepository.update(authMap, auth);
 			userDetailRepository.update(userDetailMap, userDetailData);
 
-			RegulatoryRequest qcbRequest = qcbService.recordQcbRequestDetails(requestId,
-					ModuleName.CLAIM_ACCOUNT.name(), ActionType.REGISTRATION, profile.getCustomerId(), null,
-					claimAccountDTO);
-			qcbService.processQCBRegistrationRequest(requestId, Channel.WEB, qcbRequest, profile);
+			// prepare qcb request
+			log.info(ApplicationConstants.LOG_PREFIX + ", Preparing qcb requet.", ActionType.REGISTRATION, requestId,
+					profile.getCustomerId());
+			QcbRequestDTO qcbRequestDTO = QcbRequestDTO.builder().channel(Channel.WEB)
+					.customerId(profile.getCustomerId()).moduleName(ModuleName.CLAIM_ACCOUNT)
+					.thirdPartyAction(ActionType.REGISTRATION).requestId(requestId).build();
+			log.info(ApplicationConstants.LOG_PREFIX + ", pushing qcb request-{} into topic-{}",
+					qcbRequestDTO.getThirdPartyAction(), qcbRequestDTO.getRequestId(), qcbRequestDTO.getCustomerId(),
+					qcbRequestDTO, topicQcbCheck);
+			kafkaTemplate.send(topicQcbCheck, objectMapper.writeValueAsString(qcbRequestDTO));
 
+			// send claim_account success notification
+			SearchUserTicketDTO searchUserTicketDto = SearchUserTicketDTO.builder().customerId(profile.getCustomerId())
+					.ticketCategory(ModuleName.CLAIM_ACCOUNT.toString()).ticketStatus(TicketStatus.CLOSED.name())
+					.build();
+			log.info("searchUserTicketDto for searchCriteria on searchTicket api is : {}", searchUserTicketDto);
+			TicketDetailsModel ticketDetail = ticketDetailsRepository.searchExistingTicket(searchUserTicketDto);
+			log.info("TicketDetail fetching response : {}", ticketDetail);
+			
+			if (ticketDetail != null) {
+				log.info("Ticket exists with request : {}", searchUserTicketDto);
+				sendClaimAccountSuccessNotification(qcbRequestDTO, ticketDetail, oldMobile, profile);
+			}
+			
 			return responseDTOBuilder.build(ResponseCodeConstant.CLAIM_SUCCESS_CODE);
 
 		} catch (Exception e) {
@@ -212,7 +250,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 	private ResponseDTO checkAgentRights(HttpServletRequest request, ClaimAccountDTO claimAccountData, String agentId,
 			CustomerProfile profile) {
 		try {
-			log.info("Checking agent rights for agent id : {}",agentId);
+			log.info("Checking agent rights for agent id : {}", agentId);
 			AgentAccessRightsDTO rights = agentAccessRightsRepo.findByUserIdAndModule(agentId,
 					ApplicationConstants.CLAIM_ACCOUNT);
 			ObjectMapper mapper = new ObjectMapper();
@@ -237,7 +275,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 							.ticketCategory(BORequestType.CLAIM_ACCOUNT.name()).imageIds(claimAccountData.getImageIds())
 							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
 							.agentLevelDataId(String.valueOf(agentLevelDataDTO.getAgentLevelId())).build();
-					log.info("Sending ticket request : {}",mapper.writeValueAsString(claimAccountData));
+					log.info("Sending ticket request : {}", mapper.writeValueAsString(claimAccountData));
 					ResponseDTO resp = webClient.saveTicket(CoreAPIConstants.SAVE_TICKET, ticket);
 					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
@@ -257,14 +295,15 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 							.ticketCategory(BORequestType.CLAIM_ACCOUNT.name()).ticketData(requestString)
 							.requestSubject(ApplicationConstants.CUSTOMER_COUNT)
 							.agentLevelDataId(String.valueOf(agentLevelDataDTO.getAgentLevelId())).build();
-					log.info("Sending ticket request : {}",mapper.writeValueAsString(claimAccountData));
+					log.info("Sending ticket request : {}", mapper.writeValueAsString(claimAccountData));
 					ResponseDTO resp = webClient.saveTicket(CoreAPIConstants.SAVE_TICKET, ticket);
 					if (resp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 						return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
 					} else {
 						ticketResponse = webClient.getFirstInstance(resp, TicketResponseDTO.class);
 					}
-					return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, ticketResponse);
+					return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE,
+							new Object[] { String.valueOf(ticketResponse.getTicketId()) });
 				}
 			}
 
@@ -272,6 +311,33 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 			log.error("Exception occurred: {}", e);
 		}
 		return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+	}
+	
+	private void sendClaimAccountSuccessNotification(QcbRequestDTO qcbRequestDTO, TicketDetailsModel ticketDetail,
+			String oldMobile, CustomerProfile updatedProfile) {
+
+		Map<String, Object> parameterMap = new HashMap<>();
+		try {
+			log.info("RequestId:{}, sendClaimAccountSuccessNotification For Claim Account started!",
+					qcbRequestDTO.getRequestId());
+
+			parameterMap.put(EngagementConstants.BRAND_NAME, brandName);
+			parameterMap.put(EngagementConstants.OLD_MOBILE, oldMobile);
+			parameterMap.put(EngagementConstants.TICKET_NUM, ticketDetail.getTicketId().toString());
+
+			QueueDTO queueDTO = QueueDTO.builder().customerId(updatedProfile.getCustomerId())
+					.lang(updatedProfile.getAppLanguage()).requestId(qcbRequestDTO.getRequestId())
+					.notificationChannel(NotificationChannels.EMAIL).additionalFields(parameterMap).build();
+			// send email
+			queueDTO.setCodeConstant(EngagementConstants.CLAIM_ACCOUNT_SUCCESS_MESSAGE);
+			producer.sendEmailAndSmsToTopic(queueDTO);
+
+			log.info("RequestId:{}, sendClaimAccountSuccessNotification For Claim Account completed!",
+					qcbRequestDTO.getRequestId());
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.info("error in sending notification for claim account, ERROR : {}", e.getMessage());
+		}
 	}
 
 }

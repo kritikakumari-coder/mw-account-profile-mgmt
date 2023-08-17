@@ -3,15 +3,22 @@ package com.finnomo.mw.dto;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  * @author sagar.kalra
  */
 
-@Data
+@Getter
+@Setter
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class CustomerAddressDTO {
 
 	@Schema(description = "This is pin code field", required = false)

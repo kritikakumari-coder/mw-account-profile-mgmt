@@ -1,12 +1,15 @@
 package com.finnomo.mw.repo;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -37,7 +40,8 @@ public class TerminalRepository {
 	public TerminalDetails findByTerminalId(Long terminalId) {
 
 		List<SearchCriteria> criterias = Arrays
-				.asList(new SearchCriteria(TERMINAL_ID, terminalId, SearchOperation.EQUAL));
+				.asList(new SearchCriteria(TERMINAL_ID, terminalId, SearchOperation.EQUAL),
+						new SearchCriteria(ApplicationConstants.IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
 
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
 				null);
@@ -58,16 +62,32 @@ public class TerminalRepository {
 	
 	public List<TerminalDTO> findAllByParentOrganizationId(Long parentOorganizationId) {
 		List<SearchCriteria> criterias = Arrays
-				.asList(new SearchCriteria(PARENT_ORGANIZATION_ID, parentOorganizationId, SearchOperation.EQUAL));
+				.asList(new SearchCriteria(PARENT_ORGANIZATION_ID, parentOorganizationId, SearchOperation.EQUAL),
+						new SearchCriteria(ApplicationConstants.IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
 				null);
-		return webClient.getInstances(responseDTO, TerminalDTO.class);
+		List<TerminalDTO> terminalList = webClient.getInstances(responseDTO, TerminalDTO.class);
+		Comparator<TerminalDTO> comparator = Comparator
+				.comparing(TerminalDTO::getLastUpdatedDate, Comparator.nullsLast(Comparator.naturalOrder()))
+				.reversed();
+		Collections.sort(terminalList, comparator);
+		return terminalList;
 	}
 	
 	public List<TerminalDTO> findAllByParentOrganizationIdAndTerminalId(Long parentOorganizationId, Long termianlId) {
 		List<SearchCriteria> criterias = Arrays
 				.asList(new SearchCriteria(PARENT_ORGANIZATION_ID, parentOorganizationId, SearchOperation.EQUAL),
-						new SearchCriteria(TERMINAL_ID, termianlId, SearchOperation.EQUAL));
+						new SearchCriteria(TERMINAL_ID, termianlId, SearchOperation.EQUAL),
+						new SearchCriteria(ApplicationConstants.IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
+				null);
+		return webClient.getInstances(responseDTO, TerminalDTO.class);
+	}
+
+
+	public List<TerminalDTO> findNonDeletedTerminals() {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(ApplicationConstants.IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
 				null);
 		return webClient.getInstances(responseDTO, TerminalDTO.class);

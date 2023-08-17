@@ -12,9 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
-import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.FetchDto;
@@ -36,6 +34,7 @@ import com.finnomo.mw.repo.AgentLevelDataRepository;
 import com.finnomo.mw.repo.AlertConfigRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.CustomerWalletRepository;
+import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
 
@@ -57,6 +56,9 @@ public class StoreFetchServiceImpl implements FetchUserService {
 	private AlertConfigRepository alertConfigRepo;
 	@Autowired
 	private WebClientUtility webClient;
+	
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Override
 	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,
@@ -78,17 +80,10 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		}
 
 		response = validateProfile(orgProfile);
-		if (response.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
+		if (orgProfile != null && response.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
 			orgMasterDataObject.setStoreList(null);
 			throw new ValidationException(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
 		}
-		log.info("RequestId :{} , Organization Id : {} ", requestId, orgProfile.getReferenceId());
-
-//		if (Boolean.FALSE
-//				.equals(nationalityCheck(requestId, orgProfile.getCustomerNationality(), fetchDto.getNationality()))) {
-//			orgMasterDataObject.setStoreList(null);
-//			throw new ValidationException(ResponseCodeConstant.INVALID_NATIONALITY);
-//		}
 		ResponseDTO responseDto = null;
 		List<CustomerProfile> storeList = new ArrayList<>();
 		if (fetchDto.getOrganizationId() == null ) {
@@ -96,13 +91,21 @@ public class StoreFetchServiceImpl implements FetchUserService {
 				responseDto = customerProfileRepo.findAllStoresBySearchText(fetchDto.getSearchText(), pageable);
 				storeList = webClient.getInstances(responseDto, CustomerProfile.class);
 			}
+			else {
+				responseDto = customerProfileRepo.findAllByUserType(UserType.STORE, pageable);
+				storeList = webClient.getInstances(responseDto, CustomerProfile.class);
+			}
+			if (storeList.isEmpty()) {
+				orgMasterDataObject.setStoreList(null);
+				throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			}
 		} else {
 			log.error("No organization found with org id : {}", fetchDto.getOrganizationId());
 
 		}
 
 		if (orgProfile != null) {
-
+			log.info("RequestId :{} , Organization Id : {} ", requestId, orgProfile.getReferenceId());
 			if (StringUtils.isBlank(fetchDto.getSearchText())) {
 				responseDto = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(),
 						UserType.STORE, pageable);
@@ -114,10 +117,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		}
 		log.info("RequestId :{} , Store List : {} ", requestId, storeList.size());
 
-		if (storeList.isEmpty()) {
-			orgMasterDataObject.setStoreList(null);
-			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-		}
+		
 
 		try {
 			if (StringUtils.isNoneBlank(fetchDto.getStoreMobileNo()))
@@ -144,6 +144,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 								profile.getCustomerId());
 					}
 					String location = address == null ? null : address.getCity();
+					orgProfile = customerProfileRepo.findByCustomerId(profile.getParentCustomerId());
 					StoreFetch store = buildStoreResponse(profile, orgProfile);
 					store.setStoreLocation(location);
 					allStores.add(Store.builder().storeProfile(store).storeAddress(buildStoreAddress(address)).build());
@@ -178,7 +179,8 @@ public class StoreFetchServiceImpl implements FetchUserService {
 				.storeId(profile.getCustomerId()).storeName(profile.getFullName())
 				.organizationId(profile.getParentCustomerId()).residentId(profile.getResidentId())
 				.longitude(profile.getLongitude()).latitude(profile.getLatitude())
-				.organizationName(orgProfile.getFullName()).storeType(profile.getUserSubType().name())
+				.organizationName(orgProfile.getFullName()).storeSubType(profile.getUserSubType().name())
+				.storeType(profile.getUserType().name())
 				.storeLevel(profile.getStoreType()).createdagentId(profile.getCreatedBy()).build();
 		if (orgProfile.getUserSubType() == UserSubType.LFR_MERCHANT) {
 			Optional.ofNullable(customerWalletRepository.findByCustomerId(profile.getCustomerId()))
@@ -212,23 +214,6 @@ public class StoreFetchServiceImpl implements FetchUserService {
 
 	}
 
-	private Boolean nationalityCheck(Long requestId, String profileNationality, String requestNationality) {
-		if (profileNationality == null) {
-			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.MISMATCH_NATIONALITY_REQUEST_CUSTOMER,
-					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null,
-					requestNationality, profileNationality);
-			return false;
-		}
-
-		if (!("ALL".equalsIgnoreCase(requestNationality)) && !profileNationality.equalsIgnoreCase(requestNationality)) {
-			log.info(ApplicationConstants.LOG_PREFIX + LoggerConstants.MISMATCH_NATIONALITY_REQUEST_CUSTOMER,
-					APIConstants.FETCH + APIConstants.ORGANIZATION + APIConstants.STORES, requestId, null,
-					requestNationality, profileNationality);
-			return false;
-		}
-
-		return true;
-	}
 
 	private ResponseDTO validateProfile(CustomerProfile profile) {
 		if (profile != null && profile.getIsEnabled())
@@ -252,7 +237,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		StoreFetch store = buildStoreResponse(profile, orgProfile);
 		store.setStoreLocation(location);
 
-		return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).data(store).build();
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, store);
 	}
 
 }
