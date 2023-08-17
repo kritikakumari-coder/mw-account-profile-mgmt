@@ -1,0 +1,492 @@
+package com.finnomo.mw.service.impl;
+
+import java.text.DecimalFormat;
+import java.util.Base64;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.AdditionalDataFieldConstant;
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.CoreAPIConstants;
+import com.finnomo.mw.constants.MerchantTxnIdentifierConstants;
+import com.finnomo.mw.constants.PersonalIdentifierContants;
+import com.finnomo.mw.constants.QRCodeConstants;
+import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.AdditionalDataField;
+import com.finnomo.mw.dto.MerchantTxnIdentifier;
+import com.finnomo.mw.dto.PersonalIdentifier;
+import com.finnomo.mw.dto.QRCodeAttributes;
+import com.finnomo.mw.dto.QRCodeTag;
+import com.finnomo.mw.dto.QrCoreDTO;
+import com.finnomo.mw.dto.QrDTO;
+import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.VelocityDTO;
+import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.enums.QRType;
+import com.finnomo.mw.enums.QrStatus;
+import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.exception.OnboardException;
+import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.TerminalDetails;
+import com.finnomo.mw.repo.CountryNationalityA2A3ModelRepository;
+import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.QrCodeRepository;
+import com.finnomo.mw.repo.TerminalRepository;
+import com.finnomo.mw.service.ChannelAbstract;
+import com.finnomo.mw.service.QRService;
+import com.finnomo.mw.util.AmountUtility;
+import com.finnomo.mw.util.QRCodeUtil;
+import com.finnomo.mw.util.ResponseDTOBuilder;
+import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.ValidatorUtility;
+import com.finnomo.mw.util.WebClientUtility;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service(value = "merchantQRCodeService")
+public class QRServiceImpl implements QRService {
+	
+	private static final ObjectMapper objectMapper = new ObjectMapper()
+			.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+	
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
+	@Autowired
+	private ChannelFactory channelFactory;
+	@Autowired
+	private WebClientUtility webClientUtility;
+	@Autowired
+	private TerminalRepository terminalRepository;
+	@Autowired
+	private CustomerProfileRepository customerProfileRepository;
+	@Autowired
+	private CountryNationalityA2A3ModelRepository countryNationalityRepository;
+	@Autowired
+	private QrCodeRepository qrCodeRepository;
+
+	@Value("${qcb.participant.id}")
+	private String bicCode;
+
+	@Value("${qr.code.merchant.city}")
+	private String qrMerchantCity;
+
+	@Value("${vodafone.comm.settlemet.credit.acc.currency}")
+	private String currency;
+	
+	@Override
+	public ResponseDTO generateQRCode(HttpServletRequest request, QrDTO qrDTO, String api,Map<String, String> headers) {
+		
+		Long requestId=Utility.getRequestId(request);
+		Channel channel=Utility.getChannel(request);
+		log.info("Inside generateQRCode with requestId : {},dto : {} and headers : {}",requestId,qrDTO,headers.toString());
+		try
+		{
+			ChannelAbstract channelAbstract=validateRequest(qrDTO,headers);
+			qrDTO=channelAbstract.setQRRequestAtttibutes(qrDTO,headers);
+			setOtherAttributes(qrDTO);
+			log.info("qrDTO after channel wise request setting",qrDTO);
+
+			//call velocity check api to validate user
+			VelocityDTO velocityDTO=VelocityDTO.builder().identifier(qrDTO.getId().toString()).build();
+			ResponseDTO userValidationResp=webClientUtility.validateUser(CoreAPIConstants.USER_VALIDATION, velocityDTO);
+			ValidatorUtility.isNotNull(userValidationResp, userValidationResp.getStatusCode());
+			if(userValidationResp.getStatusCode()<ResponseCodeConstant.SUCCESS_CODE)
+			{
+				log.info("user validation failed. Response received from core valocity check : {}",userValidationResp);
+				return userValidationResp;
+			}
+			log.info("user validation passed. Response received from core valocity check : {}",userValidationResp);
+			
+			CustomerProfile cp=customerProfileRepository.findByCustomerIdAndUserType(qrDTO.getId(),UserType.TERMINAL.equals(qrDTO.getQrCodeFor())?UserType.STORE:qrDTO.getQrCodeFor());
+			if(cp==null)
+				throw new OnboardException(ResponseCodeConstant.PROFILE_DOES_NOT_EXIST_CODE);
+			
+			Double parsedAmount = AmountUtility.convertAmount(qrDTO.getDecryptedAmount());
+			ResponseDTO generateQRresponse = generateQR(channel, qrDTO, parsedAmount, cp);
+			if (generateQRresponse.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+				return generateQRresponse;
+			}
+
+			byte[] qrCode = (byte[]) generateQRresponse.getData();
+			qrDTO.setQrCode(new String(Base64.getEncoder().encode(qrCode)));
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, qrDTO);
+		}
+		catch (Exception e) {
+			log.error(ApplicationConstants.LOG_PREFIX + " Generating QRCode encountered errors: {}",
+					api, requestId, qrDTO.getId(), e.getMessage());
+			throw e;
+		}
+		
+	}
+
+	private ChannelAbstract validateRequest(QrDTO qrDTO, Map<String, String> headers) {
+		
+		log.info("validating qr request,qrDTO : {} ",qrDTO);
+		if(!headers.containsKey(ApplicationConstants.CHANNEL) 
+				|| StringUtils.isEmpty(headers.get(ApplicationConstants.CHANNEL)))
+			throw new OnboardException(ResponseCodeConstant.INVALID_HEADERS);
+
+		ChannelAbstract channelAbstract=channelFactory.getChannel(Channel.valueOf(headers.get(ApplicationConstants.CHANNEL)));
+		if(channelAbstract==null)
+			throw new OnboardException(ResponseCodeConstant.INVALID_HEADERS);
+		
+		if(QRType.DYNAMIC.equals(qrDTO.getQrType()) && (qrDTO.getAmount()==null ||qrDTO.getConvenienceFee()==null))
+			throw new OnboardException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+		return channelAbstract;
+	}
+
+	private void setOtherAttributes(QrDTO qrDTO) {
+		
+		//set default currency if null in request
+		if(StringUtils.isEmpty(qrDTO.getCurrencyCode()))
+			qrDTO.setCurrencyCode("QAR");		
+		if(QRType.STATIC.equals(qrDTO.getQrType()))
+			qrDTO.setDecryptedAmount(1.00);
+		if(UserType.TERMINAL.equals(qrDTO.getQrCodeFor()))
+		{
+			TerminalDetails terminal=terminalRepository.findByTerminalId(qrDTO.getId());
+			if(terminal==null || terminal.getStoreId()==null)
+			{
+				log.info("Either teminal details not found or store id not present for terminal, terminalId: {}",qrDTO.getId());
+				throw new OnboardException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+			}
+			qrDTO.setId(terminal.getStoreId());
+			qrDTO.setTerminalId(terminal.getTerminalId());
+			qrDTO.setOrgId(terminal.getParentOrganizationId());
+		}
+		else if(UserType.STORE.equals(qrDTO.getQrCodeFor()))
+		{
+			CustomerProfile store=customerProfileRepository.findByCustomerIdAndUserType(qrDTO.getId(),qrDTO.getQrCodeFor());
+			qrDTO.setOrgId(store.getParentCustomerId());
+			qrDTO.setStoreId(qrDTO.getId());
+		}
+		else if(UserType.ORGANIZATION.equals(qrDTO.getQrCodeFor()))
+		{
+			qrDTO.setOrgId(qrDTO.getId());
+		}
+	}
+
+	private ResponseDTO generateQR(Channel channel, QrDTO qrDTO, Double actualAmount, CustomerProfile cp) {
+
+		QRCodeAttributes qrCode = new QRCodeAttributes();
+		log.info("Profile Instance for QR code Generation : {}", cp);
+		Map<String, QRCodeTag> qrCodeAttributeNameTagMap = QRCodeConstants.getQRCodeConstantsMap();
+		// user name
+		String userName = cp.getFirstName() + " "
+				+ (!StringUtils.isBlank(cp.getMiddelName()) ? cp.getMiddelName() + " "
+						: "")
+				+ (!StringUtils.isBlank(cp.getLastName()) ? cp.getLastName() : "");
+
+		QRCodeTag payLoadTag = qrCodeAttributeNameTagMap.get(QRCodeConstants.PAYLOAD_FORMAT_INDICATOR);
+		payLoadTag.setValue("01");
+		qrCode.setPayloadFormatIndicator(payLoadTag);
+
+		// point of initiation
+		QRCodeTag initiationTag = qrCodeAttributeNameTagMap.get(QRCodeConstants.POINT_OF_INITIATION_METHOD);
+		String initiationTagValue = "1"+ (QRType.STATIC.equals(qrDTO.getQrType()) ? "1" : "2");
+		initiationTag.setValue(initiationTagValue);
+		qrCode.setPointOfInitiationMethod(initiationTag);
+
+		if (Channel.APP.equals(channel) && UserType.CUSTOMER.equals(qrDTO.getQrCodeFor())) {
+
+			// personal identifier
+			QRCodeTag identifierTag = qrCodeAttributeNameTagMap.get(QRCodeConstants.PERSONAL_IDENTIFIER);
+			PersonalIdentifier personalIdentifier = (PersonalIdentifier) identifierTag;
+
+			QRCodeTag mobileIdentifierTag = PersonalIdentifierContants.getPersonalIdentifierContantsMap()
+					.get(PersonalIdentifierContants.MOBILE_NO);
+			mobileIdentifierTag.setValue(cp.getMobile());
+			personalIdentifier.setMobileNumber(mobileIdentifierTag);
+
+			// name on id
+			QRCodeTag nameOnId = PersonalIdentifierContants.getPersonalIdentifierContantsMap()
+					.get(PersonalIdentifierContants.NAME_ON_ID);
+			String nameOnIdValue = userName.substring(0,
+					(userName.length() < QRCodeConstants.NAMEONID_TAG_LENGTH) ? userName.length()
+							: QRCodeConstants.NAMEONID_TAG_LENGTH);
+			nameOnId.setValue(nameOnIdValue);
+			personalIdentifier.setNameOnID(nameOnId);
+
+			qrCode.setPersonalIdentifier(personalIdentifier);
+		}
+
+		qrCode = getMerchantRelatedTags(qrCode, channel, qrCodeAttributeNameTagMap, cp, qrDTO);
+
+		if (qrCode == null)
+			return responseDTOBuilder.build(ResponseCodeConstant.INCOMPLETE_PROFILE);
+
+		if (QRType.DYNAMIC.equals(qrDTO.getQrType())) {
+			DecimalFormat df = new DecimalFormat("0.00");
+			df.setMaximumFractionDigits(2);
+
+			String rialAmount = String.valueOf(df.format(actualAmount));
+			// Set Transaction Amount //
+			QRCodeTag txnAmount = qrCodeAttributeNameTagMap.get(QRCodeConstants.TRANSACTION_AMOUNT);
+			txnAmount.setValue(rialAmount);
+			qrCode.setTransactionAmount(txnAmount);
+
+			// TRANSACTION_CURRENCY_CODE
+			QRCodeTag transactionCurrency = qrCodeAttributeNameTagMap
+					.get(QRCodeConstants.TRANSACTION_CURRENCY_CODE);
+			transactionCurrency.setValue(currency);
+			qrCode.setTransactionCurrencyCode(transactionCurrency);
+
+			// VALUE_OF_CONVIENCE_FEE_FIXED
+			QRCodeTag convenienceFeeFixed = qrCodeAttributeNameTagMap
+					.get(QRCodeConstants.VALUE_OF_CONVIENCE_FEE_FIXED);
+
+			convenienceFeeFixed.setValue(qrDTO.getDecryptedFee().toString());
+			qrCode.setValueOfConvenienceFeeFixed(convenienceFeeFixed);
+		}
+
+		// MERCHANT_NAME_OR_BENEFICIARY_NAME
+		QRCodeTag nameCodeTag = qrCodeAttributeNameTagMap.get(QRCodeConstants.MERCHANT_NAME_OR_BENEFICIARY_NAME);
+		Integer nameCodeTagLength = nameCodeTag.getLength();
+		String userNameVal = "";
+		if (userName.length() <= nameCodeTagLength)
+			userNameVal = userName;
+		else
+			userNameVal = userName.substring(0, nameCodeTagLength);
+
+		nameCodeTag.setValue(userNameVal.trim());
+		qrCode.setMerchantNameOrBeneficiaryName(nameCodeTag);
+		
+		String stringQrCode = QRCodeUtil.getQRCodeObjectString(qrCode);
+		byte[] qrCodeArr = QRCodeUtil.getQRCodeBytes(stringQrCode);
+		if(qrCodeArr == null || qrCodeArr.length == 0) {
+			log.info("Exception while generating qr code. QR  Code byte array is null or empty");
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
+		// save qrCode in string format in DB
+		QrCoreDTO qrCodeObject = new QrCoreDTO();
+		qrCodeObject.setCustomerId(cp.getCustomerId());
+		qrCodeObject.setQrCodeVal(stringQrCode);
+		qrCodeObject.setQrCodeStatus(QrStatus.ACTIVE);
+		ResponseDTO responseDTO=webClientUtility.saveQR(CoreAPIConstants.SAVE_QR,qrCodeObject);
+		log.info("Response from save QR: {} ", responseDTO);
+		log.info("QR saved in core : {} ", objectMapper.convertValue(responseDTO.getData(),QrCoreDTO.class));
+
+		log.info("QR Code : {} ", qrCodeArr);
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, qrCodeArr);
+	} 
+	
+	public QRCodeAttributes getMerchantRelatedTags(QRCodeAttributes qrCode, Channel channel,
+			Map<String, QRCodeTag> qrCodeAttributeNameTagMap, CustomerProfile profileInstance, QrDTO qrDTO) {
+
+		log.info("Inside getMerchantRelatedTags with qrCode: {}", qrCode);
+		// COUNTRY_CODE
+		QRCodeTag countryCode = qrCodeAttributeNameTagMap.get(QRCodeConstants.COUNTRY_CODE);
+
+		// MERCHANT_CITY
+		QRCodeTag merchantCity = qrCodeAttributeNameTagMap.get(QRCodeConstants.MERCHANT_CITY);
+		
+		log.info("Inside getMerchantRelatedTags, fetching country code for nationality: {}", profileInstance.getCustomerNationality());
+		String country = countryNationalityRepository.findByCountryNationalityIgnoreCase(profileInstance.getCustomerNationality()).getCountryA2Code();
+		log.info("Inside getMerchantRelatedTags, country code: {} found for nationality: {}",country, profileInstance.getCustomerNationality());
+		
+		// MERCHANT_CATEGORY_CODE
+		QRCodeTag merchantCategoryCode = qrCodeAttributeNameTagMap.get(QRCodeConstants.MERCHANT_CATEGORY_CODE);
+
+		// MERCHANT_TXN_IDENTIFIER
+		QRCodeTag merchantTxnIdentifier = qrCodeAttributeNameTagMap.get(QRCodeConstants.MERCHANT_TXN_IDENTIFIER);
+		MerchantTxnIdentifier merchantIdentifier = (MerchantTxnIdentifier) merchantTxnIdentifier;
+
+		// MERCHANT_REF
+		QRCodeTag organisationId = MerchantTxnIdentifierConstants.getMerchantTxnIdentifierConstantsMap()
+				.get(MerchantTxnIdentifierConstants.MERCHANT_REF);
+
+		// MERCHANT_IDENTIFIER
+		QRCodeTag merchantIdentifierTag = MerchantTxnIdentifierConstants.getMerchantTxnIdentifierConstantsMap()
+				.get(MerchantTxnIdentifierConstants.MERCHANT_IDENTIFIER);
+
+		// MERCHANT_ID
+		QRCodeTag merchantId = qrCodeAttributeNameTagMap.get(QRCodeConstants.MERCHANT_ID);
+
+		if (!UserType.CUSTOMER.equals(qrDTO.getQrCodeFor()) && Channel.APP.equals(channel)) {
+			organisationId.setValue(String.valueOf(profileInstance.getMobile()));
+			merchantIdentifier.setMerchantRef(organisationId);
+
+			merchantIdentifierTag.setValue(profileInstance.getServiceNumber());
+			merchantIdentifier.setMerchantIdentifier(merchantIdentifierTag);
+
+			merchantId.setValue(getMerchantId(profileInstance));
+
+			qrCode.setMerchantId(merchantId);
+			qrCode.setMerchantTxnIdentifier(merchantIdentifier);
+
+			if (!Optional.ofNullable(country).isPresent()) {
+				log.info("getMerchantRelatedTags, no country found for nationality: {} ",
+						profileInstance.getCustomerNationality());
+				return null;
+			}
+
+			countryCode.setValue(country);
+			qrCode.setCountryCode(countryCode);
+
+			merchantCity.setValue(qrMerchantCity);
+			qrCode.setMerchantCity(merchantCity);
+
+			merchantCategoryCode.setValue(profileInstance.getServiceNumber().substring(2, 6));
+			qrCode.setMerchantCategoryCode(merchantCategoryCode);
+		}
+
+		if (Channel.WEB.equals(channel) || Channel.POS.equals(channel)) {
+
+			if (!Optional.ofNullable(country).isPresent()) {
+				log.info("getMerchantRelatedTags, no country found for nationality: {} ",
+						profileInstance.getCustomerNationality());
+				return null;
+			}
+
+			// COUNTRY_CODE
+			countryCode.setValue(country);
+			qrCode.setCountryCode(countryCode);
+
+			// MERCHANT_CITY
+			merchantCity.setValue(qrMerchantCity);
+			qrCode.setMerchantCity(merchantCity);
+			
+			setMerchantId(qrDTO,organisationId,merchantIdentifier,merchantId,profileInstance,qrCode,qrCodeAttributeNameTagMap);
+
+			merchantCategoryCode.setValue(profileInstance.getServiceNumber().substring(2, 6));
+			qrCode.setMerchantCategoryCode(merchantCategoryCode);
+
+			merchantIdentifierTag.setValue(profileInstance.getServiceNumber());
+			merchantIdentifier.setMerchantIdentifier(merchantIdentifierTag);
+
+			qrCode.setMerchantTxnIdentifier(merchantIdentifier);
+		}
+
+		return qrCode;
+
+	}
+	
+	private void setMerchantId(QrDTO qrDTO, QRCodeTag organisationId, MerchantTxnIdentifier merchantIdentifier,
+			QRCodeTag merchantId, CustomerProfile profileInstance, QRCodeAttributes qrCode, Map<String, QRCodeTag> qrCodeAttributeNameTagMap) {
+		// ORGANISAIION_ID
+		if ((qrDTO.getQrCodeFor().equals(UserType.ORGANIZATION)
+				|| qrDTO.getQrCodeFor().equals(UserType.STORE)
+				|| qrDTO.getQrCodeFor().equals(UserType.TERMINAL))
+				&& qrDTO.getOrgId()!=null) {
+
+			organisationId.setValue(profileInstance.getMobile());
+			merchantIdentifier.setMerchantRef(organisationId);
+			merchantId.setValue(getMerchantId(profileInstance));
+
+		}
+
+		// STORE_ID
+		if ((qrDTO.getQrCodeFor().equals(UserType.STORE)
+				|| qrDTO.getQrCodeFor().equals(UserType.TERMINAL))
+				&& qrDTO.getStoreId()!=null) {
+			QRCodeTag merchantRef = MerchantTxnIdentifierConstants.getMerchantTxnIdentifierConstantsMap()
+					.get(MerchantTxnIdentifierConstants.MERCHANT_REF);
+
+			merchantRef.setValue(profileInstance.getMobile());
+			merchantIdentifier.setMerchantRef(merchantRef);
+			merchantId.setValue(getMerchantId(profileInstance));
+		}
+
+		// TERMINAL_ID
+		if (qrDTO.getQrCodeFor().equals(UserType.TERMINAL)
+				&& qrDTO.getTerminalId()!=null) {
+			QRCodeTag additionalDataField = qrCodeAttributeNameTagMap.get(QRCodeConstants.ADDITIONAL_DATA_FIELD);
+
+			AdditionalDataField additionalField = (AdditionalDataField) additionalDataField;
+
+			QRCodeTag terminalId = AdditionalDataFieldConstant.getAdditionalDataFieldConstantsMap()
+					.get(AdditionalDataFieldConstant.TERMINAL_ID);
+			terminalId.setValue(qrDTO.getTerminalId().toString());
+
+			additionalField.setTerminalId(terminalId);
+			qrCode.setAdditionalDataField(additionalField);
+			merchantId.setValue(getMerchantId(profileInstance));
+			qrCode.setMerchantId(merchantId);
+		}
+
+	}
+
+	public String getMerchantId(CustomerProfile profile) {
+
+		StringBuilder stringBuilder = new StringBuilder();
+		stringBuilder.append(bicCode);
+		stringBuilder.append("-");
+		stringBuilder.append(profile.getServiceNumber()==null?"":profile.getServiceNumber());
+		return stringBuilder.toString();
+	}
+
+	@Override
+	public ResponseDTO parseQRCode(HttpServletRequest request, @Valid QrDTO qrDTO, String api,Map<String, String> headers) {
+
+		Long requestId=Utility.getRequestId(request);
+		Long customerId = Long.parseLong(headers.get(ApplicationConstants.CUSTOMER_ID.toLowerCase()));
+		log.info("Inside parseQRCode with qrDTO: {} ",qrDTO);
+		qrDTO.setQrCodeType(QRType.GENERIC);
+		
+		String language = request.getHeader(ApplicationConstants.LANGUAGE_NAME);
+		Locale locale = Utility.getLocale(language);
+		try {
+			log.info(ApplicationConstants.LOG_PREFIX + "API:{}, RequestId:{}", api, requestId,
+					customerId);
+			//call velocity check api to validate user
+			VelocityDTO velocityDTO=VelocityDTO.builder().identifier(customerId.toString()).build();
+			ResponseDTO userValidationResp=webClientUtility.validateUser(CoreAPIConstants.USER_VALIDATION, velocityDTO);
+			ValidatorUtility.isNotNull(userValidationResp, userValidationResp.getStatusCode());
+			if(userValidationResp.getStatusCode()<ResponseCodeConstant.SUCCESS_CODE)
+			{
+				log.info("user validation failed. Response received from core valocity check : {}",userValidationResp);
+				return userValidationResp;
+			}
+			log.info("user validation passed. Response received from core valocity check : {}",userValidationResp);
+			
+			CustomerProfile profileInstance=customerProfileRepository.findByCustomerIdAndUserType(customerId,UserType.valueOf(headers.get(ApplicationConstants.USER_TYPE.toLowerCase())));
+			
+			if (profileInstance == null || !profileInstance.getIsEnabled())
+				throw new OnboardException(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
+
+			QRCodeAttributes qrCodeAttributes = QRCodeUtil.parseQRCodeString(qrDTO.getQrCode());
+			
+			String merchantId = qrCodeAttributes != null
+					? qrCodeAttributes.getMerchantNameOrBeneficiaryName().getValue()
+					: "";
+			Object[] args = { merchantId };
+
+			QrCoreDTO savedQrCode = qrCodeRepository.findFirstByQrCodeValOrderByCreatedDateTimeDesc(qrDTO.getQrCode());
+			log.info("Response from get QR: {} ", savedQrCode);
+			
+			if (savedQrCode != null && QrStatus.USED.equals(savedQrCode.getQrCodeStatus())) {
+					return responseDTOBuilder.build(ResponseCodeConstant.ALREADY_USED_QR_CODE, args, locale);
+			}
+			log.info(ApplicationConstants.LOG_PREFIX + " QRCode Attrib:{}",api, requestId,
+					customerId, qrCodeAttributes);
+			if (null == qrCodeAttributes) {
+				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_QR_CODE, qrDTO);
+
+			} else {
+				qrCodeAttributes.setQrCodeId(savedQrCode !=null ? savedQrCode.getQrCodeId() : null);
+				qrDTO.setGenericQRCodeData(qrCodeAttributes);
+				return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, qrDTO);
+			}
+
+		} catch (Exception e) {
+
+			log.error(ApplicationConstants.LOG_PREFIX + "parse qr  errors: {}", api, requestId,
+					customerId, e);
+			throw e;
+		}
+	
+	}
+
+}

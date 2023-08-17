@@ -56,7 +56,7 @@ public class MerchantPaymentLinkRepository {
 
 	public List<MerchantPaymentLinkDTO> findAllByAgentIdAndIsActiveOrderByUpdatedTimeDesc(Long agentId, boolean isActive) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(AGENT_ID, agentId, SearchOperation.EQUAL),
-				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.MATCH));
+				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias,
 				Utility.getSortParam(CREATED_TIME, Direction.DESC));
@@ -66,7 +66,7 @@ public class MerchantPaymentLinkRepository {
 
 	public MerchantPaymentLinkDTO findByPaymentUniqueCodeAndIsActive(String paymentCode, boolean isActive) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(PAYMENT_UNIQUE_CODE, paymentCode, SearchOperation.EQUAL),
-				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.MATCH));
+				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias,
 				null);
@@ -77,8 +77,8 @@ public class MerchantPaymentLinkRepository {
 	public List<MerchantPaymentLinkDTO> findAllByAgentIdAndIsActiveAndExpiredOrderByIsFavouriteDescUpdatedTimeDesc(
 			Long agentId, boolean isActive, boolean expired) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(AGENT_ID, agentId, SearchOperation.EQUAL),
-				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.MATCH),
-				new SearchCriteria(EXPIRED, expired, SearchOperation.MATCH));
+				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.EQUAL),
+				new SearchCriteria(EXPIRED, expired, SearchOperation.EQUAL));
 		
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias,
 				Utility.getSortParam(IS_FAVOURITE, Direction.DESC));
@@ -99,7 +99,7 @@ public class MerchantPaymentLinkRepository {
 
 	public MerchantPaymentLinkDTO findByAgentIdAndPaymentUniqueCode(Long agentId, @NotNull String paymentCode) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(PAYMENT_UNIQUE_CODE, paymentCode, SearchOperation.EQUAL),
-				new SearchCriteria(AGENT_ID, agentId, SearchOperation.MATCH));
+				new SearchCriteria(AGENT_ID, agentId, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias,
 				null);
@@ -109,7 +109,7 @@ public class MerchantPaymentLinkRepository {
 
 	public List<MerchantPaymentLinkDTO> findByAgentIdAndIsActiveAndMerchantCommentNotNull(Long agentId, boolean isActive) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(AGENT_ID, agentId, SearchOperation.EQUAL),
-				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.MATCH),
+				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.EQUAL),
 				new SearchCriteria(MERCHANT_COMMENT, isActive, SearchOperation.MATCH));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias,
@@ -118,24 +118,9 @@ public class MerchantPaymentLinkRepository {
 		return webClient.getInstances(responseDto, MerchantPaymentLinkDTO.class);
 	}
 
-	public ResponseDTO saveAll(List<MerchantPaymentLinkDTO> dctList) {
-		ResponseDTO response = new ResponseDTO();
-		try {
-		log.info("Saving merchant payment link list");
-		webClientBuilder.build().patch().uri(new DefaultUriBuilderFactory(coreProfileBaseUrl).builder().path(URL).build()).bodyValue(dctList).retrieve()
-				.bodyToMono(ResponseDTO.class).block();
-		response.setStatusCode(ResponseCodeConstant.SUCCESS_CODE);
-		return response;
-		}
-		catch(Exception e) {
-			log.error("Error while saving list : {}",e.getMessage());
-			return null;
-		}
-	}
-
 	public List<MerchantPaymentLinkDTO> findOldLinks(Date parse, boolean isActive) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(CREATED_TIME, parse, SearchOperation.LESS_THAN_EQUAL),
-				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.MATCH));
+				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias,
 				null);
 

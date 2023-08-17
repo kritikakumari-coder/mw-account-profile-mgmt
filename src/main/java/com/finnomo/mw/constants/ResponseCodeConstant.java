@@ -148,7 +148,11 @@ public final class ResponseCodeConstant {
 	
 	public static final int CANNOT_DELETE_ADMIN_AGENT = 4789;
 	public static final int MOBILE_NUMBER_ALREADY_REGISTERED = 1237;
-	public static final int KYC_DISABLED_CODE = 4106;
-	public static final int KYC_ID_EXPIRED_CODE = 4107;
+	
+	//QR Code
 	public static final int KYC_NOT_EXIST_CODE = 4105;
+	public static final int KYC_DISABLED_CODE = 4106;
+	public static final int INCOMPLETE_PROFILE = 484;
+	public static final int ALREADY_USED_QR_CODE = 1302;
+	public static final int INVALID_QR_CODE = 4201;
 }

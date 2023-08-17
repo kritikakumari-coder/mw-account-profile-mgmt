@@ -16,6 +16,7 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.TransactionHistoryDTO;
 import com.finnomo.mw.enums.TransactionAction;
 import com.finnomo.mw.enums.TransactionStatus;
+import com.finnomo.mw.util.HeadersConsumer;
 import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
@@ -40,9 +41,10 @@ public class TransactionHistoryRepository {
 		List<TransactionHistoryDTO> transaction = new ArrayList<>();
 		try {
 			log.info("Checking transaction history for payment link : {}", paymentCode.getPaymentCode());
+			HeadersConsumer headersConsumer = new HeadersConsumer();
 			UriBuilder uriBuilder = new DefaultUriBuilderFactory(coreInternalPaymentUrl).builder()
 					.path(TRANSACTION_HISTORY_BY_PAYMENTCODE);
-			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uriBuilder.build()).bodyValue(paymentCode)
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uriBuilder.build()).bodyValue(paymentCode).headers(headersConsumer)
 					.retrieve().bodyToMono(ResponseDTO.class).block();
 			if (responseDTO != null) {
 				log.info("transaction history response from core for payment link : {} is {}",

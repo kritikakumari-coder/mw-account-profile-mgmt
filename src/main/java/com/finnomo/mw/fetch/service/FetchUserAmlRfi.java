@@ -4,14 +4,17 @@
 package com.finnomo.mw.fetch.service;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -58,10 +61,19 @@ public class FetchUserAmlRfi implements FetchUserService {
 
 			List<CustomerProfile> profileList = new ArrayList<>();
 			List<RegulatoryRequest> regulatoryRequest = regulatoryRequestRepo.findAllByRfiFlag(Boolean.TRUE);
-			log.info(ApplicationConstants.LOG_PREFIX + " RequestId :{}, regulatoryRequest List size ", requestId,
+			log.info(ApplicationConstants.LOG_PREFIX + " RequestId :{}, regulatoryRequest List size : {} ", requestId,
 					regulatoryRequest.size());
 
+	        Map<Long, RegulatoryRequest> latestEntries = regulatoryRequest.stream()
+	                .collect(Collectors.toMap(
+	                		RegulatoryRequest::getCustomerId,
+	                        entry -> entry,
+	                        (existing, replacement) -> existing.getCreationTimestamp().after(replacement.getCreationTimestamp()) ? existing : replacement
+	                ));
+
+	        regulatoryRequest = new ArrayList<>(latestEntries.values());
 			updateProfileList(regulatoryRequest, fetchDto, profileList);
+			
 			log.info("profile list size : {}",profileList.size());
 			if (profileList.isEmpty()) {
 				masterData.setAmlRfiResponseList(null);

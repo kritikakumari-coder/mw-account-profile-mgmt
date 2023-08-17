@@ -41,14 +41,12 @@ public class MerchantPaymentLinkCronServiceImpl implements MerchantPaymentLinkCr
         	cal.add(Calendar.DAY_OF_MONTH, -days);  
             String dateBefore = obj.format(cal.getTime()); 
             log.info("Deactivating payment links generated before : {}",dateBefore);
-            List <MerchantPaymentLinkDTO> dctList = new ArrayList<>();
             List<MerchantPaymentLinkDTO> listLink =  merchantPaymentLinkRepo.findOldLinks(new SimpleDateFormat("dd-MM-yy").parse(dateBefore), false);
             if(!listLink.isEmpty()) {
             	for(MerchantPaymentLinkDTO link : listLink) {
                     link.setExpired(true);
-                    dctList.add(link);
+                    merchantPaymentLinkRepo.save(link);
             	}
-            	merchantPaymentLinkRepo.saveAll(dctList);
             }
         }
         catch (ParseException e) {   
