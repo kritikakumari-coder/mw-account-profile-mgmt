@@ -29,11 +29,13 @@ import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.fetch.service.FetchUserService;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
 import com.finnomo.mw.repo.AlertConfigRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.CustomerWalletRepository;
+import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
@@ -54,6 +56,8 @@ public class StoreFetchServiceImpl implements FetchUserService {
 	AgentLevelDataRepository agentLevelDataRepository;
 	@Autowired
 	private AlertConfigRepository alertConfigRepo;
+	@Autowired
+	private OrganizationDetailsRepository organizationDetailsRepository;
 	@Autowired
 	private WebClientUtility webClient;
 	
@@ -182,7 +186,10 @@ public class StoreFetchServiceImpl implements FetchUserService {
 				.organizationName(orgProfile.getFullName()).storeSubType(profile.getUserSubType().name())
 				.storeType(profile.getUserType().name())
 				.storeLevel(profile.getStoreType()).createdagentId(profile.getCreatedBy()).build();
-		if (orgProfile.getUserSubType() == UserSubType.LFR_MERCHANT) {
+		
+		OrganizationDetails orgDetails = organizationDetailsRepository.findByOrgId(orgProfile.getCustomerId());
+		
+		if (orgDetails.getOrgSubType() == UserSubType.LFR_MERCHANT) {
 			Optional.ofNullable(customerWalletRepository.findByCustomerId(profile.getCustomerId()))
 					.ifPresent(wallet -> {
 						Optional.ofNullable(alertConfigRepo.findByWalletId(wallet.getCustomerWalletId()))
