@@ -29,8 +29,8 @@ public class QrDTO {
 	private UserType qrCodeFor;
 	
 	@Enumerated(EnumType.STRING)
-	@ApiModelProperty(value = "qrType (QRType)", required = true)
-	@Schema(description = "This is qrType", required = true)
+	@ApiModelProperty(value = "qrType (QRType)", required = false)
+	@Schema(description = "This is qrType", required = false)
 	private QRType qrType;
 	
 	@ApiModelProperty(value = "amount (double)", required = false)
@@ -54,7 +54,6 @@ public class QrDTO {
 	private String qrCode;
 	
 	//for response
-	private QRType qrCodeType;
 	private QRCodeAttributes genericQRCodeData;
 	
 	//internal use
