@@ -101,10 +101,10 @@ public class MerchantPaymentLinkRepository {
 		return webClient.getFirstInstance(responseDto, MerchantPaymentLinkDTO.class);
 	}
 
-	public List<MerchantPaymentLinkDTO> findByAgentIdAndIsActiveAndMerchantCommentNotNull(Long agentId, boolean isActive) {
+	public List<MerchantPaymentLinkDTO> findByAgentIdAndIsActiveAndMerchantCommentNotNull(Long agentId, boolean isActive, String comment) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(AGENT_ID, agentId, SearchOperation.EQUAL),
 				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.EQUAL),
-				new SearchCriteria(MERCHANT_COMMENT, isActive, SearchOperation.MATCH));
+				new SearchCriteria(MERCHANT_COMMENT, comment, SearchOperation.MATCH_IGNORE_CASE));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias,
 				Utility.getSortParam(CREATED_TIME, Direction.DESC));

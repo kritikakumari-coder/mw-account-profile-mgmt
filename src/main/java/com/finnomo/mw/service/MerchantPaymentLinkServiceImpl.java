@@ -1,76 +1,60 @@
 package com.finnomo.mw.service;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.UUID;
 import java.util.regex.Pattern;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.AndroidPackageInfoRQDTO;
+import com.finnomo.mw.constants.ResponseConstant;
 import com.finnomo.mw.dto.DeletePaymentLinkDTO;
-import com.finnomo.mw.dto.DynamicLinkInfo;
 import com.finnomo.mw.dto.FetchTxnHistoryDTO;
 import com.finnomo.mw.dto.GetPaymentLinksDTO;
 import com.finnomo.mw.dto.GetTransactionRQDTO;
-import com.finnomo.mw.dto.IOSBundleInfoRQDTO;
 import com.finnomo.mw.dto.MerchantPaymentLinkDTO;
 import com.finnomo.mw.dto.MerchantPaymentLinkResponseDAO;
 import com.finnomo.mw.dto.MerchantPaymentLinkTransactionDAO;
 import com.finnomo.mw.dto.MerchantRQDTO;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.ShortPaymentLinkRQDTO;
-import com.finnomo.mw.dto.ShortUrlDAO;
 import com.finnomo.mw.dto.TransactionHistoryDTO;
 import com.finnomo.mw.dto.UpdatePaymentLinkFavouriteRQDTO;
 import com.finnomo.mw.dto.UserTypeDetailsForVelocity;
 import com.finnomo.mw.dto.UserValidationDto;
-import com.finnomo.mw.enums.BankServiceName;
-import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.TransactionAction;
 import com.finnomo.mw.enums.TransactionStatus;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.RestServiceConfig;
-import com.finnomo.mw.model.ThirdPartyRequestResponseLogger;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.MerchantPaymentLinkRepository;
-import com.finnomo.mw.repo.RestServiceConfigRepository;
 import com.finnomo.mw.repo.ThirdPartyRequestResponseRepository;
 import com.finnomo.mw.repo.TransactionHistoryRepository;
 import com.finnomo.mw.util.AmountUtility;
 import com.finnomo.mw.util.DateUtility;
+import com.finnomo.mw.util.MerchantPaymentLinkUtil;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.VelocityServiceUtility;
 import com.finnomo.mw.util.WalletEncryption;
 
+import lombok.extern.slf4j.Slf4j;
 
 
+@Slf4j
 @Service
 public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkService {
-
-	private static final Logger log = LoggerFactory.getLogger("API_Log");
 
 	@Value("${merchant.firebase.key}")
 	private String firebaseKey;
@@ -86,15 +70,6 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 
 	@Value("${merchant.payment.link}")
 	private String paymentLink;
-
-	@Value("${firebase.android.package.name}")
-	private String packageName;
-
-	@Value("${firebase.ios.bundle.id}")
-	private String bundleId;
-
-	@Value("${firebase.ios.appstore.id}")
-	private String appStoreId;
 
 	@Autowired
 	@Qualifier(ApplicationConstants.MPL_REST_TEMPLATE)
@@ -119,10 +94,10 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 	private VelocityServiceUtility velocityService;
 
 	@Autowired
-	private RestServiceConfigRepository restServiceConfigRepository;
-
-	@Autowired
 	private TransactionHistoryRepository transactionHistoryRepository;
+	
+	@Autowired
+	private MerchantPaymentLinkUtil merchantPaymentLinkUtil;
 
 	@Override
 	public ResponseEntity<Object> createPaymentLink(String api, HttpServletRequest request, MerchantRQDTO paymentDTO) {
@@ -184,11 +159,11 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 				return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE),
 						HttpStatus.OK);
 			}
-			String paymentCode = generatePaymentCode();
+			String paymentCode = merchantPaymentLinkUtil.generatePaymentCode();
 			while (merchantpaymentLinkrepo.findByPaymentUniqueCodeAndIsActive(paymentCode, true) != null)
-				paymentCode = generatePaymentCode();
+				paymentCode = merchantPaymentLinkUtil.generatePaymentCode();
 
-			String shortPaymentLink = generatePaymentLink(paymentCode, request);
+			String shortPaymentLink = merchantPaymentLinkUtil.generatePaymentLink(paymentCode, request);
 
 			String urlUniqueCode = shortPaymentLink.replaceAll(uriPrefix + "/", "");
 
@@ -241,7 +216,7 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 			if (getPaymentLinksDTO.getCommentDesc() != null && !getPaymentLinksDTO.getCommentDesc().isEmpty()) {
 				log.info("Searching previous payment link by comment : {}", getPaymentLinksDTO.getCommentDesc());
 				response = fetchPaymentLinkByComment(api, request, getPaymentLinksDTO);
-				if (response == null) {
+				if (ObjectUtils.isEmpty(response)) {
 					responseDTO = responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 					return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 				}
@@ -355,17 +330,14 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 		try {
 			Long agentId = Utility.getAgentId(request);
 			log.info("Seaching comment based on keyword : {} for agent id : {}", paymentDTO.getCommentDesc(), agentId);
-			String comment = paymentDTO.getCommentDesc().toUpperCase();
 			List<MerchantPaymentLinkDTO> paymentModelList = merchantpaymentLinkrepo
-					.findByAgentIdAndIsActiveAndMerchantCommentNotNull(agentId, true);
-			List<MerchantPaymentLinkDTO> paymentLinkList = new ArrayList<>();
-			for (MerchantPaymentLinkDTO paymentModel : paymentModelList) {
-				if (paymentModel.getMerchantComment().toUpperCase().contains(comment)) {
-					paymentLinkList.add(paymentModel);
-				}
+					.findByAgentIdAndIsActiveAndMerchantCommentNotNull(agentId, true, paymentDTO.getCommentDesc());
+			if(paymentModelList.isEmpty()) {
+				log.error(ResponseConstant.NO_DATA_FOUND_MSG);
+				return response;
 			}
 			log.info("Found {} matching comments for agent id {}", paymentDTO.getCommentDesc(), agentId);
-			for (MerchantPaymentLinkDTO paymentList : paymentLinkList) {
+			for (MerchantPaymentLinkDTO paymentList : paymentModelList) {
 				MerchantPaymentLinkResponseDAO link = MerchantPaymentLinkResponseDAO.builder()
 						.agentId(paymentList.getAgentId()).comment(paymentList.getMerchantComment())
 						.isActive(paymentList.getIsActive()).isFavourite(paymentList.getIsFavourite())
@@ -414,96 +386,12 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 		}
 	}
 
-	@Override
-	public String generatePaymentCode() {
-		return UUID.randomUUID().toString();
-	}
-
-	@Override
-	public String generatePaymentLink(String paymentCode, HttpServletRequest req) {
-		RestServiceConfig restConfig = null;
-		Long requestId = 0L;
-		Channel channel = null;
-		Long customerId = 0L;
-		ShortPaymentLinkRQDTO shortLink = null;
-		ResponseEntity<ShortUrlDAO> response = null;
-		try {
-			log.info("Hitting firebase API for URL shortning");
-			customerId = (Long) req.getAttribute(ApplicationConstants.CUSTOMER_ID);
-			requestId = Utility.getRequestId(req);
-			channel = Utility.getChannel(req);
-			restConfig = restServiceConfigRepository.findByServiceName(BankServiceName.MERCHANT_PAYMENT_LINK);
-			if (restConfig == null) {
-				log.info(ApplicationConstants.REST_LOG_PREFIX, requestId, BankServiceName.MERCHANT_PAYMENT_LINK);
-				return null;
-			}
-			String url = restConfig.getServiceURI() + "key=" + firebaseKey;
-
-			HttpHeaders headers = new HttpHeaders();
-			headers.setContentType(MediaType.APPLICATION_JSON);
-			headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
-
-			DynamicLinkInfo post = new DynamicLinkInfo();
-			AndroidPackageInfoRQDTO androidPackage = new AndroidPackageInfoRQDTO();
-			androidPackage.setAndroidPackageName(packageName);
-			IOSBundleInfoRQDTO iosPackage = new IOSBundleInfoRQDTO();
-
-			StringBuilder originalUrl = new StringBuilder();
-			originalUrl.append(paymentLink);
-			originalUrl.append("s=" + paymentCode);
-			iosPackage.setIosAppStoreId(appStoreId);
-			iosPackage.setIosBundleId(bundleId);
-			post.setDomainUriPrefix(uriPrefix);
-			post.setLink(originalUrl.toString());
-			post.setAndroidInfo(androidPackage);
-			post.setIosInfo(iosPackage);
-			shortLink = new ShortPaymentLinkRQDTO();
-			shortLink.setDynamicLinkInfo(post);
-			// build the request
-			HttpEntity<ShortPaymentLinkRQDTO> request = new HttpEntity<>(shortLink, headers);
-
-			response = restTemplate.exchange(url, HttpMethod.POST, request,
-					new ParameterizedTypeReference<ShortUrlDAO>() {
-					});
-
-			int statusCode = response.getStatusCodeValue();
-			if (statusCode != 200) {
-				log.error("Error while generating short URL");
-				return null;
-			}
-			ShortUrlDAO firebaseResponse = response.getBody();
-			if(firebaseResponse != null) {
-				return firebaseResponse.getShortLink();
-			}
-			return null;
-		} catch (Exception e) {
-			log.info("API Encountered an error {}", e.getLocalizedMessage());
-			return null;
-		} finally {
-			if (response != null) {
-				String jsonRequest = Utility.getJsonFromObject(BankServiceName.MERCHANT_PAYMENT_LINK.toString(),
-						shortLink);
-				String jsonResponse = Utility.getJsonFromObject(BankServiceName.MERCHANT_PAYMENT_LINK.toString(),
-						response.getBody());
-				ThirdPartyRequestResponseLogger thirdPartyResponse = ThirdPartyRequestResponseLogger.builder()
-						.apiName(BankServiceName.MERCHANT_PAYMENT_LINK.toString()).apiURL(restConfig.getServiceURI())
-						.channel(channel.toString()).customerId(customerId).requestBody(jsonRequest)
-						.requestDateTime(DateUtility.getCurrentTimeStamp()).corelationId(Utility.getCorrelationId())
-						.responseBody(jsonResponse).requestId(requestId)
-						.responseCode(response.getStatusCode().toString()).build();
-				thirdPartyLogger.save(thirdPartyResponse);
-				log.info("Request and response saved in third party request response log table");
-			}
-		}
-	}
 	
 	@Override
 	public ResponseEntity<Object> decodePaymentCode(String api, HttpServletRequest request, String paymentCode) {
 		Long requestId = 0L;
 		ResponseDTO responseDTO = null;
 		try {
-			//String headerCustomerId = request.getAttribute(ApplicationConstants.CUSTOMER_ID).toString(); Only for testing purpose
-			//customerId = Long.valueOf(headerCustomerId); Only for testing purpose
 			requestId = Utility.getRequestId(request);
 			log.info("Checking payment code : {} for request id : {}",paymentCode, requestId);
 			MerchantPaymentLinkDTO paymentModel = merchantpaymentLinkrepo.findByPaymentUniqueCodeAndIsActive(paymentCode,true);

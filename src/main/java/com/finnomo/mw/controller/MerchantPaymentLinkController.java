@@ -53,7 +53,7 @@ public class MerchantPaymentLinkController {
 	@PostMapping(APIConstants.FETCH_PREVIOUS_LINKS)
 	@ApiOperation(value = "This endpoint allows to generate merchant payment link")
 	public ResponseEntity<Object> fetchPreviousLinks(
-			@Valid @RequestBody GetPaymentLinksDTO paymentDTO,
+			@RequestBody GetPaymentLinksDTO paymentDTO,
 			HttpServletRequest request) {
 		String api = APIConstants.FETCH_PREVIOUS_LINKS;
 
