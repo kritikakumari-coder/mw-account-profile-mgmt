@@ -1,0 +1,6 @@
+package com.finnomo.mw.enums;
+
+public enum AMLResponseStatus {
+	INPROCESS, REJECT, HOLD, CLEAN, PENDING, TIMEOUT, AML_EXCEPTION, FAILED, DATA_NOT_FOUND, PERIODIC_REJECT
+
+}
