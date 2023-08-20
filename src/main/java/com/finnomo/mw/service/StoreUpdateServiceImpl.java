@@ -253,32 +253,31 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 				.findByOrgId(masterDto.getOrganization().getCustomerId());
 
 		if (organization.getOrgType() == OrganizationType.LFR_MERCHANT) {
-			CustomerWallet cw = customerWalletRepository.findByCustomerId(masterDto.getStore().getCustomerId());
-			AlertConfig ac = alertConfigRepo.findByWalletId(cw.getCustomerWalletId());
 			try {
 				Optional.ofNullable(customerWalletRepository.findByCustomerId(masterDto.getStore().getCustomerId()))
-				.ifPresent(
-						wallet -> Optional.ofNullable(alertConfigRepo.findByWalletId(wallet.getCustomerWalletId()))
+						.ifPresent(wallet -> Optional
+								.ofNullable(alertConfigRepo.findByWalletId(wallet.getCustomerWalletId()))
 								.ifPresentOrElse(alert -> {
 									if (storeUpdateDto.getIsStoreBalaceAlertEnabled() != null
-											&& !(alert.getIsActive()
-													&& storeUpdateDto.getIsStoreBalaceAlertEnabled()))
+											&& !(alert.getIsActive() && storeUpdateDto.getIsStoreBalaceAlertEnabled()))
 										alert.setIsActive(storeUpdateDto.getIsStoreBalaceAlertEnabled());
 									alert.setMinAmount(storeUpdateDto.getCutoffBalance());
 									alertConfigRepo.saveAndFlush(alert);
 								}, () -> {
-									if(storeUpdateDto.getIsStoreBalaceAlertEnabled()) {
+									if (storeUpdateDto.getIsStoreBalaceAlertEnabled() != null
+											&& storeUpdateDto.getIsStoreBalaceAlertEnabled().equals(Boolean.TRUE)) {
 										AlertConfig alertConfig = AlertConfig.builder()
 												.walletId(wallet.getCustomerWalletId())
 												.isActive(storeUpdateDto.getIsStoreBalaceAlertEnabled())
 												.walletType(wallet.getWalletType())
-												.minAmount(storeUpdateDto.getCutoffBalance()).alertTo(masterDto.getOrganization().getEmail())
+												.minAmount(storeUpdateDto.getCutoffBalance())
+												.alertTo(masterDto.getOrganization().getEmail())
 												.updatedTimestamp(new Timestamp(System.currentTimeMillis())).build();
 										alertConfigRepo.saveAndFlush(alertConfig);
 									}
 								}));
-			}catch(Exception e) {
-				log.info("exception is : {}",e.getMessage());
+			} catch (Exception e) {
+				log.info("exception is : {}", e.getMessage());
 			}
 
 		}
