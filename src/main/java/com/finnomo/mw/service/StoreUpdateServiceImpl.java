@@ -243,7 +243,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 														&& storeUpdateDto.getIsStoreBalaceAlertEnabled()))
 											alert.setIsActive(storeUpdateDto.getIsStoreBalaceAlertEnabled());
 										alert.setMinAmount(storeUpdateDto.getCutoffBalance());
-										alertConfigRepo.saveAndFlush(alert);
+										alertConfigRepo.saveAndFlush(alert.toString());
 									}));
 
 		}
