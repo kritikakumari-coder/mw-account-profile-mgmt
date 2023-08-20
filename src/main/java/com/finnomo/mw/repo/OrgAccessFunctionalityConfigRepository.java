@@ -17,15 +17,18 @@ import com.finnomo.mw.model.OrgAccessFunctionalityConfig;
  *
  */
 @Repository
-public interface OrgAccessFunctionalityConfigRepository extends JpaRepository<OrgAccessFunctionalityConfig, Long>{
-	
+public interface OrgAccessFunctionalityConfigRepository extends JpaRepository<OrgAccessFunctionalityConfig, Long> {
+
 	Optional<OrgAccessFunctionalityConfig> findFirstByOrganizationCodeAndIsActive(Long organizationCode,
 			Boolean isActive);
-	
-	Optional<OrgAccessFunctionalityConfig> findFirstByOrganizationCodeAndTicketStatus(Long organizationCode,TicketStatus ticketStatus);
 
-	List<OrgAccessFunctionalityConfig> findAllByOrganizationCodeAndIsActive(Long organizationCode,
-			Boolean isActive);
+	Optional<OrgAccessFunctionalityConfig> findFirstByOrganizationCodeAndTicketStatus(Long organizationCode,
+			TicketStatus ticketStatus);
+
+	List<OrgAccessFunctionalityConfig> findAllByOrganizationCodeAndIsActive(Long organizationCode, Boolean isActive);
 
 	Optional<OrgAccessFunctionalityConfig> findFirstByOrganizationCodeAndTicketId(Long orgCode, Long ticketId);
+
+	Optional<OrgAccessFunctionalityConfig> findFirstByOrganizationCodeAndIsActiveAndTicketStatus(Long customerId,
+			boolean isActive, TicketStatus ticketStatus);
 }
