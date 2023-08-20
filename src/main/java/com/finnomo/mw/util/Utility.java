@@ -57,6 +57,17 @@ public class Utility {
 		}
 	}
 
+	public static String getString(Object object) {
+		try {
+			if (object == null)
+				return "";
+			return objectMapper.writeValueAsString(object);
+		} catch (Exception e) {
+			log.error("error while getString method : {}", e.getMessage());
+		}
+		return null;
+	}
+
 	public static String getLanguage(HttpServletRequest request) {
 		if (StringUtils.isBlank(request.getHeader(ApplicationConstants.LANGUAGE_NAME)))
 			return ApplicationConstants.Language.ENGLISH;
@@ -323,9 +334,9 @@ public class Utility {
 		}
 		return null;
 	}
-	
+
 	@SuppressWarnings("unchecked")
-	public static Map<String, Object> getMapOfObject(Object data){
+	public static Map<String, Object> getMapOfObject(Object data) {
 		return objectMapper.convertValue(data, Map.class);
 	}
 

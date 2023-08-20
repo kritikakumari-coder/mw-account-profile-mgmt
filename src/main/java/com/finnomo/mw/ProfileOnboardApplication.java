@@ -14,6 +14,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import com.finnomo.mw.grpc.controller.AgentCodeConfigController;
+import com.finnomo.mw.grpc.controller.OrgAccessFunctionalityConfigController;
 import com.finnomo.mw.service.ClaimAccountServiceImpl;
 import com.finnomo.mw.service.DelinkCustomerAccountServiceImpl;
 
@@ -46,6 +47,8 @@ public class ProfileOnboardApplication {
 
 	@Autowired
 	private AgentCodeConfigController agentCodeConfig;
+	@Autowired
+	private OrgAccessFunctionalityConfigController orgAccessFunctionalityConfigController;
 
 	public static void main(String[] args) {
 		SpringApplication.run(ProfileOnboardApplication.class, args);
@@ -62,7 +65,8 @@ public class ProfileOnboardApplication {
 	public void grpc() {
 		log.info("Starting grpc server from main");
 		Server server = ServerBuilder.forPort(Integer.parseInt(port)).addService(claimAccountServiceImpl)
-				.addService(delinkCustomerAccountService).addService(agentCodeConfig).build();
+				.addService(delinkCustomerAccountService).addService(agentCodeConfig)
+				.addService(orgAccessFunctionalityConfigController).build();
 
 		try {
 			server.start();
@@ -71,9 +75,9 @@ public class ProfileOnboardApplication {
 				server.awaitTermination();
 			} catch (InterruptedException e1) {
 				e1.printStackTrace();
-				log.info( " {} , Interrupted! : {}",Level.WARN, e);
-			    // Restore interrupted state...
-			    Thread.currentThread().interrupt();
+				log.info(" {} , Interrupted! : {}", Level.WARN, e);
+				// Restore interrupted state...
+				Thread.currentThread().interrupt();
 
 			}
 			e.printStackTrace();

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package com.finnomo.mw.grpc;
+
+message OrgAccessFunctionalityConfigRequest {
+	string customerId = 1;
+	bool isActive = 2;
+	string ticketStatus = 3;
+  
+}
+
+message OrgAccessFunctionalityConfigResponse{
+ int32 status = 1;
+    
+    optional string data = 2;
+} 
+
+service OrgAccessFunctionalityConfigService {
+  rpc findFirstByOrganizationCodeAndIsActiveAndTicketStatus(OrgAccessFunctionalityConfigRequest) returns (OrgAccessFunctionalityConfigResponse);
+}
