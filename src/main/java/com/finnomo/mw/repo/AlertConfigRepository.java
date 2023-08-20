@@ -58,7 +58,7 @@ public class AlertConfigRepository {
 		}
 	}
 	
-	public AlertConfig saveAndFlush(String requestDTO) {
+	public AlertConfig saveAndFlush(AlertConfig requestDTO) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()

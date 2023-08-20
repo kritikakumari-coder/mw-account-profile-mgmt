@@ -20,6 +20,7 @@ import static com.finnomo.mw.repo.CustomerProfileRepository.SERVICE_NUMBER;
 import static com.finnomo.mw.repo.CustomerProfileRepository.STORE_TYPE;
 import static com.finnomo.mw.repo.CustomerProfileRepository.USER_SUB_TYPE;
 
+import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -42,19 +43,24 @@ import com.finnomo.mw.dto.StoreUpdateDto;
 import com.finnomo.mw.dto.StoreUpdateMasterDto;
 import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.enums.OrganizationType;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
+import com.finnomo.mw.model.AlertConfig;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.CustomerWallet;
+import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.AlertConfigRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.CustomerWalletRepository;
+import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.QcbUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -89,6 +95,8 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 	private AlertConfigRepository alertConfigRepo;
 	@Autowired
 	private Producer producer;
+	@Autowired
+	private OrganizationDetailsRepository organizationDetailsRepository;
 
 	@Override
 	public ResponseDTO updateStore(HttpServletRequest request, StoreUpdateDto storeUpdateDto) {
@@ -219,32 +227,59 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		}
 		if (storeUpdateDto.getUserSubType() != null)
 			storeUpdateDetails.put(USER_SUB_TYPE, storeUpdateDto.getUserSubType());
-		storeUpdateDetails.put(FIRST_NAME, StringUtils.defaultIfBlank(storeUpdateDto.getFirstName(), storeProfile.getFirstName()));
-		storeUpdateDetails.put(NATIONALITY, StringUtils.defaultIfBlank(storeUpdateDto.getNationality(), storeProfile.getCustomerNationality()));
-		storeUpdateDetails.put(STORE_TYPE, StringUtils.defaultIfBlank(storeUpdateDto.getStoreLevel(), storeProfile.getStoreType()));
-		storeUpdateDetails.put(RESIDENT_ID, StringUtils.defaultIfBlank(storeUpdateDto.getResidentId(), storeProfile.getResidentId()));
-		storeUpdateDetails.put(PARENT_CUSTOMER_ID,
-				StringUtils.defaultIfBlank(storeUpdateDto.getOrganizationCode(), String.valueOf(storeProfile.getParentCustomerId())));
-		storeUpdateDetails.put(CR_NO,
-				StringUtils.defaultIfBlank(storeUpdateDto.getCommercialRegistrationNumber(), storeProfile.getCommercialRegistrationNumber()));
-		if(!StringUtils.isEmpty(storeUpdateDto.getMerchantIdentifierParameter())) {
-			storeUpdateDetails.put(SERVICE_NUMBER, QcbUtility.getServiceNumber(storeUpdateDto.getMerchantIdentifierParameter()));
+		storeUpdateDetails.put(FIRST_NAME,
+				StringUtils.defaultIfBlank(storeUpdateDto.getFirstName(), storeProfile.getFirstName()));
+		storeUpdateDetails.put(NATIONALITY,
+				StringUtils.defaultIfBlank(storeUpdateDto.getNationality(), storeProfile.getCustomerNationality()));
+		storeUpdateDetails.put(STORE_TYPE,
+				StringUtils.defaultIfBlank(storeUpdateDto.getStoreLevel(), storeProfile.getStoreType()));
+		storeUpdateDetails.put(RESIDENT_ID,
+				StringUtils.defaultIfBlank(storeUpdateDto.getResidentId(), storeProfile.getResidentId()));
+		storeUpdateDetails.put(PARENT_CUSTOMER_ID, StringUtils.defaultIfBlank(storeUpdateDto.getOrganizationCode(),
+				String.valueOf(storeProfile.getParentCustomerId())));
+		storeUpdateDetails.put(CR_NO, StringUtils.defaultIfBlank(storeUpdateDto.getCommercialRegistrationNumber(),
+				storeProfile.getCommercialRegistrationNumber()));
+		if (!StringUtils.isEmpty(storeUpdateDto.getMerchantIdentifierParameter())) {
+			storeUpdateDetails.put(SERVICE_NUMBER,
+					QcbUtility.getServiceNumber(storeUpdateDto.getMerchantIdentifierParameter()));
 		}
-		storeUpdateDetails.put(LATITUDE, StringUtils.defaultIfBlank(storeUpdateDto.getLatitude(), storeProfile.getLatitude()));
-		storeUpdateDetails.put(LONGITUDE, StringUtils.defaultIfBlank(storeUpdateDto.getLongitude(), storeProfile.getLongitude()));
-		storeUpdateDetails.put(CREATED_BY, StringUtils.defaultIfBlank(storeUpdateDto.getCreatedAgentId(), storeProfile.getCreatedBy()));
-		if (masterDto.getOrganization().getUserSubType() == UserSubType.LFR_MERCHANT) {
-			Optional.ofNullable(customerWalletRepository.findByCustomerId(masterDto.getStore().getCustomerId()))
-					.ifPresent(
-							wallet -> Optional.ofNullable(alertConfigRepo.findByWalletId(wallet.getCustomerWalletId()))
-									.ifPresent(alert -> {
-										if (storeUpdateDto.getIsStoreBalaceAlertEnabled() != null
-												&& !(alert.getIsActive()
-														&& storeUpdateDto.getIsStoreBalaceAlertEnabled()))
-											alert.setIsActive(storeUpdateDto.getIsStoreBalaceAlertEnabled());
-										alert.setMinAmount(storeUpdateDto.getCutoffBalance());
-										alertConfigRepo.saveAndFlush(alert.toString());
-									}));
+		storeUpdateDetails.put(LATITUDE,
+				StringUtils.defaultIfBlank(storeUpdateDto.getLatitude(), storeProfile.getLatitude()));
+		storeUpdateDetails.put(LONGITUDE,
+				StringUtils.defaultIfBlank(storeUpdateDto.getLongitude(), storeProfile.getLongitude()));
+		storeUpdateDetails.put(CREATED_BY,
+				StringUtils.defaultIfBlank(storeUpdateDto.getCreatedAgentId(), storeProfile.getCreatedBy()));
+		OrganizationDetails organization = organizationDetailsRepository
+				.findByOrgId(masterDto.getOrganization().getCustomerId());
+
+		if (organization.getOrgType() == OrganizationType.LFR_MERCHANT) {
+			CustomerWallet cw = customerWalletRepository.findByCustomerId(masterDto.getStore().getCustomerId());
+			AlertConfig ac = alertConfigRepo.findByWalletId(cw.getCustomerWalletId());
+			try {
+				Optional.ofNullable(customerWalletRepository.findByCustomerId(masterDto.getStore().getCustomerId()))
+				.ifPresent(
+						wallet -> Optional.ofNullable(alertConfigRepo.findByWalletId(wallet.getCustomerWalletId()))
+								.ifPresentOrElse(alert -> {
+									if (storeUpdateDto.getIsStoreBalaceAlertEnabled() != null
+											&& !(alert.getIsActive()
+													&& storeUpdateDto.getIsStoreBalaceAlertEnabled()))
+										alert.setIsActive(storeUpdateDto.getIsStoreBalaceAlertEnabled());
+									alert.setMinAmount(storeUpdateDto.getCutoffBalance());
+									alertConfigRepo.saveAndFlush(alert);
+								}, () -> {
+									if(storeUpdateDto.getIsStoreBalaceAlertEnabled()) {
+										AlertConfig alertConfig = AlertConfig.builder()
+												.walletId(wallet.getCustomerWalletId())
+												.isActive(storeUpdateDto.getIsStoreBalaceAlertEnabled())
+												.walletType(wallet.getWalletType())
+												.minAmount(storeUpdateDto.getCutoffBalance()).alertTo(masterDto.getOrganization().getEmail())
+												.updatedTimestamp(new Timestamp(System.currentTimeMillis())).build();
+										alertConfigRepo.saveAndFlush(alertConfig);
+									}
+								}));
+			}catch(Exception e) {
+				log.info("exception is : {}",e.getMessage());
+			}
 
 		}
 	}
@@ -254,12 +289,17 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		CustomerAddressDTO addressDTO = storeUpdateDto.getAddress();
 		if (masterDto.getAddress() != null && addressDTO != null) {
 			Address address = masterDto.getAddress();
-			addressUpdateDetails.put(CITY,  StringUtils.defaultIfBlank(addressDTO.getCustomerCity(),address.getCity()));
-			addressUpdateDetails.put(ZONE_NUMBER, StringUtils.defaultIfBlank(addressDTO.getZoneNumber(),address.getZoneNumber()));
-			addressUpdateDetails.put(UNIT_NUMBER,  StringUtils.defaultIfBlank(addressDTO.getUnitNumber(),address.getUnitNumber()));
-			addressUpdateDetails.put(HOUSE_NO,  StringUtils.defaultIfBlank(addressDTO.getBuildingNumber(),address.getBuildingNumber()));
-			addressUpdateDetails.put(PIN_CODE,  StringUtils.defaultIfBlank(addressDTO.getCustomerPinCode(),address.getPinCode()));
-			addressUpdateDetails.put(STREET_NUMBER,  StringUtils.defaultIfBlank(addressDTO.getCustomerStreet(),address.getStreetNumber()));
+			addressUpdateDetails.put(CITY, StringUtils.defaultIfBlank(addressDTO.getCustomerCity(), address.getCity()));
+			addressUpdateDetails.put(ZONE_NUMBER,
+					StringUtils.defaultIfBlank(addressDTO.getZoneNumber(), address.getZoneNumber()));
+			addressUpdateDetails.put(UNIT_NUMBER,
+					StringUtils.defaultIfBlank(addressDTO.getUnitNumber(), address.getUnitNumber()));
+			addressUpdateDetails.put(HOUSE_NO,
+					StringUtils.defaultIfBlank(addressDTO.getBuildingNumber(), address.getBuildingNumber()));
+			addressUpdateDetails.put(PIN_CODE,
+					StringUtils.defaultIfBlank(addressDTO.getCustomerPinCode(), address.getPinCode()));
+			addressUpdateDetails.put(STREET_NUMBER,
+					StringUtils.defaultIfBlank(addressDTO.getCustomerStreet(), address.getStreetNumber()));
 
 		} else if (masterDto.getAddress() == null) {
 			if (addressDTO == null) {
