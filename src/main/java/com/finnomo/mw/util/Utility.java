@@ -2,6 +2,7 @@ package com.finnomo.mw.util;
 
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Date;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -354,5 +356,21 @@ public class Utility {
 
 	public static String valueOf(Object o) {
 		return o == null ? null : String.valueOf(o);
+	}
+	
+	public static String getCorrelationId() {
+		return UUID.randomUUID().toString().toUpperCase();
+	}
+	
+	public static String getSystemHostName() {
+		InetAddress ip;
+		String hostname = null;
+		try {
+			ip = InetAddress.getLocalHost();
+			hostname = ip.getHostName();
+		} catch (UnknownHostException e) {
+			log.error("Unable to Get HostName {}", e.getMessage());
+		}
+		return hostname;
 	}
 }

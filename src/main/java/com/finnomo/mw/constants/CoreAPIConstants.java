@@ -92,4 +92,6 @@ public class CoreAPIConstants {
 	public static final String SAVE_QR = "/qr/save";
 	public static final String GET_QR = "/qr/get";
 	
+	
+	public static final String MERCHANT_PAYMENT_LINK = "/merchant-payment-link/";
 }
