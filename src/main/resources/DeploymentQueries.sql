@@ -88,6 +88,7 @@ Insert into IPAYACCTPFLMGMTUSER.MW_REST_CONFIG (CONFIG_ID,CHANNEL,COMMISION_ACCO
 	"UPDATE_TIMESTAMP" TIMESTAMP (6) DEFAULT SYSTIMESTAMP NOT NULL ENABLE, 
 	 PRIMARY KEY ("ID"));
 
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102367,'account-profile-mgmt','development','1','merchant.payment.link.proxy.enabled','true');
 Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102366,'account-profile-mgmt','development','1','system.host.name','localhost');
 Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102365,'account-profile-mgmt','development','1','merchant.payment.link.expiry.days','365');
 Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102364,'account-profile-mgmt','development','1','merchant.payment.link.expiry','0 15 0 * * ?');
