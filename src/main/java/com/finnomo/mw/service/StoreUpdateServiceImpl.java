@@ -23,7 +23,6 @@ import static com.finnomo.mw.repo.CustomerProfileRepository.USER_SUB_TYPE;
 import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.transaction.Transactional;
@@ -254,28 +253,31 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 
 		if (organization.getOrgType() == OrganizationType.LFR_MERCHANT) {
 			try {
-				Optional.ofNullable(customerWalletRepository.findByCustomerId(masterDto.getStore().getCustomerId()))
-						.ifPresent(wallet -> Optional
-								.ofNullable(alertConfigRepo.findByWalletId(wallet.getCustomerWalletId()))
-								.ifPresentOrElse(alert -> {
-									if (storeUpdateDto.getIsStoreBalaceAlertEnabled() != null
-											&& !(alert.getIsActive() && storeUpdateDto.getIsStoreBalaceAlertEnabled()))
-										alert.setIsActive(storeUpdateDto.getIsStoreBalaceAlertEnabled());
-									alert.setMinAmount(storeUpdateDto.getCutoffBalance());
-									alertConfigRepo.saveAndFlush(alert);
-								}, () -> {
-									if (storeUpdateDto.getIsStoreBalaceAlertEnabled() != null
-											&& storeUpdateDto.getIsStoreBalaceAlertEnabled().equals(Boolean.TRUE)) {
-										AlertConfig alertConfig = AlertConfig.builder()
-												.walletId(wallet.getCustomerWalletId())
-												.isActive(storeUpdateDto.getIsStoreBalaceAlertEnabled())
-												.walletType(wallet.getWalletType())
-												.minAmount(storeUpdateDto.getCutoffBalance())
-												.alertTo(masterDto.getOrganization().getEmail())
-												.updatedTimestamp(new Timestamp(System.currentTimeMillis())).build();
-										alertConfigRepo.saveAndFlush(alertConfig);
-									}
-								}));
+				CustomerWallet wallet = customerWalletRepository.findByCustomerId(masterDto.getStore().getCustomerId());
+				if (wallet != null) {
+
+				    AlertConfig alert = alertConfigRepo.findByWalletId(wallet.getCustomerWalletId());
+				    if (alert != null) {
+				        if (storeUpdateDto.getIsStoreBalaceAlertEnabled() != null
+				                && !(alert.getIsActive() && storeUpdateDto.getIsStoreBalaceAlertEnabled())) {
+				            alert.setIsActive(storeUpdateDto.getIsStoreBalaceAlertEnabled());
+				        }
+				        alert.setMinAmount(storeUpdateDto.getCutoffBalance());
+				        alertConfigRepo.saveAndFlush(alert);
+				    } else {
+				        if (storeUpdateDto.getIsStoreBalaceAlertEnabled() != null
+				                && storeUpdateDto.getIsStoreBalaceAlertEnabled().equals(Boolean.TRUE)) {
+				            AlertConfig alertConfig = AlertConfig.builder()
+				                    .walletId(wallet.getCustomerWalletId())
+				                    .isActive(storeUpdateDto.getIsStoreBalaceAlertEnabled())
+				                    .walletType(wallet.getWalletType())
+				                    .minAmount(storeUpdateDto.getCutoffBalance())
+				                    .alertTo(masterDto.getOrganization().getEmail())
+				                    .updatedTimestamp(new Timestamp(System.currentTimeMillis())).build();
+				            alertConfigRepo.saveAndFlush(alertConfig);
+				        }
+				    }
+				}
 			} catch (Exception e) {
 				log.info("exception is : {}", e.getMessage());
 			}
