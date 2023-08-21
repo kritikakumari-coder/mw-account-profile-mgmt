@@ -14,7 +14,6 @@ import com.finnomo.mw.dto.OrganizationSearchMasterDataObject;
 import com.finnomo.mw.dto.SearchMasterDataObject;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.Address;
-import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.repo.AddressRepository;
 
@@ -52,19 +51,32 @@ public class SearchUserAddress implements SearchUserService {
 	public CustomerAddressDTO buildCustomerAddress(Address address) {
 
 		return CustomerAddressDTO.builder().country(address.getCountry()).customerAddressType(address.getAddressType())
-				.customerBuildingName(address.getHouseNo()).customerCity(address.getCity()).customerTown(address.getCity())
-				.customerPinCode(address.getPinCode()).customerStreet(address.getStreetNumber())
-				.unitNumber(address.getUnitNumber()).zoneNumber(address.getZoneNumber()).buildingNumber(address.getHouseNo()).build();
+				.customerBuildingName(address.getHouseNo()).customerCity(address.getCity())
+				.customerTown(address.getCity()).customerPinCode(address.getPinCode())
+				.customerStreet(address.getStreetNumber()).unitNumber(address.getUnitNumber())
+				.zoneNumber(address.getZoneNumber()).buildingNumber(address.getHouseNo()).build();
 
 	}
 
 	private void setOrgAddress(List<CustomerAddressDTO> customerAddress,
 			OrganizationSearchMasterDataObject masterData) {
 		for (CustomerAddressDTO address : customerAddress) {
-			if (address.getCustomerAddressType().equals(AddressTypeEnum.PRIMARY))
+			switch (address.getCustomerAddressType()) {
+			case PRIMARY:
 				masterData.setAddressOfEst(address);
-			else
+				break;
+			case SECONDARY:
 				masterData.setAddressOfHQ(address);
+				break;
+			case DELIVERY:
+				masterData.setCardDeliveryAddress(address);
+				break;
+			default:
+				log.info("Invalid Address Type : {}",address.getCustomerAddressType());
+				break;
+
+			}
+
 		}
 	}
 

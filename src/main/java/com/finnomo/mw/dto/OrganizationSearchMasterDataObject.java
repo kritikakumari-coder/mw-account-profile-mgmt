@@ -59,6 +59,8 @@ public class OrganizationSearchMasterDataObject extends SearchMasterDataObject {
 	private OrgBOAccessFunctionalityDTO orgAccessFunctionalityDTO;
 	
 	private List<OrganisationServiceChargeDTO> organisationServiceCharge;
+	
+	private CustomerAddressDTO cardDeliveryAddress;
 
 
 }
