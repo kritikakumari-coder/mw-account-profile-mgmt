@@ -23,6 +23,7 @@ import com.finnomo.mw.dto.Store;
 import com.finnomo.mw.dto.StoreFetch;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.enums.OrganizationType;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
@@ -189,7 +190,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		
 		OrganizationDetails orgDetails = organizationDetailsRepository.findByOrgId(orgProfile.getCustomerId());
 		
-		if (orgDetails.getOrgSubType() == UserSubType.LFR_MERCHANT) {
+		if (orgDetails.getOrgType() == OrganizationType.LFR_MERCHANT) {
 			Optional.ofNullable(customerWalletRepository.findByCustomerId(profile.getCustomerId()))
 					.ifPresent(wallet -> {
 						Optional.ofNullable(alertConfigRepo.findByWalletId(wallet.getCustomerWalletId()))
