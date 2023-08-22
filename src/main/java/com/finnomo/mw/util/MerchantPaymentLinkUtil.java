@@ -88,7 +88,7 @@ public class MerchantPaymentLinkUtil {
 				log.info(ApplicationConstants.REST_LOG_PREFIX, requestId, BankServiceName.MERCHANT_PAYMENT_LINK);
 				return null;
 			}
-			String url = restConfig.getServiceURI() + "key=" + firebaseKey;
+			String url = restConfig.getServiceURI();
 
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
