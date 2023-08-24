@@ -66,7 +66,7 @@ public class OrganizationDetails {
 	private String merchantUrl;
 	private WalletConfiguration walletConfiguration;
 	private boolean allowPaymentNotification;
-	private String isAutoStoreClearance;
+	private String autoStoreClearance;
 	private String storeClearanceFrequency;
 	private Double cutoffBalance;
 	private String organizationNotificationUrl;
