@@ -30,7 +30,7 @@ public class CountryNationalityA2A3ModelRepository {
 	public CountryNationalityA2A3Model findByCountryNationalityIgnoreCase(String countryNationality) {
 
 		List<SearchCriteria> criterias = Arrays
-				.asList(new SearchCriteria(COUNTRY_NATIONALITY, countryNationality, SearchOperation.MATCH));
+				.asList(new SearchCriteria(COUNTRY_NATIONALITY, countryNationality, SearchOperation.EQUAL_IGNORE_CASE));
 
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.COUNTRY_NATIONALITY,
 				criterias, null);
