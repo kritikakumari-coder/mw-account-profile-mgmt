@@ -36,6 +36,7 @@ import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.EmailDto;
 import com.finnomo.mw.dto.EmailVerifyRequestDTO;
 import com.finnomo.mw.dto.EnableDisableBioDTO;
+import com.finnomo.mw.dto.OauthAccessToken;
 import com.finnomo.mw.dto.ProfileUpdateDTO;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -56,6 +57,7 @@ import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.EmailVerifyRequestRepository;
+import com.finnomo.mw.repo.OauthAccessTokenRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.NonNullBeanUtil;
@@ -91,9 +93,6 @@ public class ProfileUpdateService {
 	private ResponseDTOBuilder responseDtoBuilder;
 
 	@Autowired
-	private WebClientUtility webClientUtility;
-
-	@Autowired
 	private EngagementMasterService engagementMasterService;
 	@Autowired
 	private NotificationQueueService notificationService;
@@ -105,6 +104,9 @@ public class ProfileUpdateService {
 	private RfiService rfiService;
 	@Autowired
 	private Producer producer;
+	
+	@Autowired
+	private OauthAccessTokenRepository oauthAccessTokenRepository;
 
 	@Value("${security.signing-key}")
 	private String secret;
@@ -331,8 +333,8 @@ public class ProfileUpdateService {
 
 			if (status) {
 				customerAuthRepository.update(authMap, customerAuthInstance);
-
-				webClientUtility.revokeToken();
+				deleteToken(userDetail.getUserDetailId());
+				
 				if (bio.getAction().equalsIgnoreCase(ApplicationConstants.BIO_ENABLE))
 					data = responseDtoBuilder.build(ResponseCodeConstant.BIOMETRIC_SUCCESS_CODE);
 				else if (bio.getAction().equalsIgnoreCase(ApplicationConstants.BIO_DISABLE))
@@ -508,6 +510,17 @@ public class ProfileUpdateService {
 		Optional<List<CustomerProfile>> profile = Optional.ofNullable(customerProfileRepository.findAllByUserTypeAndMobile(UserType.ORGANIZATION, mobile));
 		if(profile.isPresent()) return CollectionUtils.isNotEmpty(profile.get());
 		return false;
+	}
+	
+	private void deleteToken(Long userDetailId) {
+
+		List<OauthAccessToken> oauthAccessTokenList = oauthAccessTokenRepository.findAllByUserDetailId(userDetailId);
+		log.info("oauthAccessTokenList size : {}", oauthAccessTokenList.size());
+		for (OauthAccessToken oauthAccessToken : oauthAccessTokenList) {
+			oauthAccessTokenRepository.delete(oauthAccessToken);
+		}
+		log.info("Delete Access Token Ended");
+
 	}
 
 }
