@@ -28,6 +28,7 @@ import com.finnomo.mw.dto.CompareDataResponseDto;
 import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.IdDetail;
 import com.finnomo.mw.dto.ImageDTO;
+import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.OldNewValueDto;
 import com.finnomo.mw.dto.OrgUpdateBankDto;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
@@ -44,6 +45,7 @@ import com.finnomo.mw.dto.TicketDTO;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.ImageType;
+import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
@@ -51,6 +53,7 @@ import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.Agent;
 import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.AgentDetail;
+import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrgCommission;
 import com.finnomo.mw.model.OrganisationBeneficiaryBank;
@@ -62,6 +65,7 @@ import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
 import com.finnomo.mw.repo.AgentRepository;
+import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.ImageRepository;
 import com.finnomo.mw.repo.OrgCommissionRepository;
@@ -129,6 +133,9 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 	@Autowired
 	private AgentRepository agentRepository;
+	
+	@Autowired
+	private CustomerKycRepository customerKycRepository;
 
 	private static Set<String> signatoryIgnoreFields = new HashSet<>(Arrays.asList("idDetails", "currentAddress",
 			"permanentAddress", "isRfiRequired", "rfiFields", "signatoryId", "signatoryImageIds", "authSignId", "dob"));
@@ -150,16 +157,22 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		// for KYC document i.e; CR, dont update details without ticketing
 		if (isSelfAgent(agentId, channel, orgUpdateDto.getCustomerId())
 				&& StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrNo())
-				&& StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrExpiry())) {
+				&& StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrExpiry())
+				&& orgUpdateDto.getIsCrExpiryResubmit()!=null && Boolean.FALSE.equals(orgUpdateDto.getIsCrExpiryResubmit())) {
 			// direct perfom action
 			log.info("self agent, So direct update no ticket required");
 			return boRequest.performAction(request, orgUpdateDto);
 		} else {
 			// ticket flow
 			log.info("agentId: {}", agentId);
-			if (Channel.WEB.equals(channel))
+			if (Channel.WEB.equals(channel)) {
 				ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_AGENT_ID);
-
+				if(orgUpdateDto.getIsCrExpiryResubmit()!=null && Boolean.TRUE.equals(orgUpdateDto.getIsCrExpiryResubmit())) {
+					orgUpdateDto.setRequestType(BORequestType.MERCHANT_CR_EXPIRY_UPDATE);
+				}
+			}
+				
+			
 			log.info("checking for pending ticket");
 			SearchUserTicketDTO searchTicketDto = SearchUserTicketDTO.builder()
 					.ticketCategory(orgUpdateDto.getRequestType().name()).categoryType("ALL")
@@ -176,7 +189,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			SaveCistDTO cistDTO = createTicket(request, orgUpdateDto, orgUpdateDto.getCustomerProfile());
 			SaveTicketResponse saveTicketResponse = ticketDetailsRepository.saveTicket(cistDTO);
 			orgUpdateDto.setSaveTicketResponse(saveTicketResponse);
-			;
+			validateCRExpiryUpdateRequest(orgUpdateDto,saveTicketResponse);
 			if (Boolean.TRUE.equals(orgUpdateDto.getIsAutoApproved())) {
 				log.info("performing action due to autoapproved case");
 				return boRequest.performAction(request, orgUpdateDto);
@@ -185,6 +198,30 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE,
 					new Object[] { String.valueOf(saveTicketResponse.getTicketId()) });
 		}
+	}
+
+	private void validateCRExpiryUpdateRequest(OrgUpdateDto orgUpdateDto, SaveTicketResponse saveTicketResponse) {
+		if (orgUpdateDto.getOrgDetails() != null && orgUpdateDto.getOrgDetails().getCrExpiry() != null
+				&& orgUpdateDto.getOrgDetails().getCrNo() != null && orgUpdateDto.getIsCrExpiryResubmit() != null
+				&& Boolean.TRUE.equals(orgUpdateDto.getIsCrExpiryResubmit())) {
+			CustomerKyc oldCustomerKyc = customerKycRepository
+					.findFirstByCustomerIdOrderByCreationDateTimeDesc(orgUpdateDto.getCustomerId());
+			Map<String, Object> kycUpdates = new HashMap<>();
+			kycUpdates.put("isEnabled", Boolean.FALSE);
+			customerKycRepository.update(oldCustomerKyc, kycUpdates);
+			CustomerKyc newCustomerKyc = CustomerKyc.builder().customerId(oldCustomerKyc.getCustomerId())
+					.kycStatus(KycStatus.PENDING).kycType(oldCustomerKyc.getKycType())
+					.userType(oldCustomerKyc.getUserType())
+					.ridExpiryDate(
+							DateUtility.getSqlDate(orgUpdateDto.getOrgDetails().getCrExpiry(), DateUtility.DD_MM_YYYY))
+					.residentId(orgUpdateDto.getOrgDetails().getCrNo()).isEnabled(Boolean.TRUE)
+					.ticketType(BORequestType.MERCHANT_CR_EXPIRY_UPDATE.name())
+					.kycTicketId(String.valueOf(saveTicketResponse.getTicketId())).build();
+			log.info("created new  kyc Instance : {}",newCustomerKyc);
+			MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().customerKyc(newCustomerKyc).build();
+			webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
+		}
+
 	}
 
 	private boolean isSelfAgent(Long agentId, Channel channel, Long customerId) {
@@ -199,12 +236,20 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 //		create ticket from APP and WEB
 		SaveCistDTO cistDTO = new SaveCistDTO();
 		String module = ApplicationConstants.ORG_UPDATE_BO_MODULE;
+		
+		if (orgUpdateDto.getOrgDetails() != null && orgUpdateDto.getOrgDetails().getCrExpiry() != null
+				&& orgUpdateDto.getOrgDetails().getCrNo() != null) {
+			cistDTO.setTicketCategory(BORequestType.MERCHANT_CR_EXPIRY_UPDATE.name());
+			cistDTO.setRequestDescription("Updating expired organisation kyc of CR");
+			module=ApplicationConstants.CR_EXPIRY_RESUBMIT_MODULE;
+		} else {
+			cistDTO.setTicketCategory(orgUpdateDto.getRequestType().name());
+			cistDTO.setRequestDescription("creating Organization update ticket");
+		}
 
 		cistDTO.setCustomerId(String.valueOf(orgUpdateDto.getCustomerId()));
 		cistDTO.setRequesterUserType("CUST");
-		cistDTO.setTicketCategory(orgUpdateDto.getRequestType().name());
 		cistDTO.setRequestSubject("Organization Account");
-		cistDTO.setRequestDescription("creating Organization update ticket");
 		cistDTO.setNationality(customerProfile.getCustomerNationality());
 		cistDTO.setTicketData(Utility.createTicketData(orgUpdateDto));
 
