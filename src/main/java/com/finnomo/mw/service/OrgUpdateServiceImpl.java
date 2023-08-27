@@ -158,7 +158,8 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		if (isSelfAgent(agentId, channel, orgUpdateDto.getCustomerId())
 				&& StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrNo())
 				&& StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrExpiry())
-				&& orgUpdateDto.getIsCrExpiryResubmit()!=null && Boolean.FALSE.equals(orgUpdateDto.getIsCrExpiryResubmit())) {
+				&& (orgUpdateDto.getIsCrExpiryResubmit() == null || (orgUpdateDto.getIsCrExpiryResubmit() != null
+						&& Boolean.FALSE.equals(orgUpdateDto.getIsCrExpiryResubmit())))) {
 			// direct perfom action
 			log.info("self agent, So direct update no ticket required");
 			return boRequest.performAction(request, orgUpdateDto);
