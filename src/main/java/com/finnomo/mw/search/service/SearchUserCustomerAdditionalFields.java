@@ -27,11 +27,13 @@ import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields;
+import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.model.WalletData;
 import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerRFIFieldsRepository;
+import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.repo.WalletDataRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.MessageService;
@@ -52,6 +54,8 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	@Autowired
 	CustomerKycRepository customerKycRepository;
+	@Autowired
+	private UserDetailRepository userDetailRepository;
 
 	@Autowired
 	private CustomerRFIFieldsRepository customerRFIFieldsRepository;
@@ -84,7 +88,11 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			AdditionalFieldsDTO additionalFieldsDTO = null;
 			WalletData walletData;
 			Long customerId = profile.getCustomerId();
-			CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(customerId);
+			UserDetail userDetailData = userDetailRepository.findFirstByCustomerId(customerId);
+			CustomerAuth customerAuth = null;
+			if(userDetailData != null) {
+				customerAuth = customerAuthRepository.findByUserDetailId(userDetailData.getUserDetailId());
+			}
 			walletData = walletDataRepository.findByCustomerId(0l);
 			String walletLimit = walletData != null ? walletData.getWalletLimit() : null;
 			isBiometricEnabled = customerAuth != null ? customerAuth.getIsBiometricEnabled() : Boolean.FALSE;
