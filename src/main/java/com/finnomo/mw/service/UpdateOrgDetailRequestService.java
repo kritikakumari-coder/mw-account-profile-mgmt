@@ -32,6 +32,7 @@ import com.finnomo.mw.dto.SignatoryModel.SignatoryUserType;
 import com.finnomo.mw.dto.SignatoryUpdateModel;
 import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.AddressUserType;
+import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
@@ -208,7 +209,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 				customerKyc.setResidentId(updateDetails.getCrNo());
 				customerKyc.setRidExpiryDate(DateUtility.getSqlDateFromUtilDate(crExpiryDate));
-
+				customerKyc.setKycStatus(KycStatus.SUCCESS);
 				masterData.setCustomerKyc(customerKyc);
 			} catch (Exception e) {
 				log.info("error in updateCrDetails: {}, stackTrace: {}", e.getMessage(),
