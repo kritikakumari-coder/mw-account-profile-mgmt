@@ -15,6 +15,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import com.finnomo.mw.grpc.controller.AgentCodeConfigController;
 import com.finnomo.mw.grpc.controller.OrgAccessFunctionalityConfigController;
+import com.finnomo.mw.grpc.controller.RestConfigServiceController;
 import com.finnomo.mw.service.ClaimAccountServiceImpl;
 import com.finnomo.mw.service.DelinkCustomerAccountServiceImpl;
 
@@ -49,6 +50,9 @@ public class ProfileOnboardApplication {
 	private AgentCodeConfigController agentCodeConfig;
 	@Autowired
 	private OrgAccessFunctionalityConfigController orgAccessFunctionalityConfigController;
+	
+	@Autowired
+	private RestConfigServiceController restConfigServiceController;
 
 	public static void main(String[] args) {
 		SpringApplication.run(ProfileOnboardApplication.class, args);
@@ -66,7 +70,7 @@ public class ProfileOnboardApplication {
 		log.info("Starting grpc server from main");
 		Server server = ServerBuilder.forPort(Integer.parseInt(port)).addService(claimAccountServiceImpl)
 				.addService(delinkCustomerAccountService).addService(agentCodeConfig)
-				.addService(orgAccessFunctionalityConfigController).build();
+				.addService(orgAccessFunctionalityConfigController).addService(restConfigServiceController).build();
 
 		try {
 			server.start();

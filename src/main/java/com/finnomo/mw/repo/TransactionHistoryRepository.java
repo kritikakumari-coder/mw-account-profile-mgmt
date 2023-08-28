@@ -1,5 +1,6 @@
 package com.finnomo.mw.repo;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -47,11 +48,12 @@ public class TransactionHistoryRepository {
 		List<TransactionHistoryDTO> transaction = new ArrayList<>();
 		try{
 			UriBuilder uriBuilder = new DefaultUriBuilderFactory(coreInternalPaymentUrl).builder().path(TRANSACTION_HISTORY_BY_PAYMENTCODE);
+			URI uri = uriBuilder.build();
 			List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MERCHANT_PAYMENT_LINK, paymentCode.getPaymentCode(), SearchOperation.EQUAL),
 					new SearchCriteria(TRANSACTION_STATUS, txnStatus, SearchOperation.EQUAL),
 					new SearchCriteria(TRANSACTION_ACTION, action, SearchOperation.EQUAL));
 
-			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uriBuilder.build()).bodyValue(criterias).retrieve()
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criterias).retrieve()
 					.bodyToMono(ResponseDTO.class).block();	
 			
 			if (responseDTO != null) {
