@@ -36,10 +36,11 @@ public class OrgAccessFunctionalityConfigController extends OrgAccessFunctionali
 				response.setStatus(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 				responseObserver.onNext(response.build());
 				responseObserver.onCompleted();
+				return;
 			}
 
 			response.setStatus(ResponseCodeConstant.SUCCESS_CODE);
-			response.setData(Utility.getString(result));
+			response.setData(Utility.getString(result.get()));
 			responseObserver.onNext(response.build());
 			responseObserver.onCompleted();
 		} catch (Exception e) {
