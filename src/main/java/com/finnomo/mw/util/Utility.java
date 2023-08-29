@@ -318,9 +318,10 @@ public class Utility {
 		return (OrgFunctionalityUpdateDTO) agentActionDto;
 	}
 
+//	ticket data will be Web Encrypted by Core:
 	public static String createTicketData(Object o) {
 		try {
-			return Base64.getEncoder().encodeToString(objectMapper.writeValueAsBytes(o));
+			return objectMapper.writeValueAsString(o);
 		} catch (JsonProcessingException e) {
 			log.info("error while converting object to String, reason: {}", e.getMessage());
 		}
@@ -329,7 +330,7 @@ public class Utility {
 
 	public static <T> T getObjectFromTicketData(String data, Class<T> elementClass) {
 		try {
-			byte[] decordedData = Base64.getDecoder().decode(data);
+			byte[] decordedData = One97PayWalletWebEncription.decrypt(data).getBytes();
 			return objectMapper.readValue(decordedData, elementClass);
 		} catch (IOException e) {
 			log.info("error while converting String to Object, reason: {}", e.getMessage());
