@@ -164,6 +164,7 @@ public class QRServiceImpl implements QRService {
 				throw new OnboardException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 			}
 			qrDTO.setId(terminal.getStoreId());
+			qrDTO.setStoreId(terminal.getStoreId());
 			qrDTO.setTerminalId(terminal.getTerminalId());
 			qrDTO.setOrgId(terminal.getParentOrganizationId());
 		}
