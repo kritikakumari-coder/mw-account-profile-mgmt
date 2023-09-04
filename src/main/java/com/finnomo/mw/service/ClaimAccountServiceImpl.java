@@ -201,7 +201,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 					profile.getCustomerId(), auth);
 			Map<String, Object> profileMap = new HashMap<>();
 			profileMap.put(ApplicationConstants.MOBILE, claimAccountDTO.getUpdateMobileNo());
-			lockingService.unlockByEvent(requestId, profile.getCustomerId(), LockEventType.DELINKED_UNLOCK);
+			lockingService.unlockByEvent(request, requestId, profile.getCustomerId(), LockEventType.DELINKED_UNLOCK, null, null);
 			Map<String, Object> delinkMap = new HashMap<>();
 			delinkMap.put(ApplicationConstants.NEW_MOBILE, claimAccountDTO.getUpdateMobileNo());
 			delinkMap.put(ApplicationConstants.IS_CLAIMED, true);
