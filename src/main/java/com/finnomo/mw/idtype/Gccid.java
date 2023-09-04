@@ -1,5 +1,7 @@
 package com.finnomo.mw.idtype;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
@@ -30,9 +32,9 @@ public class Gccid extends IdType {
 	}
 
 	@Override
-	public void unlockEvents(Long customerId) {
-		eventLockService.unlockByEvent(customerId, LockEventType.GCCID_EXTENDED);
-		eventLockService.unlockByEvent(customerId, LockEventType.GCCID_EXTENDED_LE_30);
+	public void unlockEvents(HttpServletRequest request, Long customerId) {
+		eventLockService.unlockByEvent(request, customerId, LockEventType.GCCID_EXTENDED, null, null);
+		eventLockService.unlockByEvent(request, customerId, LockEventType.GCCID_EXTENDED_LE_30, null, null);
 	}
 
 }

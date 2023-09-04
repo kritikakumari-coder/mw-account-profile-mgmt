@@ -203,7 +203,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 			log.info(ApplicationConstants.LOG_PREFIX + " Qcb deregistering responseDto : {}", api, requestId,
 					profile.getCustomerId(), responseDTO);
 
-			responseDTO = processQcbDeRegistrationResponse(requestId, responseDTO, profile,
+			responseDTO = processQcbDeRegistrationResponse(request, requestId, responseDTO, profile,
 					delinkRequestDTO.getResidentId(), delinkRequestDTO.getAgentLevelDataId(), locale);
 
 			log.info(ApplicationConstants.LOG_PREFIX + " responseDto after processQcbDeRegistrationResponse : {}", api,
@@ -220,7 +220,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 	}
 
 	@Transactional
-	private ResponseDTO processQcbDeRegistrationResponse(Long requestId, ResponseDTO responseDTO,
+	private ResponseDTO processQcbDeRegistrationResponse(HttpServletRequest request, Long requestId, ResponseDTO responseDTO,
 			CustomerProfile profile, String newResidentId, Long agentLevelDataId, String locale) {
 		ResponseDTO coreResponse = null;
 		if (responseDTO.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) {
@@ -257,7 +257,7 @@ public class DelinkCustomerAccountServiceImpl extends DelinkAccountServiceImplBa
 					.concat(customerAuth.getCustomerAuthId().toString()), updateParams);
 			validateCoreDataSave(coreResponse);
 			log.info("Auth table successfully updated for customer id : {}", profile.getCustomerId());
-			eventLockSevice.lockByEvent(requestId, profile.getCustomerId(), LockEventType.DELINKED);
+			eventLockSevice.lockByEvent(request, requestId, profile.getCustomerId(), LockEventType.DELINKED, null, null);
 			customerCommunications(requestId, responseDTO, profile, locale);
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		} else {

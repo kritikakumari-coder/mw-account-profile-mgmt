@@ -6,6 +6,8 @@ import static com.finnomo.mw.repo.CustomerProfileRepository.RESIDENT_ID_TYPE;
 import java.sql.Date;
 import java.util.Map;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.finnomo.mw.dto.IdDetail;
@@ -31,6 +33,6 @@ public abstract class IdType {
 		profileUpdates.put(RESIDENT_ID_TYPE, idDetail.getIdType());
 	}
 
-	public abstract void unlockEvents(Long customerId);
+	public abstract void unlockEvents(HttpServletRequest request, Long customerId);
 
 }

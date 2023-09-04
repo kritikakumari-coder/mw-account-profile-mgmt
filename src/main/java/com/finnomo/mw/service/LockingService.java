@@ -2,14 +2,19 @@ package com.finnomo.mw.service;
 
 import java.util.List;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.model.LockGridHistory;
 import com.finnomo.mw.model.LockingGrid;
+import com.finnomo.mw.model.LockingGrid.ProfileLock;
 import com.finnomo.mw.repo.LockingGridHistoryRepository;
 import com.finnomo.mw.repo.LockingGridRepository;
+import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -21,9 +26,15 @@ public class LockingService {
 	@Autowired
 	private LockingGridRepository lockGridRepository;
 
-	public void unlockByEvent(Long requestId, Long customerId, LockEventType unlockType) {
+	@Autowired
+	private AmlCallService amlCallService;
+	@Autowired
+	private EventLockService eventLockService;
+	
+	public void unlockByEvent(HttpServletRequest request, Long requestId, Long customerId, LockEventType unlockType, KycStatus oldKycStatus, KycStatus newKycStatus) {
 
 		try {
+			ProfileLock oldProfileStatus = eventLockService.getProfileStatus(null, Utility.getRequestId(request), customerId, oldKycStatus, null);
 			log.info("RequestId:{}, unlockGrid started:{} & {}", requestId, customerId, unlockType);
 
 			List<LockingGrid> lockGrid = findAllByCustomerIdAndLockEventType(customerId,
@@ -38,6 +49,17 @@ public class LockingService {
 				lockGridRepository.deleteAll(lockGrid);
 
 			log.info("RequestId:{}, unlockGrid completed", requestId);
+			
+			ProfileLock newProfileStatus = eventLockService.getProfileStatus(null, Utility.getRequestId(request), customerId, newKycStatus, unlockType);
+			// CR121 changes
+			log.info("getProfileStatus generates oldKycStatus : {}, newKycStatus : {}", oldProfileStatus, newProfileStatus);
+			if (!oldProfileStatus.equals(newProfileStatus)) {
+				log.info("RequestId:{}, customerId : {},AML hit with new profile status :: {} Started", Utility.getRequestId(request),
+						customerId, newProfileStatus);
+				amlCallService.sendStatusChangeAmlNotification(request, Utility.getRequestId(request), customerId, newProfileStatus.name());
+				log.info("RequestId:{}, customerId : {},AML hit with new profile status :: {} Ended", Utility.getRequestId(request),
+						customerId, newProfileStatus);
+			}
 
 		} catch (Exception e) {
 			log.error("RequestId:{}, unlockGrid Error:{}", requestId, e);

@@ -6,6 +6,8 @@ import static com.finnomo.mw.repo.CustomerProfileRepository.QATAR_VISA_NUMBER;
 import java.sql.Date;
 import java.util.Map;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
@@ -65,8 +67,8 @@ public class Passport extends IdType {
 	}
 
 	@Override
-	public void unlockEvents(Long customerId) {
-		eventLockService.unlockByEvent(customerId, LockEventType.PASSPORT_EXTENDED);
+	public void unlockEvents(HttpServletRequest request, Long customerId) {
+		eventLockService.unlockByEvent(request, customerId, LockEventType.PASSPORT_EXTENDED, null, null);
 	}
 
 }
