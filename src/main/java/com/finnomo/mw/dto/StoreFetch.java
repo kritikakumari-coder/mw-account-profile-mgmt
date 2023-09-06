@@ -34,4 +34,5 @@ public class StoreFetch {
 	private String longitude;
 	private String latitude;
 	private String storeSubType;
+	private Double balance;
 }
