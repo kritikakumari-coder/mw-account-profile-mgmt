@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import com.finnomo.mw.config.CorrelationIdHeaderPassingFilter;
 import com.finnomo.mw.grpc.controller.AgentCodeConfigController;
 import com.finnomo.mw.grpc.controller.OrgAccessFunctionalityConfigController;
 import com.finnomo.mw.grpc.controller.RestConfigServiceController;
@@ -61,7 +62,7 @@ public class ProfileOnboardApplication {
 	@Bean
 	// @LoadBalanced
 	public WebClient.Builder getWebClientBuilder() {
-		return WebClient.builder().defaultHeaders(header -> header.setBasicAuth(username, password));
+		return WebClient.builder().filter(new CorrelationIdHeaderPassingFilter()).defaultHeaders(header -> header.setBasicAuth(username, password));
 
 	}
 
