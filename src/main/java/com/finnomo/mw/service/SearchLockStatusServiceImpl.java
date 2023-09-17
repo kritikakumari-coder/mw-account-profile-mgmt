@@ -151,6 +151,18 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				log.info("No profiles exists for Request: {}", searchLockStatusDto);
 				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
+			
+			if(profile.getIsDeleted() != null && Boolean.TRUE.equals(profile.getIsDeleted())) {
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE8);
+				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+				lockStatusDetails.setMobile(profile.getMobile());
+				
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,  profile.getIsDeleted());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
+			
 			if (Boolean.FALSE.equals(profile.getIsDeleted()) && UserSubType.LEAD.equals(profile.getUserSubType())) {
 				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE1);
 				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
@@ -334,17 +346,6 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 							profile.getMobile().contains("D"));
 					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 				}
-			}
-			
-			if(profile.getIsDeleted() != null && Boolean.TRUE.equals(profile.getIsDeleted())) {
-				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE8);
-				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
-				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
-				lockStatusDetails.setMobile(profile.getMobile());
-				
-				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,  profile.getIsDeleted());
-				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 			}
 			
 			if (profile.getQcbStatus() != null && ThirdPartyStatus.PENDING.toString().equals(profile.getQcbStatus())) {
