@@ -15,6 +15,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import com.finnomo.mw.config.CorrelationIdHeaderPassingFilter;
 import com.finnomo.mw.grpc.controller.AgentCodeConfigController;
+import com.finnomo.mw.grpc.controller.KycLimitMasterConfigController;
 import com.finnomo.mw.grpc.controller.OrgAccessFunctionalityConfigController;
 import com.finnomo.mw.grpc.controller.RestConfigServiceController;
 import com.finnomo.mw.service.ClaimAccountServiceImpl;
@@ -51,9 +52,12 @@ public class ProfileOnboardApplication {
 	private AgentCodeConfigController agentCodeConfig;
 	@Autowired
 	private OrgAccessFunctionalityConfigController orgAccessFunctionalityConfigController;
-	
+
 	@Autowired
 	private RestConfigServiceController restConfigServiceController;
+
+	@Autowired
+	private KycLimitMasterConfigController kycLimitMasterConfigController;
 
 	public static void main(String[] args) {
 		SpringApplication.run(ProfileOnboardApplication.class, args);
@@ -62,7 +66,8 @@ public class ProfileOnboardApplication {
 	@Bean
 	// @LoadBalanced
 	public WebClient.Builder getWebClientBuilder() {
-		return WebClient.builder().filter(new CorrelationIdHeaderPassingFilter()).defaultHeaders(header -> header.setBasicAuth(username, password));
+		return WebClient.builder().filter(new CorrelationIdHeaderPassingFilter())
+				.defaultHeaders(header -> header.setBasicAuth(username, password));
 
 	}
 
@@ -71,7 +76,8 @@ public class ProfileOnboardApplication {
 		log.info("Starting grpc server from main");
 		Server server = ServerBuilder.forPort(Integer.parseInt(port)).addService(claimAccountServiceImpl)
 				.addService(delinkCustomerAccountService).addService(agentCodeConfig)
-				.addService(orgAccessFunctionalityConfigController).addService(restConfigServiceController).build();
+				.addService(orgAccessFunctionalityConfigController).addService(restConfigServiceController)
+				.addService(kycLimitMasterConfigController).build();
 
 		try {
 			server.start();
