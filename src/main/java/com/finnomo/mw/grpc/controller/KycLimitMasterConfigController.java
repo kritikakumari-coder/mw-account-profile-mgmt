@@ -58,6 +58,7 @@ public class KycLimitMasterConfigController extends KycLimitMasterRepositoryServ
 			log.error(
 					"Error occured while fetching kyc limit details for user type : {}, user sub type : {} and kyc type : {}",
 					request.getUserType(), request.getUserSubType(), request.getKycType());
+			log.error("Error e : {}", e.getMessage());
 			response.setStatus(ResponseCodeConstant.EXCEPTION_CODE);
 			responseObserver.onNext(response.build());
 			responseObserver.onCompleted();
