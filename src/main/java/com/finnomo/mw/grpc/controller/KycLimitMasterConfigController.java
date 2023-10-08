@@ -30,6 +30,7 @@ public class KycLimitMasterConfigController extends KycLimitMasterRepositoryServ
 		KycLimitMasterResponse.Builder response = KycLimitMasterResponse.newBuilder();
 		ObjectMapper mapper = new ObjectMapper();
 		try {
+			log.info("Inside findByUserTypeAndUserSubTypeAndKycType for kycLimitMaster.");
 			KycLimitMaster kycLimitMaster = null;
 			List<KycLimitMaster> kycList = kycLimitMasterRepo.findAll();
 			for (KycLimitMaster limitMaster : kycList) {
@@ -49,6 +50,7 @@ public class KycLimitMasterConfigController extends KycLimitMasterRepositoryServ
 				responseObserver.onNext(response.build());
 				responseObserver.onCompleted();
 			}
+			log.info("KycLimitMaster data found is : {}", kycLimitMaster);
 			String jsonString = mapper.writeValueAsString(kycLimitMaster);
 			response.setStatus(ResponseCodeConstant.SUCCESS_CODE);
 			response.setResponseDTO(jsonString);
