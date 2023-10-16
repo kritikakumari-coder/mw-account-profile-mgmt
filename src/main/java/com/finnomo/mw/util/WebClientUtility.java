@@ -395,5 +395,26 @@ public class WebClientUtility {
 		return responseDTO;
 
 	}
+	
+	public ResponseDTO getDataFromCore(String url, Object data) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreProfileBaseUrl).builder().path(url).build();
+			log.info("viewReport(), uri: {}", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreReportException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.error("Exception cought in viewReport(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+	
+	private void checkCoreReportException(ResponseDTO responseDTO) {
+		if (responseDTO.getStatusCode() != null && responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE) {
+			log.error("Exception in CORE REPORT: {}", responseDTO.getMessage());
+			throw new WebClientException(responseDTO.getMessage());
+		}
+	}
 
 }

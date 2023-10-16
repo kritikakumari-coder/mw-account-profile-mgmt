@@ -115,4 +115,7 @@ public final class APIConstants {
 	public static final String FETCH_PAYMENT_LINK_BY_COMMENT = "/fetch-paymentlink-by-comment";
 	public static final String PAYMENT_LINK_EXPIRY = "/expire-paymentlink";
 	public static final String DECODE_PAYMENT_CODE = "/decode-payment-code";
+	
+	public static final String INFO = "/info";
+	
 }
