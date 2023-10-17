@@ -202,6 +202,12 @@ public class ApplicationConstants {
 	public static final String SSM_LATITUDE = "ssmLatitude";
 	public static final String SSM_LONGITUDE = "ssmLongitude";
 	public static final String LAST_UPDATED_DATE = "lastUpdatedDate";
+	//CR179A - terminal update
+	public static final String ENABLE_REFUND = "enableRefund";
+	public static final String POS_MODEL = "posModel";
+	public static final String SIM_NUMBER = "simNumber";
+	public static final String POS_DEVICE_ID = "posDeviceId";
+	public static final String MSISDN = "msisdn";
 
 	// CustomerAuth Update
 	public static final String UPDATE_TIMESTAMP = "updateTimestamp";
