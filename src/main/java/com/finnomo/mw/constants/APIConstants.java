@@ -117,6 +117,6 @@ public final class APIConstants {
 	public static final String DECODE_PAYMENT_CODE = "/decode-payment-code";
 	
 	public static final String INFO = "/info";
-	public static final String FETCH_ORG_SUB_TYPES = "/fetchOrgSubTypes";
+	public static final String FETCH_ORG_SUB_TYPES = "/orgSubTypes";
 
 }
