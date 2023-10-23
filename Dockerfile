@@ -1,4 +1,4 @@
-FROM adoptopenjdk/openjdk8
+FROM adoptopenjdk/openjdk8:alpine-slim
 WORKDIR /
 ENV TZ="Asia/Kolkata"
 #RUN apt-get install -y telnet
