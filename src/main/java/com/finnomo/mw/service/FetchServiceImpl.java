@@ -2,23 +2,32 @@ package com.finnomo.mw.service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.CustomerProfileDTO;
+import com.finnomo.mw.dto.CustomerProfileListDataObject;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
+import com.finnomo.mw.dto.FetchOrgSubTypeDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.SearchUserEnum;
+import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
@@ -147,6 +156,88 @@ public class FetchServiceImpl implements FetchService {
 			return findAllByUserTypeAndMobile.get(0);
 		}
 		return null;
+	}
+
+	@Override
+	public ResponseEntity<Object> fetchOrgSubType(HttpServletRequest request,
+			@Valid FetchOrgSubTypeDTO orgSubTypeDTO) {
+		Long requestId = Utility.getRequestId(request);
+		ResponseDTO responseDTO = null;
+
+		try {
+			String username = orgSubTypeDTO.getUserName();
+
+			log.info(ApplicationConstants.LOG_PREFIX + " mobile:{}", APIConstants.FETCH_ORG_SUB_TYPES, requestId, null,
+					username);
+
+			List<CustomerProfile> profiles = null;
+			if (StringUtils.isNumeric(username)) {
+				profiles = customerProfileRepository.findAllByMobileAndIsEnabled(username, true);
+			} else {
+				profiles = customerProfileRepository.findAllByFirstNameIgnoreCaseAndIsEnabled(username, true);
+			}
+			// removed profiles with usersubtype SELF
+			if (profiles != null) {
+				
+				profiles = profiles.stream().filter(t -> !(UserSubType.SELF.equals(t.getUserSubType()) || UserType.STORE.equals(t.getUserType())))
+						.collect(Collectors.toList());
+			}
+
+			if (profiles == null) {
+				log.info(ApplicationConstants.LOG_PREFIX + " mobile:{}, No profiles found",
+						APIConstants.FETCH_ORG_SUB_TYPES, requestId, null, username);
+
+				responseDTO = responseDtoBuilder.build(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_PROFILE_FOUND_CODE);
+			} else {
+				List<CustomerProfileDTO> expectedProfiles = profiles.stream()
+						.map(profile -> getCustomerProfileDTO(profile))
+						.collect(Collectors.toList());
+
+				if (expectedProfiles.isEmpty()) {
+					log.info(
+							ApplicationConstants.LOG_PREFIX
+									+ " mobile:{}, No profile with smallShop merchant or merchant userSubType",
+							APIConstants.FETCH_ORG_SUB_TYPES, requestId, null, username);
+
+					responseDTO = responseDtoBuilder.build(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_PROFILE_FOUND_CODE);
+				} else {
+					responseDTO = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE,
+							CustomerProfileListDataObject.builder().profileList(expectedProfiles).build());
+				}
+			}
+
+			log.info(ApplicationConstants.LOG_PREFIX + " mobile:{},expected profiles found profiles found",
+					APIConstants.FETCH_ORG_SUB_TYPES, requestId, null, username);
+
+			return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+
+		} catch (Exception e) {
+			log.info(ApplicationConstants.LOG_PREFIX + ",Error Occured with error:{}", APIConstants.FETCH_ORG_SUB_TYPES,
+					requestId, null, ExceptionUtils.getMessage(e));
+			return new ResponseEntity<>(responseDtoBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE),
+					HttpStatus.OK);
+		}
+	}
+
+	private CustomerProfileDTO getCustomerProfileDTO(CustomerProfile profile) {
+		return CustomerProfileDTO.builder().residentId(profile.getResidentId())
+				.residentIdType((profile.getResidentIdType() != null) ? profile.getResidentIdType().name() : null)
+				.email(profile.getEmail()).mobile(profile.getMobile())
+				.gender(profile.getGender()).firstName(profile.getFirstName()).middelName(profile.getMiddelName())
+				.lastName(profile.getLastName())
+				.customerLanguage(profile.getCustomerLanguage()).customerNationality(profile.getCustomerNationality())
+				.userType(profile.getUserType().name()).taxAccountNumber(profile.getTaxAccountNumber())
+				.amlCheckDateTime(profile.getAmlCheckDateTime()).referenceId(profile.getReferenceId())
+				.isEmailVerified(profile.getIsEmailVerified()).fatherName(profile.getFatherName())
+				.passPortNum(profile.getPassPortNum())
+				.customerType((profile.getCustomerType() != null) ? profile.getCustomerType().name() : null)
+				.appLanguage(profile.getAppLanguage()).qatarVisaNumber(profile.getQatarVisaNumber())
+				.serviceNumber(profile.getServiceNumber())
+				.commercialRegistrationNumber(profile.getCommercialRegistrationNumber())
+				.profession(profile.getProfession()).expectedIncome(profile.getExpectedIncome())
+				.sponsor(profile.getSponsor()).delinkStatus(false).updateTimestamp(profile.getUpdateTimestamp())
+				.userSubType(profile.getUserSubType())
+				.build();
 	}
 
 }

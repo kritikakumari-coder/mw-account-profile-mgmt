@@ -367,6 +367,28 @@ public class CustomerProfileRepository {
 		return webClient.getFirstInstance(responseDto, CustomerProfile.class);
 	}
 
+	public List<CustomerProfile> findAllByMobileAndIsEnabled(String username, boolean isEnabled) {
+
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(MOBILE, username, SearchOperation.MATCH),
+				new SearchCriteria(IS_ENABLED, isEnabled, SearchOperation.EQUAL));
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				null);
+
+		return webClient.getInstances(responseDto, CustomerProfile.class);
+		
+	}
+
+	public List<CustomerProfile> findAllByFirstNameIgnoreCaseAndIsEnabled(String username, boolean isEnabled) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(FIRST_NAME, username, SearchOperation.EQUAL),
+				new SearchCriteria(IS_ENABLED, isEnabled, SearchOperation.EQUAL));
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				null);
+
+		return webClient.getInstances(responseDto, CustomerProfile.class);
+	}
+
 	
 
 }
