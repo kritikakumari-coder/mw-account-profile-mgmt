@@ -46,4 +46,7 @@ public class MerchantPaymentLinkResponseDAO {
 	@JsonProperty("creationTime")
 	private Long creationTime;
 	
+	@JsonProperty("serviceNumber")
+	private String serviceNumber;
+	
 }
