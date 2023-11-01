@@ -2,6 +2,7 @@ package com.finnomo.mw.dto;
 
 import com.finnomo.mw.enums.Status;
 import com.finnomo.mw.enums.TerminalCategory;
+import com.finnomo.mw.model.TerminalDetails.POSModel;
 
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -51,5 +52,20 @@ public class TerminalUpdateRequestDTO {
 	private TerminalCategory terminalCategory;
 	
 	private Boolean isLoginEnable;
+	
+	@ApiModelProperty(value = "Transaction via POS refund flag")
+	private Boolean enableRefund;
+	
+	@ApiModelProperty(value = "Terminal Model type")
+	private POSModel posModel;
+	
+	@ApiModelProperty(value = "Terminal sim number")
+	private String simNumber;
+	
+	@ApiModelProperty(value = "Terminal device id")
+	private String posDeviceId;
+	
+	@ApiModelProperty(value = "Terminal agent mobile")
+	private String msisdn;
 
 }

@@ -179,12 +179,12 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 			}
 
 			if (!StringUtils.isBlank(terminalUpdateDTO.getEncPassword()) && terminalDetails.getUserName() != null) {
-				CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(terminalDetails.getStoreId());
+//				CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(terminalDetails.getStoreId());
 				
 				Map<String, Object> updateParamMap = new HashMap<>();
 				updateParamMap.put(ApplicationConstants.PASSWORD, terminalUpdateDTO.getEncPassword());
 				updateParamMap.put(ApplicationConstants.UPDATE_TIMESTAMP, DateUtility.getCurrentTimeStamp());				
-				customerAuthRepository.update(updateParamMap, customerAuth.getCustomerAuthId());
+				customerAuthRepository.update(updateParamMap, auth.getCustomerAuthId());
 			}
 
 			if (terminalUpdateDTO.getIsLoginEnable() != null && !terminalUpdateDTO.getIsLoginEnable()) {
@@ -196,6 +196,34 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 			}
 
 			updateTerminalParamMap.put(ApplicationConstants.LAST_UPDATED_DATE, DateUtility.getCurrentTimeStamp());
+			
+			//changes for CR179A
+			if (terminalUpdateDTO.getEnableRefund() != null
+					&& !terminalDetails.getEnableRefund().equals(terminalUpdateDTO.getEnableRefund())) {
+				updateTerminalParamMap.put(ApplicationConstants.ENABLE_REFUND, terminalUpdateDTO.getEnableRefund());
+			}
+			
+			if (!StringUtils.isBlank(terminalUpdateDTO.getPosDeviceId())
+					&& !StringUtils.equals(terminalUpdateDTO.getPosDeviceId(), terminalDetails.getPosDeviceId())) {
+				updateTerminalParamMap.put(ApplicationConstants.POS_DEVICE_ID, terminalUpdateDTO.getPosDeviceId());
+			}
+			
+			if (!StringUtils.isBlank(terminalUpdateDTO.getSimNumber())
+					&& !StringUtils.equals(terminalUpdateDTO.getSimNumber(), terminalDetails.getSimNumber())) {
+				updateTerminalParamMap.put(ApplicationConstants.SIM_NUMBER, terminalUpdateDTO.getSimNumber());
+			}
+			
+			if (terminalDetails.getPosModel() == null || terminalUpdateDTO.getPosModel() != null && !StringUtils
+					.equals(terminalUpdateDTO.getPosModel().toString(), terminalDetails.getPosModel().toString())) {
+				updateTerminalParamMap.put(ApplicationConstants.POS_MODEL, terminalUpdateDTO.getPosModel());
+			}
+			
+			if (!StringUtils.isBlank(terminalUpdateDTO.getMsisdn())
+					&& !StringUtils.equals(terminalUpdateDTO.getMsisdn(), terminalDetails.getMsisdn())) {
+				updateTerminalParamMap.put(ApplicationConstants.MSISDN,
+						terminalUpdateDTO.getMsisdn() == null ? null : terminalUpdateDTO.getMsisdn());
+			}
+			
 			terminalRepository.update(updateTerminalParamMap,terminalDetails.getTerminalId());
 			log.info(ApplicationConstants.LOG_PREFIX, " Status {} for TerminalId :{} and TerminalName :{}",
 					requestId, terminalDetails.getTerminalId(), terminalUpdateDTO.getStatus(),

@@ -1,6 +1,7 @@
 package com.finnomo.mw.controller;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,11 +18,13 @@ import org.springframework.web.bind.annotation.RestController;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.FetchDto;
+import com.finnomo.mw.dto.FetchOrgSubTypeDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.service.FetchService;
 
+import io.swagger.annotations.ApiOperation;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 
@@ -215,4 +218,13 @@ public class OrganizationFetchController {
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
+	
+	@PostMapping(value = { APIConstants.FETCH_ORG_SUB_TYPES})
+	@ApiOperation(value = "This API is used in M2M transfer to return small shop merchant and merchant userSubTypes only, for a user mobile", consumes = "application/json")
+	public ResponseEntity<Object> fetchOrgSubTypes(HttpServletRequest request,
+			HttpServletResponse response, @Valid @RequestBody FetchOrgSubTypeDTO fetchOrgSubTypeDTO ) {
+		String api = APIConstants.FETCH_ORG_SUB_TYPES;
+		log.info(ApplicationConstants.LOG_PREFIX + ", Inside API", api, null, null);
+		return fetchService.fetchOrgSubType(request,fetchOrgSubTypeDTO);
+	}
 }
