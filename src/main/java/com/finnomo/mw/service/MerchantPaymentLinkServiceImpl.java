@@ -401,14 +401,21 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 				return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 			}
 			CustomerProfile merchantProfile = customerProfileRepository.findByCustomerId(paymentModel.getMerchantId());
+			if(ObjectUtils.isEmpty(merchantProfile)) {
+				log.info("No merchant profile found");
+				responseDTO = responseDTOBuilder.build(ResponseCodeConstant.PROFILE_DOES_NOT_EXIST_CODE);
+				return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+			}
 			MerchantPaymentLinkResponseDAO response = MerchantPaymentLinkResponseDAO.builder()
 					.merchantId(paymentModel.getMerchantId()).requestedAmount(paymentModel.getAmount())
 					.paymentUniqueCode(paymentModel.getPaymentUniqueCode())
-					.shortPaymentUrl(paymentModel.getShortPaymentLink()).creationTime(paymentModel.getCreatedTime().getTime())
-					.comment(paymentModel.getMerchantComment()).isActive(paymentModel.getIsActive())
-					.isFavourite(paymentModel.getIsFavourite()).agentId(paymentModel.getAgentId())
-					.paymentUrlUniqueCode(paymentModel.getLinkUrlUniqueCode()).paymentUrl(paymentModel.getPaymentLink())
-					.merchantName(merchantProfile.getFirstName()).merchantMobile(merchantProfile.getMobile()).build();
+					.shortPaymentUrl(paymentModel.getShortPaymentLink())
+					.creationTime(paymentModel.getCreatedTime().getTime()).comment(paymentModel.getMerchantComment())
+					.isActive(paymentModel.getIsActive()).isFavourite(paymentModel.getIsFavourite())
+					.agentId(paymentModel.getAgentId()).paymentUrlUniqueCode(paymentModel.getLinkUrlUniqueCode())
+					.paymentUrl(paymentModel.getPaymentLink()).merchantName(merchantProfile.getFirstName())
+					.merchantMobile(merchantProfile.getMobile()).serviceNumber(merchantProfile.getServiceNumber())
+					.build();
 			log.info("Successfully decoded payment code : {} ", paymentCode);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, response);
 			return new ResponseEntity<>(responseDTO, HttpStatus.OK);

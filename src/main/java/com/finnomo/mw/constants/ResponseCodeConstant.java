@@ -155,4 +155,6 @@ public final class ResponseCodeConstant {
 	public static final int INCOMPLETE_PROFILE = 484;
 	public static final int ALREADY_USED_QR_CODE = 1302;
 	public static final int INVALID_QR_CODE = 4201;
+	public static final int NO_ACTIVE_CUSTOMER_PROFILE_FOUND_CODE = 905;
+	public static final int CANNOT_DELETE_AGENT = 4790;
 }

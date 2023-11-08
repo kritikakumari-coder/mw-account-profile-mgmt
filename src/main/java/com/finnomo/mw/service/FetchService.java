@@ -4,8 +4,10 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 
 import com.finnomo.mw.dto.FetchDto;
+import com.finnomo.mw.dto.FetchOrgSubTypeDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.SearchUserEnum;
 
@@ -18,5 +20,7 @@ public interface FetchService {
 
 	ResponseDTO fetchSpecificDetail(HttpServletRequest request, @Valid FetchDto fetchDto, SearchUserEnum wallet,
 			Pageable pageable);
+
+	ResponseEntity<Object> fetchOrgSubType(HttpServletRequest request, @Valid FetchOrgSubTypeDTO fetchOrgSubTypeDTO);
 
 }

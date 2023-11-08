@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -18,6 +19,7 @@ import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentUpdateReqDTO;
 import com.finnomo.mw.dto.DeleteBOAgentDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.enums.AgentRoleLevel;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LanguagesEnum;
@@ -25,11 +27,12 @@ import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.OrganizationDetails;
+import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.repo.TicketDetailsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
@@ -57,6 +60,9 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 	
 	@Autowired
 	private OrganizationDetailsRepository organizationDetailsRepository;
+	
+	@Autowired
+	private TicketDetailsRepository ticketDetailsRepo;
 
 	@Override
 	public ResponseDTO updateAgent(HttpServletRequest request, AgentUpdateReqDTO agentUpdateDto) {
@@ -177,7 +183,18 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 			
 			if(checkForOrgAdminAgentBasedOnMobile(agentDetail.getCustomerId(),agentDetail.getMobile()))
 					return responseDTOBuilder.build(ResponseCodeConstant.CANNOT_DELETE_ADMIN_AGENT);
-			
+			SearchUserTicketDTO searchTicketDto = SearchUserTicketDTO.builder()
+					.categoryType("ALL")
+					.ticketStatus(ApplicationConstants.PENDING_STATUS).techUserId(agentDetail.getAgentDetailId()).build();
+			log.info("Checking pending tickets for agent id : {}", agentDetail.getAgentDetailId());
+			List<TicketDetailsModel> ticketList = ticketDetailsRepo.searchTickets(searchTicketDto);
+			if(!ticketList.isEmpty()) {
+				String ticketListStr = ticketList.stream()
+					    .map(ticket -> String.valueOf(ticket.getTicketId())) 
+					    .collect(Collectors.joining(", "));
+				return responseDTOBuilder.build(ResponseCodeConstant.CANNOT_DELETE_AGENT,
+						new Object[] { String.valueOf(ticketListStr) });
+			}
 			Map<String, Object> updateParamMap = new HashMap<>();
 			updateParamMap.put("isDeleted", Boolean.TRUE);
 			try {
