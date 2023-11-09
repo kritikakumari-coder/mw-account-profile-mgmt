@@ -42,7 +42,7 @@ public class CorrelationIdHeaderPassingFilter implements ExchangeFilterFunction 
 		try {
 			return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
 		} catch (Exception e) {
-			log.error("error in getRequest :{}, {}", e.getMessage(), ExceptionUtils.getStackTrace(e));
+			log.info("This is cron request");
 		}
 		return null;
 	}
