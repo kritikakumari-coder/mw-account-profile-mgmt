@@ -67,5 +67,7 @@ public class QrDTO {
 	private Long storeId;
 	@JsonIgnore
 	private Long orgId;
+
+	private Boolean isGallery;
 	
 }

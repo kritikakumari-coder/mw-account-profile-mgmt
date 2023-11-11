@@ -1,5 +1,6 @@
 package com.finnomo.mw.service.impl;
 
+import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.util.Base64;
 import java.util.Locale;
@@ -9,29 +10,18 @@ import java.util.Optional;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import com.finnomo.mw.constants.*;
+import com.finnomo.mw.dto.*;
+import com.finnomo.mw.model.KarawaPayments;
+import com.finnomo.mw.repo.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.finnomo.mw.constants.AdditionalDataFieldConstant;
-import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.constants.CoreAPIConstants;
-import com.finnomo.mw.constants.MerchantTxnIdentifierConstants;
-import com.finnomo.mw.constants.PersonalIdentifierContants;
-import com.finnomo.mw.constants.QRCodeConstants;
-import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.AdditionalDataField;
-import com.finnomo.mw.dto.MerchantTxnIdentifier;
-import com.finnomo.mw.dto.PersonalIdentifier;
-import com.finnomo.mw.dto.QRCodeAttributes;
-import com.finnomo.mw.dto.QRCodeTag;
-import com.finnomo.mw.dto.QrCoreDTO;
-import com.finnomo.mw.dto.QrDTO;
-import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.QRType;
 import com.finnomo.mw.enums.QrStatus;
@@ -39,10 +29,6 @@ import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.OnboardException;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.TerminalDetails;
-import com.finnomo.mw.repo.CountryNationalityA2A3ModelRepository;
-import com.finnomo.mw.repo.CustomerProfileRepository;
-import com.finnomo.mw.repo.QrCodeRepository;
-import com.finnomo.mw.repo.TerminalRepository;
 import com.finnomo.mw.service.ChannelAbstract;
 import com.finnomo.mw.service.QRService;
 import com.finnomo.mw.util.AmountUtility;
@@ -75,6 +61,9 @@ public class QRServiceImpl implements QRService {
 	private CountryNationalityA2A3ModelRepository countryNationalityRepository;
 	@Autowired
 	private QrCodeRepository qrCodeRepository;
+
+    @Autowired
+    private KarawaPaymentsRepository karawaPaymentsRepository;
 
 	@Value("${qcb.participant.id}")
 	private String bicCode;
@@ -476,8 +465,7 @@ public class QRServiceImpl implements QRService {
 			log.info(ApplicationConstants.LOG_PREFIX + " QRCode Attrib:{}",api, requestId,
 					customerId, qrCodeAttributes);
 			if (null == qrCodeAttributes) {
-				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_QR_CODE, qrDTO);
-
+                return getQRInValidResponse(qrDTO,requestId,customerId);
 			} else {
 				qrCodeAttributes.setQrCodeId(savedQrCode !=null ? savedQrCode.getQrCodeId() : null);
 				qrDTO.setGenericQRCodeData(qrCodeAttributes);
@@ -492,5 +480,61 @@ public class QRServiceImpl implements QRService {
 		}
 	
 	}
+
+    private ResponseDTO getQRInValidResponse(QrDTO qrDTO, Long requestId, Long customerId) {
+        if (qrDTO.getIsGallery() == null || !qrDTO.getIsGallery()) {
+            log.info(ApplicationConstants.LOG_PREFIX + " QRCode IsGallery:{}", APIConstants.PARSE_QRCODE_V2,
+                    requestId, customerId, qrDTO.getIsGallery());
+            return responseDTOBuilder.build(ResponseCodeConstant.INVALID_QR_CODE,
+                    qrDTO);
+        } else {
+            log.info(ApplicationConstants.LOG_PREFIX + " QRCode IsGallery:{}", APIConstants.PARSE_QRCODE_V2,
+                    requestId, customerId, true);
+            return responseDTOBuilder.build(ResponseCodeConstant.INVALID_GALLERY_QR_CODE,
+                    qrDTO);
+        }
+    }
+
+    @Override
+    public ResponseDTO fetchKarawaQRCodeDetailsV2(HttpServletRequest request, QrDTO qrCodeDTO, String api, Long requestId, Long customerId) {
+        String qrCodeString = qrCodeDTO.getQrCode();
+        int startIndex = 43;
+        int endIndex = qrCodeString.length();
+        KarawaPayments karawaPayments = new KarawaPayments();
+        QRCodeDataResponseDTO qrCodeDataResponse = new QRCodeDataResponseDTO();
+        try {
+            log.info(ApplicationConstants.LOG_PREFIX + " fetchKarawaQRCodeDetailsV2 started!", api, requestId, customerId);
+
+            String[] arr = qrCodeString.substring(startIndex, endIndex).split(",");
+
+            if (arr == null || arr[0] == null || arr[1] == null || arr[2] == null || arr[3] == null) {
+                return responseDTOBuilder.build(ResponseCodeConstant.INVALID_KARAWA_QR_CODE,
+                        HttpStatus.BAD_REQUEST);
+            }
+            karawaPayments.setData(arr[0]);
+            karawaPayments.setFare(Double.parseDouble(arr[1]));
+            karawaPayments.setTripId(arr[2]);
+            if (arr[3].equals("1")) {
+                karawaPayments.setTripType(KarawaPayments.TripType.KERB);
+            }
+            if (arr[3].equals("2")) {
+                karawaPayments.setTripType(KarawaPayments.TripType.BOOKING);
+            }
+            karawaPayments.setCreatedDateTime(new Timestamp(System.currentTimeMillis()));
+            log.info(ApplicationConstants.LOG_PREFIX + "KARWA-UTILITY Payments before saving : {}", api, requestId, customerId, karawaPayments);
+            karawaPaymentsRepository.save(karawaPayments);
+            log.info(ApplicationConstants.LOG_PREFIX + " KarawaQRCodeDetailsV2 with karawaQRCodeId {} " +
+                    "saved successfully!",api, requestId, customerId, karawaPayments.getKarawaQRCodeId());
+
+            qrCodeDataResponse.setQrCodeType(QRType.KARAWA);
+            qrCodeDataResponse.setKarawaQRCodeData(karawaPayments);
+            return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, qrCodeDataResponse);
+
+        } catch (Exception ex) {
+            log.info("RequestId:{} , Exception while fetching Karawa QR code details -> {}", requestId,
+                    ex.getMessage());
+            return responseDTOBuilder.build(ResponseCodeConstant.INVALID_KARAWA_QR_CODE, QRType.KARAWA);
+        }
+    }
 
 }

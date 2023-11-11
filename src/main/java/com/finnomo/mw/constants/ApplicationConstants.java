@@ -245,4 +245,6 @@ public class ApplicationConstants {
 	public static final String REST_LOG_PREFIX = "RequestID {}, Rest service config not defined for service : {}";
 	public static final String AES_CBC_PKCS5PADDING = "AES/CBC/PKCS5PADDING";
 	public static final String CR_EXPIRY_RESUBMIT_MODULE = "org_resubmit_kyc";
+
+	public static final String KARWA_QRCODE_URL_CHECK = "karwatechnologies.com";
 }
