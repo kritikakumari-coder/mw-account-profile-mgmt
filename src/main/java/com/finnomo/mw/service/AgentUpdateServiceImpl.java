@@ -190,7 +190,8 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 			List<TicketDetailsModel> ticketList = ticketDetailsRepo.searchTickets(searchTicketDto);
 			if(!ticketList.isEmpty()) {
 				String ticketListStr = ticketList.stream()
-					    .map(ticket -> String.valueOf(ticket.getTicketId())) 
+					    .map(ticket -> String.valueOf(ticket.getTicketId()))
+					    .limit(5)
 					    .collect(Collectors.joining(", "));
 				return responseDTOBuilder.build(ResponseCodeConstant.CANNOT_DELETE_AGENT,
 						new Object[] { String.valueOf(ticketListStr) });
