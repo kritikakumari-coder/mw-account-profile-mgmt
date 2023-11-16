@@ -23,7 +23,7 @@ spec:
         imagePullPolicy: Always
        
         ports:
-        - containerPort: 9001
+        - containerPort: 8080
         - containerPort: 9060
         env:
         - name: DB_DRIVER
