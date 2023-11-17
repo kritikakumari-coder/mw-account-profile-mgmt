@@ -157,4 +157,9 @@ public final class ResponseCodeConstant {
 	public static final int INVALID_QR_CODE = 4201;
 	public static final int NO_ACTIVE_CUSTOMER_PROFILE_FOUND_CODE = 905;
 	public static final int CANNOT_DELETE_AGENT = 4790;
+
+	public static final int INVALID_KARAWA_QR_CODE = 8880;
+
+	// CR189.1
+	public static final int INVALID_GALLERY_QR_CODE = 4205;
 }

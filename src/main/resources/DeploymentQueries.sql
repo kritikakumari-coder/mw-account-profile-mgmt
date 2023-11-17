@@ -59,3 +59,21 @@ Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) va
 Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102357,'account-profile-mgmt','development','1','merchant.link.comment.validator','^[a-zA-Z0-9 .]*$');
 Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102356,'account-profile-mgmt','development','1','merchant.firebase.key','AIzaSyAdR9ZTAVN23ObkGFlD8oTpEg4f0D5fTEY');
 Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102355,'application','global','1','core.internal.payment.url','http://localhost:8089/internal-payment-mgmt/v1');
+
+//12-11-23(priyansh)
+  CREATE TABLE "MW_KARAWA_PAYMENTS"
+   (	"KARAWA_QR_CODE_ID" NUMBER(19,0) NOT NULL ENABLE,
+	"CREATED_DATE_TIME" TIMESTAMP (6),
+	"DATA" VARCHAR2(255 CHAR),
+	"FARE" FLOAT(126),
+	"TRIP_ID" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+	"TRIP_TYPE" VARCHAR2(255 CHAR),
+	"UPDATED_DATE_TIME" TIMESTAMP (6),
+	 PRIMARY KEY ("KARAWA_QR_CODE_ID")) ;
+
+select * from MW_KARAWA_PAYMENTS;
+
+CREATE SEQUENCE  "IPAY_MW"."KARAWA_QR_CODE_ID_SEQ"  MINVALUE 1 MAXVALUE 9999999999999999999999999999 INCREMENT BY 50 START WITH 1 CACHE 20 NOORDER  NOCYCLE  NOKEEP  NOSCALE  GLOBAL ;
+
+insert into mw_messages (code,message_en,message_hi,message_ar) VALUES ('4205','Selected QR is not valid','चुना गया QR कोड मान्य नहीं है','رمز الاستجابة السريعة المحدد غير صالح');
+
