@@ -77,7 +77,7 @@ public class SearchServiceImpl implements SearchService {
 
 	@Autowired
 	private SearchUserWallet searchUserWallet;
-	
+
 	@Autowired
 	private OrganizationDetailsRepository organizationDetailsRepo;
 
@@ -144,15 +144,15 @@ public class SearchServiceImpl implements SearchService {
 	}
 
 	private void setCustomerIdOnCrNo(SearchDto searchDto) {
-		if(StringUtils.isNotBlank(searchDto.getCrNo())) {
+		if (StringUtils.isNotBlank(searchDto.getCrNo())) {
 			log.info("searching is based on cr no: {}", searchDto.getCrNo());
 			List<OrganizationDetails> orgDetails = organizationDetailsRepo.findAllByCrNo(searchDto.getCrNo());
-			if(orgDetails !=null) {
+			if (orgDetails != null) {
 				List<Long> customerIds = orgDetails.stream().map(x -> x.getOrgId()).collect(Collectors.toList());
 				searchDto.getCustomerIds().addAll(customerIds);
 			}
 		}
-		
+
 	}
 
 	private void setAppCustomerId(HttpServletRequest request, SearchDto searchDto) {
@@ -165,78 +165,155 @@ public class SearchServiceImpl implements SearchService {
 
 	private CustomerProfilePagingDTO getProfiles(SearchDto searchDto, Pageable pageable) {
 		CustomerProfilePagingDTO customerProfilePagingDTO = CustomerProfilePagingDTO.builder().build();
-		
-		 if (StringUtils.isNotBlank(searchDto.getMobile())) {
-			log.info("searching is based on mobile: {}", searchDto.getMobile());
-			customerProfilePagingDTO.setProfiles(customerProfileRepository
-					.findAllByUserTypeAndMobile(searchDto.getUserType(), searchDto.getMobile()));
-		} else if (StringUtils.isNotBlank(searchDto.getEmail())) {
-			log.info("searching is based on email: {}", searchDto.getEmail());
-			customerProfilePagingDTO.setProfiles(
-					customerProfileRepository.findAllByUserTypeAndEmail(searchDto.getUserType(), searchDto.getEmail()));
-		} else if (!CollectionUtils.isEmpty(searchDto.getCustomerIds())) {
-			log.info("searching is based on customerIds: {}", searchDto.getCustomerIds());
-			customerProfilePagingDTO.setProfiles(customerProfileRepository
-					.findAllByUserTypeAndCustomerIds(searchDto.getUserType(), searchDto.getCustomerIds()));
-		}  else if (!CollectionUtils.isEmpty(searchDto.getUserSubTypes()) && StringUtils.isNotBlank(searchDto.getName())) {
-			log.info("searching is based on name and UserSubTypes: {}", searchDto.getName(), searchDto.getUserSubTypes());
-			ResponseDTO responseDto =  null;
-			if(searchDto.getUserSubTypes().contains(UserSubType.ALL)) {
-				responseDto = customerProfileRepository.findAllByUserTypeAndFirstName(searchDto.getUserType(),
-						searchDto.getName(), pageable);
-			} else {
-				responseDto = customerProfileRepository.findAllByUserSubTypeAndFirstName(searchDto.getUserSubTypes(),
-						searchDto.getName(), pageable);
-			}
-			
-			customerProfilePagingDTO.setPageData(responseDto.getPageData());
-			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
-		}  else if (searchDto.getIdType() != null) {
-			ResponseDTO responseDto = null;
-			if (StringUtils.isNotBlank(searchDto.getIdNumber())) {
-				log.info("searching is based on idType: {} and idNumber: {}", searchDto.getIdType(),
-						searchDto.getIdNumber());
-				responseDto = customerProfileRepository.findAllByUserTypeAndResidentIdTypeAndResidentIdNumber(
-						searchDto.getUserType(), searchDto.getIdType(), searchDto.getIdNumber(), pageable);
-			} else {
-				log.info("searching is based on idType: {}", searchDto.getIdType());
-				responseDto = customerProfileRepository.findAllByUserTypeAndResidentIdType(searchDto.getUserType(),
-						searchDto.getIdType(), pageable);
-			}
-			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
-			customerProfilePagingDTO.setPageData(responseDto.getPageData());
+		List<UserSubType> excludeUserSubTypeList = searchDto.getExcludeUserSubType();
+		if (excludeUserSubTypeList == null || excludeUserSubTypeList.isEmpty()) {
+			if (StringUtils.isNotBlank(searchDto.getMobile())) {
+				log.info("searching is based on mobile: {}", searchDto.getMobile());
+				customerProfilePagingDTO.setProfiles(customerProfileRepository
+						.findAllByUserTypeAndMobile(searchDto.getUserType(), searchDto.getMobile()));
+			} else if (StringUtils.isNotBlank(searchDto.getEmail())) {
+				log.info("searching is based on email: {}", searchDto.getEmail());
+				customerProfilePagingDTO.setProfiles(customerProfileRepository
+						.findAllByUserTypeAndEmail(searchDto.getUserType(), searchDto.getEmail()));
+			} else if (!CollectionUtils.isEmpty(searchDto.getCustomerIds())) {
+				log.info("searching is based on customerIds: {}", searchDto.getCustomerIds());
+				customerProfilePagingDTO.setProfiles(customerProfileRepository
+						.findAllByUserTypeAndCustomerIds(searchDto.getUserType(), searchDto.getCustomerIds()));
+			} else if (!CollectionUtils.isEmpty(searchDto.getUserSubTypes())
+					&& StringUtils.isNotBlank(searchDto.getName())) {
+				log.info("searching is based on name and UserSubTypes: {}", searchDto.getName(),
+						searchDto.getUserSubTypes());
+				ResponseDTO responseDto = null;
+				if (searchDto.getUserSubTypes().contains(UserSubType.ALL)) {
+					responseDto = customerProfileRepository.findAllByUserTypeAndFirstName(searchDto.getUserType(),
+							searchDto.getName(), pageable);
+				} else {
+					responseDto = customerProfileRepository.findAllByUserSubTypeAndFirstName(
+							searchDto.getUserSubTypes(), searchDto.getName(), pageable);
+				}
 
-		} else if (StringUtils.isNotBlank(searchDto.getName()) && CollectionUtils.isEmpty(searchDto.getUserSubTypes())) {
-			log.info("searching is based on name: {}", searchDto.getName());
-			ResponseDTO responseDto = customerProfileRepository.findAllByUserTypeAndFirstName(searchDto.getUserType(),
-					searchDto.getName(), pageable);
-			customerProfilePagingDTO.setPageData(responseDto.getPageData());
-			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
-		} else if (!CollectionUtils.isEmpty(searchDto.getUserSubTypes()) && StringUtils.isBlank(searchDto.getName())) {
-			log.info("searching is based on userSubTypes: {}", searchDto.getUserSubTypes());
-			ResponseDTO responseDto =  null;
-			if(searchDto.getUserSubTypes().contains(UserSubType.ALL)) {
-				responseDto = customerProfileRepository.findAllByUserType(searchDto.getUserType(),pageable);
+				customerProfilePagingDTO.setPageData(responseDto.getPageData());
+				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+			} else if (searchDto.getIdType() != null) {
+				ResponseDTO responseDto = null;
+				if (StringUtils.isNotBlank(searchDto.getIdNumber())) {
+					log.info("searching is based on idType: {} and idNumber: {}", searchDto.getIdType(),
+							searchDto.getIdNumber());
+					responseDto = customerProfileRepository.findAllByUserTypeAndResidentIdTypeAndResidentIdNumber(
+							searchDto.getUserType(), searchDto.getIdType(), searchDto.getIdNumber(), pageable);
+				} else {
+					log.info("searching is based on idType: {}", searchDto.getIdType());
+					responseDto = customerProfileRepository.findAllByUserTypeAndResidentIdType(searchDto.getUserType(),
+							searchDto.getIdType(), pageable);
+				}
+				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+				customerProfilePagingDTO.setPageData(responseDto.getPageData());
+
+			} else if (StringUtils.isNotBlank(searchDto.getName())
+					&& CollectionUtils.isEmpty(searchDto.getUserSubTypes())) {
+				log.info("searching is based on name: {}", searchDto.getName());
+				ResponseDTO responseDto = customerProfileRepository
+						.findAllByUserTypeAndFirstName(searchDto.getUserType(), searchDto.getName(), pageable);
+				customerProfilePagingDTO.setPageData(responseDto.getPageData());
+				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+			} else if (!CollectionUtils.isEmpty(searchDto.getUserSubTypes())
+					&& StringUtils.isBlank(searchDto.getName())) {
+				log.info("searching is based on userSubTypes: {}", searchDto.getUserSubTypes());
+				ResponseDTO responseDto = null;
+				if (searchDto.getUserSubTypes().contains(UserSubType.ALL)) {
+					responseDto = customerProfileRepository.findAllByUserType(searchDto.getUserType(), pageable);
+				} else {
+					responseDto = customerProfileRepository.findAllByUserTypeAndUserSubTypeIn(searchDto.getUserType(),
+							searchDto.getUserSubTypes(), pageable);
+
+				}
+				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+				customerProfilePagingDTO.setPageData(responseDto.getPageData());
+
+			} else {
+				log.info("getProfiles(), Invalid SearchDto, all fields blank");
+				throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 			}
-			else {
-				responseDto = customerProfileRepository
-						.findAllByUserTypeAndUserSubTypeIn(searchDto.getUserType(), searchDto.getUserSubTypes(), pageable);
-				
+
+		} else // for m2m
+		{
+			UserSubType excludeUserSubType = excludeUserSubTypeList.get(0);
+			if (StringUtils.isNotBlank(searchDto.getMobile())) {
+				log.info("searching is based on mobile: {}", searchDto.getMobile());
+				customerProfilePagingDTO.setProfiles(
+						customerProfileRepository.findAllByUserTypeAndMobileAndUserSubTypeNotIn(searchDto.getUserType(),
+								searchDto.getMobile(), excludeUserSubType));
+			} else if (StringUtils.isNotBlank(searchDto.getEmail())) {
+				log.info("searching is based on email: {}", searchDto.getEmail());
+				customerProfilePagingDTO.setProfiles(customerProfileRepository
+						.findAllByUserTypeAndEmailAndUserSubTypeNotIn(searchDto.getUserType(), searchDto.getEmail(), excludeUserSubType));
+			} else if (!CollectionUtils.isEmpty(searchDto.getCustomerIds())) {
+				log.info("searching is based on customerIds: {}", searchDto.getCustomerIds());
+				customerProfilePagingDTO.setProfiles(customerProfileRepository
+						.findAllByUserTypeAndCustomerIdsAndUserSubTypeNotIn(searchDto.getUserType(), searchDto.getCustomerIds(), excludeUserSubType));
+			} else if (!CollectionUtils.isEmpty(searchDto.getUserSubTypes())
+					&& StringUtils.isNotBlank(searchDto.getName())) {
+				log.info("searching is based on name and UserSubTypes: {}", searchDto.getName(),
+						searchDto.getUserSubTypes());
+				ResponseDTO responseDto = null;
+				if (searchDto.getUserSubTypes().contains(UserSubType.ALL)) {
+					responseDto = customerProfileRepository.findAllByUserTypeAndFirstName(searchDto.getUserType(),
+							searchDto.getName(), pageable);
+				} else {
+					responseDto = customerProfileRepository.findAllByUserSubTypeAndFirstName(
+							searchDto.getUserSubTypes(), searchDto.getName(), pageable);
+				}
+
+				customerProfilePagingDTO.setPageData(responseDto.getPageData());
+				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+			} else if (searchDto.getIdType() != null) {
+				ResponseDTO responseDto = null;
+				if (StringUtils.isNotBlank(searchDto.getIdNumber())) {
+					log.info("searching is based on idType: {} and idNumber: {}", searchDto.getIdType(),
+							searchDto.getIdNumber());
+					responseDto = customerProfileRepository.findAllByUserTypeAndResidentIdTypeAndResidentIdNumber(
+							searchDto.getUserType(), searchDto.getIdType(), searchDto.getIdNumber(), pageable);
+				} else {
+					log.info("searching is based on idType: {}", searchDto.getIdType());
+					responseDto = customerProfileRepository.findAllByUserTypeAndResidentIdType(searchDto.getUserType(),
+							searchDto.getIdType(), pageable);
+				}
+				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+				customerProfilePagingDTO.setPageData(responseDto.getPageData());
+
+			} else if (StringUtils.isNotBlank(searchDto.getName())
+					&& CollectionUtils.isEmpty(searchDto.getUserSubTypes())) {
+				log.info("searching is based on name: {}", searchDto.getName());
+				ResponseDTO responseDto = customerProfileRepository
+						.findAllByUserTypeAndFirstNameAndUserSubTypeNotIn(searchDto.getUserType(), searchDto.getName(),excludeUserSubType, pageable);
+				customerProfilePagingDTO.setPageData(responseDto.getPageData());
+				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+			} else if (!CollectionUtils.isEmpty(searchDto.getUserSubTypes())
+					&& StringUtils.isBlank(searchDto.getName())) {
+				log.info("searching is based on userSubTypes: {}", searchDto.getUserSubTypes());
+				ResponseDTO responseDto = null;
+				if (searchDto.getUserSubTypes().contains(UserSubType.ALL)) {
+					responseDto = customerProfileRepository.findAllByUserType(searchDto.getUserType(), pageable);
+				} else {
+					responseDto = customerProfileRepository.findAllByUserTypeAndUserSubTypeIn(searchDto.getUserType(),
+							searchDto.getUserSubTypes(), pageable);
+
+				}
+				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+				customerProfilePagingDTO.setPageData(responseDto.getPageData());
+
+			} else {
+				log.info("getProfiles(), Invalid SearchDto, all fields blank");
+				throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 			}
-			customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
-			customerProfilePagingDTO.setPageData(responseDto.getPageData());
-			
-		} else {
-			log.info("getProfiles(), Invalid SearchDto, all fields blank");
-			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+
 		}
-		 for(CustomerProfile profile : customerProfilePagingDTO.getProfiles()) {
-			 if(profile.getMobile().startsWith("D")) {
-				 profile.setIsDelinked(true);
+		for (CustomerProfile profile : customerProfilePagingDTO.getProfiles()) {
+			if (profile.getMobile().startsWith("D")) {
+				profile.setIsDelinked(true);
+			} else {
+				profile.setIsDelinked(false);
 			}
-			 else {
-				 profile.setIsDelinked(false);
-			 }
 		}
 		return customerProfilePagingDTO;
 	}
@@ -251,12 +328,13 @@ public class SearchServiceImpl implements SearchService {
 		return search(request, searchDto, Arrays.asList(searchUserEnum), pageable);
 	}
 
-	private ResponseDTO search(HttpServletRequest request, @Valid SearchDto searchDto, List<SearchUserEnum> searches, Pageable pageable) {
+	private ResponseDTO search(HttpServletRequest request, @Valid SearchDto searchDto, List<SearchUserEnum> searches,
+			Pageable pageable) {
 		String customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
 		boolean dateCheck = false;
 		Timestamp startDateTime = null;
 		Timestamp endDateTime = null;
-		log.info("User enum list size : {}",searches.size());
+		log.info("User enum list size : {}", searches.size());
 		if (searchDto.getStartDate() != null) {
 			startDateTime = new Timestamp(searchDto.getStartDate());
 		}
@@ -290,7 +368,8 @@ public class SearchServiceImpl implements SearchService {
 				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdNotNullAndCreationDateTimeBetween(
 						customerId, searchDto, startDateTime, endDateTime, pageable);
 			} else {
-				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(customerId, searchDto, pageable);
+				responseDto = customerKycRepository.findAllByUserTypeAndTicketIdOrMobileOrName(customerId, searchDto,
+						pageable);
 			}
 			userKycList = webClient.getInstances(responseDto, CustomerKyc.class);
 		} catch (BaseException e) {
@@ -302,7 +381,7 @@ public class SearchServiceImpl implements SearchService {
 		if (Collections.isEmpty(userKycList)) {
 			log.info("No customer kyc exists for Request: {}", searchDto);
 			return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-		}		
+		}
 
 		List<UserKycListData> userKycListData = new ArrayList<>();
 		for (CustomerKyc customerKyc : userKycList) {
