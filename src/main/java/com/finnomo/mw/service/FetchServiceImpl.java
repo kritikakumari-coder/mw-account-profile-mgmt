@@ -125,7 +125,7 @@ public class FetchServiceImpl implements FetchService {
 
 		if (customerProfile == null) {
 			log.info("No profiles exists for Request: {}", fetchDto);
-			return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			return responseDtoBuilder.build(ResponseCodeConstant.NUMBER_NOT_VALID);
 		}
 		log.info("customer ids to search data : {}", customerProfile.getCustomerId());
 		
