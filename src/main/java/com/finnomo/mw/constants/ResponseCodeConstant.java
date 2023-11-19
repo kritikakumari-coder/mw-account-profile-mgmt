@@ -162,4 +162,6 @@ public final class ResponseCodeConstant {
 
 	// CR189.1
 	public static final int INVALID_GALLERY_QR_CODE = 4205;
+	
+	public static final int NUMBER_NOT_VALID = 4440;
 }
