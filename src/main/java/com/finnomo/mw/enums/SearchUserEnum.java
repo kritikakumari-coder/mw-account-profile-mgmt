@@ -18,7 +18,7 @@ public enum SearchUserEnum {
 
 	// Dont change order of this list. Always add in end
 	private static List<SearchUserEnum> customerSearches = Arrays.asList(PROFILE, KYC, ADDRESS, RFI, LOCK, BALANCE,
-			AML_RFI, WALLET, CUSTOMER_ADDITIONAL_FIELDS, VENDOR);
+			AML_RFI, WALLET, CUSTOMER_ADDITIONAL_FIELDS, VENDOR,WPS_DETAILS);
 
 	// Dont change order of this list. Always add in end
 	private static List<SearchUserEnum> organizationSearches = Arrays.asList(PROFILE, ORGANIZATION_DETAIL, KYC, ADDRESS,
