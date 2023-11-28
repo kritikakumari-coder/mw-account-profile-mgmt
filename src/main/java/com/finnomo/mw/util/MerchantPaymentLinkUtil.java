@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -136,7 +137,7 @@ public class MerchantPaymentLinkUtil {
 			}
 			return null;
 		} catch (Exception e) {
-			log.info("API Encountered an error {}", e.getLocalizedMessage());
+			log.info("API Encountered an error {}", ExceptionUtils.getStackTrace(e));
 			return null;
 		} finally {
 			if(null != response) {
