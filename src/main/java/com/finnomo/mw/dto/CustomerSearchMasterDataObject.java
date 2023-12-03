@@ -35,5 +35,7 @@ public class CustomerSearchMasterDataObject extends SearchMasterDataObject {
 	private CustomerVendorProfile customerVendorProfile;
 
 	private AdditionalFieldsDTO additionalFields;
+	
+	private List<FetchAvailableCardsDTO> wpsCardDetails;
 
 }

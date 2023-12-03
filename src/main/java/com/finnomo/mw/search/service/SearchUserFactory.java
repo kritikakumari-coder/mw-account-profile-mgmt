@@ -46,7 +46,9 @@ public class SearchUserFactory {
 	@Autowired
 	private SearchUserOrgFunctionality searchUserOrgFunctionality;
 	@Autowired
-	SearchUserCommission searchUserCommission;
+	private SearchUserCommission searchUserCommission;
+	@Autowired
+	private SearchWpsCardDetails searchWpsCardDetails;
 
 	public SearchUserService getInstance(SearchUserEnum searchUserEnum) {
 		SearchUserService userService = null;
@@ -100,6 +102,8 @@ public class SearchUserFactory {
 		case ORG_COMMISSION:
 			userService = searchUserCommission;
 			break;
+		case WPS_CARD_DETAILS:
+			userService = searchWpsCardDetails;
 		default:
 			break;
 		}

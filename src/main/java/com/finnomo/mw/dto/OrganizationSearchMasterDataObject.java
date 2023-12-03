@@ -60,5 +60,5 @@ public class OrganizationSearchMasterDataObject extends SearchMasterDataObject {
 	
 	private List<OrganisationServiceChargeDTO> organisationServiceCharge;
 
-
+	private List<FetchAvailableCardsDTO> wpsCardDetails;
 }
