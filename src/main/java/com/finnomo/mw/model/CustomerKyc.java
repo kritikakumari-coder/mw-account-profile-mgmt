@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.sql.Date;
 import java.sql.Timestamp;
 
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.KycType;
 import com.finnomo.mw.enums.UserType;
@@ -38,4 +39,5 @@ public class CustomerKyc implements Serializable {
 	private Date ridExpiryDate;
 	private boolean isDeleted;
 	private UserType userType;
+	private Channel channel;
 }
