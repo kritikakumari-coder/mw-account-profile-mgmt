@@ -476,7 +476,7 @@ public class QRServiceImpl implements QRService {
 
 			log.error(ApplicationConstants.LOG_PREFIX + "parse qr  errors: {}", api, requestId,
 					customerId, e);
-			throw e;
+			return responseDTOBuilder.build(ResponseCodeConstant.INVALID_QR_CODE, qrDTO);
 		}
 	
 	}
