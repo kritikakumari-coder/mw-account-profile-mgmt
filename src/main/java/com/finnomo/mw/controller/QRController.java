@@ -6,7 +6,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 
-import com.finnomo.mw.service.CustomerProfileService;
 import com.finnomo.mw.util.Utility;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -61,8 +60,10 @@ public class QRController {
                                               @Valid @RequestBody QrDTO qrDTO, @RequestHeader Map<String, String> headers) {
         String api = APIConstants.API_VERSIONING + APIConstants.QR + APIConstants.PARSE;
         log.info(ApplicationConstants.LOG_PREFIX + ", data: {}", api, null, null, qrDTO);
-        ResponseDTO responseDTO = qrService.parseQRCode(request, qrDTO, api, headers);
-        log.info(ApplicationConstants.LOG_PREFIX + ", Data : {}", api, null, null, responseDTO);
+        Long customerId = Utility.getCustomerId(request);
+        Long requestID = Utility.getRequestId(request);
+        ResponseDTO responseDTO = qrService.getValidQRResponse(request, qrDTO, headers, api, requestID, customerId);
+        log.info(ApplicationConstants.LOG_PREFIX + ", Data : {}", api, requestID, customerId, responseDTO);
         return new ResponseEntity<>(responseDTO, HttpStatus.OK);
     }
 

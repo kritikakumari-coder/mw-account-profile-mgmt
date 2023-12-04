@@ -1,5 +1,5 @@
 package com.finnomo.mw.enums;
 
 public enum QRType {
-	STATIC,DYNAMIC,KARAWA, GENERIC
+	STATIC,DYNAMIC, KARWA, GENERIC,WALLET_TRANSFER
 }

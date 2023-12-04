@@ -526,15 +526,40 @@ public class QRServiceImpl implements QRService {
             log.info(ApplicationConstants.LOG_PREFIX + " KarawaQRCodeDetailsV2 with karawaQRCodeId {} " +
                     "saved successfully!",api, requestId, customerId, karawaPayments.getKarawaQRCodeId());
 
-            qrCodeDataResponse.setQrCodeType(QRType.KARAWA);
+            qrCodeDataResponse.setQrCodeType(QRType.KARWA);
             qrCodeDataResponse.setKarawaQRCodeData(karawaPayments);
             return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, qrCodeDataResponse);
 
         } catch (Exception ex) {
             log.info("RequestId:{} , Exception while fetching Karawa QR code details -> {}", requestId,
                     ex.getMessage());
-            return responseDTOBuilder.build(ResponseCodeConstant.INVALID_KARAWA_QR_CODE, QRType.KARAWA);
+            return responseDTOBuilder.build(ResponseCodeConstant.INVALID_KARAWA_QR_CODE, QRType.KARWA);
         }
     }
 
+	@Override
+	public ResponseDTO getValidQRResponse(HttpServletRequest request, QrDTO qrDTO, Map<String, String> headers, String api, Long requestID, Long customerId) {
+		switch (qrDTO.getQrType()) {
+			case WALLET_TRANSFER:
+				log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for WALLET_TRANSFER QRCode", api, requestID, customerId);
+				return  parseQRCode(request, qrDTO, api, headers);
+			case KARWA:
+				log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for KARWA QRCode", api, requestID, customerId);
+				return fetchKarawaQRCodeDetailsV2(request, qrDTO, APIConstants.PARSE_QRCODE_V2, requestID, customerId);
+			case GENERIC:
+				String apiQRCode = qrDTO.getQrCode();
+				if (apiQRCode.contains(ApplicationConstants.KARWA_QRCODE_URL_CHECK)) {
+
+					log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for KARWA QRCode", APIConstants.PARSE_QRCODE_V2, requestID, customerId);
+					return fetchKarawaQRCodeDetailsV2(request, qrDTO, APIConstants.PARSE_QRCODE_V2, requestID, customerId);
+				} else {
+					log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for GENERIC QrCode", api, requestID, customerId);
+					return parseQRCode(request, qrDTO, APIConstants.PARSE_QRCODE_V2, headers);
+				}
+			default:
+				log.info(ApplicationConstants.LOG_PREFIX + " INVALID QrCode", api, requestID, customerId);
+				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_QR_CODE,
+						HttpStatus.BAD_REQUEST);
+		}
+	}
 }
