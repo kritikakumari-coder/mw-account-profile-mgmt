@@ -59,10 +59,12 @@ public class QRController {
     public ResponseEntity<Object> parseQRCode(HttpServletRequest request, HttpServletResponse response,
                                               @Valid @RequestBody QrDTO qrDTO, @RequestHeader Map<String, String> headers) {
         String api = APIConstants.API_VERSIONING + APIConstants.QR + APIConstants.PARSE;
-        log.info(ApplicationConstants.LOG_PREFIX + ", data: {}", api, null, null, qrDTO);
-        ResponseDTO responseDTO = qrService.parseQRCode(request, qrDTO, api, headers);
-//        ResponseDTO responseDTO = qrService.getValidQRResponse(request, qrDTO, headers, api, requestID, customerId);
-        log.info(ApplicationConstants.LOG_PREFIX + ", Data : {}", api, null, null, responseDTO);
+        Long customerId = Utility.getCustomerId(request);
+        Long requestID = Utility.getRequestId(request);
+        log.info(ApplicationConstants.LOG_PREFIX + ", data: {}", api, requestID, customerId, qrDTO);
+//        ResponseDTO responseDTO = qrService.parseQRCode(request, qrDTO, api, headers);
+        ResponseDTO responseDTO = qrService.getValidQRResponse(request, qrDTO, headers, api, requestID, customerId);
+        log.info(ApplicationConstants.LOG_PREFIX + ", Data : {}", api, requestID, customerId, responseDTO);
         return new ResponseEntity<>(responseDTO, HttpStatus.OK);
     }
 
