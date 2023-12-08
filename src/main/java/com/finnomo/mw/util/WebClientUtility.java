@@ -32,6 +32,7 @@ import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.exception.WebClientException;
+import com.finnomo.mw.repo.BulkUpdateTicketDTO;
 import com.netflix.hystrix.contrib.javanica.annotation.DefaultProperties;
 import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
 
@@ -317,7 +318,7 @@ public class WebClientUtility {
 	}
 	
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
-	public ResponseDTO updateBulkTicketDetails(String url, List<TicketDTO> ticket) {
+	public ResponseDTO updateBulkTicketDetails(String url, BulkUpdateTicketDTO ticket) {
 		try {
 			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
 			ResponseDTO responseDTO = webClientBuilder.build().put().uri(uri).bodyValue(ticket).retrieve()
@@ -345,7 +346,7 @@ public class WebClientUtility {
 		return uriBuilder.build();
 	}
 
-	public ResponseDTO coreServiceFallback(String url, List<TicketDTO> ticket) {
+	public ResponseDTO coreServiceFallback(String url, BulkUpdateTicketDTO ticket) {
 		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "criteria: {}, params: {}", url, ticket);
 		return null;
 

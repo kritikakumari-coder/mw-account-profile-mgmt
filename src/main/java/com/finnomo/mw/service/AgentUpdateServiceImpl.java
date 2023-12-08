@@ -45,6 +45,7 @@ import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.AgentDetailRepository;
+import com.finnomo.mw.repo.BulkUpdateTicketDTO;
 import com.finnomo.mw.repo.CoreTicketServiceImpl;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
@@ -305,6 +306,9 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 	@Override
 	public ResponseDTO updateTicketAndDeleteAgent(HttpServletRequest request, UpdateAssignedTicketList agentUpdateDto) {
 		ResponseDTO responseDTO = null;
+		BulkUpdateTicketDTO ticketUpdateList = BulkUpdateTicketDTO.builder().build();
+		Long agentId = Utility.getAgentId(request);
+		List<TicketDTO> updateList = new ArrayList<>();
 		try {
 			if(!agentUpdateDto.getUpdateAgentList().isEmpty()){
 				for(UpdateAssignedTicket updateAgent : agentUpdateDto.getUpdateAgentList()) {
@@ -315,16 +319,19 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 								.ticketCategoryIds(ticketCategory)
 								.ticketStatus(ApplicationConstants.PENDING_STATUS).techUserId(Long.valueOf(updateAgent.getOldAgentId())).build();
 						List<TicketDetailsModel> ticketList = ticketDetailsRepo.searchTickets(searchTicketDto);
-						List<TicketDTO> ticketUpdateList = new ArrayList<>();
-						for(TicketDetailsModel ticketEntity : ticketList) {
-							TicketDTO ticketDTO = TicketDTO.builder().ticketId(ticketEntity.getTicketId()).techUserId(updateAgent.getNewAgentId()).build();
-							ticketUpdateList.add(ticketDTO);
+						for (TicketDetailsModel ticketEntity : ticketList) {
+							TicketDTO ticketDTO = TicketDTO.builder().ticketId(ticketEntity.getTicketId())
+									.techUserId(String.valueOf(agentId))
+									.assignTo(Long.valueOf(updateAgent.getNewAgentId())).build();
+							updateList.add(ticketDTO);
 						}
-						responseDTO = coreTicketService.updateBulkTicket(ticketUpdateList);
+						
 					}
 				}
+				ticketUpdateList.setUserTicketListDTO(updateList);
+				responseDTO = coreTicketService.updateBulkTicket(ticketUpdateList);
 				if(responseDTO.getStatusCode() >= ResponseCodeConstant.SUCCESS_CODE) {
-					ArrayList<String> arrayList = new ArrayList<>(Collections.singletonList(agentUpdateDto.getUpdateAgentList().get(0).getNewAgentId()));
+					ArrayList<String> arrayList = new ArrayList<>(Collections.singletonList(agentUpdateDto.getUpdateAgentList().get(0).getOldAgentId()));
 					DeleteBOAgentDTO agentDeleteDto = DeleteBOAgentDTO.builder().agentIds(arrayList).build();
 					return deleteAgent(request, agentDeleteDto);
 				}
