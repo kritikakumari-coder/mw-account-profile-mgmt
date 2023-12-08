@@ -11,6 +11,7 @@ public class CoreAPIConstants {
 
 	public static final String SAVE_TICKET = "/create";
 	public static final String UPDATE_TICKET = "/update";
+	public static final String BULK_UPDATE_TICKET = "/bulkUpdate";
 
 	public static final String SAVE_AGENT_DATA = "/agent-level-data";
 	public static final String PATH_VARIABLE_ID = "{id}";
