@@ -374,4 +374,21 @@ public class Utility {
 		}
 		return hostname;
 	}
+	
+	public String getCorrelationIdForNextCall() {
+		String token;
+		try {
+			HttpServletRequest servletRequest = ((ServletRequestAttributes) RequestContextHolder
+					.currentRequestAttributes()).getRequest();
+			if (servletRequest == null)
+				token = UUID.randomUUID().toString();
+			else
+				token = servletRequest.getHeader(ApplicationConstants.CORRELATION_ID);
+		} catch (Exception e) {
+			log.info("This is not http request");
+			token = UUID.randomUUID().toString();
+		}
+		log.info("correlation id to pass  in next call is : " + token);
+		return token;
+	}
 }

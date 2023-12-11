@@ -1,5 +1,6 @@
 package com.finnomo.mw.repo;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +11,8 @@ import com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepository.JourneyCust
 import com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepositoryServiceGrpc;
 import com.finnomo.mw.grpc.config.JourneyCustomerIdMappingRepositoryServiceGrpc.JourneyCustomerIdMappingRepositoryServiceBlockingStub;
 import com.finnomo.mw.model.JourneyCustomerIdMapping;
+import com.finnomo.mw.util.CorrelationClientInterceptor;
+import com.finnomo.mw.util.Utility;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -24,12 +27,15 @@ public class JourneyCustomerIdMappingRepository {
 
 	@Value("${registration.grpc.port}")
 	private String port;
+	@Autowired
+	private Utility utility;
 
 	public JourneyCustomerIdMapping findByJourneyCode(String code) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			JourneyCustomerIdMappingRepositoryServiceBlockingStub stub = JourneyCustomerIdMappingRepositoryServiceGrpc
 					.newBlockingStub(channel);

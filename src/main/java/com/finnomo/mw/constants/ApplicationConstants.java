@@ -247,4 +247,5 @@ public class ApplicationConstants {
 	public static final String CR_EXPIRY_RESUBMIT_MODULE = "org_resubmit_kyc";
 
 	public static final String KARWA_QRCODE_URL_CHECK = "karwatechnologies.com";
+	public static final String CORRELATION_ID = "X-CorrelationID";
 }

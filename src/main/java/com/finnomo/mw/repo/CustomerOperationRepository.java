@@ -1,5 +1,6 @@
 package com.finnomo.mw.repo;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +11,8 @@ import com.finnomo.mw.grpc.config.CustomerOperationRepository.CustomerOperationR
 import com.finnomo.mw.grpc.config.CustomerOperationRepositoryServiceGrpc;
 import com.finnomo.mw.grpc.config.CustomerOperationRepositoryServiceGrpc.CustomerOperationRepositoryServiceBlockingStub;
 import com.finnomo.mw.model.CustomerOperationLogging;
+import com.finnomo.mw.util.CorrelationClientInterceptor;
+import com.finnomo.mw.util.Utility;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -28,12 +31,15 @@ public class CustomerOperationRepository{
 
 	@Value("${registration.grpc.port}")
 	private String port;
+	@Autowired
+	private Utility utility;
 	
 	public CustomerOperationLogging saveAndFlush(CustomerOperationLogging data) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			CustomerOperationRepositoryServiceBlockingStub stub = CustomerOperationRepositoryServiceGrpc
 					.newBlockingStub(channel);
