@@ -1,5 +1,6 @@
 package com.finnomo.mw.repo;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -11,6 +12,8 @@ import com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceGrpc.ApiConfigReposi
 import com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigRequest;
 import com.finnomo.mw.grpc.config.ApiConfigRepositoryServiceOuterClass.ApiConfigResponse;
 import com.finnomo.mw.model.ApiConfig;
+import com.finnomo.mw.util.CorrelationClientInterceptor;
+import com.finnomo.mw.util.Utility;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -26,11 +29,15 @@ public class ApiConfigRepository{
 	@Value("${registration.grpc.port}")
 	private String port;
 	
+	@Autowired
+	private Utility utility;
+	
 	public ApiConfig findByType(ActionType actionType) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			ApiConfigRepositoryServiceBlockingStub stub = ApiConfigRepositoryServiceGrpc.newBlockingStub(channel);
 
