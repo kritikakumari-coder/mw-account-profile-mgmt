@@ -13,10 +13,15 @@ import lombok.NoArgsConstructor;
 @Builder
 public class OrgWpsDetails {
 
+	Boolean wpsUser;
 	private OrgWpsStatus wpsStatus;
 	private String responseDescription;
-	private String wpsRefefernceId;
 	private String virtualIban;
-	private String virtualActNumber;
-
+	private String virtualAccountNumber;
+	private String employerName;
+	private String termsAndConditionsPgUrl;
+	private Long wpsConsentDate;
+	private Long employerId;
+	private String wpsConsentStatus;
+	private Long wpsReferenceId;
 }
