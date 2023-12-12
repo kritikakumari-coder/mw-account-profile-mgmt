@@ -250,7 +250,7 @@ public class WebClientUtility {
 		throw new ValidationException(ResponseCodeConstant.EXCEPTION_CODE);
 	}
 
-	private void checkCoreException(ResponseDTO responseDTO) {
+	public void checkCoreException(ResponseDTO responseDTO) {
 		if (responseDTO != null && responseDTO.getStatusCode() != null
 				&& (responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE
 						|| responseDTO.getStatusCode() == 500)) {
