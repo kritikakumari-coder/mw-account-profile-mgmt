@@ -2,7 +2,10 @@ package com.finnomo.mw.service.impl;
 
 import java.sql.Timestamp;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -10,25 +13,51 @@ import java.util.Optional;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
-import com.finnomo.mw.constants.*;
-import com.finnomo.mw.dto.*;
-import com.finnomo.mw.model.KarawaPayments;
-import com.finnomo.mw.repo.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.constants.AdditionalDataFieldConstant;
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.CoreAPIConstants;
+import com.finnomo.mw.constants.MerchantTxnIdentifierConstants;
+import com.finnomo.mw.constants.PersonalIdentifierContants;
+import com.finnomo.mw.constants.QRCodeConstants;
+import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.AdditionalDataField;
+import com.finnomo.mw.dto.MerchantTxnIdentifier;
+import com.finnomo.mw.dto.ModuleNameDTO;
+import com.finnomo.mw.dto.PersonalIdentifier;
+import com.finnomo.mw.dto.QRCodeAttributes;
+import com.finnomo.mw.dto.QRCodeDataResponseDTO;
+import com.finnomo.mw.dto.QRCodeTag;
+import com.finnomo.mw.dto.QrCoreDTO;
+import com.finnomo.mw.dto.QrDTO;
+import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.QRType;
 import com.finnomo.mw.enums.QrStatus;
+import com.finnomo.mw.enums.TransactionType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.OnboardException;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.KarawaPayments;
 import com.finnomo.mw.model.TerminalDetails;
+import com.finnomo.mw.repo.CountryNationalityA2A3ModelRepository;
+import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.KarawaPaymentsRepository;
+import com.finnomo.mw.repo.QrCodeRepository;
+import com.finnomo.mw.repo.TerminalRepository;
 import com.finnomo.mw.service.ChannelAbstract;
 import com.finnomo.mw.service.QRService;
 import com.finnomo.mw.util.AmountUtility;
@@ -64,6 +93,9 @@ public class QRServiceImpl implements QRService {
 
     @Autowired
     private KarawaPaymentsRepository karawaPaymentsRepository;
+    
+    @Autowired
+	private WebClient.Builder webClientBuilder;
 
 	@Value("${qcb.participant.id}")
 	private String bicCode;
@@ -74,6 +106,10 @@ public class QRServiceImpl implements QRService {
 	@Value("${vodafone.comm.settlemet.credit.acc.currency}")
 	private String currency;
 	
+	@Value("${mw.velocity.url}")
+	private String mwVelocityUrl;
+	
+	@SuppressWarnings("unchecked")
 	@Override
 	public ResponseDTO generateQRCode(HttpServletRequest request, QrDTO qrDTO, String api,Map<String, String> headers) {
 		
@@ -103,6 +139,31 @@ public class QRServiceImpl implements QRService {
 				throw new OnboardException(ResponseCodeConstant.PROFILE_DOES_NOT_EXIST_CODE);
 			
 			Double parsedAmount = AmountUtility.convertAmount(qrDTO.getDecryptedAmount());
+			if (Channel.POS.equals(channel)) {
+				userValidationResp = qrCodeAmountValidation(request, qrDTO);
+				ValidatorUtility.isNotNull(userValidationResp, userValidationResp.getStatusCode());
+				if (userValidationResp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+					log.info("transaction validation failed. Response received from core velocity limit check : {}",
+							userValidationResp);
+					return userValidationResp;
+				} else {
+					Object responseData = userValidationResp.getData();
+					if (responseData instanceof List) {
+						List<Map<String, String>> velocityLimitResp = (List<Map<String, String>>) responseData;
+						if (velocityLimitResp == null || velocityLimitResp.isEmpty()) {
+							throw new OnboardException(ResponseCodeConstant.FAILURE_CODE);
+						}
+						Map<String, String> p2mVelocityLimit = velocityLimitResp.get(0);
+						String minTxnAmount = p2mVelocityLimit.get("minTxnAmount");
+						String maxTxnAmount = p2mVelocityLimit.get("maxTxnAmount");
+						if (Double.valueOf(minTxnAmount) > parsedAmount) {
+							return responseDTOBuilder.build(ResponseCodeConstant.MIN_TXN_AMOUNT_BREACHED);
+						} else if (parsedAmount > Double.valueOf(maxTxnAmount)) {
+							return responseDTOBuilder.build(ResponseCodeConstant.MAX_TXN_AMOUNT_REACHED);
+						}
+					}
+				}
+			}
 			ResponseDTO generateQRResponse = generateQR(channel, qrDTO, parsedAmount, cp);
 			if (generateQRResponse.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 				return generateQRResponse;
@@ -118,6 +179,38 @@ public class QRServiceImpl implements QRService {
 			throw e;
 		}
 		
+	}
+
+	private ResponseDTO qrCodeAmountValidation(HttpServletRequest request, QrDTO qrDTO) {
+		ResponseDTO responseEntity = null;
+		try {
+			String customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
+			String userType = request.getHeader(ApplicationConstants.USER_TYPE);
+			String userSubType = request.getHeader(ApplicationConstants.USER_SUB_TYPE);
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+			headers.add(ApplicationConstants.CUSTOMER_ID, customerId);
+			headers.add(ApplicationConstants.USER_TYPE, userType);
+			headers.add(ApplicationConstants.USER_SUB_TYPE, userSubType);
+		
+			String url = mwVelocityUrl.concat(ApplicationConstants.TRANSACTION_VELOCITY_LIMIT);
+			List<TransactionType> moduleNameTxn = new ArrayList<>();
+			moduleNameTxn.add(TransactionType.PEER_TO_MERCHANT);
+			ModuleNameDTO moduleName = new ModuleNameDTO();
+			moduleName.setModuleName(moduleNameTxn);
+			log.info("Rest call to URl : {}, METHOD: {}, HEADERS : {}, REQUESTBODY: {}", url, HttpMethod.POST, headers, moduleName);
+			
+			responseEntity = webClientBuilder.build().post().uri(url).headers(httpHeaders -> httpHeaders.addAll(headers)).
+					bodyValue(moduleName).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			webClientUtility.checkCoreException(responseEntity);
+			log.info("NotifyPOS Response : {} ", responseEntity);
+			return responseEntity;
+		} catch (Exception e) {
+			log.info("Error in NotifyPOS : {} ", e.getMessage());
+			return null;
+		}
 	}
 
 	private ChannelAbstract validateGenerateQrRequest(QrDTO qrDTO, Map<String, String> headers) {
