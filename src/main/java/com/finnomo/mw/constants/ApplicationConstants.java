@@ -250,4 +250,6 @@ public class ApplicationConstants {
 	public static final String CORRELATION_ID = "X-CorrelationID";
 	
 	public static final String TRANSACTION_VELOCITY_LIMIT = "/transaction/velocity-limit";
+	public static final String CONSENTED  = "CONSENTED";
+
 }
