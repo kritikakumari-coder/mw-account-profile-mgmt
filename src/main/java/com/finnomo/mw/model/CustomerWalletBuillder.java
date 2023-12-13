@@ -17,6 +17,7 @@ public class CustomerWalletBuillder {
 	Double lastMonthBalance;
 	Timestamp lastMonthBalanceDateTime;
 	Timestamp creationTime;
+	Double holdMoney;
 
 	public CustomerWalletBuillder(Long customerId, Boolean isEnabled, WalletType walletType, WalletStatus walletStatus,
 			Double balance) {
@@ -80,5 +81,11 @@ public class CustomerWalletBuillder {
 	public CustomerWallet build() {
 		return new CustomerWallet(this);
 	}
+
+	public CustomerWalletBuillder setHoldMoney(Double holdMoney) {
+		this.holdMoney = holdMoney;
+		return this;
+	}
+
 
 }
