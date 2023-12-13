@@ -24,6 +24,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.AndroidPackageInfoRQDTO;
 import com.finnomo.mw.dto.DynamicLinkInfo;
 import com.finnomo.mw.dto.IOSBundleInfoRQDTO;
+import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ShortPaymentLinkRQDTO;
 import com.finnomo.mw.dto.ShortUrlDAO;
 import com.finnomo.mw.enums.BankServiceName;
@@ -120,10 +121,8 @@ public class MerchantPaymentLinkUtil {
 
 			logRequest(url, HttpMethod.POST, headers, shortLink);
 			HttpEntity<ShortPaymentLinkRQDTO> request = new HttpEntity<>(shortLink, headers);
-
-			response = restTemplate.exchange(url, HttpMethod.POST, request,
-					new ParameterizedTypeReference<ShortUrlDAO>() {
-					});
+			response=restTemplate.postForEntity(url, request, ShortUrlDAO.class);
+			
 			logResponse(response);
 
 			int statusCode = response.getStatusCodeValue();
