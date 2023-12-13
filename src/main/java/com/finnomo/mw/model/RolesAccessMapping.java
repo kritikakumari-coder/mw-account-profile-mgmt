@@ -55,6 +55,12 @@ public class RolesAccessMapping {
 	
 	private Boolean isAllowed;
 
+	private Boolean utilityPayment;
+
+	private Boolean cashInPOS;
+
+	private Boolean customerPaymentPOS;
+
 	
 
 
