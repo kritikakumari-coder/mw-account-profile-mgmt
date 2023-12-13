@@ -162,4 +162,9 @@ public final class ResponseCodeConstant {
 
 	// CR189.1
 	public static final int INVALID_GALLERY_QR_CODE = 4205;
+	
+	public static final int NUMBER_NOT_VALID = 4440;
+	
+	public static final int MIN_TXN_AMOUNT_BREACHED = 5925;
+	public static final int MAX_TXN_AMOUNT_REACHED = 5525;
 }

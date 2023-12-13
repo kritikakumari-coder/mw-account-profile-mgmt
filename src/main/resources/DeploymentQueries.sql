@@ -77,3 +77,6 @@ CREATE SEQUENCE  "IPAY_MW"."KARAWA_QR_CODE_ID_SEQ"  MINVALUE 1 MAXVALUE 99999999
 
 insert into mw_messages (code,message_en,message_hi,message_ar) VALUES ('4205','Selected QR is not valid','चुना गया QR कोड मान्य नहीं है','رمز الاستجابة السريعة المحدد غير صالح');
 
+Insert into MW_MESSAGES (CODE,MESSAGE_EN,MESSAGE_HI,MESSAGE_AR) values ('4440','Number is not valid!',null,null);
+
+

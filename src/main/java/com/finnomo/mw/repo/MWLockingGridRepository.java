@@ -3,6 +3,7 @@ package com.finnomo.mw.repo;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,8 @@ import com.finnomo.mw.grpc.config.LockingGridRepositoryServiceGrpc.LockingGridRe
 import com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest;
 import com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse;
 import com.finnomo.mw.model.MWLockingGrid;
+import com.finnomo.mw.util.CorrelationClientInterceptor;
+import com.finnomo.mw.util.Utility;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -29,12 +32,16 @@ public class MWLockingGridRepository {
 	@Value("${registration.grpc.port}")
 	private String port;
 	
+	@Autowired
+	private Utility utility;
+	
 	public List<MWLockingGrid> findAllByCustomerId(Long customerId){
 		List<MWLockingGrid> response = new ArrayList<>();
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			LockingGridRepositoryServiceBlockingStub stub = LockingGridRepositoryServiceGrpc.newBlockingStub(channel);
 
@@ -57,8 +64,9 @@ public class MWLockingGridRepository {
 	public void deleteAll(List<MWLockingGrid> lockGrid) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 			
 			LockingGridRequest.Builder request = LockingGridRequest.newBuilder();
 			

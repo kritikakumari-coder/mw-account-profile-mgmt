@@ -69,5 +69,4 @@ public class QrDTO {
 	private Long orgId;
 
 	private Boolean isGallery;
-	
 }

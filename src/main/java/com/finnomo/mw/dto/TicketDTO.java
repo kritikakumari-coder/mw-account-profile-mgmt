@@ -71,6 +71,8 @@ public class TicketDTO {
 
 	private String agentLevelDataId;
 	
+	private Long assignTo;
+	
 	private List<String> imageIds;
 
 }
