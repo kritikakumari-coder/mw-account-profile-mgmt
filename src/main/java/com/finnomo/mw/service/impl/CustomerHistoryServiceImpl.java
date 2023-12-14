@@ -88,79 +88,94 @@ public class CustomerHistoryServiceImpl implements CustomerHistoryService {
 		Long agentId = Utility.getAgentId(request);
 
 		try {
+			log.info(LoggerConstants.LOG_PREFIX + " getCustomerByAgent method STARTED for agentId :{}", api, requestId,
+					agentId);
+
 			List<GetCustomerHistoryRespDTO> resp = new ArrayList<>();
 			ResponseDTO response = customerProfileRepository.findFirstByAgentIdAndSearchText(agentId,
 					searchDto.getSearchText(), pageable);
+
+			if (response == null) {
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE, resp);
+			}
+
 			List<CustomerProfile> customerList = this.webClient.getInstances(response, CustomerProfile.class);
 
-			if (CollectionUtils.isNotEmpty(customerList)) {
-				log.info("RequestId:{} , no of customers onboarded by agent  :{} is : {}", requestId, agentId,
-						customerList.size());
-				for (CustomerProfile profile : customerList) {
-					String acountStatus = null;
-					ProfileLock activationStatus = getProfileStatus(api, requestId, profile);
-					if (ProfileLock.getActiveCases().contains(activationStatus)) {
-						acountStatus = ApplicationConstants.ACTIVE;
-					} else {
-						acountStatus = ApplicationConstants.INACTIVE;
-					}
-					String mobile = getMobileNo(profile.getMobile());
-					GetCustomerHistoryRespDTO customer = GetCustomerHistoryRespDTO.builder().name(profile.getFullName())
-							.mobile(mobile).acountStatus(acountStatus)
-							.customerRegistrationDate(DateUtility.getLongFromTimestamp(profile.getCreatedTimestamp()))
-							.build();
-					resp.add(customer);
-				}
-				if (response != null) {
-					return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, resp, response.getPageData());
-				} else
-					return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, resp);
+			if (CollectionUtils.isEmpty(customerList)) {
+				log.info("No customer Found with given filter");
+				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE, resp);
 			}
-			log.info("No customer Found with given filter");
 
-			return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE, resp);
+			log.info("RequestId:{} , no of customers onboarded by agent  :{} is : {}", requestId, agentId,
+					customerList.size());
 
+			for (CustomerProfile profile : customerList) {
+				String acountStatus = getProfileAccountStatus(api, requestId, profile);
+				String mobile = getMobileNo(profile.getMobile());
+
+				GetCustomerHistoryRespDTO customer = GetCustomerHistoryRespDTO.builder().name(profile.getFullName())
+						.mobile(mobile).acountStatus(acountStatus)
+						.customerRegistrationDate(DateUtility.getLongFromTimestamp(profile.getCreatedTimestamp()))
+						.build();
+
+				resp.add(customer);
+			}
+
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, resp, response.getPageData());
 		} catch (Exception ex) {
 			log.error("RequestId:{} , Error while getCustomerByAgent : {}", requestId, ex.getMessage());
 			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
 	}
 
+	private String getProfileAccountStatus(String api, Long requestId, CustomerProfile profile) {
+		ProfileLock activationStatus = getProfileStatus(api, requestId, profile);
+
+		if (ProfileLock.getActiveCases().contains(activationStatus)) {
+			return ApplicationConstants.ACTIVE;
+		} else {
+			return ApplicationConstants.INACTIVE;
+		}
+	}
+
 	public ProfileLock getProfileStatus(String api, Long requestId, CustomerProfile customerProfile) {
-		Long customerId = null;
 		try {
-
-			ProfileLock profileStatus = ProfileLock.ACTIVE;
-			if (customerProfile != null) {
-				customerProfile.getCustomerId();
-				log.info(LoggerConstants.LOG_PREFIX + " getProfileStatus method STARTED for customerId :{}", api,
-						requestId, customerId, customerId);
-
-				log.info(ApplicationConstants.LOG_PREFIX + " Customer KYC found for customerId :: {}", api, requestId,
-						customerId, customerId);
-				CustomerKyc kycInstance = customerKycRepository
-						.findFirstByCustomerIdOrderByCreationDateTimeDesc(customerId);
-				if (kycInstance != null && KycStatus.PENDING.equals(kycInstance.getKycStatus())) {
-					profileStatus = ProfileLock.INACTIVE_KYCPENDING;
-				}
-				List<LockingGrid> lockList = lockGridRepository
-						.findAllByCustomerIdOrderByCreationTimestampDesc(customerId);
-				for (LockingGrid grid : lockList) {
-					if (grid.getProfileLock() != null && grid.getProfileLock() != ProfileLock.ACTIVE) {
-						profileStatus = grid.getProfileLock();
-						break;
-					}
-				}
-
-			} else if (customerProfile == null || Boolean.TRUE.equals(customerProfile.getIsDeleted())) {
+			Long customerId = customerProfile != null ? customerProfile.getCustomerId() : null;
+			if (customerId == null) {
+				log.error(LoggerConstants.LOG_PREFIX + " Customer ID is null", api, requestId);
 				return ProfileLock.DEREGISTERED;
 			}
+
+			log.info(LoggerConstants.LOG_PREFIX + " getProfileStatus method STARTED for customerId :{}", api, requestId,
+					customerId);
+
+			if (Boolean.TRUE.equals(customerProfile.getIsDeleted())) {
+				return ProfileLock.DEREGISTERED;
+			}
+
+			CustomerKyc kycInstance = customerKycRepository
+					.findFirstByCustomerIdOrderByCreationDateTimeDesc(customerId);
+			log.info(ApplicationConstants.LOG_PREFIX + " Customer KYC found for customerId :: {}", api, requestId,
+					customerId);
+			if (kycInstance != null && KycStatus.PENDING.equals(kycInstance.getKycStatus())) {
+				return ProfileLock.INACTIVE_KYCPENDING;
+			}
+
+			List<LockingGrid> lockList = lockGridRepository.findAllByCustomerIdOrderByCreationTimestampDesc(customerId);
+			ProfileLock profileStatus = ProfileLock.ACTIVE;
+			for (LockingGrid grid : lockList) {
+				if (grid.getProfileLock() != null && grid.getProfileLock() != ProfileLock.ACTIVE) {
+					profileStatus = grid.getProfileLock();
+					break;
+				}
+			}
+
 			log.info(LoggerConstants.LOG_PREFIX + " Profile final status :: {}", api, requestId, customerId,
 					profileStatus);
 			return profileStatus;
 		} catch (Exception e) {
 			log.error(LoggerConstants.LOG_PREFIX + ", Errors while processing getProfileStatus method. Exception {}",
-					api, requestId, customerId, e.getMessage());
+					api, requestId, e.getMessage());
 			return null;
 		}
 	}
