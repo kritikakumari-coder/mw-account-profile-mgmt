@@ -2,6 +2,8 @@ package com.finnomo.mw.model;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
+import java.util.Arrays;
+import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -141,6 +143,10 @@ public class LockingGrid implements Serializable {
 				return ProfileLock.INACTIVE_DEREGISTER;
 			}
 			return null;
+		}
+		private static List<ProfileLock> activeProfile = Arrays.asList(ProfileLock.ACTIVE,ProfileLock.INACTIVE_TEMPLOCK,ProfileLock.INACTIVE_PERMLOCK);
+		public static List<ProfileLock> getActiveCases() {
+			return activeProfile;
 		}
 	}
 

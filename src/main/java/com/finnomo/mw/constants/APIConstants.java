@@ -121,5 +121,6 @@ public final class APIConstants {
 	public static final String FETCH_ORG_SUB_TYPES = "/orgSubTypes";
 
 	public static final String PARSE_QRCODE_V2 = "/parseV2";
+	public static final String GET_CUST_BY_AGENT = "/getCustomerByAgent";
 
 }
