@@ -252,4 +252,7 @@ public class ApplicationConstants {
 	public static final String TRANSACTION_VELOCITY_LIMIT = "/transaction/velocity-limit";
 	public static final String CONSENTED  = "CONSENTED";
 
+	public static final String ACTIVE = "ACTIVE";
+	public static final String INACTIVE = "INACTIVE";
+	public static final Object DEFAULT_MAKSED_BITS = "X";
 }

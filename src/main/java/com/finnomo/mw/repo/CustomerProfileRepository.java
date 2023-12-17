@@ -438,4 +438,24 @@ public class CustomerProfileRepository {
 				Utility.getPageableParams(pageable));
 	}
 
+	public ResponseDTO findFirstByAgentIdAndSearchText(Long agentId, String searchText, Pageable pageable) {
+		List<SearchCriteria> criterias = new ArrayList<>();
+		if(StringUtils.isNotBlank(searchText)) {
+			
+			criterias.add(new SearchCriteria(true, FIRST_NAME, searchText, SearchOperation.MATCH_IGNORE_CASE));
+			criterias.add(new SearchCriteria(true, MIDDLE_NAME, searchText, SearchOperation.MATCH_IGNORE_CASE));
+			criterias.add(new SearchCriteria(true, LAST_NAME, searchText, SearchOperation.MATCH_IGNORE_CASE));
+
+			if(StringUtils.isNumeric(searchText)) {
+				criterias.add(new SearchCriteria(true, MOBILE, searchText, SearchOperation.MATCH_IGNORE_CASE));
+			}
+		}
+
+		criterias.add(new SearchCriteria(USER_TYPE, UserType.CUSTOMER, SearchOperation.EQUAL));
+		criterias.add(new SearchCriteria(CREATED_BY, agentId, SearchOperation.EQUAL));
+		ResponseDTO response =  webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+		return response;
+	}
+
 }
