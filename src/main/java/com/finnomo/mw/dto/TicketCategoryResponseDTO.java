@@ -19,7 +19,7 @@ public class TicketCategoryResponseDTO {
 
 	private TicketCategoryInfo ticketSubCategory;
 	
-	private String rightsName;
+	private String moduleName;
 	
 	private List<AgentDetail> availableAgentList;
 }

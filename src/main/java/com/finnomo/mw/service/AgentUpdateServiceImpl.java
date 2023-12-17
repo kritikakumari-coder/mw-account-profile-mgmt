@@ -38,6 +38,7 @@ import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.TicketCategoryMapping;
 import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.model.CustomerProfile;
@@ -271,7 +272,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 				    TicketCategoryResponseDTO response = TicketCategoryResponseDTO.builder().build();
 				    TicketCategoryInfo ticketSubCategory = ticketCategoryRepo.findByTicketCategory(String.valueOf(ticketSubCategoryId));
 				    response.setTicketSubCategory(ticketSubCategory);
-				    response.setRightsName(requiredRights);
+				    response.setModuleName(requiredRights.replace("_", " "));
 				    if(!ObjectUtils.isEmpty(ticketSubCategory) && null != ticketSubCategory.getTicketParentCategoryId()) {
 				    	TicketCategoryInfo ticketParentCategory = ticketCategoryRepo.findByTicketCategory(String.valueOf(ticketSubCategory.getTicketParentCategoryId()));
 				    	response.setTicketCategory(ticketParentCategory);
@@ -279,7 +280,8 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 				    List<AgentDetail> availableAgentList = new ArrayList<>();
 				    for(AgentDetail agent : agentDetailList) {
 				    	log.info("Fetching agent access rights for agent id : {} and rights name : {}",agent.getAgentDetailId(), requiredRights);
-				    	if(null != agentAccessRightsRepo.findByUserIdAndModuleIgnoreCase(String.valueOf(agent.getAgentDetailId()), requiredRights)) {
+				    	AgentAccessRights agentRights = agentAccessRightsRepo.findByUserIdAndModuleIgnoreCase(String.valueOf(agent.getAgentDetailId()), requiredRights);
+				    	if(null != agentRights && !agentRights.getUserId().equals(agentId)) {
 				    		log.info("Rights available for agent id : {}", agent.getAgentDetailId());
 				    		availableAgentList.add(agent);
 				    	}
