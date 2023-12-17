@@ -81,7 +81,10 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 					.digitalCapabilities(orgDetails.isDigitalCapabilities())
 					.organizationRegistration(orgAccessFunctionalities.getOrganizationRegistration())
 					.customerRegistration(orgAccessFunctionalities.getCustomerRegistration())
-					.ticketStatus(orgAccessFunctionalities.getTicketStatus()).build());
+					.ticketStatus(orgAccessFunctionalities.getTicketStatus())
+					.utilityPayment(orgAccessFunctionalities.getUtilityPayment())
+					.cashInPOS(orgAccessFunctionalities.getCashInPOS())
+					.customerPaymentPOS(orgAccessFunctionalities.getCustomerPaymentPOS()).build());
 
 		} catch (Exception e) {
 			log.info(
