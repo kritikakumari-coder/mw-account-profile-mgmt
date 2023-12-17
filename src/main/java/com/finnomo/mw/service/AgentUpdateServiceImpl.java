@@ -38,8 +38,10 @@ import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.TicketCategoryMapping;
 import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.AgentDetail.AgentLevel;
+import com.finnomo.mw.onboard.dto.AgentAccessRightsDTO;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.model.UserDetail;
@@ -271,17 +273,25 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 				    TicketCategoryResponseDTO response = TicketCategoryResponseDTO.builder().build();
 				    TicketCategoryInfo ticketSubCategory = ticketCategoryRepo.findByTicketCategory(String.valueOf(ticketSubCategoryId));
 				    response.setTicketSubCategory(ticketSubCategory);
-				    response.setRightsName(requiredRights);
 				    if(!ObjectUtils.isEmpty(ticketSubCategory) && null != ticketSubCategory.getTicketParentCategoryId()) {
 				    	TicketCategoryInfo ticketParentCategory = ticketCategoryRepo.findByTicketCategory(String.valueOf(ticketSubCategory.getTicketParentCategoryId()));
 				    	response.setTicketCategory(ticketParentCategory);
 				    }
 				    List<AgentDetail> availableAgentList = new ArrayList<>();
+				    String moduleName = null;
 				    for(AgentDetail agent : agentDetailList) {
+				    	if (!agent.getAgentDetailId().equals(agentDetail.getAgentDetailId())) {
 				    	log.info("Fetching agent access rights for agent id : {} and rights name : {}",agent.getAgentDetailId(), requiredRights);
-				    	if(null != agentAccessRightsRepo.findByUserIdAndModuleIgnoreCase(String.valueOf(agent.getAgentDetailId()), requiredRights)) {
+				    	AgentAccessRights accessRights = agentAccessRightsRepo.findByUserIdAndModuleIgnoreCase(
+								String.valueOf(agent.getAgentDetailId()), requiredRights);
+				    	if(null != accessRights) {
 				    		log.info("Rights available for agent id : {}", agent.getAgentDetailId());
+				    		if (ObjectUtils.isEmpty(moduleName))
+							{
+				    			response.setRightsName(accessRights.getParentModule());
+							}
 				    		availableAgentList.add(agent);
+				    	}
 				    	}
 				    }
 				    response.setAvailableAgentList(availableAgentList);
