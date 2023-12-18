@@ -21,5 +21,8 @@ public class OrgBOAccessFunctionalityDTO {
 	private Boolean customerRegistration;
 	private Boolean digitalCapabilities;
 	private String ticketStatus;
+	private Boolean utilityPayment;
+	private Boolean cashInPOS;
+	private Boolean customerPaymentPOS;
 
 }
