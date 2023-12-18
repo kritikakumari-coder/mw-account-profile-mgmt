@@ -189,6 +189,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			log.info("creating ticket");
 			SaveCistDTO cistDTO = createTicket(request, orgUpdateDto, orgUpdateDto.getCustomerProfile());
 			SaveTicketResponse saveTicketResponse = ticketDetailsRepository.saveTicket(cistDTO);
+			log.info("TicketId generated is:{},techUserId:{}",saveTicketResponse.getTicketId(),saveTicketResponse.getTechUserId());
 			orgUpdateDto.setSaveTicketResponse(saveTicketResponse);
 			validateCRExpiryUpdateRequest(orgUpdateDto,saveTicketResponse);
 			if (Boolean.TRUE.equals(orgUpdateDto.getIsAutoApproved())) {
