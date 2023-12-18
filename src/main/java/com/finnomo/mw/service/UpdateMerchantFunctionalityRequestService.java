@@ -88,6 +88,9 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		}
 
 		NonNullBeanUtil.copyProperties(functionality, rolesAccessMapping);
+		
+		log.info("functionality:{},rolesAccessMapping:{}",functionality,rolesAccessMapping);
+		
 		rolesAccessMappingRepository.save(rolesAccessMapping);
 		if(functionality.getDigitalCapabilities()!=null) {
 			Map<String, Object> map = new HashMap<>();
