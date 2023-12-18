@@ -160,6 +160,12 @@ public class CustomerHistoryServiceImpl implements CustomerHistoryService {
 			if (kycInstance != null && KycStatus.PENDING.equals(kycInstance.getKycStatus())) {
 				return ProfileLock.INACTIVE_KYCPENDING;
 			}
+			else if (kycInstance==null) {
+				log.info("No KYC found found for customerId: {}", customerProfile.getCustomerId());
+				if(UserSubType.LEAD.equals(customerProfile.getUserSubType())){
+					return ProfileLock.INACTIVE_LEAD;
+				}
+			}
 
 			List<LockingGrid> lockList = lockGridRepository.findAllByCustomerIdOrderByCreationTimestampDesc(customerId);
 			ProfileLock profileStatus = ProfileLock.ACTIVE;
@@ -169,6 +175,7 @@ public class CustomerHistoryServiceImpl implements CustomerHistoryService {
 					break;
 				}
 			}
+			
 
 			log.info(LoggerConstants.LOG_PREFIX + " Profile final status :: {}", api, requestId, customerId,
 					profileStatus);
