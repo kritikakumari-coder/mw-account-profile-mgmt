@@ -58,6 +58,17 @@ public class MerchantPaymentLinkRepository {
 		return webClient.getInstances(responseDto, MerchantPaymentLinkDTO.class);
 	}
 
+	public MerchantPaymentLinkDTO findByPaymentUniqueCodeAndIsActiveAndIsExpired(String paymentCode, boolean isActive, boolean expired) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(PAYMENT_UNIQUE_CODE, paymentCode, SearchOperation.EQUAL),
+				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.EQUAL),
+				new SearchCriteria(EXPIRED, expired, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias,
+				null);
+
+		return webClient.getFirstInstance(responseDto, MerchantPaymentLinkDTO.class);
+	}
+	
 	public MerchantPaymentLinkDTO findByPaymentUniqueCodeAndIsActive(String paymentCode, boolean isActive) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(PAYMENT_UNIQUE_CODE, paymentCode, SearchOperation.EQUAL),
 				new SearchCriteria(IS_ACTIVE, isActive, SearchOperation.EQUAL));

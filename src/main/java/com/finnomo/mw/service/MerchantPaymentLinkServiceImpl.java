@@ -1,8 +1,10 @@
 package com.finnomo.mw.service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -229,7 +231,15 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 					.findAllByAgentIdAndIsActiveAndExpiredOrderByIsFavouriteDescUpdatedTimeDesc(agentId, true, false);
 			response.addAll(getPaymentLinkList(paymentModel));
 			log.info("List of existing payment codes have been successfully generated for agent id : {}", agentId);
-			responseDTO = responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, response);
+			List<MerchantPaymentLinkResponseDAO> sortedList = response.stream()
+				    .sorted(Comparator.comparing(MerchantPaymentLinkResponseDAO::getCreationTime).reversed())
+				    .collect(Collectors.toList());
+			sortedList = sortedList.stream()
+				    .sorted(Comparator.comparing(MerchantPaymentLinkResponseDAO::getIsFavourite, Comparator.reverseOrder())
+				        .thenComparing(MerchantPaymentLinkResponseDAO::getCreationTime, Comparator.reverseOrder()))
+				    .collect(Collectors.toList());
+
+			responseDTO = responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, sortedList);
 			return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 		} catch (Exception e) {
 			log.error(ApplicationConstants.LOG_PREFIX + " Generating DynamicQRCode encountered errors: {}", api,
@@ -394,10 +404,10 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 		try {
 			requestId = Utility.getRequestId(request);
 			log.info("Checking payment code : {} for request id : {}",paymentCode, requestId);
-			MerchantPaymentLinkDTO paymentModel = merchantpaymentLinkrepo.findByPaymentUniqueCodeAndIsActive(paymentCode,true);
+			MerchantPaymentLinkDTO paymentModel = merchantpaymentLinkrepo.findByPaymentUniqueCodeAndIsActiveAndIsExpired(paymentCode,true,false);
 			if(paymentModel == null) {
 				log.info("No data available for payment code : {}",paymentCode);
-				responseDTO = responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				responseDTO = responseDTOBuilder.build(ResponseCodeConstant.INVALID_PAYMENT_LINK);
 				return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 			}
 			CustomerProfile merchantProfile = customerProfileRepository.findByCustomerId(paymentModel.getMerchantId());
