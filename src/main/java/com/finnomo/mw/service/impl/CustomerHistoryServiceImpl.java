@@ -160,7 +160,8 @@ public class CustomerHistoryServiceImpl implements CustomerHistoryService {
 			if (kycInstance != null && KycStatus.PENDING.equals(kycInstance.getKycStatus())) {
 				return ProfileLock.INACTIVE_KYCPENDING;
 			}
-			else if (kycInstance==null) {
+			else if (kycInstance==null || !(KycStatus.SUCCESS.equals(kycInstance.getKycStatus()) 
+					|| KycStatus.APPROVED.equals(kycInstance.getKycStatus()))) {
 				log.info("No KYC found found for customerId: {}", customerProfile.getCustomerId());
 				if(UserSubType.LEAD.equals(customerProfile.getUserSubType())){
 					return ProfileLock.INACTIVE_LEAD;
