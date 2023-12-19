@@ -1,5 +1,6 @@
 package com.finnomo.mw.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.finnomo.mw.enums.Status;
 import com.finnomo.mw.enums.TerminalCategory;
 import com.finnomo.mw.model.TerminalDetails.POSModel;
@@ -67,5 +68,11 @@ public class TerminalUpdateRequestDTO {
 	
 	@ApiModelProperty(value = "Terminal agent mobile")
 	private String msisdn;
+	
+	@ApiModelProperty(value = "Utilities payment POS")
+	private Boolean customerPaymentPOS;
+
+	@ApiModelProperty(value =  "cashInPOS")
+	private Boolean cashInPOS;
 
 }

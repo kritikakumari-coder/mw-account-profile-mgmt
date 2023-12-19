@@ -53,5 +53,7 @@ public class TerminalDTO implements Serializable {
 	private String simNumber;
 	private String posDeviceId;
 	private String msisdn;
+	private Boolean customerPaymentPOS;
+	private Boolean cashInPOS;
 	
 }
