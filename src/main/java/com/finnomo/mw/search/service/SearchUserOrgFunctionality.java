@@ -45,7 +45,10 @@ public class SearchUserOrgFunctionality implements SearchUserService {
 					.customerRegistration(rolesAccessMapping.getCustomerRegistration())
 					.organizationRegistration(rolesAccessMapping.getOrganizationRegistration())
 					.digitalCapabilities(rolesAccessMapping.getDigitalCapabilities())
-					.ticketStatus(Utility.valueOf(rolesAccessMapping.getTicketStatus())).build();
+					.ticketStatus(Utility.valueOf(rolesAccessMapping.getTicketStatus()))
+					.customerPaymentPOS(rolesAccessMapping.getCustomerPaymentPOS())
+					.cashInPOS(rolesAccessMapping.getCashInPOS()).utilityPayment(rolesAccessMapping.getUtilityPayment())
+					.build();
 		}
 
 		OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
