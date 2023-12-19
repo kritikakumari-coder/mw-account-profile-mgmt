@@ -25,13 +25,10 @@ import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.TicketDTO;
-import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.fetch.service.FetchUserService;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.model.CustomerAuth;
-import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.model.LockStatusMapping.LockStatusType;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
@@ -77,22 +74,24 @@ public class AgentFetchServiceImpl implements FetchUserService {
 	@Override
 	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,
 			Pageable pageable) {
-		Long requestId = 0l;
+		Long requestId = Utility.getRequestId(request);
+		OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
+				.getOrganizationMasterDataObject(masterData);
+		OrganizationDetails orgDetail = null;
+		List<AgentDetail> agentDetailList = new ArrayList<>();
 		try {
 			requestId = Utility.getRequestId(request);
 			String customerId = fetchDto.getOrganizationId();
 			log.info("Fetching agent details for requestId : {}, org id : {}, and email : {}", requestId, customerId,
 					fetchDto.getEmailId());
-			OrganizationFetchMasterDataObject orgMasterDataObject = FetchMasterDataObject
-					.getOrganizationMasterDataObject(masterData);
+			
 			if (fetchDto.getOrganizationId() != null && fetchDto.getAgentLevel() != null) {
 				log.info("fetching agent of a organizationId: {} of type: {}", fetchDto.getOrganizationId(),
 						fetchDto.getAgentLevel());
 				getAllAgentsOfOrgOfType(fetchDto, orgMasterDataObject, pageable);
 				return;
 			}
-			OrganizationDetails orgDetail = null;
-			List<AgentDetail> agentDetailList = new ArrayList<>();
+			
 			ResponseDTO responseDto = null;
 			if ((customerId == null && !StringUtils.isEmpty(fetchDto.getEmailId()))) {
 				log.info("Fetching admin agent for org email : {}", fetchDto.getEmailId());
@@ -133,7 +132,8 @@ public class AgentFetchServiceImpl implements FetchUserService {
 			orgMasterDataObject.setAgentDetail(agentDetailList);
 			orgMasterDataObject.setPageData(responseDto != null ? responseDto.getPageData() : null);
 		} catch (Exception e) {
-			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
+			orgMasterDataObject.setAgentDetail(agentDetailList);
+			log.error(LoggerConstants.ERROR_OCCURED, e.getLocalizedMessage());
 		}
 	}
 
