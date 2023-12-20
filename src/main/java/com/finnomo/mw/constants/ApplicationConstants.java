@@ -255,4 +255,6 @@ public class ApplicationConstants {
 	public static final String ACTIVE = "ACTIVE";
 	public static final String INACTIVE = "INACTIVE";
 	public static final Object DEFAULT_MAKSED_BITS = "X";
+	public static final String CASH_IN_POS = "cashInPOS";
+	public static final String CUSTOMER_PAYMENT_POS = "customerPaymentPOS";
 }
