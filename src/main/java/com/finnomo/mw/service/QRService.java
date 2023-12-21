@@ -12,6 +12,9 @@ public interface QRService {
 
 	ResponseDTO generateQRCode(HttpServletRequest request,  QrDTO qrDTO, String api, Map<String, String> headers);
 
+	ResponseDTO getValidQRResponse(HttpServletRequest request, QrDTO qrDTO, Map<String, String> headers, String api, Long requestID, Long customerId);
+
 	ResponseDTO parseQRCode(HttpServletRequest request, QrDTO qrDTO,String api,Map<String, String> headers);
 
+	ResponseDTO fetchKarawaQRCodeDetailsV2(HttpServletRequest request, QrDTO qrCodeDTO, String api, Long requestID,Long customerId);
 }

@@ -4,9 +4,11 @@ import io.swagger.annotations.ApiModelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @Setter
+@ToString
 public class MerchantFunctionalityDTO {
 
 	@ApiModelProperty(value = "cashIn enabled true/false")
@@ -28,5 +30,17 @@ public class MerchantFunctionalityDTO {
 	@ApiModelProperty(value = "digitalCapabilities enabled true/false")
 	@Schema(description = "This is digitalCapabilities  field")
 	private Boolean digitalCapabilities;
+	
+	@ApiModelProperty(value = "utilityPayment enabled true/false")
+	@Schema(description = "This is utilityPayment Merchant field")
+	private Boolean utilityPayment;
+
+	@ApiModelProperty(value = "cashInPOS enabled true/false")
+	@Schema(description = "This is cash in POS field")
+	private Boolean cashInPOS;
+
+	@ApiModelProperty(value = "customerPaymentPOS enabled true/false")
+	@Schema(description = "This is customer payment POS field")
+	private Boolean customerPaymentPOS;
 
 }

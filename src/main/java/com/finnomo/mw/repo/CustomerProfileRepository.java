@@ -294,10 +294,10 @@ public class CustomerProfileRepository {
 
 		return webClient.getInstances(responseDto, CustomerProfile.class);
 	}
-	
+
 	public CustomerProfile findByCustomerId(String customerId) {
-		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				null);
@@ -313,8 +313,8 @@ public class CustomerProfileRepository {
 		criterias.add(new SearchCriteria(USER_TYPE, UserType.STORE, SearchOperation.MATCH_IGNORE_CASE));
 		criterias.add(new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 		if (StringUtils.isNumeric(searchText))
-			criterias.add(new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, searchText,
-					SearchOperation.EQUAL));
+			criterias
+					.add(new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, searchText, SearchOperation.EQUAL));
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
 
@@ -328,37 +328,39 @@ public class CustomerProfileRepository {
 		criterias.add(new SearchCriteria(PARENT_CUSTOMER_ID, orgId, SearchOperation.EQUAL));
 		criterias.add(new SearchCriteria(USER_TYPE, UserType.STORE, SearchOperation.MATCH_IGNORE_CASE));
 		criterias.add(new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
-		
+
 		if (StringUtils.isNumeric(searchText))
-			criterias.add(new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, searchText,
-					SearchOperation.EQUAL));
+			criterias
+					.add(new SearchCriteria(true, ApplicationConstants.CUSTOMER_ID, searchText, SearchOperation.EQUAL));
 
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
 
 	}
+
 	public ResponseDTO findAllByUserType(UserType userType, Pageable pageable) {
-		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
 				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
 
-		
 	}
-	
-	public ResponseDTO findAllByUserSubTypeAndFirstName(List<UserSubType> userSubTypes, String name, Pageable pageable) {
-		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_SUB_TYPE, userSubTypes, SearchOperation.IN),
+
+	public ResponseDTO findAllByUserSubTypeAndFirstName(List<UserSubType> userSubTypes, String name,
+			Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(USER_SUB_TYPE, userSubTypes, SearchOperation.IN),
 				new SearchCriteria(FIRST_NAME, name, SearchOperation.MATCH_IGNORE_CASE));
 
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
 	}
-	
+
 	public CustomerProfile findAllByUserSubTypeAndEmail(UserSubType userSubType, String email) {
 
-		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_SUB_TYPE, userSubType, SearchOperation.EQUAL),
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(USER_SUB_TYPE, userSubType, SearchOperation.EQUAL),
 				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL_IGNORE_CASE));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
@@ -369,19 +371,17 @@ public class CustomerProfileRepository {
 
 	public List<CustomerProfile> findAllByMobileAndIsEnabled(String username, boolean isEnabled) {
 
-		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(MOBILE, username, SearchOperation.MATCH),
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MOBILE, username, SearchOperation.MATCH),
 				new SearchCriteria(IS_ENABLED, isEnabled, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				null);
 
 		return webClient.getInstances(responseDto, CustomerProfile.class);
-		
+
 	}
 
 	public List<CustomerProfile> findAllByFirstNameIgnoreCaseAndIsEnabled(String username, boolean isEnabled) {
-		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(FIRST_NAME, username, SearchOperation.EQUAL),
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(FIRST_NAME, username, SearchOperation.EQUAL),
 				new SearchCriteria(IS_ENABLED, isEnabled, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				null);
@@ -389,6 +389,73 @@ public class CustomerProfileRepository {
 		return webClient.getInstances(responseDto, CustomerProfile.class);
 	}
 
-	
+	public List<CustomerProfile> findAllByUserTypeAndMobileAndUserSubTypeNotIn(UserType userType, String mobile,
+			UserSubType excludeUserSubType) {
+
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(MOBILE, mobile, SearchOperation.MATCH),
+				new SearchCriteria(USER_SUB_TYPE, excludeUserSubType, SearchOperation.NOT_EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getSortParam(CREATED_DATE_TIME, Direction.DESC));
+
+		return webClient.getInstances(responseDto, CustomerProfile.class);
+	}
+
+	public List<CustomerProfile> findAllByUserTypeAndEmailAndUserSubTypeNotIn(UserType userType, String email,
+			UserSubType excludeUserSubType) {
+
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL_IGNORE_CASE),
+				new SearchCriteria(USER_SUB_TYPE, excludeUserSubType, SearchOperation.NOT_EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				null);
+
+		return webClient.getInstances(responseDto, CustomerProfile.class);
+	}
+
+	public List<CustomerProfile> findAllByUserTypeAndCustomerIdsAndUserSubTypeNotIn(UserType userType,
+			List<Long> customerIds, UserSubType excludeUserSubType) {
+
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerIds, SearchOperation.IN),
+				new SearchCriteria(USER_SUB_TYPE, excludeUserSubType, SearchOperation.NOT_EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				null);
+
+		return webClient.getInstances(responseDto, CustomerProfile.class);
+	}
+
+	public ResponseDTO findAllByUserTypeAndFirstNameAndUserSubTypeNotIn(UserType userType, String name,
+			UserSubType excludeUserSubType, Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(FIRST_NAME, name, SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(USER_SUB_TYPE, excludeUserSubType, SearchOperation.NOT_EQUAL));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+	}
+
+	public ResponseDTO findFirstByAgentIdAndSearchText(Long agentId, String searchText, Pageable pageable) {
+		List<SearchCriteria> criterias = new ArrayList<>();
+		if(StringUtils.isNotBlank(searchText)) {
+			
+			criterias.add(new SearchCriteria(true, FIRST_NAME, searchText, SearchOperation.MATCH_IGNORE_CASE));
+			criterias.add(new SearchCriteria(true, MIDDLE_NAME, searchText, SearchOperation.MATCH_IGNORE_CASE));
+			criterias.add(new SearchCriteria(true, LAST_NAME, searchText, SearchOperation.MATCH_IGNORE_CASE));
+
+			if(StringUtils.isNumeric(searchText)) {
+				criterias.add(new SearchCriteria(true, MOBILE, searchText, SearchOperation.MATCH_IGNORE_CASE));
+			}
+		}
+
+		criterias.add(new SearchCriteria(USER_TYPE, UserType.CUSTOMER, SearchOperation.EQUAL));
+		criterias.add(new SearchCriteria(CREATED_BY, agentId, SearchOperation.EQUAL));
+		ResponseDTO response =  webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+		return response;
+	}
 
 }

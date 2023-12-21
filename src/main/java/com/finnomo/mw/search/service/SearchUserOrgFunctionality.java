@@ -38,14 +38,17 @@ public class SearchUserOrgFunctionality implements SearchUserService {
 			log.info("rolesaccess Mapping is null for customerId: {}", profile.getCustomerId());
 			boAccessFunctionalityDTO = OrgBOAccessFunctionalityDTO.builder().cashIn(false).cashOut(false)
 					.digitalCapabilities(false).customerRegistration(false).organizationRegistration(false)
-					.ticketStatus(null).build();
+					.cashInPOS(false).utilityPayment(false).customerPaymentPOS(false).ticketStatus(null).build();
 		} else {
 			boAccessFunctionalityDTO = OrgBOAccessFunctionalityDTO.builder().cashIn(rolesAccessMapping.getCashIn())
 					.cashOut(rolesAccessMapping.getCashOut())
 					.customerRegistration(rolesAccessMapping.getCustomerRegistration())
 					.organizationRegistration(rolesAccessMapping.getOrganizationRegistration())
 					.digitalCapabilities(rolesAccessMapping.getDigitalCapabilities())
-					.ticketStatus(Utility.valueOf(rolesAccessMapping.getTicketStatus())).build();
+					.ticketStatus(Utility.valueOf(rolesAccessMapping.getTicketStatus()))
+					.customerPaymentPOS(rolesAccessMapping.getCustomerPaymentPOS())
+					.cashInPOS(rolesAccessMapping.getCashInPOS()).utilityPayment(rolesAccessMapping.getUtilityPayment())
+					.build();
 		}
 
 		OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject

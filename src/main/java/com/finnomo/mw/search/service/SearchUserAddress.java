@@ -63,6 +63,8 @@ public class SearchUserAddress implements SearchUserService {
 		for (CustomerAddressDTO address : customerAddress) {
 			if (address.getCustomerAddressType().equals(AddressTypeEnum.PRIMARY))
 				masterData.setAddressOfEst(address);
+			else if(address.getCustomerAddressType().equals(AddressTypeEnum.DELIVERY))
+				masterData.setCardDeliveryAddress(address);
 			else
 				masterData.setAddressOfHQ(address);
 		}

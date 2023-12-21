@@ -1,7 +1,11 @@
 package com.finnomo.mw.service.impl;
 
+import java.sql.Timestamp;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -12,10 +16,16 @@ import javax.validation.Valid;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.AdditionalDataFieldConstant;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
@@ -25,8 +35,10 @@ import com.finnomo.mw.constants.QRCodeConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AdditionalDataField;
 import com.finnomo.mw.dto.MerchantTxnIdentifier;
+import com.finnomo.mw.dto.ModuleNameDTO;
 import com.finnomo.mw.dto.PersonalIdentifier;
 import com.finnomo.mw.dto.QRCodeAttributes;
+import com.finnomo.mw.dto.QRCodeDataResponseDTO;
 import com.finnomo.mw.dto.QRCodeTag;
 import com.finnomo.mw.dto.QrCoreDTO;
 import com.finnomo.mw.dto.QrDTO;
@@ -35,12 +47,15 @@ import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.QRType;
 import com.finnomo.mw.enums.QrStatus;
+import com.finnomo.mw.enums.TransactionType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.OnboardException;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.KarawaPayments;
 import com.finnomo.mw.model.TerminalDetails;
 import com.finnomo.mw.repo.CountryNationalityA2A3ModelRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.KarawaPaymentsRepository;
 import com.finnomo.mw.repo.QrCodeRepository;
 import com.finnomo.mw.repo.TerminalRepository;
 import com.finnomo.mw.service.ChannelAbstract;
@@ -76,6 +91,12 @@ public class QRServiceImpl implements QRService {
 	@Autowired
 	private QrCodeRepository qrCodeRepository;
 
+    @Autowired
+    private KarawaPaymentsRepository karawaPaymentsRepository;
+    
+    @Autowired
+	private WebClient.Builder webClientBuilder;
+
 	@Value("${qcb.participant.id}")
 	private String bicCode;
 
@@ -85,6 +106,10 @@ public class QRServiceImpl implements QRService {
 	@Value("${vodafone.comm.settlemet.credit.acc.currency}")
 	private String currency;
 	
+	@Value("${mw.velocity.url}")
+	private String mwVelocityUrl;
+	
+	@SuppressWarnings("unchecked")
 	@Override
 	public ResponseDTO generateQRCode(HttpServletRequest request, QrDTO qrDTO, String api,Map<String, String> headers) {
 		
@@ -96,7 +121,7 @@ public class QRServiceImpl implements QRService {
 			ChannelAbstract channelAbstract=validateGenerateQrRequest(qrDTO,headers);
 			qrDTO=channelAbstract.setQRRequestAtttibutes(qrDTO,headers);
 			setOtherAttributes(qrDTO);
-			log.info("qrDTO after channel wise request setting",qrDTO);
+			log.info("qrDTO after channel wise request setting :{}",qrDTO);
 
 			//call velocity check api to validate user
 			VelocityDTO velocityDTO=VelocityDTO.builder().identifier(qrDTO.getId().toString()).build();
@@ -104,22 +129,47 @@ public class QRServiceImpl implements QRService {
 			ValidatorUtility.isNotNull(userValidationResp, userValidationResp.getStatusCode());
 			if(userValidationResp.getStatusCode()<ResponseCodeConstant.SUCCESS_CODE)
 			{
-				log.info("user validation failed. Response received from core valocity check : {}",userValidationResp);
+				log.info("user validation failed. Response received from core velocity check : {}",userValidationResp);
 				return userValidationResp;
 			}
-			log.info("user validation passed. Response received from core valocity check : {}",userValidationResp);
+			log.info("user validation passed. Response received from core velocity check : {}",userValidationResp);
 			
 			CustomerProfile cp=customerProfileRepository.findByCustomerIdAndUserType(qrDTO.getId(),UserType.TERMINAL.equals(qrDTO.getQrCodeFor())?UserType.STORE:qrDTO.getQrCodeFor());
 			if(cp==null)
 				throw new OnboardException(ResponseCodeConstant.PROFILE_DOES_NOT_EXIST_CODE);
 			
 			Double parsedAmount = AmountUtility.convertAmount(qrDTO.getDecryptedAmount());
-			ResponseDTO generateQRresponse = generateQR(channel, qrDTO, parsedAmount, cp);
-			if (generateQRresponse.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
-				return generateQRresponse;
+			if (Channel.POS.equals(channel)) {
+				userValidationResp = qrCodeAmountValidation(request, qrDTO);
+				ValidatorUtility.isNotNull(userValidationResp, userValidationResp.getStatusCode());
+				if (userValidationResp.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+					log.info("transaction validation failed. Response received from core velocity limit check : {}",
+							userValidationResp);
+					return userValidationResp;
+				} else {
+					Object responseData = userValidationResp.getData();
+					if (responseData instanceof List) {
+						List<Map<String, String>> velocityLimitResp = (List<Map<String, String>>) responseData;
+						if (velocityLimitResp == null || velocityLimitResp.isEmpty()) {
+							throw new OnboardException(ResponseCodeConstant.FAILURE_CODE);
+						}
+						Map<String, String> p2mVelocityLimit = velocityLimitResp.get(0);
+						String minTxnAmount = p2mVelocityLimit.get("minTxnAmount");
+						String maxTxnAmount = p2mVelocityLimit.get("maxTxnAmount");
+						if (Double.valueOf(minTxnAmount) > parsedAmount) {
+							return responseDTOBuilder.build(ResponseCodeConstant.MIN_TXN_AMOUNT_BREACHED);
+						} else if (parsedAmount > Double.valueOf(maxTxnAmount)) {
+							return responseDTOBuilder.build(ResponseCodeConstant.MAX_TXN_AMOUNT_REACHED);
+						}
+					}
+				}
+			}
+			ResponseDTO generateQRResponse = generateQR(channel, qrDTO, parsedAmount, cp);
+			if (generateQRResponse.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+				return generateQRResponse;
 			}
 
-			byte[] qrCode = (byte[]) generateQRresponse.getData();
+			byte[] qrCode = (byte[]) generateQRResponse.getData();
 			qrDTO.setQrCode(new String(Base64.getEncoder().encode(qrCode)));
 			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, qrDTO);
 		}
@@ -129,6 +179,38 @@ public class QRServiceImpl implements QRService {
 			throw e;
 		}
 		
+	}
+
+	private ResponseDTO qrCodeAmountValidation(HttpServletRequest request, QrDTO qrDTO) {
+		ResponseDTO responseEntity = null;
+		try {
+			String customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
+			String userType = request.getHeader(ApplicationConstants.USER_TYPE);
+			String userSubType = request.getHeader(ApplicationConstants.USER_SUB_TYPE);
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+			headers.add(ApplicationConstants.CUSTOMER_ID, customerId);
+			headers.add(ApplicationConstants.USER_TYPE, userType);
+			headers.add(ApplicationConstants.USER_SUB_TYPE, userSubType);
+		
+			String url = mwVelocityUrl.concat(ApplicationConstants.TRANSACTION_VELOCITY_LIMIT);
+			List<TransactionType> moduleNameTxn = new ArrayList<>();
+			moduleNameTxn.add(TransactionType.PEER_TO_MERCHANT);
+			ModuleNameDTO moduleName = new ModuleNameDTO();
+			moduleName.setModuleName(moduleNameTxn);
+			log.info("Rest call to URl : {}, METHOD: {}, HEADERS : {}, REQUESTBODY: {}", url, HttpMethod.POST, headers, moduleName);
+			
+			responseEntity = webClientBuilder.build().post().uri(url).headers(httpHeaders -> httpHeaders.addAll(headers)).
+					bodyValue(moduleName).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			webClientUtility.checkCoreException(responseEntity);
+			log.info("NotifyPOS Response : {} ", responseEntity);
+			return responseEntity;
+		} catch (Exception e) {
+			log.info("Error in NotifyPOS : {} ", e.getMessage());
+			return null;
+		}
 	}
 
 	private ChannelAbstract validateGenerateQrRequest(QrDTO qrDTO, Map<String, String> headers) {
@@ -160,7 +242,7 @@ public class QRServiceImpl implements QRService {
 			TerminalDetails terminal=terminalRepository.findByTerminalId(qrDTO.getId());
 			if(terminal==null || terminal.getStoreId()==null)
 			{
-				log.info("Either teminal details not found or store id not present for terminal, terminalId: {}",qrDTO.getId());
+				log.info("Either terminal details not found or store id not present for terminal, terminalId: {}",qrDTO.getId());
 				throw new OnboardException(ResponseCodeConstant.INVALID_REQUEST_CODE);
 			}
 			qrDTO.setId(terminal.getStoreId());
@@ -245,7 +327,7 @@ public class QRServiceImpl implements QRService {
 			transactionCurrency.setValue(currency);
 			qrCode.setTransactionCurrencyCode(transactionCurrency);
 
-			// VALUE_OF_CONVIENCE_FEE_FIXED
+			// VALUE_OF_CONVENIENCE_FEE_FIXED
 			QRCodeTag convenienceFeeFixed = qrCodeAttributeNameTagMap
 					.get(QRCodeConstants.VALUE_OF_CONVIENCE_FEE_FIXED);
 
@@ -377,7 +459,7 @@ public class QRServiceImpl implements QRService {
 	
 	private void setMerchantId(QrDTO qrDTO, QRCodeTag organisationId, MerchantTxnIdentifier merchantIdentifier,
 			QRCodeTag merchantId, CustomerProfile profileInstance, QRCodeAttributes qrCode, Map<String, QRCodeTag> qrCodeAttributeNameTagMap) {
-		// ORGANISAIION_ID
+		// ORGANISATION_ID
 		if ((qrDTO.getQrCodeFor().equals(UserType.ORGANIZATION)
 				|| qrDTO.getQrCodeFor().equals(UserType.STORE)
 				|| qrDTO.getQrCodeFor().equals(UserType.TERMINAL))
@@ -450,10 +532,10 @@ public class QRServiceImpl implements QRService {
 			ValidatorUtility.isNotNull(userValidationResp, userValidationResp.getStatusCode());
 			if(userValidationResp.getStatusCode()<ResponseCodeConstant.SUCCESS_CODE)
 			{
-				log.info("user validation failed. Response received from core valocity check : {}",userValidationResp);
+				log.info("user validation failed. Response received from core velocity check : {}",userValidationResp);
 				return userValidationResp;
 			}
-			log.info("user validation passed. Response received from core valocity check : {}",userValidationResp);
+			log.info("user validation passed. Response received from core velocity check : {}",userValidationResp);
 			
 			CustomerProfile profileInstance=customerProfileRepository.findByCustomerIdAndUserType(customerId,UserType.valueOf(headers.get(ApplicationConstants.USER_TYPE.toLowerCase())));
 			
@@ -476,8 +558,7 @@ public class QRServiceImpl implements QRService {
 			log.info(ApplicationConstants.LOG_PREFIX + " QRCode Attrib:{}",api, requestId,
 					customerId, qrCodeAttributes);
 			if (null == qrCodeAttributes) {
-				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_QR_CODE, qrDTO);
-
+                return getQRInValidResponse(qrDTO,requestId,customerId);
 			} else {
 				qrCodeAttributes.setQrCodeId(savedQrCode !=null ? savedQrCode.getQrCodeId() : null);
 				qrDTO.setGenericQRCodeData(qrCodeAttributes);
@@ -488,9 +569,89 @@ public class QRServiceImpl implements QRService {
 
 			log.error(ApplicationConstants.LOG_PREFIX + "parse qr  errors: {}", api, requestId,
 					customerId, e);
-			throw e;
+			return responseDTOBuilder.build(ResponseCodeConstant.INVALID_QR_CODE, qrDTO);
 		}
 	
 	}
 
+    private ResponseDTO getQRInValidResponse(QrDTO qrDTO, Long requestId, Long customerId) {
+        if (qrDTO.getIsGallery() == null || !qrDTO.getIsGallery()) {
+            log.info(ApplicationConstants.LOG_PREFIX + " QRCode IsGallery:{}", APIConstants.PARSE_QRCODE_V2,
+                    requestId, customerId, qrDTO.getIsGallery());
+            return responseDTOBuilder.build(ResponseCodeConstant.INVALID_QR_CODE,
+                    qrDTO);
+        } else {
+            log.info(ApplicationConstants.LOG_PREFIX + " QRCode IsGallery:{}", APIConstants.PARSE_QRCODE_V2,
+                    requestId, customerId, true);
+            return responseDTOBuilder.build(ResponseCodeConstant.INVALID_GALLERY_QR_CODE,
+                    qrDTO);
+        }
+    }
+
+    @Override
+    public ResponseDTO fetchKarawaQRCodeDetailsV2(HttpServletRequest request, QrDTO qrCodeDTO, String api, Long requestId, Long customerId) {
+        String qrCodeString = qrCodeDTO.getQrCode();
+        int startIndex = 43;
+        int endIndex = qrCodeString.length();
+        KarawaPayments karawaPayments = new KarawaPayments();
+        QRCodeDataResponseDTO qrCodeDataResponse = new QRCodeDataResponseDTO();
+        try {
+            log.info(ApplicationConstants.LOG_PREFIX + " fetch KarwaQRCodeDetailsV2 started!", api, requestId, customerId);
+
+            String[] arr = qrCodeString.substring(startIndex, endIndex).split(",");
+
+            if (arr[0] == null || arr[1] == null || arr[2] == null || arr[3] == null) {
+                return responseDTOBuilder.build(ResponseCodeConstant.INVALID_KARAWA_QR_CODE);
+            }
+            karawaPayments.setData(arr[0]);
+            karawaPayments.setFare(Double.parseDouble(arr[1]));
+            karawaPayments.setTripId(arr[2]);
+            if (arr[3].equals("1")) {
+                karawaPayments.setTripType(KarawaPayments.TripType.KERB);
+            }
+            if (arr[3].equals("2")) {
+                karawaPayments.setTripType(KarawaPayments.TripType.BOOKING);
+            }
+            karawaPayments.setCreatedDateTime(new Timestamp(System.currentTimeMillis()));
+            log.info(ApplicationConstants.LOG_PREFIX + "KARWA-UTILITY Payments before saving : {}", api, requestId, customerId, karawaPayments);
+            karawaPaymentsRepository.save(karawaPayments);
+            log.info(ApplicationConstants.LOG_PREFIX + " Karwa QRCodeDetailsV2 with karwaQRCodeId {} " +
+                    "saved successfully!",api, requestId, customerId, karawaPayments.getKarawaQRCodeId());
+
+            qrCodeDataResponse.setQrCodeType(QRType.KARWA);
+            qrCodeDataResponse.setKarawaQRCodeData(karawaPayments);
+            return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, qrCodeDataResponse);
+
+        } catch (Exception ex) {
+            log.info("RequestId:{} , Exception while fetching Karwa QR code details -> {}", requestId,
+                    ex.getMessage());
+            return responseDTOBuilder.build(ResponseCodeConstant.INVALID_KARAWA_QR_CODE);
+        }
+    }
+
+	@Override
+	public ResponseDTO getValidQRResponse(HttpServletRequest request, QrDTO qrDTO, Map<String, String> headers, String api, Long requestID, Long customerId) {
+		switch (qrDTO.getQrType()) {
+			case WALLET_TRANSFER:
+				log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for WALLET_TRANSFER QRCode", api, requestID, customerId);
+				return  parseQRCode(request, qrDTO, api, headers);
+			case KARWA:
+				log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for KARWA QRCode", api, requestID, customerId);
+				return fetchKarawaQRCodeDetailsV2(request, qrDTO, APIConstants.PARSE_QRCODE_V2, requestID, customerId);
+			case GENERIC:
+				String apiQRCode = qrDTO.getQrCode();
+				if (apiQRCode.contains(ApplicationConstants.KARWA_QRCODE_URL_CHECK)) {
+
+					log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for KARWA QRCode", APIConstants.PARSE_QRCODE_V2, requestID, customerId);
+					return fetchKarawaQRCodeDetailsV2(request, qrDTO, APIConstants.PARSE_QRCODE_V2, requestID, customerId);
+				} else {
+					log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for GENERIC QrCode", api, requestID, customerId);
+					return parseQRCode(request, qrDTO, APIConstants.PARSE_QRCODE_V2, headers);
+				}
+			default:
+				log.info(ApplicationConstants.LOG_PREFIX + " INVALID QrCode", api, requestID, customerId);
+				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_QR_CODE,
+						HttpStatus.BAD_REQUEST);
+		}
+	}
 }

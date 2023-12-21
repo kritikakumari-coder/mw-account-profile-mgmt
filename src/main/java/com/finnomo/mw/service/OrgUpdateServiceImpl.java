@@ -189,6 +189,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			log.info("creating ticket");
 			SaveCistDTO cistDTO = createTicket(request, orgUpdateDto, orgUpdateDto.getCustomerProfile());
 			SaveTicketResponse saveTicketResponse = ticketDetailsRepository.saveTicket(cistDTO);
+			log.info("TicketId generated is:{},techUserId:{}",saveTicketResponse.getTicketId(),saveTicketResponse.getTechUserId());
 			orgUpdateDto.setSaveTicketResponse(saveTicketResponse);
 			validateCRExpiryUpdateRequest(orgUpdateDto,saveTicketResponse);
 			if (Boolean.TRUE.equals(orgUpdateDto.getIsAutoApproved())) {
@@ -237,12 +238,13 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 //		create ticket from APP and WEB
 		SaveCistDTO cistDTO = new SaveCistDTO();
 		String module = ApplicationConstants.ORG_UPDATE_BO_MODULE;
-		
+
 		if (orgUpdateDto.getOrgDetails() != null && orgUpdateDto.getOrgDetails().getCrExpiry() != null
-				&& orgUpdateDto.getOrgDetails().getCrNo() != null) {
+				&& orgUpdateDto.getOrgDetails().getCrNo() != null && orgUpdateDto.getIsCrExpiryResubmit() != null
+				&& Boolean.TRUE.equals(orgUpdateDto.getIsCrExpiryResubmit())) {
 			cistDTO.setTicketCategory(BORequestType.MERCHANT_CR_EXPIRY_UPDATE.name());
 			cistDTO.setRequestDescription("Updating expired organisation kyc of CR");
-			module=ApplicationConstants.CR_EXPIRY_RESUBMIT_MODULE;
+			module = ApplicationConstants.CR_EXPIRY_RESUBMIT_MODULE;
 		} else {
 			cistDTO.setTicketCategory(orgUpdateDto.getRequestType().name());
 			cistDTO.setRequestDescription("creating Organization update ticket");

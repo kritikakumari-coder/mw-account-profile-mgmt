@@ -3,22 +3,19 @@
  */
 package com.finnomo.mw.repo;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.LoggerConstants;
-import com.finnomo.mw.grpc.config.CustomerOperationRepositoryServiceGrpc;
 import com.finnomo.mw.grpc.config.AlertConfig.AlertConfigRequest;
 import com.finnomo.mw.grpc.config.AlertConfig.AlertConfigResponse;
 import com.finnomo.mw.grpc.config.AlertConfigRepositoryServiceGrpc;
 import com.finnomo.mw.grpc.config.AlertConfigRepositoryServiceGrpc.AlertConfigRepositoryServiceBlockingStub;
-import com.finnomo.mw.grpc.config.CustomerOperationRepository.CustomerOperationRequest;
-import com.finnomo.mw.grpc.config.CustomerOperationRepository.CustomerOperationResponse;
-import com.finnomo.mw.grpc.config.CustomerOperationRepositoryServiceGrpc.CustomerOperationRepositoryServiceBlockingStub;
 import com.finnomo.mw.model.AlertConfig;
-import com.finnomo.mw.model.CustomerOperationLogging;
+import com.finnomo.mw.util.CorrelationClientInterceptor;
+import com.finnomo.mw.util.Utility;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -37,12 +34,15 @@ public class AlertConfigRepository {
 
 	@Value("${registration.grpc.port}")
 	private String port;
+	@Autowired
+	private Utility utility;
 
 	public AlertConfig findByWalletId(Long walletId) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			AlertConfigRepositoryServiceBlockingStub stub = AlertConfigRepositoryServiceGrpc.newBlockingStub(channel);
 

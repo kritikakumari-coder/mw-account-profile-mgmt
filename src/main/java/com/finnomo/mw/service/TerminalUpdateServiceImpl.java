@@ -224,6 +224,18 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 						terminalUpdateDTO.getMsisdn() == null ? null : terminalUpdateDTO.getMsisdn());
 			}
 			
+			if (terminalUpdateDTO.getCashInPOS() != null
+					&& !terminalDetails.getCashInPOS().equals(terminalUpdateDTO.getCashInPOS())) {
+				updateTerminalParamMap.put(ApplicationConstants.CASH_IN_POS,
+						terminalUpdateDTO.getCashInPOS() == null ? null : terminalUpdateDTO.getCashInPOS());
+			}
+			
+			if (terminalUpdateDTO.getCustomerPaymentPOS() != null
+					&& !terminalDetails.getCustomerPaymentPOS().equals(terminalUpdateDTO.getCustomerPaymentPOS())) {
+				updateTerminalParamMap.put(ApplicationConstants.CUSTOMER_PAYMENT_POS,
+						terminalUpdateDTO.getCustomerPaymentPOS() == null ? null : terminalUpdateDTO.getCustomerPaymentPOS());
+			}
+			
 			terminalRepository.update(updateTerminalParamMap,terminalDetails.getTerminalId());
 			log.info(ApplicationConstants.LOG_PREFIX, " Status {} for TerminalId :{} and TerminalName :{}",
 					requestId, terminalDetails.getTerminalId(), terminalUpdateDTO.getStatus(),

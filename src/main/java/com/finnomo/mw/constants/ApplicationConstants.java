@@ -245,4 +245,19 @@ public class ApplicationConstants {
 	public static final String REST_LOG_PREFIX = "RequestID {}, Rest service config not defined for service : {}";
 	public static final String AES_CBC_PKCS5PADDING = "AES/CBC/PKCS5PADDING";
 	public static final String CR_EXPIRY_RESUBMIT_MODULE = "org_resubmit_kyc";
+
+	public static final String KARWA_QRCODE_URL_CHECK = "karwatechnologies.com";
+	public static final String CORRELATION_ID = "X-CorrelationID";
+	
+	public static final String TRANSACTION_VELOCITY_LIMIT = "/transaction/velocity-limit";
+	public static final String CONSENTED  = "CONSENTED";
+
+	public static final String ACTIVE = "ACTIVE";
+	public static final String INACTIVE = "INACTIVE";
+	public static final Object DEFAULT_MAKSED_BITS = "X";
+	public static final String ECR_AGENT_NAME = "ecrAgentName";
+	public static final String ID_TYPE = "idType";
+	public static final String ID_NUMBER = "idNumber";
+	public static final String CASH_IN_POS = "cashInPOS";
+	public static final String CUSTOMER_PAYMENT_POS = "customerPaymentPOS";
 }
