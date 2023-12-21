@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.ObjectUtils;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
@@ -156,6 +156,10 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 		updateParamMap.put(ApplicationConstants.AGENT_ADDITIONAL_NAME, profile.getAdditionalName());
 		updateParamMap.put(ApplicationConstants.STORE_ID, profile.getStoreId());
 		updateParamMap.put(ApplicationConstants.CREATED_BY, profile.getCreatedBy());
+		updateParamMap.put(ApplicationConstants.ECR_AGENT_NAME, profile.getEcrAgentName());
+		updateParamMap.put(ApplicationConstants.ID_TYPE, profile.getIdType());
+		updateParamMap.put(ApplicationConstants.ID_NUMBER, profile.getIdNumber());
+
 
 		log.info("updated map : {}", updateParamMap);
 
@@ -194,6 +198,10 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 				!StringUtils.isEmpty(updateValues.getSiebelUserName()) ? updateValues.getSiebelUserName()
 						: profile.getAdditionalName());
 		profile.setStoreId(updateValues.getStoreId() != null ? updateValues.getStoreId() : profile.getStoreId());
+		profile.setIdType(ObjectUtils.defaultIfNull(updateValues.getIdType(), profile.getIdType()));
+		profile.setIdNumber(StringUtils.defaultIfBlank(updateValues.getIdNumber(), profile.getIdNumber()));
+		profile.setIdNumber(StringUtils.defaultIfBlank(updateValues.getEcrAgentName(), profile.getEcrAgentName()));
+
 		return profile;
 	}
 

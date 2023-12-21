@@ -18,12 +18,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.dto.AgentUpdateReqDTO;
+import com.finnomo.mw.dto.DeleteBOAgentDTO;
 import com.finnomo.mw.dto.FetchAgentDTO;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.service.AgentFetchServiceImpl;
+import com.finnomo.mw.service.AgentUpdateService;
 import com.finnomo.mw.service.FetchService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,15 +35,31 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @RequestMapping(value = APIConstants.API_VERSIONING)
 @Slf4j
-public class AgentFetchController {
+public class AgentController {
+
+	@Autowired
+	private AgentUpdateService agentUpdateService;
 
 	@Autowired
 	private AgentFetchServiceImpl agentFetchService;
-	
+
 	@Autowired
 	private FetchService fetchService;
 
-	@PostMapping(value = APIConstants.FETCH + APIConstants.AGENT + APIConstants.DATA, produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping(path = APIConstants.FETCH + APIConstants.AGENT + APIConstants.UPDATE_AGENT_DETAILS)
+	public ResponseEntity<Object> updateAgent(@Valid @RequestBody DeleteBOAgentDTO deleteBOAgentDTO,
+			HttpServletRequest request) {
+		String api = APIConstants.UPDATE_AGENT_DETAILS;
+		log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
+		ResponseDTO responseDTO = agentUpdateService.deleteAgent(request, deleteBOAgentDTO);
+		log.info(ApplicationConstants.LOG_PREFIX + ApplicationConstants.COMPLETED_LOG_PREFIX, api, null, null,
+				responseDTO);
+
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+	}
+
+	@PostMapping(value = APIConstants.FETCH + APIConstants.AGENT
+			+ APIConstants.DATA, produces = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "This API is used to fetch agent Data")
 	public ResponseEntity<Object> fetchAgentData(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchAgentDTO fetchDto) {
@@ -49,14 +68,15 @@ public class AgentFetchController {
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
-	@GetMapping(value = APIConstants.FETCH + APIConstants.AGENT + "/{agentId}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = APIConstants.FETCH + APIConstants.AGENT
+			+ "/{agentId}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "This API is used to get agent details by agentId")
 	public ResponseEntity<ResponseDTO> fetchAgentDetails(HttpServletRequest request, @PathVariable String agentId) {
 		log.info("Fetching agent data with agentId : {}", agentId);
 		ResponseDTO responseDto = agentFetchService.getAgentDetails(request, agentId);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
-	
+
 	@PostMapping(value = APIConstants.DOWNLOAD + APIConstants.AGENTS, produces = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "This API is used to fetch org agents")
 	public ResponseEntity<ResponseDTO> downloadOrgAgentDetail(HttpServletRequest request,
@@ -71,7 +91,18 @@ public class AgentFetchController {
 		log.info("viewOrgAgentDetail completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
-	private void setOrganizationUserType(FetchDto fetchDto) {
-		fetchDto.setUserType(fetchDto.getUserType()==null?UserType.ORGANIZATION:fetchDto.getUserType());
+
+	@PostMapping(value = APIConstants.UPDATE + APIConstants.AGENT)
+	@Operation(summary = "This API is used to update an agent")
+	public ResponseEntity<ResponseDTO> updateAgent(HttpServletRequest request,
+			@Valid @RequestBody AgentUpdateReqDTO agentUpdateDto) {
+		log.info("updateStore() started with request: {}", agentUpdateDto);
+		ResponseDTO responseDTO = agentUpdateService.updateAgent(request, agentUpdateDto);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
+
+	private void setOrganizationUserType(FetchDto fetchDto) {
+		fetchDto.setUserType(fetchDto.getUserType() == null ? UserType.ORGANIZATION : fetchDto.getUserType());
+	}
+
 }
