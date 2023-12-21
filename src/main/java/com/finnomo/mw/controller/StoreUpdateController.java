@@ -45,13 +45,4 @@ public class StoreUpdateController {
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
-	@PostMapping(value = APIConstants.AGENT)
-	@Operation(summary = "This API is used to update an agent")
-	public ResponseEntity<ResponseDTO> updateAgent(HttpServletRequest request,
-			@Valid @RequestBody AgentUpdateReqDTO agentUpdateDto) {
-		log.info("updateStore() started with request: {}", agentUpdateDto);
-		ResponseDTO responseDTO = agentUpdateService.updateAgent(request, agentUpdateDto);
-		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
-	}
-
 }

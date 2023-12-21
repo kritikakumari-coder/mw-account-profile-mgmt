@@ -14,6 +14,7 @@ import org.springframework.cloud.client.circuitbreaker.EnableCircuitBreaker;
 import org.springframework.cloud.netflix.hystrix.dashboard.EnableHystrixDashboard;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import com.finnomo.mw.config.CorrelationIdHeaderPassingFilter;
@@ -127,4 +128,14 @@ public class ProfileOnboardApplication {
 			return next.startCall(call, headers);
 		}
 	}
+	@Bean
+    public WebClient webClient() {
+        final int size = 16 * 1024 * 1024;
+        final ExchangeStrategies strategies = ExchangeStrategies.builder()
+            .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(size))
+            .build();
+        return WebClient.builder()
+            .exchangeStrategies(strategies)
+            .build();
+    }
 }
