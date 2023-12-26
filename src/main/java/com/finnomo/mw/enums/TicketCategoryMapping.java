@@ -54,6 +54,7 @@ public enum TicketCategoryMapping {
     MANUAL_REGISTRATION("view_and_approve_customer_kyc_requests_tickets"),
     QCB_TECH_TICKET("qcb_rejection_registration_view_and_approve"),
     P2P_INWARD_REVERSAL("change_ticket_status"),
+    PROFILE("change_ticket_status")
     //PERIODIC_REJECTED_TRANSFER("")
     ;
 	
