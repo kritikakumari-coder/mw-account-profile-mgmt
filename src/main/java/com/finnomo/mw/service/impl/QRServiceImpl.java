@@ -553,7 +553,8 @@ public class QRServiceImpl implements QRService {
 			log.info("Response from get QR: {} ", savedQrCode);
 			
 			if (savedQrCode != null && QrStatus.USED.equals(savedQrCode.getQrCodeStatus())) {
-					return responseDTOBuilder.build(ResponseCodeConstant.ALREADY_USED_QR_CODE, args, locale);
+				return responseDTOBuilder.build(ResponseCodeConstant.ALREADY_USED_QR_CODE,
+						new Object[] { String.valueOf(args[0]) });
 			}
 			log.info(ApplicationConstants.LOG_PREFIX + " QRCode Attrib:{}",api, requestId,
 					customerId, qrCodeAttributes);
