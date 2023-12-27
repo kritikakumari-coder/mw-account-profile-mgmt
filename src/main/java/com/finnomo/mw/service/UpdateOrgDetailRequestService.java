@@ -104,7 +104,8 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		SignatoryUpdateModel powerOfAttorney = orgUpdateDetailDto.getPowerOfAttorney();
 		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
-
+		CustomerProfile orgProfile = orgUpdateDto.getCustomerProfile();
+		
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
 			log.info("mapping imageIds");
 			imageService.saveCustomerImages(orgUpdateDetailDto.getCustomerId(), orgUpdateDetailDto.getImageIds());
@@ -427,6 +428,13 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				profile.setMobile(updateDetails.getLandline());
 			profile.setIsBiometricPopUp(
 					ObjectUtils.defaultIfNull(updateDetails.getIsBiometricPopUp(), profile.getIsBiometricPopUp()));
+			if (orgUpdateDetailDto.getAddressOfHq() != null) {
+				profile.setLongitude(StringUtils.defaultIfBlank(orgUpdateDetailDto.getAddressOfHq().getLongitude()
+						, profile.getLongitude()));
+				profile.setLatitude(StringUtils.defaultIfBlank(orgUpdateDetailDto.getAddressOfHq().getLatitude()
+						, profile.getLatitude()));
+			}
+
 			masterData.setCustomerProfile(profile);
 		}
 	}
