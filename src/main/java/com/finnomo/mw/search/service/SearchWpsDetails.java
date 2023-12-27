@@ -73,7 +73,8 @@ public class SearchWpsDetails implements SearchUserService {
 						.findByCustomerId(wpsConsent.getEmployerOrgId());
 				if (organisationProfile != null)
 					wpsDetails.setEmployerName(organisationProfile.getFirstName());
-				wpsDetails.setWpsConsentDate(DateUtility.getLongFromSQLDate(wpsConsent.getLastUpdatedDateTime()));
+				if(wpsConsent.getStatus() != null && WpsConsentStatus.ACCEPTED.equals(wpsConsent.getStatus()))
+					wpsDetails.setWpsConsentDate(DateUtility.getLongFromSQLDate(wpsConsent.getLastUpdatedDateTime()));
 			}
 			customerSearchMasterDataObject.setWpsDetails(wpsDetails);
 		}
