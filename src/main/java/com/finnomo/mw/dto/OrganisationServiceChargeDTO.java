@@ -39,4 +39,17 @@ public class OrganisationServiceChargeDTO implements Serializable{
 	@ApiModelProperty(value = "commisionType", required = false)
 	private CommssionType commisionType;
 	
+	@ApiModelProperty(value = "merchantCommissionValue", required = false)
+	private Double merchantCommissionValue;
+	
+	@ApiModelProperty(value = "merchantCommissionValueFlat", required = false)
+	private Double merchantCommissionValueFlat;
+	
+	@ApiModelProperty(value = "commissionSource", required = false)
+	private String commissionSource;
+	
+	@ApiModelProperty(value = "txnSubType", required = false)
+	private String txnSubType;
+	
+	
 }
