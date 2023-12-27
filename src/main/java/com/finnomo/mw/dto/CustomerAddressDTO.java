@@ -49,5 +49,11 @@ public class CustomerAddressDTO {
 	
 	@Schema(description = "This is town field")
 	private String customerTown;
+	
+	@Schema(description = "This is longitude field")
+	private String longitude;
+	
+	@Schema(description = "This is latitude field")
+	private String latitude;
 
 }
