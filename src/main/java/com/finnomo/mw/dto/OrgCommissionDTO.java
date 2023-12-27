@@ -37,5 +37,8 @@ public class OrgCommissionDTO {
 
 	@JsonProperty(value = "commissionSource")
 	private String commissionSource;
-
+	
+	private Double merchantCommissionValue;
+	private Double merchantCommissionValueFlat;
+	private String txnSubType;
 }
