@@ -11,9 +11,12 @@ import java.util.Map.Entry;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.reactive.function.BodyInserters;
+import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClient.Builder;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriBuilder;
@@ -51,6 +54,9 @@ public class WebClientUtility {
 
 	@Autowired
 	private ObjectMapper objectMapper;
+	
+	@Autowired
+	private WebClient webClient;
 
 	@Value("${core.profile.url}")
 	private String coreProfileBaseUrl;
@@ -345,6 +351,23 @@ public class WebClientUtility {
 		}
 		return uriBuilder.build();
 	}
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO getDataFromCoreWithCriteriaWebclient(String url, List<SearchCriteria> criteria,
+			Map<String, Object> params) {
+
+		URI uri = buildCoreUrl(url, params);
+		ResponseDTO responseDTO = webClient.post()
+        .uri(uri) // Set your endpoint here
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(BodyInserters.fromValue(criteria))
+        .retrieve()
+        .bodyToMono(ResponseDTO.class).block();
+
+		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
+		checkCoreException(responseDTO);
+		return responseDTO;
+	}
+
 
 	public ResponseDTO coreServiceFallback(String url, BulkUpdateTicketDTO ticket) {
 		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "criteria: {}, params: {}", url, ticket);
