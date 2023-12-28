@@ -58,7 +58,6 @@ public class DownloadAgentServiceImpl {
 			fetchDto.setUserType(UserType.ORGANIZATION);
 			log.info("DTO values after json map>>>> : {}", fetchDto);
 			requestId = Utility.getRequestId(request);
-			fetchDto.setOrganizationId("19");
 			String customerId = fetchDto.getOrganizationId();
 			log.info("Fetching agent details for requestId : {}, org id : {}, and email : {}", requestId, customerId,
 					fetchDto.getEmailId());
