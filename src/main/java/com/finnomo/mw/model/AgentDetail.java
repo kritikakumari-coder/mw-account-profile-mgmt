@@ -47,4 +47,7 @@ public class AgentDetail implements Serializable {
 	private ResidentIdType idType;
 	private String idNumber;
 	private String ecrAgentName;
+	private Long resetAttempt;
+	private String passwordLink;
+	private Timestamp lastEmailSentTime;
 }
