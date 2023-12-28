@@ -76,8 +76,12 @@ public class ProfileOnboardApplication {
 	@Bean
 	// @LoadBalanced
 	public WebClient.Builder getWebClientBuilder() {
+		final int size = 16 * 1024 * 1024;
+        final ExchangeStrategies strategies = ExchangeStrategies.builder()
+            .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(size))
+            .build();
 		return WebClient.builder().filter(new CorrelationIdHeaderPassingFilter())
-				.defaultHeaders(header -> header.setBasicAuth(username, password));
+				.exchangeStrategies(strategies).defaultHeaders(header -> header.setBasicAuth(username, password));
 
 	}
 
