@@ -351,7 +351,7 @@ public class WebClientUtility {
 		}
 		return uriBuilder.build();
 	}
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	
 	public ResponseDTO getDataFromCoreWithCriteriaWebclient(String url, List<SearchCriteria> criteria,
 			Map<String, Object> params) {
 

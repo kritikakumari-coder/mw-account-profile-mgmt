@@ -124,6 +124,7 @@ public class CustomerProfile implements Serializable {
 	private String virtualIban;
 	private String virtualActNumber;
 	private Boolean isWpsEnabled;
+	private Double qidScore;
 
 	public String getFullName() {
 		return this.firstName + (!StringUtils.isBlank(this.middelName) ? " " + this.middelName : "")
