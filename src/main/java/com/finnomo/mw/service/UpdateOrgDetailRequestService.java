@@ -104,7 +104,8 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		SignatoryUpdateModel powerOfAttorney = orgUpdateDetailDto.getPowerOfAttorney();
 		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
-
+		CustomerProfile orgProfile = orgUpdateDto.getCustomerProfile();
+		
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
 			log.info("mapping imageIds");
 			imageService.saveCustomerImages(orgUpdateDetailDto.getCustomerId(), orgUpdateDetailDto.getImageIds());
@@ -247,8 +248,14 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		OrgCommission.builder().orgCode(String.valueOf(customerId)).slabStart(orgServiceChargeDTO.getStartRange())
 				.slabEnd(orgServiceChargeDTO.getEndRange()).commissionValue(orgServiceChargeDTO.getVodafoneComm())
 				.commissionType(orgServiceChargeDTO.getCommisionType())
-				.dateTimeOfLastUpdate(DateUtility.getCurrentTimeStamp()).commissionSource("MERCHANT")
-				.commissionValueFlat(orgServiceChargeDTO.getVodafoneCommFlat()).build()
+				.dateTimeOfLastUpdate(DateUtility.getCurrentTimeStamp())
+				.commissionSource(
+						orgServiceChargeDTO.getCommissionSource() != null ? orgServiceChargeDTO.getCommissionSource()
+								: "MERCHANT")
+				.commissionValueFlat(orgServiceChargeDTO.getVodafoneCommFlat())
+				.merchantCommissionValue(orgServiceChargeDTO.getMerchantCommissionValue())
+				.merchantCommissionValueFlat(orgServiceChargeDTO.getMerchantCommissionValueFlat())
+				.txnSubType(orgServiceChargeDTO.getTxnSubType()).build()
 
 		).collect(Collectors.toList());
 		masterData.setOrgServiceCharge(updatedServiceCharge);
@@ -427,6 +434,13 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				profile.setMobile(updateDetails.getLandline());
 			profile.setIsBiometricPopUp(
 					ObjectUtils.defaultIfNull(updateDetails.getIsBiometricPopUp(), profile.getIsBiometricPopUp()));
+			if (orgUpdateDetailDto.getAddressOfHq() != null) {
+				profile.setLongitude(StringUtils.defaultIfBlank(orgUpdateDetailDto.getAddressOfHq().getLongitude()
+						, profile.getLongitude()));
+				profile.setLatitude(StringUtils.defaultIfBlank(orgUpdateDetailDto.getAddressOfHq().getLatitude()
+						, profile.getLatitude()));
+			}
+
 			masterData.setCustomerProfile(profile);
 		}
 	}

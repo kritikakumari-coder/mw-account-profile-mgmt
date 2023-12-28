@@ -227,4 +227,16 @@ public class AgentDetailRepository {
 				Utility.getPageableParams(pageable));
 	}
 
+	public ResponseDTO findAllByCustomerIdAndSearchTextAndAgentLevelIn(Long customerId, String searchText,
+			List<AgentLevel> agentLevels, Pageable pageable) {
+	List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(true, MOBILE, searchText, SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(true, AGENT_NAME, searchText, SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(true, EMAIL, searchText, SearchOperation.MATCH_IGNORE_CASE),	
+				new SearchCriteria(AGENT_LEVEL, agentLevels, SearchOperation.IN),
+				new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias,
+				Utility.getPageableParams(pageable));	}
+
 }

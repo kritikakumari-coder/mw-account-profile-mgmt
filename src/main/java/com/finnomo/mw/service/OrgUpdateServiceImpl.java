@@ -398,7 +398,10 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 						.map(x -> OrganisationServiceChargeDTO.builder().startRange(x.getSlabStart())
 								.endRange(x.getSlabEnd()).vodafoneComm(x.getCommissionValue())
 								.commisionType(x.getCommissionType()).vodafoneCommFlat(x.getCommissionValueFlat())
-								.build())
+								.commissionSource(x.getCommissionSource())
+								.merchantCommissionValue(x.getMerchantCommissionValue())
+								.merchantCommissionValueFlat(x.getMerchantCommissionValueFlat())
+								.txnSubType(x.getTxnSubType()).build())
 						.collect(Collectors.toList());
 			}
 			compareDataResponseDto.setOldCommisionDetails(orgServiceCharge);

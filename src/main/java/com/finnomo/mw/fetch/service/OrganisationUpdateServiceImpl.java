@@ -679,6 +679,10 @@ public class OrganisationUpdateServiceImpl implements OrganisationUpdateService 
 						orgDTO.setVodafoneComm(orgService.getCommissionValue());
 						orgDTO.setVodafoneCommFlat(orgService.getCommissionValueFlat());
 						orgDTO.setCommisionType(orgService.getCommissionType());
+						orgDTO.setCommissionSource(orgService.getCommissionSource());
+						orgDTO.setMerchantCommissionValue(orgService.getMerchantCommissionValue());
+						orgDTO.setMerchantCommissionValueFlat(orgService.getMerchantCommissionValueFlat());
+						orgDTO.setTxnSubType(orgService.getTxnSubType());
 						oldCommissionDetails.add(orgDTO);
 					}
 					for (OrganisationServiceChargeDTO orgServiceChargeDTO : orgUpdateDTO
@@ -796,6 +800,18 @@ public class OrganisationUpdateServiceImpl implements OrganisationUpdateService 
 		}
 		if (orgServiceChargeDTO.getVodafoneCommFlat() != null
 				&& !orgServiceChargeDTO.getVodafoneCommFlat().equals(orgService.getCommissionValueFlat())) {
+			return true;
+		}
+		if(orgServiceChargeDTO.getMerchantCommissionValue() != null
+				&& !orgServiceChargeDTO.getMerchantCommissionValue().equals(orgService.getMerchantCommissionValue())) {
+			return true;
+		}
+		if(orgServiceChargeDTO.getMerchantCommissionValueFlat() != null
+				&& !orgServiceChargeDTO.getMerchantCommissionValueFlat().equals(orgService.getMerchantCommissionValueFlat())) {
+			return true;
+		}
+		if (orgServiceChargeDTO.getCommissionSource() != null
+				&& !orgServiceChargeDTO.getCommissionSource().equals(orgService.getCommissionSource())) {
 			return true;
 		}
 		return orgServiceChargeDTO.getCommisionType() != null

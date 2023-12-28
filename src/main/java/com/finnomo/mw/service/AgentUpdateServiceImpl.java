@@ -244,7 +244,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 								String ticketCategory = ticket.getTicketCategory();
 								while (true) {
 									try {
-										return TicketCategoryMapping.valueOf(ticketCategory).getValue();
+										return TicketCategoryMapping.valueOf(ticketCategory.toUpperCase()).getValue();
 									} catch (IllegalArgumentException e) {
 										int spaceIndex = ticketCategory.indexOf(' ');
 										if (spaceIndex != -1) {
@@ -262,7 +262,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 
 				ticketCategoryMap.forEach(
 						(key, value) -> log.info("TicketCategoryId: " + key + ", RequiredRights: " + value));
-				Pageable pageable = PageRequest.of(0, 100000);
+				Pageable pageable = PageRequest.of(0, 100);
 				log.info("agentdetailsid : {} , customer id : {}",agentDetail.getAgentDetailId(), agentDetail.getCustomerId());
 				ResponseDTO responseDTO = agentDetailsRepo.findAllByCustomerIdAndAgentLevelIn(
 						agentDetail.getCustomerId(), Arrays.asList(AgentLevel.L2, AgentLevel.BOTH),
