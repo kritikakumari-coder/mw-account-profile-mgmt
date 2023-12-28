@@ -1,6 +1,7 @@
 package com.finnomo.mw.controller;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.constants.APIConstants;
@@ -21,13 +23,10 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.AgentUpdateReqDTO;
 import com.finnomo.mw.dto.DeleteBOAgentDTO;
 import com.finnomo.mw.dto.FetchAgentDTO;
-import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.enums.SearchUserEnum;
-import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.service.AgentFetchServiceImpl;
 import com.finnomo.mw.service.AgentUpdateService;
-import com.finnomo.mw.service.FetchService;
+import com.finnomo.mw.service.DownloadAgentServiceImpl;
 
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
@@ -44,7 +43,7 @@ public class AgentController {
 	private AgentFetchServiceImpl agentFetchService;
 
 	@Autowired
-	private FetchService fetchService;
+	DownloadAgentServiceImpl downloadAgentService;
 
 	@PostMapping(path = APIConstants.FETCH + APIConstants.AGENT + APIConstants.UPDATE_AGENT_DETAILS)
 	public ResponseEntity<Object> updateAgent(@Valid @RequestBody DeleteBOAgentDTO deleteBOAgentDTO,
@@ -77,19 +76,14 @@ public class AgentController {
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
-	@PostMapping(value = APIConstants.DOWNLOAD + APIConstants.AGENTS, produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = APIConstants.DOWNLOAD + APIConstants.AGENTS, produces = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "This API is used to fetch org agents")
-	public ResponseEntity<ResponseDTO> downloadOrgAgentDetail(HttpServletRequest request,
-			@Valid @RequestBody(required = true) FetchDto fetchDto,
-			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = 1, sort = {
+	public void downloadOrgAgentDetail(HttpServletRequest request, @RequestParam("req") String encryptedString,HttpServletResponse response
+			,@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = 1, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
-		log.info("viewOrgAgentDetail started-> request: {}", fetchDto);
-		setOrganizationUserType(fetchDto);
-		ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_AGENT,
-				pageable);
-
-		log.info("viewOrgAgentDetail completed-> request: {}", responseDto);
-		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+		log.info("viewOrgAgentDetail started-> request: {}", encryptedString);
+		downloadAgentService.downloadAgents(request, encryptedString, response,pageable);
+		log.info("viewOrgAgentDetail completed-> request: {}", encryptedString);
 	}
 
 	@PostMapping(value = APIConstants.UPDATE + APIConstants.AGENT)
@@ -99,10 +93,6 @@ public class AgentController {
 		log.info("updateStore() started with request: {}", agentUpdateDto);
 		ResponseDTO responseDTO = agentUpdateService.updateAgent(request, agentUpdateDto);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
-	}
-
-	private void setOrganizationUserType(FetchDto fetchDto) {
-		fetchDto.setUserType(fetchDto.getUserType() == null ? UserType.ORGANIZATION : fetchDto.getUserType());
 	}
 
 }

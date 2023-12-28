@@ -11,11 +11,9 @@ import java.util.Map.Entry;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClient.Builder;
 import org.springframework.web.util.DefaultUriBuilderFactory;
@@ -358,13 +356,6 @@ public class WebClientUtility {
 		URI uri = buildCoreUrl(url, params);
 		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
 				.bodyToMono(ResponseDTO.class).block();
-//		ResponseDTO responseDTO = webClient. .post()
-//        .uri(uri) // Set your endpoint here
-//        .contentType(MediaType.APPLICATION_JSON)
-//        .body(BodyInserters.fromValue(criteria))
-//        .retrieve()
-//        .bodyToMono(ResponseDTO.class).block();
-
 		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
 		checkCoreException(responseDTO);
 		return responseDTO;
