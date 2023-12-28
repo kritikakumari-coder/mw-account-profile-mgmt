@@ -96,7 +96,7 @@ public class UpdateOrgBankRequestService extends BORequest {
 			log.info("mapping imageIds");
 			imageService.saveCustomerImages(orgUpdateBankDto.getCustomerId(), orgUpdateBankDto.getImageIds());
 		}
-
+		orgBank.setIsAccountVerified(Boolean.FALSE);
 		organisationBankRepository.save(orgBank);
 
 		AgentDetail adminAgent = agentDetailRepository.findAdminAgent(orgUpdateBankDto.getCustomerId());
