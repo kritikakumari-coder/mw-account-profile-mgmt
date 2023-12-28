@@ -356,12 +356,14 @@ public class WebClientUtility {
 			Map<String, Object> params) {
 
 		URI uri = buildCoreUrl(url, params);
-		ResponseDTO responseDTO = webClient.post()
-        .uri(uri) // Set your endpoint here
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(BodyInserters.fromValue(criteria))
-        .retrieve()
-        .bodyToMono(ResponseDTO.class).block();
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+//		ResponseDTO responseDTO = webClient. .post()
+//        .uri(uri) // Set your endpoint here
+//        .contentType(MediaType.APPLICATION_JSON)
+//        .body(BodyInserters.fromValue(criteria))
+//        .retrieve()
+//        .bodyToMono(ResponseDTO.class).block();
 
 		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
 		checkCoreException(responseDTO);
