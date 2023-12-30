@@ -146,7 +146,7 @@ public class AgentDetailRepository {
 	public ResponseDTO findAllByOrganizationId(String orgId, Pageable pageable) {
 		List<SearchCriteria> criterias = Arrays
 				.asList(new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL));
-		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias,
+		return webClient.getDataFromCoreWithCriteriaWebclient(CoreAPIConstants.AGENT_DETAIL, criterias,
 				Utility.getPageableParams(pageable));
 
 	}

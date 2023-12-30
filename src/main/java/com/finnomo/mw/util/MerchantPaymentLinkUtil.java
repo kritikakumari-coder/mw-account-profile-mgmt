@@ -1,11 +1,13 @@
 package com.finnomo.mw.util;
 
 
+import java.util.Base64;
 import java.util.Collections;
 import java.util.UUID;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +24,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.AndroidPackageInfoRQDTO;
 import com.finnomo.mw.dto.DynamicLinkInfo;
 import com.finnomo.mw.dto.IOSBundleInfoRQDTO;
+import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ShortPaymentLinkRQDTO;
 import com.finnomo.mw.dto.ShortUrlDAO;
 import com.finnomo.mw.enums.BankServiceName;
@@ -88,11 +91,13 @@ public class MerchantPaymentLinkUtil {
 				log.info(ApplicationConstants.REST_LOG_PREFIX, requestId, BankServiceName.MERCHANT_PAYMENT_LINK);
 				return null;
 			}
-			String url = restConfig.getServiceURI();
+			String url = Base64.getEncoder()
+					.encodeToString((restConfig.getServiceURI() + "key=" + firebaseKey).getBytes());
 
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
 			headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+			headers.set("extUrl", url);
 
 			DynamicLinkInfo post = new DynamicLinkInfo();
 			AndroidPackageInfoRQDTO androidPackage = new AndroidPackageInfoRQDTO();
@@ -110,12 +115,15 @@ public class MerchantPaymentLinkUtil {
 			post.setIosInfo(iosPackage);
 			shortLink = new ShortPaymentLinkRQDTO();
 			shortLink.setDynamicLinkInfo(post);
-			// build the request
-			HttpEntity<ShortPaymentLinkRQDTO> request = new HttpEntity<>(shortLink, headers);
 
-			response = restTemplate.exchange(url, HttpMethod.POST, request,
-					new ParameterizedTypeReference<ShortUrlDAO>() {
-					});
+			url = restServiceConfigRepository.findByServiceName(BankServiceName.GATEWAY_EXTERNAL_ROUTING_URL)
+					.getServiceURI();
+
+			logRequest(url, HttpMethod.POST, headers, shortLink);
+			HttpEntity<ShortPaymentLinkRQDTO> request = new HttpEntity<>(shortLink, headers);
+			response=restTemplate.postForEntity(url, request, ShortUrlDAO.class);
+			
+			logResponse(response);
 
 			int statusCode = response.getStatusCodeValue();
 			if (statusCode != 200) {
@@ -123,30 +131,40 @@ public class MerchantPaymentLinkUtil {
 				return null;
 			}
 			ShortUrlDAO firebaseResponse = response.getBody();
-			if(firebaseResponse != null) {
+			if (firebaseResponse != null) {
 				return firebaseResponse.getShortLink();
 			}
 			return null;
 		} catch (Exception e) {
-			log.info("API Encountered an error {}", e.getLocalizedMessage());
+			log.info("API Encountered an error {}", ExceptionUtils.getStackTrace(e));
 			return null;
 		} finally {
-			if (response != null) {
-				String jsonRequest = Utility.getJsonFromObject(BankServiceName.MERCHANT_PAYMENT_LINK.toString(),
-						shortLink);
-				String jsonResponse = Utility.getJsonFromObject(BankServiceName.MERCHANT_PAYMENT_LINK.toString(),
-						response.getBody());
-				ThirdPartyRequestResponseLogger thirdPartyResponse = ThirdPartyRequestResponseLogger.builder()
-						.apiName(BankServiceName.MERCHANT_PAYMENT_LINK.toString()).apiURL(restConfig.getServiceURI())
-						.channel(channel.toString()).customerId(customerId).requestBody(jsonRequest)
-						.requestDateTime(DateUtility.getCurrentTimeStamp()).corelationId(Utility.getCorrelationId())
-						.responseBody(jsonResponse).requestId(requestId)
-						.responseCode(response.getStatusCode().toString()).build();
-				thirdPartyLogger.save(thirdPartyResponse);
-				log.info("Request and response saved in third party request response log table");
+			if(null != response) {
+			String jsonRequest = Utility.getJsonFromObject(BankServiceName.MERCHANT_PAYMENT_LINK.toString(), shortLink);
+			String jsonResponse = Utility.getJsonFromObject(BankServiceName.MERCHANT_PAYMENT_LINK.toString(),
+					response.getBody());
+			ThirdPartyRequestResponseLogger thirdPartyResponse = ThirdPartyRequestResponseLogger.builder()
+					.apiName(BankServiceName.MERCHANT_PAYMENT_LINK.toString()).apiURL(restConfig.getServiceURI())
+					.channel(channel.toString()).customerId(customerId).requestBody(jsonRequest)
+					.requestDateTime(DateUtility.getCurrentTimeStamp()).corelationId(Utility.getCorrelationId())
+					.responseBody(jsonResponse).requestId(requestId).responseCode(response.getStatusCode().toString())
+					.build();
+			thirdPartyLogger.save(thirdPartyResponse);
+			log.info("Request and response saved in third party request response log table");
 			}
 		}
 	}
+	
+	private static void logRequest(String url, HttpMethod method, HttpHeaders headers, Object requestBody) {
+        log.info("Request URL: {}", url);
+        log.info("Request Method: {}", method);
+        log.info("Request Headers: {}", headers);
+        log.info("Request Body: {}", requestBody);
+    }
+
+    private static void logResponse(ResponseEntity<?> responseEntity) {
+        log.info("Response: {}", responseEntity.getBody());
+    }
 	
 	public String generatePaymentCode() {
 		return UUID.randomUUID().toString();

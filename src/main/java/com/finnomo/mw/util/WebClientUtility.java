@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClient.Builder;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriBuilder;
@@ -32,6 +33,7 @@ import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.exception.WebClientException;
+import com.finnomo.mw.repo.BulkUpdateTicketDTO;
 import com.netflix.hystrix.contrib.javanica.annotation.DefaultProperties;
 import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
 
@@ -50,6 +52,9 @@ public class WebClientUtility {
 
 	@Autowired
 	private ObjectMapper objectMapper;
+	
+	@Autowired
+	private WebClient webClient;
 
 	@Value("${core.profile.url}")
 	private String coreProfileBaseUrl;
@@ -67,6 +72,8 @@ public class WebClientUtility {
 	private String coreTicketBaseUrl;
 	@Value("${auth.base.url}")
 	private String authBaseUrl;
+	@Value("${core.ticket.url}")
+	private String ticketingSystemUrl;
 
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
@@ -247,7 +254,7 @@ public class WebClientUtility {
 		throw new ValidationException(ResponseCodeConstant.EXCEPTION_CODE);
 	}
 
-	private void checkCoreException(ResponseDTO responseDTO) {
+	public void checkCoreException(ResponseDTO responseDTO) {
 		if (responseDTO != null && responseDTO.getStatusCode() != null
 				&& (responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE
 						|| responseDTO.getStatusCode() == 500)) {
@@ -258,7 +265,7 @@ public class WebClientUtility {
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseDTO searchTicketDetailsFromCore(String url, SearchUserTicketDTO searchUserTicketDTO) {
-
+		try {
 		URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
 		log.info("searchTicketDetailsFromCore(), uri: {}", uri);
 		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(searchUserTicketDTO).retrieve()
@@ -266,7 +273,10 @@ public class WebClientUtility {
 
 		checkCoreException(responseDTO);
 		return responseDTO;
-
+		}
+		catch(Exception e) {
+			return null;
+		}
 	}
 
 	@Async
@@ -310,7 +320,53 @@ public class WebClientUtility {
 			throw new WebClientException(e.getMessage());
 		}
 	}
+	
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO updateBulkTicketDetails(String url, BulkUpdateTicketDTO ticket) {
+		try {
+			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
+			ResponseDTO responseDTO = webClientBuilder.build().put().uri(uri).bodyValue(ticket).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
 
+		} catch (Exception e) {
+			log.info("Exception caught in updateTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+	
+	@SuppressWarnings("rawtypes")
+	private URI buildCoreUrl(String baseUrl, String url, Map<String, Object> queryParams) {
+		UriBuilder uriBuilder = new DefaultUriBuilderFactory(baseUrl).builder().path(url);
+		if (queryParams == null)
+			return uriBuilder.build();
+		for (Entry<String, Object> queryParam : queryParams.entrySet()) {
+			if (queryParam.getValue() instanceof Collection)
+				uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue());
+			else
+				uriBuilder.queryParam(queryParam.getKey(), queryParam.getValue());
+		}
+		return uriBuilder.build();
+	}
+	
+	public ResponseDTO getDataFromCoreWithCriteriaWebclient(String url, List<SearchCriteria> criteria,
+			Map<String, Object> params) {
+
+		URI uri = buildCoreUrl(url, params);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
+		checkCoreException(responseDTO);
+		return responseDTO;
+	}
+
+
+	public ResponseDTO coreServiceFallback(String url, BulkUpdateTicketDTO ticket) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "criteria: {}, params: {}", url, ticket);
+		return null;
+
+	}
 	
 	public ResponseDTO coreServiceFallback(String url, List<SearchCriteria> criteria, Map<String, Object> params) {
 		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "criteria: {}, params: {}", url, criteria, params);

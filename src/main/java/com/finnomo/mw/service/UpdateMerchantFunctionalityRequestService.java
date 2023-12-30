@@ -19,6 +19,7 @@ import com.finnomo.mw.dto.OrgUpdateFunctionalityDto;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.NotificationChannels;
+import com.finnomo.mw.enums.TicketStatus;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.AgentDetail;
@@ -83,11 +84,18 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 					.isAppLoginEnabled(true).channel(Utility.getChannel(request))
 					.userType(orgUpdateFunctionalityDto.getCustomerProfile().getUserType())
 					.orgSubType(Utility.valueOf(orgUpdateFunctionalityDto.getCustomerProfile().getUserSubType()))
+					.ticketId(orgUpdateDto.getSaveTicketResponse().getTicketId()).ticketStatus(TicketStatus.APPROVED)
 					.build();
 			log.info("roles access mapping not found for customerId: {}", orgUpdateFunctionalityDto.getCustomerId());
 		}
-
+		if (functionality.getCashInPOS() == null)
+			functionality.setCashInPOS(Boolean.FALSE);
+		if (functionality.getCustomerPaymentPOS() == null)
+			functionality.setCustomerPaymentPOS(Boolean.FALSE);
 		NonNullBeanUtil.copyProperties(functionality, rolesAccessMapping);
+		
+		log.info("functionality:{},rolesAccessMapping:{}",functionality,rolesAccessMapping);
+		
 		rolesAccessMappingRepository.save(rolesAccessMapping);
 		if(functionality.getDigitalCapabilities()!=null) {
 			Map<String, Object> map = new HashMap<>();

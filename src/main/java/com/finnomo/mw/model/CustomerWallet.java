@@ -23,6 +23,7 @@ public class CustomerWallet extends Wallet {
 	Boolean isEnabled;
 	WalletType walletType;
 	private WalletStatus walletStatus;
+	private Double holdMoney;
 
 	protected CustomerWallet(CustomerWalletBuillder builder) {
 		this.customerId = builder.customerId;

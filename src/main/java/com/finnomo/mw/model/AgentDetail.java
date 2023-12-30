@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.sql.Timestamp;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.finnomo.mw.enums.ResidentIdType;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -43,4 +44,10 @@ public class AgentDetail implements Serializable {
 	private String agentStatus;
 	private Timestamp lastLogin;
 	private String storeName;
+	private ResidentIdType idType;
+	private String idNumber;
+	private String ecrAgentName;
+	private Long resetAttempt;
+	private String passwordLink;
+	private Timestamp lastEmailSentTime;
 }

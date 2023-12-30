@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import com.finnomo.mw.enums.ResidentIdType;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -40,5 +42,14 @@ public class AgentUpdateReqDTO {
 
 	@Schema(description = "This is organization code field")
 	private String organizationCode;
+	
+	@Schema(description = "This is idType field")
+	private ResidentIdType idType;
+	
+	@Schema(description = "This is idNumber field")
+	private String idNumber;
+	
+	@Schema(description = "This is ecrAgentName field")
+	private String ecrAgentName;
 
 }

@@ -1,5 +1,8 @@
 package com.finnomo.mw.service;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,8 +11,12 @@ import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -18,24 +25,37 @@ import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentUpdateReqDTO;
 import com.finnomo.mw.dto.DeleteBOAgentDTO;
+import com.finnomo.mw.dto.PendingTicketRequestDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.dto.TicketCategoryInfo;
+import com.finnomo.mw.dto.TicketCategoryResponseDTO;
+import com.finnomo.mw.dto.TicketDTO;
+import com.finnomo.mw.dto.UpdateAssignedTicket;
+import com.finnomo.mw.dto.UpdateAssignedTicketList;
 import com.finnomo.mw.enums.AgentRoleLevel;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LanguagesEnum;
+import com.finnomo.mw.enums.TicketCategoryMapping;
 import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.model.UserDetail;
+import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.AgentDetailRepository;
+import com.finnomo.mw.repo.BulkUpdateTicketDTO;
+import com.finnomo.mw.repo.CoreTicketServiceImpl;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.repo.TicketCategoryDetailsRepository;
 import com.finnomo.mw.repo.TicketDetailsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -54,6 +74,15 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 
 	@Autowired
 	private EngagementMasterService engagementMasterService;
+	
+	@Autowired
+	private WebClientUtility webClient;
+	
+	@Autowired
+	private AgentDetailRepository agentDetailsRepo;
+	
+	@Autowired
+	private AgentAccessRightsRepo agentAccessRightsRepo;
 
 	@Autowired
 	private UserDetailRepository userDetailRepository;
@@ -63,6 +92,12 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 	
 	@Autowired
 	private TicketDetailsRepository ticketDetailsRepo;
+	
+	@Autowired
+	private TicketCategoryDetailsRepository ticketCategoryRepo;
+	
+	@Autowired
+	private CoreTicketServiceImpl coreTicketService;
 
 	@Override
 	public ResponseDTO updateAgent(HttpServletRequest request, AgentUpdateReqDTO agentUpdateDto) {
@@ -122,6 +157,10 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 		updateParamMap.put(ApplicationConstants.AGENT_ADDITIONAL_NAME, profile.getAdditionalName());
 		updateParamMap.put(ApplicationConstants.STORE_ID, profile.getStoreId());
 		updateParamMap.put(ApplicationConstants.CREATED_BY, profile.getCreatedBy());
+		updateParamMap.put(ApplicationConstants.ECR_AGENT_NAME, profile.getEcrAgentName());
+		updateParamMap.put(ApplicationConstants.ID_TYPE, profile.getIdType());
+		updateParamMap.put(ApplicationConstants.ID_NUMBER, profile.getIdNumber());
+
 
 		log.info("updated map : {}", updateParamMap);
 
@@ -160,6 +199,10 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 				!StringUtils.isEmpty(updateValues.getSiebelUserName()) ? updateValues.getSiebelUserName()
 						: profile.getAdditionalName());
 		profile.setStoreId(updateValues.getStoreId() != null ? updateValues.getStoreId() : profile.getStoreId());
+		profile.setIdType(ObjectUtils.defaultIfNull(updateValues.getIdType(), profile.getIdType()));
+		profile.setIdNumber(StringUtils.defaultIfBlank(updateValues.getIdNumber(), profile.getIdNumber()));
+		profile.setIdNumber(StringUtils.defaultIfBlank(updateValues.getEcrAgentName(), profile.getEcrAgentName()));
+
 		return profile;
 	}
 
@@ -186,15 +229,76 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 			SearchUserTicketDTO searchTicketDto = SearchUserTicketDTO.builder()
 					.categoryType("ALL")
 					.ticketStatus(ApplicationConstants.PENDING_STATUS).techUserId(agentDetail.getAgentDetailId()).build();
+		
+			
+			
 			log.info("Checking pending tickets for agent id : {}", agentDetail.getAgentDetailId());
+
 			List<TicketDetailsModel> ticketList = ticketDetailsRepo.searchTickets(searchTicketDto);
-			if(!ticketList.isEmpty()) {
-				String ticketListStr = ticketList.stream()
-					    .map(ticket -> String.valueOf(ticket.getTicketId()))
-					    .limit(5)
-					    .collect(Collectors.joining(", "));
-				return responseDTOBuilder.build(ResponseCodeConstant.CANNOT_DELETE_AGENT,
-						new Object[] { String.valueOf(ticketListStr) });
+			if (!ticketList.isEmpty()) {
+				Map<Long, String> ticketCategoryMap = ticketList.stream()
+						.collect(Collectors.toMap(TicketDetailsModel::getTicketCategoryId, ticket -> {
+							if (ticket.getModuleName() != null && !ticket.getModuleName().isEmpty()) {
+								return ticket.getModuleName();
+							} else {
+								String ticketCategory = ticket.getTicketCategory();
+								while (true) {
+									try {
+										return TicketCategoryMapping.valueOf(ticketCategory.toUpperCase()).getValue();
+									} catch (IllegalArgumentException e) {
+										int spaceIndex = ticketCategory.indexOf(' ');
+										if (spaceIndex != -1) {
+											ticketCategory = ticketCategory.substring(0, spaceIndex) + "_"
+													+ ticketCategory.substring(spaceIndex + 1);
+										} else {
+											break;
+										}
+									}
+								}
+								return ticketCategory;
+							}
+						}, (existing, replacement) -> existing));
+
+
+				ticketCategoryMap.forEach(
+						(key, value) -> log.info("TicketCategoryId: " + key + ", RequiredRights: " + value));
+				Pageable pageable = PageRequest.of(0, 100);
+				log.info("agentdetailsid : {} , customer id : {}",agentDetail.getAgentDetailId(), agentDetail.getCustomerId());
+				ResponseDTO responseDTO = agentDetailsRepo.findAllByCustomerIdAndAgentLevelIn(
+						agentDetail.getCustomerId(), Arrays.asList(AgentLevel.L2, AgentLevel.BOTH),
+						pageable);
+				List<AgentDetail> agentDetailList = new ArrayList<>();
+				if(null != responseDTO) {
+					agentDetailList = webClient.getInstances(responseDTO, AgentDetail.class);
+				}
+				
+				PendingTicketRequestDTO pendingTicketDTO = new PendingTicketRequestDTO();
+				List<TicketCategoryResponseDTO> pendingResponse = new ArrayList<>();
+				for (Map.Entry<Long, String> entry : ticketCategoryMap.entrySet()) {
+				    Long ticketSubCategoryId = entry.getKey();
+				    String requiredRights = entry.getValue();
+				    TicketCategoryResponseDTO response = TicketCategoryResponseDTO.builder().build();
+				    TicketCategoryInfo ticketSubCategory = ticketCategoryRepo.findByTicketCategory(String.valueOf(ticketSubCategoryId));
+				    response.setTicketSubCategory(ticketSubCategory);
+				    response.setModuleName(requiredRights.replace("_", " "));
+				    if(!ObjectUtils.isEmpty(ticketSubCategory) && null != ticketSubCategory.getTicketParentCategoryId()) {
+				    	TicketCategoryInfo ticketParentCategory = ticketCategoryRepo.findByTicketCategory(String.valueOf(ticketSubCategory.getTicketParentCategoryId()));
+				    	response.setTicketCategory(ticketParentCategory);
+				    }
+				    List<AgentDetail> availableAgentList = new ArrayList<>();
+				    for(AgentDetail agent : agentDetailList) {
+				    	log.info("Fetching agent access rights for agent id : {} and rights name : {}",agent.getAgentDetailId(), requiredRights);
+				    	AgentAccessRights agentRights = agentAccessRightsRepo.findByUserIdAndModuleIgnoreCase(String.valueOf(agent.getAgentDetailId()), requiredRights);
+				    	if(null != agentRights && !agentRights.getUserId().equals(agentId)) {
+				    		log.info("Rights available for agent id : {}", agent.getAgentDetailId());
+				    		availableAgentList.add(agent);
+				    	}
+				    }
+				    response.setAvailableAgentList(availableAgentList);
+				    pendingResponse.add(response);
+				}
+				pendingTicketDTO.setPendingTicketResponse(pendingResponse);
+				return responseDTOBuilder.build(ResponseCodeConstant.CANNOT_DELETE_AGENT,pendingTicketDTO);
 			}
 			Map<String, Object> updateParamMap = new HashMap<>();
 			updateParamMap.put("isDeleted", Boolean.TRUE);
@@ -207,6 +311,53 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 			}
 		}
 		return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS);
+	}
+
+	@Override
+	public ResponseDTO updateTicketAndDeleteAgent(HttpServletRequest request, UpdateAssignedTicketList agentUpdateDto) {
+		ResponseDTO responseDTO = null;
+		BulkUpdateTicketDTO ticketUpdateList = BulkUpdateTicketDTO.builder().build();
+		Long agentId = Utility.getAgentId(request);
+		List<TicketDTO> updateList = new ArrayList<>();
+		try {
+			if(!agentUpdateDto.getUpdateAgentList().isEmpty()){
+				for(UpdateAssignedTicket updateAgent : agentUpdateDto.getUpdateAgentList()) {
+					ArrayList<Long> ticketCategory = new ArrayList<>(Collections.singletonList(Long.valueOf(updateAgent.getTicketSubCategoryId())));
+					if(!ticketCategory.isEmpty()) {
+						log.info("Checking pending tickets for agent id : {}", updateAgent.getOldAgentId());
+						SearchUserTicketDTO searchTicketDto = SearchUserTicketDTO.builder()
+								.ticketCategoryIds(ticketCategory)
+								.ticketStatus(ApplicationConstants.PENDING_STATUS).techUserId(Long.valueOf(updateAgent.getOldAgentId())).build();
+						List<TicketDetailsModel> ticketList = ticketDetailsRepo.searchTickets(searchTicketDto);
+						for (TicketDetailsModel ticketEntity : ticketList) {
+							TicketDTO ticketDTO = TicketDTO.builder().ticketId(ticketEntity.getTicketId())
+									.techUserId(String.valueOf(agentId))
+									.assignTo(Long.valueOf(updateAgent.getNewAgentId())).build();
+							updateList.add(ticketDTO);
+						}
+						
+					}
+				}
+				ticketUpdateList.setUserTicketListDTO(updateList);
+				responseDTO = coreTicketService.updateBulkTicket(ticketUpdateList);
+				if(responseDTO.getStatusCode() >= ResponseCodeConstant.SUCCESS_CODE) {
+					ArrayList<String> arrayList = new ArrayList<>(Collections.singletonList(agentUpdateDto.getUpdateAgentList().get(0).getOldAgentId()));
+					DeleteBOAgentDTO agentDeleteDto = DeleteBOAgentDTO.builder().agentIds(arrayList).build();
+					return deleteAgent(request, agentDeleteDto);
+				}
+				else {
+					return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+				}
+				
+			}
+			else {
+				return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS);
+			}
+		}
+		catch(Exception e) {
+			log.error("Error occured while updating assigned ticket to agent id : {}, error: {}", agentUpdateDto, ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
 	}
 	
 	private boolean checkForOrgAdminAgentBasedOnMobile(Long customerId , String agentMobile) {
