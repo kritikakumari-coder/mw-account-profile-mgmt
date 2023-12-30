@@ -117,6 +117,12 @@ public class ProfileOnboardApplication {
 		modelMapper.getConfiguration().setAmbiguityIgnored(true);
 		return modelMapper;
 	}
+
+	@Bean
+	public WebClient webClient2() {
+		return WebClient.builder().defaultHeaders(header -> header.setBasicAuth(username, password))
+				.filter(new CorrelationIdHeaderPassingFilter()).build();
+	}
 	
 	class CorrelationServerInterceptor implements ServerInterceptor {
 		@Override
