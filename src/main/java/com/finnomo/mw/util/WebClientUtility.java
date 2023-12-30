@@ -11,6 +11,7 @@ import java.util.Map.Entry;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -30,6 +31,7 @@ import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.TicketDTO;
 import com.finnomo.mw.dto.VelocityDTO;
+import com.finnomo.mw.enums.MWBaseUrlType;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.exception.WebClientException;
@@ -74,6 +76,8 @@ public class WebClientUtility {
 	private String authBaseUrl;
 	@Value("${core.ticket.url}")
 	private String ticketingSystemUrl;
+	@Value("${mw.wps.base.url}")
+	private String mwWpsBaseUrl;
 
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
@@ -470,6 +474,33 @@ public class WebClientUtility {
 		if (responseDTO.getStatusCode() != null && responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE) {
 			log.error("Exception in CORE REPORT: {}", responseDTO.getMessage());
 			throw new WebClientException(responseDTO.getMessage());
+		}
+	}
+	
+	
+	public ResponseDTO callMwViaGetAPI(MWBaseUrlType urlType, String url, HttpHeaders allHeaders) {
+		try {
+			log.info("callMwViaGetAPI() with urlType :: {} and url :: {}", urlType, url);
+			URI uri = (new DefaultUriBuilderFactory(getMWWBaseUrl(urlType)).builder().path(url)).build();
+			log.info("callMwViaGetAPI() uri formed :: {}", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri)
+					.headers(httpHeaders -> httpHeaders.addAll(allHeaders == null ? new HttpHeaders() : allHeaders))
+					.retrieve().bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caught in callMwViaGetAPI() with urlType :: {} and url :: {}, exception: {}", urlType,
+					url, e.getMessage());
+		}
+		return null;
+	}
+
+	private String getMWWBaseUrl(MWBaseUrlType urlType) {
+		switch (urlType) {
+		case WPS:
+			return mwWpsBaseUrl;
+		default:
+			return null;
 		}
 	}
 
