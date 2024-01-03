@@ -50,6 +50,7 @@ import com.finnomo.mw.enums.QrStatus;
 import com.finnomo.mw.enums.TransactionType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.OnboardException;
+import com.finnomo.mw.model.CountryNationalityA2A3Model;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.KarawaPayments;
 import com.finnomo.mw.model.TerminalDetails;
@@ -377,7 +378,15 @@ public class QRServiceImpl implements QRService {
 		QRCodeTag merchantCity = qrCodeAttributeNameTagMap.get(QRCodeConstants.MERCHANT_CITY);
 		
 		log.info("Inside getMerchantRelatedTags, fetching country code for nationality: {}", profileInstance.getCustomerNationality());
-		String country = countryNationalityRepository.findByCountryNationalityIgnoreCase(profileInstance.getCustomerNationality()).getCountryA2Code();
+		String country="QA";
+		if(profileInstance.getCustomerNationality()!=null)
+		{
+			CountryNationalityA2A3Model countryNationality = countryNationalityRepository.findByCountryNationalityIgnoreCase(profileInstance.getCustomerNationality());
+			if(countryNationality==null || countryNationality.getCountryA2Code()==null)
+				throw new OnboardException(ResponseCodeConstant.INVALID_NATIONALITY);
+			else
+				country =countryNationality.getCountryA2Code();
+		}
 		log.info("Inside getMerchantRelatedTags, country code: {} found for nationality: {}",country, profileInstance.getCustomerNationality());
 		
 		// MERCHANT_CATEGORY_CODE
@@ -553,8 +562,7 @@ public class QRServiceImpl implements QRService {
 			log.info("Response from get QR: {} ", savedQrCode);
 			
 			if (savedQrCode != null && QrStatus.USED.equals(savedQrCode.getQrCodeStatus())) {
-				return responseDTOBuilder.build(ResponseCodeConstant.ALREADY_USED_QR_CODE,
-						new Object[] { String.valueOf(args[0]) });
+					return responseDTOBuilder.build(ResponseCodeConstant.ALREADY_USED_QR_CODE, args, locale);
 			}
 			log.info(ApplicationConstants.LOG_PREFIX + " QRCode Attrib:{}",api, requestId,
 					customerId, qrCodeAttributes);
