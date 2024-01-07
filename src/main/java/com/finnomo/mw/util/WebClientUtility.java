@@ -9,13 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClient.Builder;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriBuilder;
@@ -31,6 +32,7 @@ import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.TicketDTO;
 import com.finnomo.mw.dto.VelocityDTO;
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.MWBaseUrlType;
 import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
@@ -54,9 +56,6 @@ public class WebClientUtility {
 
 	@Autowired
 	private ObjectMapper objectMapper;
-	
-	@Autowired
-	private WebClient webClient;
 
 	@Value("${core.profile.url}")
 	private String coreProfileBaseUrl;
@@ -78,6 +77,9 @@ public class WebClientUtility {
 	private String ticketingSystemUrl;
 	@Value("${mw.wps.base.url}")
 	private String mwWpsBaseUrl;
+	
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
 
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
@@ -500,6 +502,41 @@ public class WebClientUtility {
 		case WPS:
 			return mwWpsBaseUrl;
 		default:
+			return null;
+		}
+	}
+	
+
+	public ResponseDTO callMwViaPostAPI(MWBaseUrlType urlType, String url, Object requestBody,
+			HttpHeaders allHeaders) {
+		try {
+			log.info("callMwViaGetAPI() with urlType :: {}, url :: {} & requestBody :: {}", urlType, url, requestBody);
+			URI uri = (new DefaultUriBuilderFactory(getMWWBaseUrl(urlType)).builder().path(url)).build();
+			log.info("callMwViaGetAPI() uri formed :: {}", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(requestBody)
+					.headers(httpHeaders -> httpHeaders.addAll(allHeaders == null ? new HttpHeaders() : allHeaders))
+					.retrieve().bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info(
+					"Exception caught in callMwViaGetAPI() with urlType :: {}, url :: {} & requestBody :: {}, exception: {}",
+					urlType, url, requestBody, e.getMessage());
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
+	}
+	
+	public HttpHeaders getHeaders(HttpServletRequest request) {
+		try {
+			HttpHeaders headers = new HttpHeaders();
+			headers.add(ApplicationConstants.REQUEST_ID, String.valueOf(Utility.getRequestId(request)));
+			headers.add(ApplicationConstants.CUSTOMER_ID, String.valueOf(Utility.getCustomerId(request)));
+			headers.add(ApplicationConstants.CHANNEL,
+					Utility.getChannel(request) == null ? Channel.APP.name() : Utility.getChannel(request).name());
+			headers.add(ApplicationConstants.LANGUAGE_NAME, Utility.getRequestLang(request));
+			return headers;
+		}catch(Exception e) {
+			log.info("Exception caught in getHeaders(). Exception: {}", e.getMessage());
 			return null;
 		}
 	}
