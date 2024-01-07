@@ -29,6 +29,7 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.AdditionalDataFieldConstant;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
+import com.finnomo.mw.constants.MWWebCallUrls;
 import com.finnomo.mw.constants.MerchantTxnIdentifierConstants;
 import com.finnomo.mw.constants.PersonalIdentifierContants;
 import com.finnomo.mw.constants.QRCodeConstants;
@@ -45,6 +46,7 @@ import com.finnomo.mw.dto.QrDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.enums.MWBaseUrlType;
 import com.finnomo.mw.enums.QRType;
 import com.finnomo.mw.enums.QrStatus;
 import com.finnomo.mw.enums.TransactionType;
@@ -109,6 +111,8 @@ public class QRServiceImpl implements QRService {
 	
 	@Value("${mw.velocity.url}")
 	private String mwVelocityUrl;
+	@Value("${card.operation.tag.value}")
+	private String cardQrTag;
 	
 	@SuppressWarnings("unchecked")
 	@Override
@@ -640,6 +644,7 @@ public class QRServiceImpl implements QRService {
 
 	@Override
 	public ResponseDTO getValidQRResponse(HttpServletRequest request, QrDTO qrDTO, Map<String, String> headers, String api, Long requestID, Long customerId) {
+		String apiQRCode = qrDTO != null && qrDTO.getQrCode() != null ? qrDTO.getQrCode() : ApplicationConstants.BLANK;
 		switch (qrDTO.getQrType()) {
 			case WALLET_TRANSFER:
 				log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for WALLET_TRANSFER QRCode", api, requestID, customerId);
@@ -648,19 +653,40 @@ public class QRServiceImpl implements QRService {
 				log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for KARWA QRCode", api, requestID, customerId);
 				return fetchKarawaQRCodeDetailsV2(request, qrDTO, APIConstants.PARSE_QRCODE_V2, requestID, customerId);
 			case GENERIC:
-				String apiQRCode = qrDTO.getQrCode();
 				if (apiQRCode.contains(ApplicationConstants.KARWA_QRCODE_URL_CHECK)) {
-
 					log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for KARWA QRCode", APIConstants.PARSE_QRCODE_V2, requestID, customerId);
 					return fetchKarawaQRCodeDetailsV2(request, qrDTO, APIConstants.PARSE_QRCODE_V2, requestID, customerId);
 				} else {
 					log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for GENERIC QrCode", api, requestID, customerId);
 					return parseQRCode(request, qrDTO, APIConstants.PARSE_QRCODE_V2, headers);
 				}
+			case DEBIT_CARD_REG:
+				if (apiQRCode.contains(cardQrTag)) {
+					log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for DEBIT_CARD_REG QRCode. Req :: {}", api,
+							requestID, customerId, qrDTO);
+					return parseQRCode(request, qrDTO, api, requestID, customerId);
+				}else {
+					log.info(ApplicationConstants.LOG_PREFIX + "Invalid req for DEBIT_CARD_REG QRCode. Req :: {}", api,
+							requestID, customerId, qrDTO);
+					return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+				}
 			default:
 				log.info(ApplicationConstants.LOG_PREFIX + " INVALID QrCode", api, requestID, customerId);
 				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_QR_CODE,
 						HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	private ResponseDTO parseQRCode(HttpServletRequest request, QrDTO qrDTO, String api, Long requestId,
+			Long customerId) {
+		try {
+			ResponseDTO responseDTO = webClientUtility.callMwViaPostAPI(MWBaseUrlType.WPS,
+					MWWebCallUrls.FETCH_WPS_CARD_DETAILS+customerId, qrDTO, webClientUtility.getHeaders(request));
+			log.info(ApplicationConstants.LOG_PREFIX + "responseDTO from WPS ms on FETCH_WPS_CARD_DETAILS :: {}",
+					api, requestId, null, responseDTO);
+			return responseDTO;
+		}catch(Exception e) {
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
 	}
 }
