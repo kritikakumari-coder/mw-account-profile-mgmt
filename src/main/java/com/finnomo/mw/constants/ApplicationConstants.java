@@ -260,4 +260,5 @@ public class ApplicationConstants {
 	public static final String ID_NUMBER = "idNumber";
 	public static final String CASH_IN_POS = "cashInPOS";
 	public static final String CUSTOMER_PAYMENT_POS = "customerPaymentPOS";
+	public static final String BLANK = "";
 }
