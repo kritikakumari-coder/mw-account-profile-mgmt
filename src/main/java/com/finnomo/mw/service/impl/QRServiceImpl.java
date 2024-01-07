@@ -656,19 +656,13 @@ public class QRServiceImpl implements QRService {
 				if (apiQRCode.contains(ApplicationConstants.KARWA_QRCODE_URL_CHECK)) {
 					log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for KARWA QRCode", APIConstants.PARSE_QRCODE_V2, requestID, customerId);
 					return fetchKarawaQRCodeDetailsV2(request, qrDTO, APIConstants.PARSE_QRCODE_V2, requestID, customerId);
-				} else {
-					log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for GENERIC QrCode", api, requestID, customerId);
-					return parseQRCode(request, qrDTO, APIConstants.PARSE_QRCODE_V2, headers);
-				}
-			case DEBIT_CARD_REG:
-				if (apiQRCode.contains(cardQrTag)) {
+				}else if(apiQRCode.contains(cardQrTag)) {
 					log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for DEBIT_CARD_REG QRCode. Req :: {}", api,
 							requestID, customerId, qrDTO);
 					return parseQRCode(request, qrDTO, api, requestID, customerId);
-				}else {
-					log.info(ApplicationConstants.LOG_PREFIX + "Invalid req for DEBIT_CARD_REG QRCode. Req :: {}", api,
-							requestID, customerId, qrDTO);
-					return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+				} else {
+					log.info(ApplicationConstants.LOG_PREFIX + " Starting flow for GENERIC QrCode", api, requestID, customerId);
+					return parseQRCode(request, qrDTO, APIConstants.PARSE_QRCODE_V2, headers);
 				}
 			default:
 				log.info(ApplicationConstants.LOG_PREFIX + " INVALID QrCode", api, requestID, customerId);
