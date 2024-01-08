@@ -54,4 +54,5 @@ public class TerminalDetails implements Serializable {
 	
 	private Boolean customerPaymentPOS;
 	private Boolean cashInPOS;
+	private String ipAddress;
 }
