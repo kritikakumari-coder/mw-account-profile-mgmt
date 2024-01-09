@@ -260,9 +260,9 @@ public class ApplicationConstants {
 	public static final String ID_NUMBER = "idNumber";
 	public static final String CASH_IN_POS = "cashInPOS";
 	public static final String CUSTOMER_PAYMENT_POS = "customerPaymentPOS";
-	
 	public static final String DOWNLOAD_STORE = "DOWNLOAD_STORE";
 	public static final String DOWNLOAD_AGENT = "DOWNLOAD_AGENT";
 	public static final String DOWNLOAD_TERMINAL = "DOWNLOAD_TERMINAL";
+	public static final String BLANK = "";
 
 }
