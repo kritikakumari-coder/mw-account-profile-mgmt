@@ -5,6 +5,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -26,7 +27,7 @@ import com.finnomo.mw.dto.FetchAgentDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.AgentFetchServiceImpl;
 import com.finnomo.mw.service.AgentUpdateService;
-import com.finnomo.mw.service.DownloadAgentServiceImpl;
+import com.finnomo.mw.service.DownloadService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
@@ -42,8 +43,9 @@ public class AgentController {
 	@Autowired
 	private AgentFetchServiceImpl agentFetchService;
 
+	@Qualifier(value = ApplicationConstants.DOWNLOAD_AGENT)
 	@Autowired
-	DownloadAgentServiceImpl downloadAgentService;
+	DownloadService downloadAgentService;
 
 	@PostMapping(path = APIConstants.FETCH + APIConstants.AGENT + APIConstants.UPDATE_AGENT_DETAILS)
 	public ResponseEntity<Object> updateAgent(@Valid @RequestBody DeleteBOAgentDTO deleteBOAgentDTO,
@@ -82,7 +84,7 @@ public class AgentController {
 			,@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = 1, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewOrgAgentDetail started-> request: {}", encryptedString);
-		downloadAgentService.downloadAgents(request, encryptedString, response,pageable);
+		downloadAgentService.download(request, encryptedString, response,pageable);
 		log.info("viewOrgAgentDetail completed-> request: {}", encryptedString);
 	}
 
