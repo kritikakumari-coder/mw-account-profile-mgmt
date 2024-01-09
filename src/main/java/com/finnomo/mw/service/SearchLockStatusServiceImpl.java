@@ -484,6 +484,67 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 			}
 
 			log.info("Organization kyc in fc_kyc found for request : {}", profile.getCustomerId());
+			
+			if (profile.getQcbStatus() != null && ThirdPartyStatus.PENDING.toString().equals(profile.getQcbStatus())) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE31);
+				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getQcbStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			} else if (profile.getQcbStatus() != null
+					&& (ThirdPartyStatus.REJECT.toString().equals(profile.getQcbStatus())
+							|| ThirdPartyStatus.FAILED.toString().equals(profile.getQcbStatus()))) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE32);
+				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getQcbStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
+			
+			if (profile.getAmlDisplayStatus() != null
+					&& AmlDisplayStatus.PENDING.equals(profile.getAmlDisplayStatus())) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE33);
+				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+						profile.getAmlDisplayStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			} else if (profile.getAmlDisplayStatus() != null
+					&& AmlDisplayStatus.FAILED.equals(profile.getAmlDisplayStatus())) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE34);
+				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+						profile.getAmlDisplayStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
+
+			if (orgKyc.getKycStatus() != null && KycStatus.PENDING.equals(orgKyc.getKycStatus())) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE35);
+				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgKyc.getKycStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			} else if (orgKyc.getKycStatus() != null && KycStatus.FAILURE.equals(orgKyc.getKycStatus())) {
+
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE36);
+				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgKyc.getKycStatus());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
+			
 			Long crExpDaysCount = null;
 			if (Boolean.FALSE.equals(profile.getIsDeleted()) && orgKyc.getRidExpiryDate() != null) {
 				crExpDaysCount = DateUtility.getidExpiringDays(orgKyc.getRidExpiryDate());
@@ -616,65 +677,6 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				}
 			}
 			
-			if (profile.getQcbStatus() != null && ThirdPartyStatus.PENDING.toString().equals(profile.getQcbStatus())) {
-
-				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE31);
-				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
-
-				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getQcbStatus());
-				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-			} else if (profile.getQcbStatus() != null
-					&& (ThirdPartyStatus.REJECT.toString().equals(profile.getQcbStatus())
-							|| ThirdPartyStatus.FAILED.toString().equals(profile.getQcbStatus()))) {
-
-				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE32);
-				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
-
-				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getQcbStatus());
-				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-			}
-			
-			if (profile.getAmlDisplayStatus() != null
-					&& AmlDisplayStatus.PENDING.equals(profile.getAmlDisplayStatus())) {
-
-				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE33);
-				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
-
-				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
-						profile.getAmlDisplayStatus());
-				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-			} else if (profile.getAmlDisplayStatus() != null
-					&& AmlDisplayStatus.FAILED.equals(profile.getAmlDisplayStatus())) {
-
-				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE34);
-				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
-
-				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
-						profile.getAmlDisplayStatus());
-				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-			}
-
-			if (orgKyc.getKycStatus() != null && KycStatus.PENDING.equals(orgKyc.getKycStatus())) {
-
-				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE35);
-				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
-
-				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgKyc.getKycStatus());
-				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-			} else if (orgKyc.getKycStatus() != null && KycStatus.FAILURE.equals(orgKyc.getKycStatus())) {
-
-				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE36);
-				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
-
-				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, orgKyc.getKycStatus());
-				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-			}
 			
 			CustomerWallet orgWallet = customerWalletRepository.findByCustomerId(profile.getCustomerId());
 			if (orgWallet == null) {
