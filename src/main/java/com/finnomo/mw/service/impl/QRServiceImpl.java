@@ -675,7 +675,7 @@ public class QRServiceImpl implements QRService {
 			Long customerId) {
 		try {
 			ResponseDTO responseDTO = webClientUtility.callMwViaPostAPI(MWBaseUrlType.WPS,
-					MWWebCallUrls.FETCH_WPS_CARD_DETAILS+customerId, qrDTO, webClientUtility.getHeaders(request));
+					MWWebCallUrls.FETCH_DEBIT_CARD_QR_CODE+customerId, qrDTO, webClientUtility.getHeaders(request));
 			log.info(ApplicationConstants.LOG_PREFIX + "responseDTO from WPS ms on FETCH_WPS_CARD_DETAILS :: {}",
 					api, requestId, null, responseDTO);
 			return responseDTO;
