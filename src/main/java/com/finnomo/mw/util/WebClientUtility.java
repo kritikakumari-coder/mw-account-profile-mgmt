@@ -87,7 +87,6 @@ public class WebClientUtility {
 	public static final String ASC = "asc";
 	public static final String DESC = "desc";
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseDTO getDataFromCoreWithCriteria(String url, List<SearchCriteria> criteria,
 			Map<String, Object> params) {
 
