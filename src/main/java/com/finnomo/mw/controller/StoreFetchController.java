@@ -85,7 +85,7 @@ public class StoreFetchController {
 	public void downloadOrgStores(HttpServletRequest request, @RequestParam("req") String encryptedString,
 			HttpServletResponse response,
 			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = 1, sort = {
-					ApplicationConstants.STORE_ID }) Pageable pageable) {
+					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("downloadOrgStores started-> request: {}", encryptedString);
 		downloadStoreService.download(request, encryptedString, response, pageable);
 		log.info("downloadOrgStores completed-> request: {}", encryptedString);
@@ -95,8 +95,7 @@ public class StoreFetchController {
 	@Operation(summary = "This API is used to fetch org terminals")
 	public void downloadTerminals(HttpServletRequest request, @RequestParam("req") String encryptedString,
 			HttpServletResponse response,
-			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = 1, sort = {
-					ApplicationConstants.STORE_ID }) Pageable pageable) {
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = 1) Pageable pageable) {
 		log.info("downloadTerminals started-> request: {}", encryptedString);
 		downloadTerminalService.download(request, encryptedString, response, pageable);
 		log.info("downloadTerminals completed-> request: {}", encryptedString);
