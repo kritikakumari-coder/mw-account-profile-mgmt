@@ -470,6 +470,16 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 		log.info("searchLockStatusForOrg method started!! Data ->> Request : {}, OrgProfile : {}", searchLockStatusDto, profile);
 		
 		try {
+			
+			
+			if (profile.getIsDeleted() != null && Boolean.TRUE.equals(profile.getIsDeleted())) {
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE26);
+				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getIsDeleted());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
 
 			if(profile.getCustomerId() == null) {
 				log.info("No profile exist for Request: {}", profile.getCustomerId());
@@ -567,6 +577,10 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				}
 			}
 			
+			
+			
+			
+			
 			UserDetail userDetail = userDetailRepository.findFirstByCustomerId(profile.getCustomerId());
 			if(userDetail == null) {
 				log.info("No detail exists for Request: {}", profile.getCustomerId());
@@ -643,14 +657,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 				}
 			}
 
-			if (profile.getIsDeleted() != null && Boolean.TRUE.equals(profile.getIsDeleted())) {
-				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE26);
-				if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-				lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
-
-				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getIsDeleted());
-				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-			}
+		
 
 			if (userLockGridStatus != null && userLockGridStatus.getLockEventType() != null) {
 				log.info("userLockGridStatus: {}, found for the request : {}", lockStatusDetails,
