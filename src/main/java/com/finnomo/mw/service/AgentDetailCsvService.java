@@ -25,8 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class AgentDetailCsvService {
 
-	private final String className = this.getClass().getSimpleName();
-
 	public String convertJsonToCSV(List<AgentDetail> agentDetailList) {
 		try {
 			StringWriter stringWriter = new StringWriter();
@@ -78,7 +76,7 @@ public class AgentDetailCsvService {
 		String agentRole = agentDetail.getAgentRole() != null ? agentDetail.getAgentRole() : "";
 		String userSubType = agentDetail.getUserSubType() != null ? agentDetail.getUserSubType() : "";
 		String organizationId = agentDetail.getOrganizationId() != null ? agentDetail.getOrganizationId() : "";
-		String isDeleted = agentDetail.getIsDeleted() != null ? agentDetail.getIsDeleted().toString() : "";
+		String isDeleted = agentDetail.getIsDeleted() != null ? agentDetail.getIsDeleted() : "";
 		String additionalName = agentDetail.getAdditionalName() != null ? agentDetail.getAdditionalName() : "";
 		String createdBy = agentDetail.getCreatedBy() != null ? agentDetail.getCreatedBy() : "";
 		String createdOn = agentDetail.getCreatedOn() != null ? agentDetail.getCreatedOn().toString() : "";
