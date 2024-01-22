@@ -7,4 +7,6 @@ import lombok.NoArgsConstructor;
 public class MWWebCallUrls {
 
 	public static final String FETCH_WPS_CARD_DETAILS = "/fetch/wpsCardDetails/";
+	
+	public static final String FETCH_DEBIT_CARD_QR_CODE = "/fetch/parseDebitCardQrCode/";
 }

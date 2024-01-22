@@ -55,7 +55,8 @@ public enum TicketCategoryMapping {
     QCB_TECH_TICKET("qcb_rejection_registration_view_and_approve"),
     P2P_INWARD_REVERSAL("change_ticket_status"),
     PROFILE("change_ticket_status"),
-    ATN_CORRECTION("ATN Narration View& Correction")
+    ATN_CORRECTION("ATN Narration View& Correction"),
+    TECHNICAL_REGISTRATION("qcb_rejection_registration_view_and_approve")
     //PERIODIC_REJECTED_TRANSFER("")
     ;
 	

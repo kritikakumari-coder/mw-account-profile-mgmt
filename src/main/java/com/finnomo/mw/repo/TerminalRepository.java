@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -17,6 +18,7 @@ import com.finnomo.mw.dto.TerminalDTO;
 import com.finnomo.mw.model.TerminalDetails;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.SearchCriteria;
+import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
 import com.finnomo.mw.util.WebClientUtility;
 
@@ -60,37 +62,29 @@ public class TerminalRepository {
 
 	}
 	
-	public List<TerminalDTO> findAllByParentOrganizationId(Long parentOorganizationId) {
+	public ResponseDTO findAllByParentOrganizationId(Long parentOorganizationId,Pageable pageable) {
 		List<SearchCriteria> criterias = Arrays
 				.asList(new SearchCriteria(PARENT_ORGANIZATION_ID, parentOorganizationId, SearchOperation.EQUAL),
 						new SearchCriteria(ApplicationConstants.IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
-		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
-				null);
-		List<TerminalDTO> terminalList = webClient.getInstances(responseDTO, TerminalDTO.class);
-		Comparator<TerminalDTO> comparator = Comparator
-				.comparing(TerminalDTO::getLastUpdatedDate, Comparator.nullsLast(Comparator.naturalOrder()))
-				.reversed();
-		Collections.sort(terminalList, comparator);
-		return terminalList;
-	}
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
+				Utility.getPageableParams(pageable));
+		}
 	
-	public List<TerminalDTO> findAllByParentOrganizationIdAndTerminalId(Long parentOorganizationId, Long termianlId) {
+	public ResponseDTO findAllByParentOrganizationIdAndTerminalId(Long parentOorganizationId, Long termianlId,Pageable pageable) {
 		List<SearchCriteria> criterias = Arrays
 				.asList(new SearchCriteria(PARENT_ORGANIZATION_ID, parentOorganizationId, SearchOperation.EQUAL),
 						new SearchCriteria(TERMINAL_ID, termianlId, SearchOperation.EQUAL),
 						new SearchCriteria(ApplicationConstants.IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
-		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
-				null);
-		return webClient.getInstances(responseDTO, TerminalDTO.class);
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
+				Utility.getPageableParams(pageable));
 	}
 
 
-	public List<TerminalDTO> findNonDeletedTerminals() {
+	public ResponseDTO findNonDeletedTerminals(Pageable pageable) {
 		List<SearchCriteria> criterias = Arrays
 				.asList(new SearchCriteria(ApplicationConstants.IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
-		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
-				null);
-		return webClient.getInstances(responseDTO, TerminalDTO.class);
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
+				Utility.getPageableParams(pageable));
 	}
 	
 }

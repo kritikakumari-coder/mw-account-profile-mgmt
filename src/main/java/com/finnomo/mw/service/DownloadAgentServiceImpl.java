@@ -11,13 +11,14 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.FileType;
 import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.AgentDetail;
@@ -32,8 +33,8 @@ import lombok.extern.slf4j.Slf4j;
  *
  */
 @Slf4j
-@Component
-public class DownloadAgentServiceImpl {
+@Service(value = ApplicationConstants.DOWNLOAD_AGENT)
+public class DownloadAgentServiceImpl implements DownloadService {
 
 	@Autowired
 	private FetchService fetchService;
@@ -41,7 +42,8 @@ public class DownloadAgentServiceImpl {
 	@Autowired
 	AgentDetailCsvService agentDetailCsvService;
 
-	public void downloadAgents(HttpServletRequest request, String encryptedString, HttpServletResponse response,
+	@Override
+	public void download(HttpServletRequest request, String encryptedString, HttpServletResponse response,
 			Pageable pageable) {
 		Long requestId = Utility.getRequestId(request);
 		List<AgentDetail> agentDetailList;
@@ -66,25 +68,16 @@ public class DownloadAgentServiceImpl {
 			FetchMasterDataObject obj = (FetchMasterDataObject) responseDto.getData();
 			agentDetailList = obj != null ? (List<AgentDetail>) obj.getAgentDetail() : new ArrayList<>();
 			String csvString = agentDetailCsvService.convertJsonToCSV(agentDetailList);
-			executePostRequest(csvString, response);
+			if (fetchDto.getFileType() == null)
+				fetchDto.setFileType(FileType.CSV);
+
+			if (FileType.CSV.equals(fetchDto.getFileType())) {
+				executeCsvRequest(csvString, response, "agents.csv");
+			} else if (FileType.PDF.equals(fetchDto.getFileType())) {
+				executePdfRequest(csvString, response, "agents.pdf");
+			}
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getLocalizedMessage());
-		}
-
-	}
-
-	private void executePostRequest(String csvString, HttpServletResponse responseObject) {
-
-		try {
-			responseObject.setContentType("text/csv");
-			responseObject.setHeader("Content-Disposition", "attachment; filename=agents.csv");
-			responseObject.setHeader("Access-Control-Allow-Headers", "*");
-			responseObject.setHeader("Access-Control-Expose-Headers",
-					"Access-Control-Allow-Origin, Vary, Set-Cookie, Content-Type, Transfer-Encoding, Connection, Content-Disposition");
-			responseObject.getWriter().write(csvString);
-
-		} catch (Exception e) {
-			log.error(ApplicationConstants.PREFIX_API_ERROR_LOGGER, e.getLocalizedMessage());
 		}
 
 	}

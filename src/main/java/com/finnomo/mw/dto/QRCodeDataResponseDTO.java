@@ -14,4 +14,5 @@ public class QRCodeDataResponseDTO extends ResponseDTO{
     private QRType qrCodeType;
     private QRCodeAttributes genericQRCodeData;
     private KarawaPayments karawaQRCodeData;
+    private DebitCardQRCodeData debitCardQRCodeData;
 }
