@@ -5,7 +5,6 @@ import java.sql.Timestamp;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.EntityListeners;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -17,7 +16,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.dto.CustomerAgentCodeDTO;
-import com.finnomo.mw.report.EntityListener;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -27,7 +25,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-@EntityListeners(EntityListener.class)
 @Entity
 @Table(name = "mw_customer_agent_code")
 @Getter
