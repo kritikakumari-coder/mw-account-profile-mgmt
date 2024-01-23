@@ -16,6 +16,8 @@ import org.hibernate.annotations.Type;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.finnomo.mw.enums.InputType;
+import com.finnomo.mw.enums.ValidationType;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,14 +35,6 @@ import lombok.ToString;
 @Entity
 @Table(name = "mw_delink_question_master")
 public class DelinkQuestionMaster {
-
-	public enum ValidationType {
-		LAST_TRANSACTION_DATE, LAST_ADDMONEY_AMOUNT, LAST_TRANSACTION_TYPE, REGISTERED_EMAIL, PIN_CODE
-	}
-
-	public enum InputType {
-		TEXT, DATE, DROPDOWN, RADIO, CHECKBOX
-	}
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
