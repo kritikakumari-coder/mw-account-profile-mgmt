@@ -264,5 +264,12 @@ public class ApplicationConstants {
 	public static final String DOWNLOAD_AGENT = "DOWNLOAD_AGENT";
 	public static final String DOWNLOAD_TERMINAL = "DOWNLOAD_TERMINAL";
 	public static final String BLANK = "";
+	
+	public static final String LONGITUDE_VALUE = "longitude";
+	public static final String LATITUDE_VALUE = "latitude";
+	public static final String IP_ADDRESS="X-Forwarded-For";
+	public static final String REAL_IP_ADDRESS = "X-Real-IP";
+	public static final String LAST_LONGITUDE = "lastLongitude";
+	public static final String LAST_LATITUDE = "lastLatitude";
 
 }

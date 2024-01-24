@@ -1,0 +1,39 @@
+package com.finnomo.mw.service.impl;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Component;
+
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.dto.LocationUpdateDTO;
+import com.finnomo.mw.repo.AgentDetailRepository;
+import com.finnomo.mw.service.UserBasedLocationUpdateService;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Component
+public class AgentLocationUpdate implements UserBasedLocationUpdateService {
+
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
+
+	@Async
+	@Override
+	public void updateLocation(LocationUpdateDTO locationDTO) {
+		String id = locationDTO.getId();
+		String lastLongitude = locationDTO.getLastLongitude();
+		String lastLatitude = locationDTO.getLastLatitude();
+		log.info("updating Agent location for agent id :{} with last longitude :{} and last latitude :{}", id,
+				lastLongitude, lastLatitude);
+		Map<String, Object> updateMap = new HashMap<>();
+		updateMap.put(ApplicationConstants.LAST_LONGITUDE, lastLongitude);
+		updateMap.put(ApplicationConstants.LAST_LATITUDE, lastLatitude);
+		agentDetailRepository.updateAgentProfile(id, updateMap);
+		log.info("Terminal Details Saved Successfully");
+	}
+
+}

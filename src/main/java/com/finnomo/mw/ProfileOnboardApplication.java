@@ -21,6 +21,7 @@ import com.finnomo.mw.config.CorrelationIdHeaderPassingFilter;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.grpc.controller.AgentCodeConfigController;
 import com.finnomo.mw.grpc.controller.KycLimitMasterConfigController;
+import com.finnomo.mw.grpc.controller.LocationUpdateController;
 import com.finnomo.mw.grpc.controller.OrgAccessFunctionalityConfigController;
 import com.finnomo.mw.grpc.controller.RestConfigServiceController;
 import com.finnomo.mw.service.ClaimAccountServiceImpl;
@@ -68,6 +69,9 @@ public class ProfileOnboardApplication {
 
 	@Autowired
 	private KycLimitMasterConfigController kycLimitMasterConfigController;
+	
+	@Autowired
+	private LocationUpdateController locationUpdateController;
 
 	public static void main(String[] args) {
 		SpringApplication.run(ProfileOnboardApplication.class, args);
@@ -91,7 +95,7 @@ public class ProfileOnboardApplication {
 		Server server = ServerBuilder.forPort(Integer.parseInt(port)).addService(claimAccountServiceImpl)
 				.addService(delinkCustomerAccountService).addService(agentCodeConfig)
 				.addService(orgAccessFunctionalityConfigController).addService(restConfigServiceController)
-				.addService(kycLimitMasterConfigController)
+				.addService(kycLimitMasterConfigController).addService(locationUpdateController)
 				.intercept(new CorrelationServerInterceptor()).build();
 
 		try {
