@@ -36,7 +36,7 @@ public class DelinkAnswer {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-	@SequenceGenerator(name = "id_ans_Sequence", sequenceName = "ID_ans_SEQ")
+	@SequenceGenerator(name = "id_Sequence", sequenceName = "ID_SEQ")
 	@Column(name = "id")
 	private Long id;
 

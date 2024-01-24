@@ -35,6 +35,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.AlertConfigDTO;
 import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -48,7 +49,6 @@ import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
-import com.finnomo.mw.model.AlertConfig;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerWallet;
@@ -256,7 +256,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 				CustomerWallet wallet = customerWalletRepository.findByCustomerId(masterDto.getStore().getCustomerId());
 				if (wallet != null) {
 
-				    AlertConfig alert = alertConfigRepo.findByWalletId(wallet.getCustomerWalletId());
+				    AlertConfigDTO alert = alertConfigRepo.findByWalletId(wallet.getCustomerWalletId());
 				    if (alert != null) {
 				        if (storeUpdateDto.getIsStoreBalaceAlertEnabled() != null
 				                && !(alert.getIsActive() && storeUpdateDto.getIsStoreBalaceAlertEnabled())) {
@@ -267,7 +267,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 				    } else {
 				        if (storeUpdateDto.getIsStoreBalaceAlertEnabled() != null
 				                && storeUpdateDto.getIsStoreBalaceAlertEnabled().equals(Boolean.TRUE)) {
-				            AlertConfig alertConfig = AlertConfig.builder()
+				        	AlertConfigDTO alertConfig = AlertConfigDTO.builder()
 				                    .walletId(wallet.getCustomerWalletId())
 				                    .isActive(storeUpdateDto.getIsStoreBalaceAlertEnabled())
 				                    .walletType(wallet.getWalletType())
