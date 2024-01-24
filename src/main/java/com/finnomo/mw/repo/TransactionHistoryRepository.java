@@ -96,7 +96,8 @@ public class TransactionHistoryRepository {
 				transaction = webClient.getInstances(responseDTO, TransactionHistoryDTO.class);
 				Collections.sort(transaction,
 						Comparator.comparing(TransactionHistoryDTO::getTransactionDateTime).reversed());
-				return transaction.get(0);
+				if (!transaction.isEmpty())
+					return transaction.get(0);
 			}
 			return null;
 		} catch (Exception e) {
@@ -126,7 +127,8 @@ public class TransactionHistoryRepository {
 				transaction = webClient.getInstances(responseDTO, TransactionHistoryDTO.class);
 				Collections.sort(transaction,
 						Comparator.comparing(TransactionHistoryDTO::getTransactionDateTime).reversed());
-				return transaction.get(0);
+				if (!transaction.isEmpty())
+					return transaction.get(0);
 			}
 			return null;
 		} catch (Exception e) {
