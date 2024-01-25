@@ -28,7 +28,7 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "mw_third_party_request_response_logger")
+@Table(name = "MW_REQUEST_RESPONSE_LOGGER")
 public class ThirdPartyRequestResponseLogger {
 
 	@Id

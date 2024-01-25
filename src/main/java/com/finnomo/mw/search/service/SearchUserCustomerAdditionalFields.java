@@ -39,7 +39,6 @@ import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerRFIFieldsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
-import com.finnomo.mw.repo.WalletDataRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.MessageService;
 import com.finnomo.mw.util.Utility;
@@ -55,8 +54,6 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 	private AddressRepository addressRepository;
 	@Autowired
 	private CustomerAuthRepository customerAuthRepository;
-	@Autowired
-	private WalletDataRepository walletDataRepository;
 
 	@Autowired
 	CustomerKycRepository customerKycRepository;
