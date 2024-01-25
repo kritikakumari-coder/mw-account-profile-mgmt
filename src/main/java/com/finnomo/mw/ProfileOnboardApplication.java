@@ -23,7 +23,6 @@ import com.finnomo.mw.grpc.controller.AgentCodeConfigController;
 import com.finnomo.mw.grpc.controller.KycLimitMasterConfigController;
 import com.finnomo.mw.grpc.controller.LocationUpdateController;
 import com.finnomo.mw.grpc.controller.OrgAccessFunctionalityConfigController;
-import com.finnomo.mw.grpc.controller.RestConfigServiceController;
 import com.finnomo.mw.service.ClaimAccountServiceImpl;
 import com.finnomo.mw.service.DelinkCustomerAccountServiceImpl;
 
@@ -65,9 +64,6 @@ public class ProfileOnboardApplication {
 	private OrgAccessFunctionalityConfigController orgAccessFunctionalityConfigController;
 
 	@Autowired
-	private RestConfigServiceController restConfigServiceController;
-
-	@Autowired
 	private KycLimitMasterConfigController kycLimitMasterConfigController;
 	
 	@Autowired
@@ -94,7 +90,7 @@ public class ProfileOnboardApplication {
 		log.info("Starting grpc server from main");
 		Server server = ServerBuilder.forPort(Integer.parseInt(port)).addService(claimAccountServiceImpl)
 				.addService(delinkCustomerAccountService).addService(agentCodeConfig)
-				.addService(orgAccessFunctionalityConfigController).addService(restConfigServiceController)
+				.addService(orgAccessFunctionalityConfigController)
 				.addService(kycLimitMasterConfigController).addService(locationUpdateController)
 				.intercept(new CorrelationServerInterceptor()).build();
 

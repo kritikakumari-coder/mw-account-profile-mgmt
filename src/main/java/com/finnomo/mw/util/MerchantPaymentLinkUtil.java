@@ -11,7 +11,6 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -24,15 +23,15 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.AndroidPackageInfoRQDTO;
 import com.finnomo.mw.dto.DynamicLinkInfo;
 import com.finnomo.mw.dto.IOSBundleInfoRQDTO;
-import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ShortPaymentLinkRQDTO;
 import com.finnomo.mw.dto.ShortUrlDAO;
+import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.BankServiceName;
 import com.finnomo.mw.enums.Channel;
-import com.finnomo.mw.model.RestServiceConfig;
+import com.finnomo.mw.model.ApiConfig;
 import com.finnomo.mw.model.ThirdPartyRequestResponseLogger;
+import com.finnomo.mw.repo.ApiConfigRepository;
 import com.finnomo.mw.repo.MerchantPaymentLinkRepository;
-import com.finnomo.mw.repo.RestServiceConfigRepository;
 import com.finnomo.mw.repo.ThirdPartyRequestResponseRepository;
 
 import lombok.extern.slf4j.Slf4j;
@@ -58,6 +57,9 @@ public class MerchantPaymentLinkUtil {
 
 	@Value("${firebase.ios.appstore.id}")
 	private String appStoreId;
+	
+	@Value("${gtw.ext.routing.url}")
+	private String externalRoutingUrl;
 
 	@Autowired
 	@Qualifier(ApplicationConstants.MPL_REST_TEMPLATE)
@@ -71,11 +73,11 @@ public class MerchantPaymentLinkUtil {
 
 
 	@Autowired
-	private RestServiceConfigRepository restServiceConfigRepository;
+	private ApiConfigRepository apiConfigRepository;
 
 	
 	public String generatePaymentLink(String paymentCode, HttpServletRequest req) {
-		RestServiceConfig restConfig = null;
+		ApiConfig apiConfig = null;
 		Long requestId = 0L;
 		Channel channel = null;
 		Long customerId = 0L;
@@ -86,13 +88,13 @@ public class MerchantPaymentLinkUtil {
 			customerId = (Long) req.getAttribute(ApplicationConstants.CUSTOMER_ID);
 			requestId = Utility.getRequestId(req);
 			channel = Utility.getChannel(req);
-			restConfig = restServiceConfigRepository.findByServiceName(BankServiceName.MERCHANT_PAYMENT_LINK);
-			if (restConfig == null) {
+			apiConfig = apiConfigRepository.findByType(ActionType.MERCHANT_PAYMENT_LINK);
+			if (apiConfig == null) {
 				log.info(ApplicationConstants.REST_LOG_PREFIX, requestId, BankServiceName.MERCHANT_PAYMENT_LINK);
 				return null;
 			}
 			String url = Base64.getEncoder()
-					.encodeToString((restConfig.getServiceURI() + "key=" + firebaseKey).getBytes());
+					.encodeToString((apiConfig.getUrl() + "key=" + firebaseKey).getBytes());
 
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
@@ -116,8 +118,7 @@ public class MerchantPaymentLinkUtil {
 			shortLink = new ShortPaymentLinkRQDTO();
 			shortLink.setDynamicLinkInfo(post);
 
-			url = restServiceConfigRepository.findByServiceName(BankServiceName.GATEWAY_EXTERNAL_ROUTING_URL)
-					.getServiceURI();
+			url = externalRoutingUrl;
 
 			logRequest(url, HttpMethod.POST, headers, shortLink);
 			HttpEntity<ShortPaymentLinkRQDTO> request = new HttpEntity<>(shortLink, headers);
@@ -144,7 +145,7 @@ public class MerchantPaymentLinkUtil {
 			String jsonResponse = Utility.getJsonFromObject(BankServiceName.MERCHANT_PAYMENT_LINK.toString(),
 					response.getBody());
 			ThirdPartyRequestResponseLogger thirdPartyResponse = ThirdPartyRequestResponseLogger.builder()
-					.apiName(BankServiceName.MERCHANT_PAYMENT_LINK.toString()).apiURL(restConfig.getServiceURI())
+					.apiName(BankServiceName.MERCHANT_PAYMENT_LINK.toString()).apiURL(apiConfig.getUrl())
 					.channel(channel.toString()).customerId(customerId).requestBody(jsonRequest)
 					.requestDateTime(DateUtility.getCurrentTimeStamp()).corelationId(Utility.getCorrelationId())
 					.responseBody(jsonResponse).requestId(requestId).responseCode(response.getStatusCode().toString())
