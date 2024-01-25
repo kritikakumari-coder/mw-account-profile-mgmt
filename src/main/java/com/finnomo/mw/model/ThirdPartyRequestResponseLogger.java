@@ -79,7 +79,7 @@ public class ThirdPartyRequestResponseLogger {
 	@Column(name = "request_body", columnDefinition = "CLOB")
 	private String requestBody;
 	
-	@Column(name = "responseBody", columnDefinition = "CLOB")
+	@Column(name = "response_body", columnDefinition = "CLOB")
 	private String responseBody;
 	
 	@Column(name = "response_code")
