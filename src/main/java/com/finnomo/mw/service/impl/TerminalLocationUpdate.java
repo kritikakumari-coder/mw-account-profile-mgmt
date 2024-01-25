@@ -24,15 +24,16 @@ public class TerminalLocationUpdate implements UserBasedLocationUpdateService{
 	@Async
 	@Override
 	public void updateLocation(LocationUpdateDTO locationDTO) {
-		String id = locationDTO.getId();
+		String id = locationDTO.getDeviceId();
 		String lastLongitude = locationDTO.getLastLongitude();
 		String lastLatitude = locationDTO.getLastLatitude();
 		log.info("updating POS device id :{} with last longitude :{} and last latitude :{}", id, lastLongitude,
 				lastLatitude);
 		Map<String, Object> updateMap = new HashMap<>();
+		updateMap.put(ApplicationConstants.POS_DEVICE_ID, id);
 		updateMap.put(ApplicationConstants.LAST_LONGITUDE, lastLongitude);
 		updateMap.put(ApplicationConstants.LAST_LATITUDE, lastLatitude);
-		terminalRepository.update(updateMap, Long.valueOf(id));
+		terminalRepository.update(updateMap, Long.valueOf(locationDTO.getId()));
 		log.info("Terminal Details Saved Successfully");
 	}
 
