@@ -132,7 +132,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 						.filter(x -> x != null && fetchDto.getStoreUniqueId().equalsIgnoreCase(x.getReferenceId()))
 						.collect(Collectors.toList());
 			if (Channel.APP.equals(Utility.getChannel(request))) {
-				log.info("RequestId:{} , OrganizationId: {}, channel {} ", requestId, orgProfile.getCustomerId(),
+				log.info("RequestId:{} , OrganizationId: {}, channel {} ", requestId, orgProfile!=null?orgProfile.getCustomerId():null,
 						Channel.APP.name());
 				allStores = storeList.stream()
 						.map(x -> Store.builder().storeName(x.getFullName()).storeId(x.getReferenceId()).build())
@@ -157,7 +157,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 				}
 			}
 
-			log.info("RequestId:{} , OrganizationId: {}, Fetched Store List {} ", requestId, orgProfile.getCustomerId(),
+			log.info("RequestId:{} , OrganizationId: {}, Fetched Store List {} ", requestId, orgProfile!=null?orgProfile.getCustomerId():null,
 					allStores);
 
 		} catch (Exception e) {

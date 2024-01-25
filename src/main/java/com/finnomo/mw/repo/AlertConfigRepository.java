@@ -9,11 +9,11 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.LoggerConstants;
+import com.finnomo.mw.dto.AlertConfigDTO;
 import com.finnomo.mw.grpc.config.AlertConfig.AlertConfigRequest;
 import com.finnomo.mw.grpc.config.AlertConfig.AlertConfigResponse;
 import com.finnomo.mw.grpc.config.AlertConfigRepositoryServiceGrpc;
 import com.finnomo.mw.grpc.config.AlertConfigRepositoryServiceGrpc.AlertConfigRepositoryServiceBlockingStub;
-import com.finnomo.mw.model.AlertConfig;
 import com.finnomo.mw.util.CorrelationClientInterceptor;
 import com.finnomo.mw.util.Utility;
 
@@ -37,7 +37,7 @@ public class AlertConfigRepository {
 	@Autowired
 	private Utility utility;
 
-	public AlertConfig findByWalletId(Long walletId) {
+	public AlertConfigDTO findByWalletId(Long walletId) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
 			String correlationId = utility.getCorrelationIdForNextCall();
@@ -51,14 +51,14 @@ public class AlertConfigRepository {
 
 			channel.shutdown();
 			log.info(LoggerConstants.GRPC_RESPONSE_STATUS, grpcResponse.getStatus());
-			return mapper.readValue(grpcResponse.getResponseDTO(), AlertConfig.class);
+			return mapper.readValue(grpcResponse.getResponseDTO(), AlertConfigDTO.class);
 		} catch (Exception e) {
 			log.error("Error occured while saving customer logging data : {}", walletId);
 			return null;
 		}
 	}
 	
-	public AlertConfig saveAndFlush(AlertConfig requestDTO) {
+	public AlertConfigDTO saveAndFlush(AlertConfigDTO requestDTO) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
@@ -71,7 +71,7 @@ public class AlertConfigRepository {
 
 			channel.shutdown();
 			log.info(LoggerConstants.GRPC_RESPONSE_STATUS, grpcResponse.getStatus());
-			return mapper.readValue(grpcResponse.getResponseDTO(), AlertConfig.class);
+			return mapper.readValue(grpcResponse.getResponseDTO(), AlertConfigDTO.class);
 		} catch (Exception e) {
 			log.error("Error occured while saving customer logging data : {}", requestDTO);
 			return null;

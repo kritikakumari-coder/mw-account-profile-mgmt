@@ -1,0 +1,5 @@
+package com.finnomo.mw.enums;
+
+public enum ValidationType {
+	LAST_TRANSACTION_DATE, LAST_ADDMONEY_AMOUNT, LAST_TRANSACTION_TYPE, REGISTERED_EMAIL, PIN_CODE
+}
