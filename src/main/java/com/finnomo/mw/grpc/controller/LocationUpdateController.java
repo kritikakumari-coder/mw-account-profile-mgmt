@@ -35,6 +35,7 @@ public class LocationUpdateController extends LocationDetailsServiceImplBase{
 		LocationDetailsResponse.Builder response = LocationDetailsResponse.newBuilder();
 		try {
 			LocationUpdateDTO locationDetails = mapper.readValue(request.getTerminalDetails(), LocationUpdateDTO.class);
+			log.info("location dto values : {}", mapper.writeValueAsString(locationDetails));
 			UserBasedLocationUpdateService locationService= locationUpdateFactory.getInstance(locationDetails.getUserType());
 			locationService.updateLocation(locationDetails);
 			response.setStatus(ResponseCodeConstant.SUCCESS_CODE);
@@ -49,10 +50,15 @@ public class LocationUpdateController extends LocationDetailsServiceImplBase{
 		}
 	}
 
-	
-	
-	
-	
-	
+	public void updateLocationDetails(LocationUpdateDTO locationDTO) {
+		try {
+			log.info("location dto values : {}", mapper.writeValueAsString(locationDTO));
+			UserBasedLocationUpdateService locationService = locationUpdateFactory
+					.getInstance(locationDTO.getUserType());
+			locationService.updateLocation(locationDTO);
+		} catch (Exception e) {
+			log.error("Exception while updating location details : {}", ExceptionUtils.getStackTrace(e));
+		}
+	}
 	
 }

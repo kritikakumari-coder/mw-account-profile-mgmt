@@ -13,6 +13,8 @@ public class LocationUpdateDTO {
 	
 	private String id;
 	
+	private String ip;
+	
 	private String deviceId;
 	
 	private String lastLongitude;

@@ -271,5 +271,7 @@ public class ApplicationConstants {
 	public static final String REAL_IP_ADDRESS = "X-Real-IP";
 	public static final String LAST_LONGITUDE = "lastLongitude";
 	public static final String LAST_LATITUDE = "lastLatitude";
+	
+	public static final String DEVICE_IP = "ipAddress";
 
 }
