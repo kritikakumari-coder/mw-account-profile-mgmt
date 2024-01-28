@@ -139,7 +139,10 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 					.isRfiRequired(isRfiRequired)
 					.profileCompletionIndex(getProfileCompletionDetails(request, APIConstants.ADDITIONAL_FIELDS,
 							profile, customerAddressLst))
-					.walletLimit(walletLimit).rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
+					.rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
+				if(walletLimit!=null) {
+					additionalFieldsDTO.setWalletLimit(walletLimit);	
+					}
 
 			setExpiryStatus(profile, additionalFieldsDTO);
 			setKycRejectionParams(request, profile, additionalFieldsDTO);
@@ -167,8 +170,9 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			ResponseEntity<String> responseEntity = responseMono.block();
 
 			log.info("Response from core-velocity: {}", responseEntity);
-
-			return responseEntity.getBody();
+		
+			return responseEntity!=null? responseEntity.getBody():null;
+			
 
 		} catch (Exception e) {
 			log.error("Exception-occurred", e);
