@@ -41,7 +41,6 @@ import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.MerchantPaymentLinkRepository;
-import com.finnomo.mw.repo.ThirdPartyRequestResponseRepository;
 import com.finnomo.mw.repo.TransactionHistoryRepository;
 import com.finnomo.mw.util.AmountUtility;
 import com.finnomo.mw.util.DateUtility;
@@ -82,9 +81,6 @@ public class MerchantPaymentLinkServiceImpl implements MerchantPaymentLinkServic
 
 	@Autowired
 	MerchantPaymentLinkRepository merchantpaymentLinkrepo;
-
-	@Autowired
-	ThirdPartyRequestResponseRepository thirdPartyLogger;
 
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;

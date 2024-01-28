@@ -20,9 +20,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import com.finnomo.mw.config.CorrelationIdHeaderPassingFilter;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.grpc.controller.AgentCodeConfigController;
-import com.finnomo.mw.grpc.controller.KycLimitMasterConfigController;
 import com.finnomo.mw.grpc.controller.LocationUpdateController;
-import com.finnomo.mw.grpc.controller.OrgAccessFunctionalityConfigController;
 import com.finnomo.mw.service.ClaimAccountServiceImpl;
 import com.finnomo.mw.service.DelinkCustomerAccountServiceImpl;
 
@@ -60,11 +58,6 @@ public class ProfileOnboardApplication {
 
 	@Autowired
 	private AgentCodeConfigController agentCodeConfig;
-	@Autowired
-	private OrgAccessFunctionalityConfigController orgAccessFunctionalityConfigController;
-
-	@Autowired
-	private KycLimitMasterConfigController kycLimitMasterConfigController;
 	
 	@Autowired
 	private LocationUpdateController locationUpdateController;
@@ -90,8 +83,7 @@ public class ProfileOnboardApplication {
 		log.info("Starting grpc server from main");
 		Server server = ServerBuilder.forPort(Integer.parseInt(port)).addService(claimAccountServiceImpl)
 				.addService(delinkCustomerAccountService).addService(agentCodeConfig)
-				.addService(orgAccessFunctionalityConfigController)
-				.addService(kycLimitMasterConfigController).addService(locationUpdateController)
+				.addService(locationUpdateController)
 				.intercept(new CorrelationServerInterceptor()).build();
 
 		try {

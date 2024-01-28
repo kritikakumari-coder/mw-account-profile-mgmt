@@ -39,7 +39,6 @@ import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerRFIFieldsRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
-import com.finnomo.mw.repo.WalletDataRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.MessageService;
 import com.finnomo.mw.util.Utility;
@@ -55,8 +54,6 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 	private AddressRepository addressRepository;
 	@Autowired
 	private CustomerAuthRepository customerAuthRepository;
-	@Autowired
-	private WalletDataRepository walletDataRepository;
 
 	@Autowired
 	CustomerKycRepository customerKycRepository;
@@ -142,7 +139,11 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 					.isRfiRequired(isRfiRequired)
 					.profileCompletionIndex(getProfileCompletionDetails(request, APIConstants.ADDITIONAL_FIELDS,
 							profile, customerAddressLst))
-					.walletLimit(walletLimit).rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
+					.rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
+				if(walletLimit!=null) {
+					log.info("customer wallet limit is search is : {}",walletLimit );
+					additionalFieldsDTO.setWalletLimit(walletLimit);	
+					}
 
 			setExpiryStatus(profile, additionalFieldsDTO);
 			setKycRejectionParams(request, profile, additionalFieldsDTO);
@@ -170,8 +171,9 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			ResponseEntity<String> responseEntity = responseMono.block();
 
 			log.info("Response from core-velocity: {}", responseEntity);
-
-			return responseEntity.getBody();
+		
+			return responseEntity!=null? responseEntity.getBody():null;
+			
 
 		} catch (Exception e) {
 			log.error("Exception-occurred", e);

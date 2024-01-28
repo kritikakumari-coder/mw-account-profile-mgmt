@@ -28,7 +28,7 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "mw_third_party_request_response_logger")
+@Table(name = "MW_REQUEST_RESPONSE_LOGGER")
 public class ThirdPartyRequestResponseLogger {
 
 	@Id
@@ -79,7 +79,7 @@ public class ThirdPartyRequestResponseLogger {
 	@Column(name = "request_body", columnDefinition = "CLOB")
 	private String requestBody;
 	
-	@Column(name = "responseBody", columnDefinition = "CLOB")
+	@Column(name = "response_body", columnDefinition = "CLOB")
 	private String responseBody;
 	
 	@Column(name = "response_code")
