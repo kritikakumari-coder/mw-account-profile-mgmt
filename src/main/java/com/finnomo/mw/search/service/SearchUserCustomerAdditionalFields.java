@@ -141,6 +141,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 							profile, customerAddressLst))
 					.rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
 				if(walletLimit!=null) {
+					log.info("customer wallet limit is search is : {}",walletLimit );
 					additionalFieldsDTO.setWalletLimit(walletLimit);	
 					}
 
