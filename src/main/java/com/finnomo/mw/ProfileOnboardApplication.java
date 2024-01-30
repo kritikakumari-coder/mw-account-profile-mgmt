@@ -20,7 +20,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import com.finnomo.mw.config.CorrelationIdHeaderPassingFilter;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.grpc.controller.AgentCodeConfigController;
-import com.finnomo.mw.grpc.controller.RestConfigServiceController;
+import com.finnomo.mw.grpc.controller.LocationUpdateController;
 import com.finnomo.mw.service.ClaimAccountServiceImpl;
 import com.finnomo.mw.service.DelinkCustomerAccountServiceImpl;
 
@@ -58,10 +58,9 @@ public class ProfileOnboardApplication {
 
 	@Autowired
 	private AgentCodeConfigController agentCodeConfig;
-
+	
 	@Autowired
-	private RestConfigServiceController restConfigServiceController;
-
+	private LocationUpdateController locationUpdateController;
 
 	public static void main(String[] args) {
 		SpringApplication.run(ProfileOnboardApplication.class, args);
@@ -84,7 +83,7 @@ public class ProfileOnboardApplication {
 		log.info("Starting grpc server from main");
 		Server server = ServerBuilder.forPort(Integer.parseInt(port)).addService(claimAccountServiceImpl)
 				.addService(delinkCustomerAccountService).addService(agentCodeConfig)
-				.addService(restConfigServiceController)
+				.addService(locationUpdateController)
 				.intercept(new CorrelationServerInterceptor()).build();
 
 		try {

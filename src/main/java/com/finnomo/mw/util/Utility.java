@@ -391,4 +391,24 @@ public class Utility {
 		log.info("correlation id to pass  in next call is : " + token);
 		return token;
 	}
+	
+	public static String getIPAddress(HttpServletRequest request) {
+		String deviceId=null;
+		if(request!=null) {
+			deviceId=request.getHeader(ApplicationConstants.IP_ADDRESS);
+			if(deviceId==null)
+				deviceId=request.getHeader(ApplicationConstants.REAL_IP_ADDRESS);
+		}
+		log.info("device id fetched from header:{}",deviceId);
+		return deviceId;
+	}
+	
+	public static String getLongitude(HttpServletRequest request) {
+		return request.getHeader(ApplicationConstants.LONGITUDE_VALUE);
+	}
+
+	public static String getLatitude(HttpServletRequest request) {
+		return request.getHeader(ApplicationConstants.LATITUDE_VALUE);
+	}
+
 }

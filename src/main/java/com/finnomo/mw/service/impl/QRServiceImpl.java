@@ -13,6 +13,7 @@ import java.util.Optional;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,6 +36,7 @@ import com.finnomo.mw.constants.PersonalIdentifierContants;
 import com.finnomo.mw.constants.QRCodeConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AdditionalDataField;
+import com.finnomo.mw.dto.LocationUpdateDTO;
 import com.finnomo.mw.dto.MerchantTxnIdentifier;
 import com.finnomo.mw.dto.ModuleNameDTO;
 import com.finnomo.mw.dto.PersonalIdentifier;
@@ -52,6 +54,7 @@ import com.finnomo.mw.enums.QrStatus;
 import com.finnomo.mw.enums.TransactionType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.OnboardException;
+import com.finnomo.mw.grpc.controller.LocationUpdateController;
 import com.finnomo.mw.model.CountryNationalityA2A3Model;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.KarawaPayments;
@@ -98,6 +101,9 @@ public class QRServiceImpl implements QRService {
     private KarawaPaymentsRepository karawaPaymentsRepository;
     
     @Autowired
+    private LocationUpdateController updateLocationDetails;
+    
+    @Autowired
 	private WebClient.Builder webClientBuilder;
 
 	@Value("${qcb.participant.id}")
@@ -123,6 +129,8 @@ public class QRServiceImpl implements QRService {
 		log.info("Inside generateQRCode with requestId : {},dto : {} and headers : {}",requestId,qrDTO,headers.toString());
 		try
 		{
+			//CR261
+			updateLocation(qrDTO, request);
 			ChannelAbstract channelAbstract=validateGenerateQrRequest(qrDTO,headers);
 			qrDTO=channelAbstract.setQRRequestAtttibutes(qrDTO,headers);
 			setOtherAttributes(qrDTO);
@@ -681,6 +689,19 @@ public class QRServiceImpl implements QRService {
 			return responseDTO;
 		}catch(Exception e) {
 			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
+	}
+	
+	private void updateLocation(QrDTO qrDTO, HttpServletRequest request) {
+		String agentId = Utility.getAgentId(request).toString();
+		if (null != qrDTO.getTerminalId() || !ObjectUtils.isEmpty(agentId)) {
+			log.info("updating location");
+			UserType userType = !ObjectUtils.isEmpty(agentId) ? UserType.AGENT : UserType.TERMINAL;
+			String id = null == agentId ? qrDTO.getTerminalId().toString() : agentId;
+			LocationUpdateDTO locationDTO = LocationUpdateDTO.builder().userType(userType).id(id)
+					.ip(Utility.getIPAddress(request)).deviceId(Utility.getDeviceId(request))
+					.lastLatitude(Utility.getLatitude(request)).lastLongitude(Utility.getLongitude(request)).build();
+			updateLocationDetails.updateLocationDetails(locationDTO);
 		}
 	}
 }
