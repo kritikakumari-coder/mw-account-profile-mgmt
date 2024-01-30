@@ -54,4 +54,6 @@ public class AgentDetail implements Serializable {
 	// CR261
 	private String lastLongitude;
 	private String lastLatitude;
+	private String ipAddress;
+	private String deviceId;
 }
