@@ -44,7 +44,7 @@ public class LockingGridRepository {
 		List<LockingGrid> response = new ArrayList<>();
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
@@ -71,7 +71,7 @@ public class LockingGridRepository {
 		List<LockingGrid> response = new ArrayList<>();
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
@@ -97,7 +97,7 @@ public class LockingGridRepository {
 	public String deleteAll(List<LockingGrid> lockGrids) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 			LockingGridRequest.Builder request = LockingGridRequest.newBuilder();
@@ -125,7 +125,7 @@ public class LockingGridRepository {
 	public LockingGrid saveAndFlush(LockingGrid data) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
@@ -149,7 +149,7 @@ public class LockingGridRepository {
 		LockingGrid response = new LockingGrid();
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
