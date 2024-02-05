@@ -39,7 +39,7 @@ public class MWLockingGridRepository {
 		List<MWLockingGrid> response = new ArrayList<>();
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
@@ -64,7 +64,7 @@ public class MWLockingGridRepository {
 	public void deleteAll(List<MWLockingGrid> lockGrid) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 			

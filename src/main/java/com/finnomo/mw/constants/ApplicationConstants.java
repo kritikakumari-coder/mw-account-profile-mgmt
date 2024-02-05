@@ -264,5 +264,6 @@ public class ApplicationConstants {
 	public static final String DOWNLOAD_AGENT = "DOWNLOAD_AGENT";
 	public static final String DOWNLOAD_TERMINAL = "DOWNLOAD_TERMINAL";
 	public static final String BLANK = "";
+	public static final String AGENTS = "agents";
 
 }

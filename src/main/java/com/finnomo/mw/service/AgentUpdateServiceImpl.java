@@ -176,7 +176,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 			engagementMasterService.sendEmailSmsAsync(Utility.getRequestId(request),
 					LanguagesEnum.valueOf(agentNotificationProfile.getAppLanguage()),
 					EngagementConstants.SUCCESS_AGENT_UPDATE, agentNotificationProfile, map, ClickAction.UPDATE_AGENT);
-			return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS);
+			return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS,new Object[] {profile.getAgentName()});
 		}
 		return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 	}
@@ -217,8 +217,9 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 			return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
 		ResponseDTO updateResponse = null;
+		AgentDetail agentDetail = null;
 		for (String agentId : agentIds) {
-			AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
+			agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
 			if (agentDetail == null) {
 				log.info("no agent-detail entry found for {}", agentId);
 				return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
@@ -310,7 +311,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 				return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
 			}
 		}
-		return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS);
+		return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS,new Object[] {agentDetail!= null ? agentDetail.getAgentName() : null});
 	}
 
 	@Override
@@ -351,7 +352,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 				
 			}
 			else {
-				return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS);
+				return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS,new Object[] {ApplicationConstants.AGENTS});
 			}
 		}
 		catch(Exception e) {

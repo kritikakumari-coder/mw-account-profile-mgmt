@@ -39,7 +39,7 @@ public class RegulatoryRequestStepsRepository{
 	public RegulatoryRequestSteps saveAndFlush(RegulatoryRequestSteps qcbRequestStep) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
