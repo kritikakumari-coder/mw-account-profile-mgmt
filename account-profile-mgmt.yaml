@@ -30,6 +30,8 @@ spec:
        
         ports:
         - containerPort: 8080
+        - containerPort: 8081
+        - containerPort: 8082
         - containerPort: 9060
         env:
         - name: DB_DRIVER
