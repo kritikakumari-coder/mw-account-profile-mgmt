@@ -386,4 +386,14 @@ public class Utility {
 				token);
 		return token;
 	}
+	
+	public static String getBase64EncodeStrFromByteArr(byte[] image) {
+
+		try {
+			return Base64.getEncoder().encodeToString(image);
+		} catch (Exception e) {
+			log.info("error converting image : {}", e);
+			return null;
+		}
+	}
 }

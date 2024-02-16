@@ -1,6 +1,10 @@
 package com.finnomo.mw.service;
 
+import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -15,8 +19,10 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -30,6 +36,7 @@ import com.finnomo.mw.dto.IdDetail;
 import com.finnomo.mw.dto.ImageDTO;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.OldNewValueDto;
+import com.finnomo.mw.dto.OrgImageUploadDTO;
 import com.finnomo.mw.dto.OrgUpdateBankDto;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateDto;
@@ -41,6 +48,8 @@ import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.SignatoryUpdateModel;
+import com.finnomo.mw.dto.TemporaryImageData;
+import com.finnomo.mw.dto.TemporaryImagesDTO;
 import com.finnomo.mw.dto.TicketDTO;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
@@ -72,13 +81,16 @@ import com.finnomo.mw.repo.OrgCommissionRepository;
 import com.finnomo.mw.repo.OrganisationBankRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.RolesAccessMappingRepository;
+import com.finnomo.mw.repo.TemporaryImagesRepository;
 import com.finnomo.mw.repo.TicketDetailsRepository;
 import com.finnomo.mw.util.DateUtility;
+import com.finnomo.mw.util.One97PayWalletWebEncription;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.ValidatorUtility;
 import com.finnomo.mw.util.WebClientUtility;
 
+import io.jsonwebtoken.lang.Collections;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -88,6 +100,9 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Slf4j
 public class OrgUpdateServiceImpl implements OrgUpdateService {
+	
+	@Value("${upload.path}")
+	private String path;
 
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
@@ -136,6 +151,9 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	
 	@Autowired
 	private CustomerKycRepository customerKycRepository;
+	
+	@Autowired
+	private TemporaryImagesRepository temporaryImagesRepository;
 
 	private static Set<String> signatoryIgnoreFields = new HashSet<>(Arrays.asList("idDetails", "currentAddress",
 			"permanentAddress", "isRfiRequired", "rfiFields", "signatoryId", "signatoryImageIds", "authSignId", "dob"));
@@ -702,6 +720,93 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			}
 		} catch (Exception e) {
 			log.info("error in getValueOfField,: {}, : {}", object.getClass().getSimpleName(), fieldName);
+		}
+		return null;
+	}
+
+	@Override
+	public ResponseDTO fetchNewOrgImages(HttpServletRequest request, @Valid OrgImageUploadDTO orgImageUploadDTO,
+			String api) {
+		Long requestId = Utility.getRequestId(request);
+		String organisationCode = orgImageUploadDTO.getOrganizationCode();
+		if (StringUtils.isBlank(orgImageUploadDTO.getOrganizationCode())) {
+			log.error(" Get organisation image api got blank organisationCode for requestId>>>>>>>>>>>>>>>>> {} ",
+					requestId);
+			return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+		}
+
+		if (orgImageUploadDTO.getTicketId() == null) {
+			log.info("requestId {},api {}, Empty ticket Id in request found for ticketId {} , orgCode {}",
+					requestId, api, orgImageUploadDTO.getTicketId(),
+					orgImageUploadDTO.getOrganizationCode());
+			return responseDTOBuilder.build(ResponseCodeConstant.EMPTY_TICKET_ID);
+		}
+
+		log.info(" Get organisation image of organisationCode >>>>>>>>>>>>>>>>> {} ",
+				orgImageUploadDTO.getOrganizationCode());
+		CustomerProfile profile = customerProfileRepository.findFirstByReferenceIdAndUserType(organisationCode,
+				UserType.ORGANIZATION);
+		if (profile == null) {
+			return responseDTOBuilder.build(ResponseCodeConstant.PROFILE_DOES_NOT_EXIST_CODE);
+		}
+
+		List<TemporaryImagesDTO> list = temporaryImagesRepository
+				.findAllByUserIdAndReferenceId(organisationCode, orgImageUploadDTO.getTicketId());
+		if (Collections.isEmpty(list)) {
+			log.info("no temporary records found for request {} ", orgImageUploadDTO);
+			return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		}
+
+		Map<ImageType, TemporaryImageData> imageMap = new HashMap<>();
+		for (TemporaryImagesDTO imageRecord : list) {
+			try {
+
+				String imageData = "";
+				ImageType imageType = ImageType.valueOf(imageRecord.getImageType());
+
+				imageData = getEncodedTemporaryRecordedImageData(profile.getCustomerId(),
+						requestId, imageRecord);
+
+				if (!StringUtils.isEmpty(imageData)) {
+					TemporaryImageData data = TemporaryImageData.builder().fileType(imageRecord.getFileType())
+							.imageValue(imageData).imageType(imageRecord.getImageType()).build();
+					imageMap.put(imageType, data);
+				}
+			} catch (Exception ex) {
+				log.error("Error encountered while fetching image {} ", imageRecord);
+			}
+		}
+
+		if (Collections.isEmpty(imageMap)) {
+			log.info("no temporary map records found for request {} with keys{}", orgImageUploadDTO, imageMap.keySet());
+			return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+		}
+		log.info("after reading Image from image path: {} ", imageMap.size());
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, imageMap);
+	}
+	
+	private String getEncodedTemporaryRecordedImageData(Long customerId, Long requestId, TemporaryImagesDTO img) {
+		Path pathObj = null;
+		try {
+			pathObj = Paths.get(path + img.getResourcePath());
+			log.info("RequestId: {}, getEncryptedTemporaryRecordedImageData(), customerId: {}", requestId, customerId);
+			String encodedData = One97PayWalletWebEncription.decrypt(FileUtils.readFileToString(pathObj.toFile()));
+			if(StringUtils.isEmpty(encodedData)) {
+				encodedData = Utility.getBase64EncodeStrFromByteArr(Files.readAllBytes(pathObj));
+			}
+			return encodedData;
+		}catch (Exception e) {
+			log.info("RequestId: {}, Exception cought in getEncryptedImageData(), cause: {}", requestId,
+					e.getMessage());
+			if(pathObj!=null) {
+				log.info("existing image conversion from byte array");
+				try {
+					return Utility.getBase64EncodeStrFromByteArr(Files.readAllBytes(pathObj));
+				} catch (IOException e1) {
+					log.info("RequestId: {}, Exception cought in getEncryptedImageData(), cause: {}", requestId,
+							e1.getMessage());
+				}
+			}
 		}
 		return null;
 	}

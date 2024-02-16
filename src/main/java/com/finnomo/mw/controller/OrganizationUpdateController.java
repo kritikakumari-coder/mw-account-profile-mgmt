@@ -5,6 +5,7 @@ import static org.springframework.http.HttpStatus.OK;
 import java.time.LocalDateTime;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,7 @@ import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.EmailDto;
 import com.finnomo.mw.dto.EnableDisableBioDTO;
 import com.finnomo.mw.dto.MerchantUpgradeDto;
+import com.finnomo.mw.dto.OrgImageUploadDTO;
 import com.finnomo.mw.dto.OrgUpdateBankDto;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateFunctionalityDto;
@@ -151,6 +153,19 @@ public class OrganizationUpdateController {
 		ResponseDTO responseDto = orgUpdateService.compareData(request, ticketId);
 		log.info("compareTicketData, response: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = APIConstants.FETCH_NEW_ORG_IMAGES, consumes = "application/json")
+	@Operation(summary = "Api is used to retreive multipart images")
+	public ResponseEntity<Object> fetchNewOrgImages(HttpServletRequest request,
+			@Valid @RequestBody OrgImageUploadDTO orgImageUploadDTO, HttpServletResponse response) {
+		String api = APIConstants.UPDATE + APIConstants.ORGANIZATION + APIConstants.FETCH_NEW_ORG_IMAGES;
+		log.info(ApplicationConstants.LOG_PREFIX + ", fetch org new images uploaded", api, null, orgImageUploadDTO);
+		ResponseDTO responseObject = orgUpdateService.fetchNewOrgImages(request, orgImageUploadDTO,
+				api);
+		log.info(ApplicationConstants.LOG_PREFIX + ApplicationConstants.COMPLETED_LOG_PREFIX, api, null, null,
+				responseObject);
+		return new ResponseEntity<>(responseObject, HttpStatus.OK);
 	}
 
 }

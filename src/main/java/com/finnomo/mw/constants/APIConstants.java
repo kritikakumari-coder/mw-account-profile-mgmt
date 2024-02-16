@@ -123,4 +123,5 @@ public final class APIConstants {
 	public static final String GET_CUST_BY_AGENT = "/getCustomerByAgent";
 	public static final String DOWNLOAD = "/download";
 
+	public static final String FETCH_NEW_ORG_IMAGES = "/newImages";
 }

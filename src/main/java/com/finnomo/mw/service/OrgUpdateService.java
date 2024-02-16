@@ -3,6 +3,7 @@ package com.finnomo.mw.service;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import com.finnomo.mw.dto.OrgImageUploadDTO;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateDto;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -18,5 +19,7 @@ public interface OrgUpdateService {
 	ResponseDTO orgUpdateAccountType(HttpServletRequest request, @Valid OrgUpdateDetailDto orgUpdateDetailDto);
 	
 	ResponseDTO compareData(HttpServletRequest request, Long ticketId);
+
+	ResponseDTO fetchNewOrgImages(HttpServletRequest request, @Valid OrgImageUploadDTO orgImageUploadDTO, String api);
 
 }
