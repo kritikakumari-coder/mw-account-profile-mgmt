@@ -129,11 +129,14 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		log.info("updated rfi for signatories: {}", orgUpdateDetailDto.getCustomerId());
 
 		if (updateDetails != null) {
-			log.info("updating org Details");
+			log.info("updating org Details: {}", updateDetails);
 			NonNullBeanUtil.copyProperties(updateDetails, orgDetails);
 			if (updateDetails.getEstDate() != null)
 				orgDetails
 						.setDateOfEst(DateUtility.getDateFromLong(updateDetails.getEstDate(), DateUtility.DD_MM_YYYY));
+			if (updateDetails.getCcExpiry() != null && !updateDetails.getCcExpiry().contains("-") )
+				orgDetails
+						.setCcExpiry(DateUtility.getDateFromLong(Long.parseLong(updateDetails.getCcExpiry()), DateUtility.DD_MM_YYYY));
 			masterData.setOrganizationDetails(orgDetails);
 		}
 
