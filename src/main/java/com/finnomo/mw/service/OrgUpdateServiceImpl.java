@@ -4,7 +4,6 @@ import java.lang.reflect.Field;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -17,10 +16,12 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
@@ -75,13 +76,14 @@ import com.finnomo.mw.repo.OrganisationBankRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.repo.TicketDetailsRepository;
+import com.finnomo.mw.util.CustomHttpServletRequest;
 import com.finnomo.mw.util.DateUtility;
-import com.finnomo.mw.util.ImageUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.ValidatorUtility;
 import com.finnomo.mw.util.WebClientUtility;
 
+import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -140,8 +142,6 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	@Autowired
 	private CustomerKycRepository customerKycRepository;
 	
-	@Autowired
-	private ImageUtility imageUtility;
 
 	private static Set<String> signatoryIgnoreFields = new HashSet<>(Arrays.asList("idDetails", "currentAddress",
 			"permanentAddress", "isRfiRequired", "rfiFields", "signatoryId", "signatoryImageIds", "authSignId", "dob"));
@@ -354,8 +354,8 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 //		No data found if ticket is closed
 		if (!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
-			log.info("ticket is closed : {}", ticketId);
-			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			CompareDataResponseDto closedTicketResponse= Utility.getObjectFromTicketData(ticket.getTicketData(), CompareDataResponseDto.class);
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, closedTicketResponse);
 		}
 
 		String ticketData = ticket.getTicketData();
@@ -520,26 +520,20 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	        
 			for (int i = 0; i < oldImages.size(); i++) {
 
-				String imageData = (String) imageUtility.getImageData(customerId.toString(), oldImages.get(i)).getData();
 				ImageResponseDTO imageResponse = ImageResponseDTO.builder().fileType(oldImages.get(i).getFileType())
-						.imageType(oldImages.get(i).getImageType()).imageValue(imageData).build();
+						.imageType(oldImages.get(i).getImageType()).imageId(String.valueOf(oldImages.get(i).getImageId())).build();
 
 				oldImageMap.add(imageResponse);
-
 			}
 	        
 			for (int i = 0; i < imageIds.size(); i++) {
 				int index = i;
-
 				ImageDTO newImage = images.stream()
 						.filter(img -> imageIds.get(index).equals(String.valueOf(img.getImageId()))).findFirst()
 						.orElse(null);
 				if (newImage != null) {
-					String imageData = (String) imageUtility.getImageData(customerId.toString(), images.get(i))
-							.getData();
-
 					ImageResponseDTO imageResponse = ImageResponseDTO.builder().fileType(newImage.getFileType())
-							.imageType(newImage.getImageType()).imageValue(imageData).build();
+							.imageType(newImage.getImageType()).imageId(String.valueOf(newImage.getImageId())).build();
 
 					newImageMap.add(imageResponse);
 				}
