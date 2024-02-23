@@ -16,10 +16,12 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
@@ -28,6 +30,7 @@ import com.finnomo.mw.dto.CompareDataResponseDto;
 import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.IdDetail;
 import com.finnomo.mw.dto.ImageDTO;
+import com.finnomo.mw.dto.ImageResponseDTO;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.OldNewValueDto;
 import com.finnomo.mw.dto.OrgUpdateBankDto;
@@ -73,12 +76,14 @@ import com.finnomo.mw.repo.OrganisationBankRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.repo.TicketDetailsRepository;
+import com.finnomo.mw.util.CustomHttpServletRequest;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.ValidatorUtility;
 import com.finnomo.mw.util.WebClientUtility;
 
+import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -136,6 +141,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	
 	@Autowired
 	private CustomerKycRepository customerKycRepository;
+	
 
 	private static Set<String> signatoryIgnoreFields = new HashSet<>(Arrays.asList("idDetails", "currentAddress",
 			"permanentAddress", "isRfiRequired", "rfiFields", "signatoryId", "signatoryImageIds", "authSignId", "dob"));
@@ -348,8 +354,8 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 
 //		No data found if ticket is closed
 		if (!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
-			log.info("ticket is closed : {}", ticketId);
-			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			CompareDataResponseDto closedTicketResponse= Utility.getObjectFromTicketData(ticket.getTicketData(), CompareDataResponseDto.class);
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, closedTicketResponse);
 		}
 
 		String ticketData = ticket.getTicketData();
@@ -504,17 +510,40 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	}
 
 	private OldNewValueDto getOldNewImages(Long customerId, List<String> imageIds) {
-		List<ImageDTO> images = imageRepository.findByImageIdsIn(imageIds);
-		if (!CollectionUtils.isEmpty(images)) {
-			log.info("images are present");
-			List<ImageType> imageTypes = images.stream().map(ImageDTO::getImageType).collect(Collectors.toList());
-			List<ImageDTO> oldImages = imageRepository.findByCustomerIdAndImageTypeIn(customerId, imageTypes);
-			List<String> oldImageIds = oldImages.stream().map(img -> String.valueOf(img.getImageId()))
-					.collect(Collectors.toList());
-			return OldNewValueDto.builder().key("imageIds").oldValue(oldImageIds).newValue(imageIds).build();
-		}
-		return null;
+	    List<ImageDTO> images = imageRepository.findByImageIdsIn(imageIds);
+	    if (!CollectionUtils.isEmpty(images)) {
+	        log.info("images are present");
+	        List<ImageType> imageTypes = images.stream().map(ImageDTO::getImageType).collect(Collectors.toList());
+	        List<ImageDTO> oldImages = imageRepository.findByCustomerIdAndImageTypeIn(customerId, imageTypes);
+	        List<ImageResponseDTO> oldImageMap = new ArrayList<>();
+	        List<ImageResponseDTO> newImageMap = new ArrayList<>();
+	        
+			for (int i = 0; i < oldImages.size(); i++) {
+
+				ImageResponseDTO imageResponse = ImageResponseDTO.builder().fileType(oldImages.get(i).getFileType())
+						.imageType(oldImages.get(i).getImageType()).imageId(String.valueOf(oldImages.get(i).getImageId())).build();
+
+				oldImageMap.add(imageResponse);
+			}
+	        
+			for (int i = 0; i < imageIds.size(); i++) {
+				int index = i;
+				ImageDTO newImage = images.stream()
+						.filter(img -> imageIds.get(index).equals(String.valueOf(img.getImageId()))).findFirst()
+						.orElse(null);
+				if (newImage != null) {
+					ImageResponseDTO imageResponse = ImageResponseDTO.builder().fileType(newImage.getFileType())
+							.imageType(newImage.getImageType()).imageId(String.valueOf(newImage.getImageId())).build();
+
+					newImageMap.add(imageResponse);
+				}
+				
+			}
+	        return OldNewValueDto.builder().key("imageIds").oldValue(oldImageMap).newValue(newImageMap).build();
+	    }
+	    return null;
 	}
+
 
 	private List<OldNewValueDto> setOldAndNewOrgData(CustomerProfile profile, OrganizationDetails organizationDetails,
 			OrgUpdateRequestDto updateDetails) {
