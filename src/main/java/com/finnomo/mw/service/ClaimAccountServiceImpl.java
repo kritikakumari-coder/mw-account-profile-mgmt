@@ -8,6 +8,9 @@ import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.messaging.Message;
+import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -105,6 +108,8 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 	private TicketDetailsRepository ticketDetailsRepository;
 	@Autowired
 	private Producer producer;
+	@Autowired
+	private Utility utility;
 	
 
 	@Override
@@ -223,7 +228,14 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 			log.info(ApplicationConstants.LOG_PREFIX + ", pushing qcb request-{} into topic-{}",
 					qcbRequestDTO.getThirdPartyAction(), qcbRequestDTO.getRequestId(), qcbRequestDTO.getCustomerId(),
 					qcbRequestDTO, topicQcbCheck);
-			kafkaTemplate.send(topicQcbCheck, objectMapper.writeValueAsString(qcbRequestDTO));
+
+			Message<String> kafkaMessage = MessageBuilder
+					.withPayload(objectMapper.writeValueAsString(qcbRequestDTO))
+					.setHeader(KafkaHeaders.TOPIC, topicQcbCheck)
+					.setHeader(ApplicationConstants.CORRELATION_ID,
+							utility.getCorrelationIdForNextCall(ApplicationConstants.MW_ACCOUNT_PROFILE_MGMT))
+					.build();
+			kafkaTemplate.send(kafkaMessage);
 
 			// send claim_account success notification
 			SearchUserTicketDTO searchUserTicketDto = SearchUserTicketDTO.builder().customerId(profile.getCustomerId())
