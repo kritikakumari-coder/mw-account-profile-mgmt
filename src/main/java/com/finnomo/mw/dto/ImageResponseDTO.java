@@ -18,5 +18,5 @@ public class ImageResponseDTO {
 	
 	private ImageType imageType;
 	
-	private String imageValue;
+	private String imageId;
 }
