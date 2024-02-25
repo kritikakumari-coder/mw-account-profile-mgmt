@@ -576,36 +576,36 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 				}
 			}
+
+			//user details and auth check not required for organization. Its only related to agents and customers.
 			
-			
-			
-			
-			
-			UserDetail userDetail = userDetailRepository.findFirstByCustomerId(profile.getCustomerId());
-			if(userDetail == null) {
-				log.info("No detail exists for Request: {}", profile.getCustomerId());
-				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-			}
-			CustomerAuth userAuth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
-			if(userAuth == null) {
-				log.info("No Auth exists for Request: {}", userDetail.getUserDetailId());
-				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-			}
+			// UserDetail userDetail = userDetailRepository.findFirstByCustomerId(profile.getCustomerId());
+			// if(userDetail == null) {
+			// 	log.info("No detail exists for Request: {}", profile.getCustomerId());
+			// 	return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			// }
+			// CustomerAuth userAuth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
+			// if(userAuth == null) {
+			// 	log.info("No Auth exists for Request: {}", userDetail.getUserDetailId());
+			// 	return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			// }
 			
 			log.info("Calling of LockingGrid initialized for the customerId : {} for Org!!", profile.getCustomerId());
 			LockingGrid userLockGridStatus = lockingGridRepository.findFirstByCustomerId(profile.getCustomerId());
 			
 			if (Boolean.FALSE.equals(profile.getIsDeleted())) {
-				if (userAuth.getAccountLockType() != null
-						&& ApplicationConstants.TEMPORARY_LOCK_TYPE.equals(userAuth.getAccountLockType())) {
-					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE48);
-					if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-					lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
 
-					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
-							userAuth.getTempLockCounter());
-					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-				} 
+				//user details and auth check not required for organization. Its only related to agents and customers.
+				// if (userAuth.getAccountLockType() != null
+				// 		&& ApplicationConstants.TEMPORARY_LOCK_TYPE.equals(userAuth.getAccountLockType())) {
+				// 	lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE48);
+				// 	if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				// 	lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+				// 	log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+				// 			userAuth.getTempLockCounter());
+				// 	return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+				// } 
 				
 				if (userLockGridStatus != null && userLockGridStatus.getLockEventType() != null
 						&& LockEventType.PERM_BLACKLIST.equals(userLockGridStatus.getLockEventType())) {
@@ -632,29 +632,50 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService{
 							userLockGridStatus.getLockEventType());
 					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 				}
+
+				// check perm lock and dormant lock types from locking grid
+				if (userLockGridStatus != null && userLockGridStatus.getLockEventType() != null
+						&& (LockEventType.PERM_LOCK.equals(userLockGridStatus.getLockEventType())
+								|| LockEventType.DORMIAT.equals(userLockGridStatus.getLockEventType()))) {
+					
+					LockEventType lockType=userLockGridStatus.getLockEventType();
+					log.info("Checking permanent and dormant locks for Org profile: {}. Current lock type is : {}",
+							profile,lockType);
+
+					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockEventType.PERM_LOCK.equals(lockType)?LockStatusMapType.TYPE49: LockStatusMapType.TYPE47);
+					log.info("Inside perm lock and dormant lock type check. lockStatusMap: {}",lockStatusMap);
+					if (lockStatusMap == null)
+						return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+					lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+							userLockGridStatus.getLockEventType());
+					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+				}
 				
-				if (userAuth.getAccountLockType() != null
-						&& ApplicationConstants.PERMANENT_LOCK_TYPE.equals(userAuth.getAccountLockType())) {
-					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE49);
-					if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-					lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+				//user details and auth check not required for organization. Its only related to agents and customers.
+				// if (userAuth.getAccountLockType() != null
+				// 		&& ApplicationConstants.PERMANENT_LOCK_TYPE.equals(userAuth.getAccountLockType())) {
+				// 	lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE49);
+				// 	if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				// 	lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
 
-					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
-							userAuth.getTempLockCounter());
-					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-				}
+				// 	log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+				// 			userAuth.getTempLockCounter());
+				// 	return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+				// }
 
-				Timestamp dormiatLastLoginBeforeThis = DateUtility.getTimeStampFromDayCount(-dormantAccDayCount);
-				if (userAuth.getCustomerLastLoginDateTime() != null
-						&& userAuth.getCustomerLastLoginDateTime().before(dormiatLastLoginBeforeThis)) {
-					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE47);
-					if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-					lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+				// Timestamp dormiatLastLoginBeforeThis = DateUtility.getTimeStampFromDayCount(-dormantAccDayCount);
+				// if (userAuth.getCustomerLastLoginDateTime() != null
+				// 		&& userAuth.getCustomerLastLoginDateTime().before(dormiatLastLoginBeforeThis)) {
+				// 	lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE47);
+				// 	if(lockStatusMap == null) return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				// 	lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
 
-					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
-							userAuth.getCustomerLastLoginDateTime());
-					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-				}
+				// 	log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+				// 			userAuth.getCustomerLastLoginDateTime());
+				// 	return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+				// }
 			}
 
 		
