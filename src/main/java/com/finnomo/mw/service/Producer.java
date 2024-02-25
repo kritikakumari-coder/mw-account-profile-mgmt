@@ -1,8 +1,13 @@
 package com.finnomo.mw.service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.util.Utility;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.messaging.Message;
+import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,10 +24,19 @@ public class Producer {
 	@Autowired
 	private KafkaTemplate<String, String> kafkaTemplate;
 
+	@Autowired
+	private Utility utility;
+
 	public void sendMsgToTopic(QueueDTO queueRecord) {
 		ObjectMapper objectMapper = new ObjectMapper();
 		try {
-			kafkaTemplate.send(topicName, objectMapper.writeValueAsString(queueRecord));
+			Message<String> kafkaMessage = MessageBuilder
+					.withPayload(objectMapper.writeValueAsString(queueRecord))
+					.setHeader(KafkaHeaders.TOPIC, topicName)
+					.setHeader(ApplicationConstants.CORRELATION_ID,
+							utility.getCorrelationIdForNextCall(ApplicationConstants.MW_ACCOUNT_PROFILE_MGMT))
+					.build();
+			kafkaTemplate.send(kafkaMessage);
 		} catch (Exception e) {
 			log.error("Error occurred in producer -> {}", e.getLocalizedMessage());
 		}

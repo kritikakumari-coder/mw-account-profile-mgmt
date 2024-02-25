@@ -265,5 +265,5 @@ public class ApplicationConstants {
 	public static final String DOWNLOAD_TERMINAL = "DOWNLOAD_TERMINAL";
 	public static final String BLANK = "";
 	public static final String AGENTS = "agents";
-
+	public static final String MW_ACCOUNT_PROFILE_MGMT = "mw-account-profile-mgmt";
 }
