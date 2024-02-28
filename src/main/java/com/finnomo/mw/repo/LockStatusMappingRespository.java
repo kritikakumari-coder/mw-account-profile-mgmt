@@ -9,6 +9,6 @@ import com.finnomo.mw.model.LockStatusMapping.LockStatusMapType;
 @Repository
 public interface LockStatusMappingRespository extends JpaRepository<LockStatusMapping, Long>{
 
-	LockStatusMapping findByTypeStatus(LockStatusMapType type1);
+	LockStatusMapping findByTypeStatus(LockStatusMapType type);
 	
 }
