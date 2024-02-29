@@ -8,46 +8,16 @@ public final class ResponseCodeConstant {
 	public static final int INVALID_RID_CODE = 8017;
 	public static final int SIGNUP_SUCCESS_CODE = 20000;
 	public static final int CLAIM_SUCCESS_CODE = 28028;
-	public static final int CUSTOMER_KYC_CODE = 2001;
-	public static final int CUSTOMER_WALLET_CODE = 2002;
 	public static final int CUSTOMER_WALLET_SUB_CODE = 2003;
-	public static final int MODULE_DROP_DOWN_CODE = 2004;
-	public static final int NOTIFICATION_MSG_MASTER_CODE = 2005;
 	public static final int NO_ACTIVE_CUSTOMER_FOUND_CODE = 903;
-	public static final int ADDRESS_CODE = 2006;
 	public static final int AGENT_CODE = 2007;
-	public static final int ORG_BANK_CODE = 2008;
-	public static final int ORG_COMMISSION_CODE = 2009;
-	public static final int REPORTS_CODE = 2010;
-	public static final int REPORTS_QUERY_CODE = 2011;
 	public static final int SUB_KYC_CODE = 2012;
 	public static final int WALLET_HISTORY_CODE = 2013;
-	public static final int IMAGES_CODE = 2014;
-	public static final int ORG_SERVICES_CONFIG_CODE = 2015;
 	public static final int LESS_CORRECT_ANSWERS = 1122;
 	public static final int COUNTRY_MASTER_CODE = 2021;
-	public static final int COUNTRY_PAYMENT_CODE = 2022;
-	public static final int COUNTRY_VENDOR_CODE = 2023;
-	public static final int COUNTRY_BANK_DETAILS_CODE = 2024;
-	public static final int CUSTOMER_RFI_FIELDS_CODE = 2025;
-	public static final int EMAIL_CONFIG_CODE = 2026;
-	public static final int TERMINAL_DETAILS_CODE = 2027;
-	public static final int USER_DETAILS_CODE = 2028;
-	public static final int ORG_UTILITY_CODE = 2029;
-	public static final int TEMP_IMAGES_CODE = 2030;
-	public static final int COUNTRY_NATIONALITY_CODE = 2031;
-	public static final int CUSTOMER_PROFILE_CODE = 2032;
-	public static final int ROLE_ACCESS_CODE = 2033;
-	public static final int SESSION_MGMT_CODE = 2034;
 
-	public static final int ORGANISATION_DETAILS_CODE = 3000;
-	public static final int PREVIOUS_PASSWORD_CODE = 3001;
-	public static final int ORGANISATION_SECTOR_CODE = 3002;
-	public static final int AUTH_DETAILS_CODE = 3003;
 	public static final int EXCEPTION_CODE = 5000;
 
-	public static final int UPDATE_MOBILE_EMAIL_FAILURE = 1236;
-	public static final int MISSING_CUSTOMER_ID = 3035;
 	public static final int FAILURE_CODE = 4007;
 	public static final int INACTIVE_ACCOUNT = 4002;
 	public static final int INVALID_MSISDN_CODE = 4200;
@@ -63,8 +33,6 @@ public final class ResponseCodeConstant {
 	public static final int NO_DATA_FOUND_CODE = 4001;
 
 	public static final int SUCCESS_CODE = 20000;
-
-	public static final int UNAUTHORIZED_ACCESS = 404;
 
 	public static final int CUSTOMER_ALREADY_LOCKED = 2042;
 
