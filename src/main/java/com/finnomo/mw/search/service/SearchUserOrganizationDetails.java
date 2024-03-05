@@ -48,6 +48,7 @@ public class SearchUserOrganizationDetails implements SearchUserService {
 
 		SearchOrganizationDetailDto searchOrganizationDetailDto = new SearchOrganizationDetailDto();
 		BeanUtils.copyProperties(organizationDetails, searchOrganizationDetailDto);
+		searchOrganizationDetailDto.setIsAutoStoreClearance(organizationDetails.getAutoStoreClearance());
 
 		log.info("searching MAF and profile image for customerId: {}", profile.getCustomerId());
 		List<ImageDTO> images = imageRepository.findByCustomerIdAndImageTypeIn(profile.getCustomerId(),
