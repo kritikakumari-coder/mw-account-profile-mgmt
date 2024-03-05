@@ -165,7 +165,7 @@ public class ClaimAccountServiceImpl extends ClaimAccountServiceImplBase impleme
 		responseObserver.onCompleted();
 	}
 
-	private ResponseDTO performAction(HttpServletRequest request, ClaimAccountDTO claimAccountDTO, String api) {
+	public ResponseDTO performAction(HttpServletRequest request, ClaimAccountDTO claimAccountDTO, String api) {
 		Long requestId = Utility.getRequestId(request);
 		try {
 			ResponseDTO responseDTO = null;

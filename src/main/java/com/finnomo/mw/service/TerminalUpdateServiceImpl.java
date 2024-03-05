@@ -18,7 +18,6 @@ import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.TerminalUpdateRequestDTO;
 import com.finnomo.mw.enums.Channel;
-import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.Status;
 import com.finnomo.mw.enums.TerminalCategory;
 import com.finnomo.mw.model.CustomerAuth;
