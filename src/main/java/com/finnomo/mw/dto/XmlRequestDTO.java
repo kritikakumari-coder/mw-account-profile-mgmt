@@ -12,7 +12,7 @@ import lombok.Setter;
 @Setter
 @Builder
 public class XmlRequestDTO {
-	private String requestId;
+    private String requestId;
 	private RequestType requestType;
 
 	private String messageId;

@@ -47,7 +47,7 @@ public abstract class BORequest {
 	@Autowired
 	protected ImageService imageService;
 
-	protected void validateCustomerProfile(OrgUpdateDto orgUpdateDto, UserType userType) {
+	public void validateCustomerProfile(OrgUpdateDto orgUpdateDto, UserType userType) {
 		validateId(orgUpdateDto.getCustomerId());
 
 		CustomerProfile orgProfile = customerProfileRepository.findByCustomerIdAndUserType(orgUpdateDto.getCustomerId(),
@@ -60,7 +60,7 @@ public abstract class BORequest {
 		orgUpdateDto.setCustomerProfile(orgProfile);
 	}
 
-	protected OrganizationDetails validateOrganizationDetails(Long customerId) {
+	public OrganizationDetails validateOrganizationDetails(Long customerId) {
 		validateId(customerId);
 		OrganizationDetails orgDetails = organizationDetailsRepository.findByOrgId(customerId);
 		if (orgDetails == null) {
@@ -70,7 +70,7 @@ public abstract class BORequest {
 		return orgDetails;
 	}
 
-	protected void validateId(Long id) {
+	public void validateId(Long id) {
 		if (id == null || id == 0) {
 			log.info("id is null ");
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
