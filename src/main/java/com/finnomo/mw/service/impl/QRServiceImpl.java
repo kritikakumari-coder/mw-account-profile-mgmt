@@ -106,6 +106,9 @@ public class QRServiceImpl implements QRService {
 	@Value("${qr.code.merchant.city}")
 	private String qrMerchantCity;
 
+	@Value("${qr.default.postal.code}")
+	private String qrPostalCode;
+
 	@Value("${vodafone.comm.settlemet.credit.acc.currency}")
 	private String currency;
 	
@@ -380,6 +383,11 @@ public class QRServiceImpl implements QRService {
 
 		// MERCHANT_CITY
 		QRCodeTag merchantCity = qrCodeAttributeNameTagMap.get(QRCodeConstants.MERCHANT_CITY);
+
+		//POSTAL_CODE
+		QRCodeTag postalCode = qrCodeAttributeNameTagMap.get(QRCodeConstants.POSTAL_CODE);
+		postalCode.setValue(qrPostalCode);
+		qrCode.setPostalCode(postalCode);
 		
 		log.info("Inside getMerchantRelatedTags, fetching country code for nationality: {}", profileInstance.getCustomerNationality());
 		String country="QA";
