@@ -568,13 +568,14 @@ public class QRServiceImpl implements QRService {
 			String merchantId = qrCodeAttributes != null
 					? qrCodeAttributes.getMerchantNameOrBeneficiaryName().getValue()
 					: "";
-			Object[] args = { merchantId };
+//			Object[] args = { merchantId };
 
 			QrCoreDTO savedQrCode = qrCodeRepository.findFirstByQrCodeValOrderByCreatedDateTimeDesc(qrDTO.getQrCode());
 			log.info("Response from get QR: {} ", savedQrCode);
 			
 			if (savedQrCode != null && QrStatus.USED.equals(savedQrCode.getQrCodeStatus())) {
-					return responseDTOBuilder.build(ResponseCodeConstant.ALREADY_USED_QR_CODE, args, locale);
+				return responseDTOBuilder.build(ResponseCodeConstant.ALREADY_USED_QR_CODE,new Object[] {merchantId});
+				//return responseDTOBuilder.build(ResponseCodeConstant.ALREADY_USED_QR_CODE, args, locale);
 			}
 			log.info(ApplicationConstants.LOG_PREFIX + " QRCode Attrib:{}",api, requestId,
 					customerId, qrCodeAttributes);
