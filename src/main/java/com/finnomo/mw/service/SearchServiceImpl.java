@@ -170,7 +170,7 @@ public class SearchServiceImpl implements SearchService {
 			if (StringUtils.isNotBlank(searchDto.getMobile())) {
 				log.info("searching is based on mobile: {}", searchDto.getMobile());
 				customerProfilePagingDTO.setProfiles(customerProfileRepository
-						.findAllByUserTypeAndMobile(searchDto.getUserType(), searchDto.getMobile()));
+						.findAllByUserTypeAndMobileOrderByIsDeleted(searchDto.getUserType(), searchDto.getMobile()));
 			} else if (StringUtils.isNotBlank(searchDto.getEmail())) {
 				log.info("searching is based on email: {}", searchDto.getEmail());
 				customerProfilePagingDTO.setProfiles(customerProfileRepository

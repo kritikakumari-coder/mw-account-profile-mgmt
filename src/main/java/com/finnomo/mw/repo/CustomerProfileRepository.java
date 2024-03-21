@@ -2,6 +2,7 @@ package com.finnomo.mw.repo;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -132,7 +133,6 @@ public class CustomerProfileRepository {
 	public List<CustomerProfile> findAllByUserTypeAndMobile(UserType userType, String mobile) {
 
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
-				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL),
 				new SearchCriteria(MOBILE, mobile, SearchOperation.MATCH));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
@@ -457,6 +457,18 @@ public class CustomerProfileRepository {
 		ResponseDTO response =  webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
 		return response;
+	}
+
+	public List<CustomerProfile> findAllByUserTypeAndMobileOrderByIsDeleted(UserType userType, String mobile) {
+
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(MOBILE, mobile, SearchOperation.MATCH));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getSortParam(IS_DELETED, Direction.ASC));
+
+		return webClient.getInstances(responseDto, CustomerProfile.class);
+
 	}
 
 }
