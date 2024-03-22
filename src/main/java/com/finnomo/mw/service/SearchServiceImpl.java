@@ -5,6 +5,8 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,12 +47,12 @@ import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.search.service.SearchUserFactory;
 import com.finnomo.mw.search.service.SearchUserService;
 import com.finnomo.mw.search.service.SearchUserWallet;
+import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.JourneyCodeUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
 
-import io.jsonwebtoken.lang.Collections;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -170,7 +172,7 @@ public class SearchServiceImpl implements SearchService {
 			if (StringUtils.isNotBlank(searchDto.getMobile())) {
 				log.info("searching is based on mobile: {}", searchDto.getMobile());
 				customerProfilePagingDTO.setProfiles(customerProfileRepository
-						.findAllByUserTypeAndMobileOrderByIsDeleted(searchDto.getUserType(), searchDto.getMobile()));
+						.findAllByUserTypeAndMobile(searchDto.getUserType(), searchDto.getMobile()));
 			} else if (StringUtils.isNotBlank(searchDto.getEmail())) {
 				log.info("searching is based on email: {}", searchDto.getEmail());
 				customerProfilePagingDTO.setProfiles(customerProfileRepository
@@ -315,6 +317,34 @@ public class SearchServiceImpl implements SearchService {
 				profile.setIsDelinked(false);
 			}
 		}
+		
+		Collections.sort(customerProfilePagingDTO.getProfiles(), new Comparator<CustomerProfile>() {
+			@Override
+			public int compare(CustomerProfile o1, CustomerProfile o2) {
+				// Check for nulls
+				boolean isDeleted1 = (o1 != null && o1.getIsDeleted() != null) ? o1.getIsDeleted() : false;
+				boolean isDeleted2 = (o2 != null && o2.getIsDeleted() != null) ? o2.getIsDeleted() : false;
+
+				// Compare based on is_deleted in ascending order
+				int deletedCompare = Boolean.compare(isDeleted1, isDeleted2);
+				if (deletedCompare != 0) {
+					return deletedCompare;
+				} else {
+					// Check for nulls
+					Timestamp createdTimestamp1 = (o1 != null && o1.getCreatedTimestamp() != null)
+							? o1.getCreatedTimestamp()
+							: new Timestamp(0);
+					Timestamp createdTimestamp2 = (o2 != null && o2.getCreatedTimestamp() != null)
+							? o2.getCreatedTimestamp()
+							: new Timestamp(0);
+
+					// If is_deleted is equal, compare based on created_dateTime in descending order
+					return createdTimestamp2.compareTo(createdTimestamp1);
+				}
+			}
+		});
+
+		
 		return customerProfilePagingDTO;
 	}
 
@@ -378,7 +408,7 @@ public class SearchServiceImpl implements SearchService {
 			return responseDtoBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		}
 
-		if (Collections.isEmpty(userKycList)) {
+		if (userKycList == null || userKycList.isEmpty()) {
 			log.info("No customer kyc exists for Request: {}", searchDto);
 			return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
