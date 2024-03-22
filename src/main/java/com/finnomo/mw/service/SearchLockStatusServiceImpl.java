@@ -571,6 +571,21 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 						profile.getAmlDisplayStatus());
 				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 			}
+			// check suspended before kyc
+			Long crExpDaysCount = null;
+			if (Boolean.FALSE.equals(profile.getIsDeleted()) && orgKyc.getRidExpiryDate() != null) {
+				crExpDaysCount = DateUtility.getidExpiringDays(orgKyc.getRidExpiryDate());
+				if (crExpDaysCount < -crKycGracePeriod) {
+					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE24);
+					if (lockStatusMap == null)
+						return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+					lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
+
+					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
+							orgKyc.getRidExpiryDate());
+					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+				}
+			}
 
 			if (orgKyc.getKycStatus() != null && KycStatus.PENDING.equals(orgKyc.getKycStatus())) {
 
@@ -592,7 +607,6 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 			}
 
-			Long crExpDaysCount = null;
 			if (Boolean.FALSE.equals(profile.getIsDeleted()) && orgKyc.getRidExpiryDate() != null) {
 				crExpDaysCount = DateUtility.getidExpiringDays(orgKyc.getRidExpiryDate());
 
@@ -606,15 +620,6 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 							orgKyc.getRidExpiryDate());
 					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 
-				} else if (crExpDaysCount < -crKycGracePeriod) {
-					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE24);
-					if (lockStatusMap == null)
-						return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-					lockStatusDetails = searchLockStatusMapResponseBuild(profile, lockStatusMap);
-
-					log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails,
-							orgKyc.getRidExpiryDate());
-					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 				}
 			}
 
