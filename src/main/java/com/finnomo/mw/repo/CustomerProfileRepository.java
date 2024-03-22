@@ -132,7 +132,6 @@ public class CustomerProfileRepository {
 	public List<CustomerProfile> findAllByUserTypeAndMobile(UserType userType, String mobile) {
 
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
-				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL),
 				new SearchCriteria(MOBILE, mobile, SearchOperation.MATCH));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
