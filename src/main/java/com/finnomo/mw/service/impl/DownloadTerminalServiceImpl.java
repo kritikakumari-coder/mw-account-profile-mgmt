@@ -10,6 +10,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +25,7 @@ import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.service.DownloadService;
 import com.finnomo.mw.service.FetchService;
+import com.finnomo.mw.service.PdfGenerator;
 import com.finnomo.mw.service.TerminalCsvService;
 import com.finnomo.mw.util.One97PayWalletWebEncription;
 import com.finnomo.mw.util.Utility;
@@ -44,6 +46,10 @@ public class DownloadTerminalServiceImpl implements DownloadService {
 
 	@Autowired
 	TerminalCsvService terminalCsvService;
+	
+	@Qualifier(value = ApplicationConstants.DOWNLOAD_TERMINAL+"pdf")
+	@Autowired
+	PdfGenerator<TerminalDTO> pdfGenerator;
 
 	@Override
 	public void download(HttpServletRequest request, String encryptedString, HttpServletResponse response,
@@ -66,6 +72,10 @@ public class DownloadTerminalServiceImpl implements DownloadService {
 			String customerId = fetchDto.getOrganizationId();
 			log.info("Fetching terminal details for requestId : {}, org id : {}, and email : {}", requestId, customerId,
 					fetchDto.getEmailId());
+			List<String> arr = new ArrayList<>();
+			arr.add("888000888");
+			fetchDto.setStoreId(arr);
+			fetchDto.setOrganizationId("750246010");
 			ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.TERMINAL,
 					pageable);
 			OrganizationFetchMasterDataObject obj = (OrganizationFetchMasterDataObject) responseDto.getData();
@@ -76,10 +86,11 @@ public class DownloadTerminalServiceImpl implements DownloadService {
 			}
 			String csvString = terminalCsvService.convertJsonToCSV(terminalDetailList);
 			if (fetchDto.getFileType() == null)
-				fetchDto.setFileType(FileType.CSV);
+				fetchDto.setFileType(FileType.PDF);
 			if (FileType.CSV.equals(fetchDto.getFileType())) {
 				executeCsvRequest(csvString, response, "terminal.csv");
 			} else if (FileType.PDF.equals(fetchDto.getFileType())) {
+				pdfGenerator.generatePdf(terminalDetailList, response.getOutputStream());
 				executePdfRequest(csvString, response, "terminal.pdf");
 			}
 

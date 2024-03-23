@@ -8,10 +8,6 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.data.domain.Pageable;
 
-import com.itextpdf.text.Document;
-import com.itextpdf.text.Paragraph;
-import com.itextpdf.text.pdf.PdfWriter;
-
 /**
  * @author shiv1.pandey
  *
@@ -44,16 +40,7 @@ public interface DownloadService {
 			responseObject.setHeader("Access-Control-Expose-Headers",
 					"Access-Control-Allow-Origin, Vary, Set-Cookie, Content-Type, Transfer-Encoding, Connection, Content-Disposition");
 
-			// Create PDF document
-			Document document = new Document();
-			PdfWriter.getInstance(document, responseObject.getOutputStream());
-			document.open();
-
-			// Add contentString as a paragraph to the PDF
-			document.add(new Paragraph(contentString));
-
-			// Close the document
-			document.close();
+			
 		} catch (Exception e) {
 
 		}

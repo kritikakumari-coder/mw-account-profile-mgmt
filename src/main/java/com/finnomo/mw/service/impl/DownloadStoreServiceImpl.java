@@ -10,6 +10,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -24,10 +25,9 @@ import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.service.DownloadService;
 import com.finnomo.mw.service.FetchService;
+import com.finnomo.mw.service.PdfGenerator;
 import com.finnomo.mw.service.StoreCsvService;
-import com.finnomo.mw.util.One97PayWalletWebEncription;
 import com.finnomo.mw.util.Utility;
-import com.google.gson.Gson;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -44,6 +44,10 @@ public class DownloadStoreServiceImpl implements DownloadService {
 
 	@Autowired
 	StoreCsvService storeCsvService;
+	
+	@Qualifier(value = ApplicationConstants.DOWNLOAD_STORE+"pdf")
+	@Autowired
+	PdfGenerator<Store> pdfGenerator;
 
 	@Override
 	public void download(HttpServletRequest request, String encryptedString, HttpServletResponse response,
@@ -52,14 +56,15 @@ public class DownloadStoreServiceImpl implements DownloadService {
 		List<Store> allStores;
 
 		try {
-			log.info("Encrypted value receieved>>>> : {}", encryptedString);
-			encryptedString = encryptedString.replace(" ", "+");
-			String jsonString = One97PayWalletWebEncription.decrypt(encryptedString);
-			log.info("Value after web request decryption>>>> : {}", jsonString);
-			if (null == jsonString) {
-				log.info("Error In decryption>>>> : {}", encryptedString);
-			}
-			FetchDto fetchDto = new Gson().fromJson(jsonString, FetchDto.class);
+//			log.info("Encrypted value receieved>>>> : {}", encryptedString);
+//			encryptedString = encryptedString.replace(" ", "+");
+//			String jsonString = One97PayWalletWebEncription.decrypt(encryptedString);
+//			log.info("Value after web request decryption>>>> : {}", jsonString);
+//			if (null == jsonString) {
+//				log.info("Error In decryption>>>> : {}", encryptedString);
+//			}
+			FetchDto fetchDto = FetchDto.builder().organizationId("13332").build();
+//					new Gson().fromJson(jsonString, FetchDto.class);
 			fetchDto.setUserType(UserType.ORGANIZATION);
 			log.info("DTO values after json map>>>> : {}", fetchDto);
 			requestId = Utility.getRequestId(request);
@@ -74,13 +79,14 @@ public class DownloadStoreServiceImpl implements DownloadService {
 			if(allStores==null) {
 				allStores = new ArrayList<>();
 			}
-			String csvString = storeCsvService.convertJsonToCSV(allStores);
 			if (fetchDto.getFileType() == null)
-				fetchDto.setFileType(FileType.CSV);
+				fetchDto.setFileType(FileType.PDF);
 			if (FileType.CSV.equals(fetchDto.getFileType())) {
+				String csvString = storeCsvService.convertJsonToCSV(allStores);
 			    executeCsvRequest(csvString, response, "stores.csv");
 			} else if (FileType.PDF.equals(fetchDto.getFileType())) {
-			    executePdfRequest(csvString, response, "stores.pdf");
+				pdfGenerator.generatePdf(allStores, response.getOutputStream());
+			    executePdfRequest("", response, "stores.pdf");
 			}
 			
 			

@@ -4,6 +4,8 @@ import static com.finnomo.mw.constants.SwaggerConstants.FAILURE_CODE;
 import static com.finnomo.mw.constants.SwaggerConstants.SUCCESS_CODE;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
+import java.io.IOException;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -25,9 +27,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseConstant;
+import com.finnomo.mw.dto.Employee;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.StoreWalletDTO;
 import com.finnomo.mw.service.DownloadService;
+import com.finnomo.mw.service.PdfGenerator;
 import com.finnomo.mw.service.StoreFetchServiceImpl;
 import com.finnomo.mw.util.WebClientUtility;
 
@@ -56,7 +60,8 @@ public class StoreFetchController {
 	@Qualifier(value = ApplicationConstants.DOWNLOAD_TERMINAL)
 	@Autowired
 	DownloadService downloadTerminalService;
-
+	
+	
 	@GetMapping(value = APIConstants.STORE + APIConstants.SLASH
 			+ APIConstants.PATH_VARIABLE_ID, produces = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "This API is used to fetch Store data")
@@ -100,5 +105,19 @@ public class StoreFetchController {
 		downloadTerminalService.download(request, encryptedString, response, pageable);
 		log.info("downloadTerminals completed-> request: {}", encryptedString);
 	}
+
+	@GetMapping("/download-pdf")
+	public void generatePdf(HttpServletResponse response) {
+        response.setContentType("application/pdf");
+        response.setHeader("Content-Disposition", "attachment; filename=\"employees.pdf\"");
+
+        try {
+//            pdf.generatePdf(emp.getEmployees(), response.getOutputStream());
+            response.getOutputStream().flush();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
 
 }
