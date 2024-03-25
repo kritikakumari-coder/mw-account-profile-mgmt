@@ -104,9 +104,15 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		CustomerProfile orgProfile = customerProfileRepository.findByCustomerIdAndUserType(orgUpdateDto.getCustomerId(),
 				UserType.ORGANIZATION);
 		AgentDetail agentDetail = agentDetailRepo.findAdminAgent(orgProfile.getCustomerId());
-		String email = agentDetail.getEmail() == null ? orgProfile.getEmail() : agentDetail.getEmail();
-		log.info("Sending email to agent id : {} and email id : {}",agentDetail.getAgentDetailId(),email);
-		sendSuccessCommForUpdateFunctionality(Utility.getRequestId(request), functionality, orgProfile, "approved", email);
+		if(agentDetail!=null) {
+			String email = agentDetail.getEmail() == null ? orgProfile.getEmail() : agentDetail.getEmail();
+			log.info("Sending email to agent id : {} and email id : {}",agentDetail.getAgentDetailId(),email);
+			sendSuccessCommForUpdateFunctionality(Utility.getRequestId(request), functionality, orgProfile, "approved", email);
+		}
+		else {
+			log.info("Sending email to agent failed , no admin agent");
+		}
+		
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 	}
 
