@@ -96,5 +96,9 @@ public class CoreAPIConstants {
 	
 	public static final String MERCHANT_PAYMENT_LINK = "/merchant-payment-link/";
 	public static final String WPS_CONSENT = "/wps-consent/";
+	
+	public static final String DEFAULT_ACCESS = "/default-access";
+	public static final String ALL = "/all";
+
 
 }

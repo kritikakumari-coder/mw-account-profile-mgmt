@@ -41,4 +41,9 @@ public class AgentAccessRightsRepository {
 				null);
 		return webClient.getInstances(responseDto, AgentAccessRightsDTO.class);
 	}
+	public ResponseDTO saveAll(List<AgentAccessRightsDTO> rightsList) {
+		return webClient.saveCore(CoreAPIConstants.AGENT_ACCESS_RIGHTS+CoreAPIConstants.ALL, rightsList);
+
+		
+	}
 }
