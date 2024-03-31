@@ -24,6 +24,7 @@ import com.finnomo.mw.dto.StoreFetch;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.OrganizationType;
+import com.finnomo.mw.enums.Status;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.fetch.service.FetchUserService;
@@ -110,7 +111,14 @@ public class StoreFetchServiceImpl implements FetchUserService {
 
 		if (orgProfile != null) {
 			log.info("RequestId :{} , Organization Id : {} ", requestId, orgProfile.getReferenceId());
-			if (StringUtils.isBlank(fetchDto.getSearchText())) {
+			Channel channel = Utility.getChannel(request);
+			if (StringUtils.isBlank(fetchDto.getSearchText())
+					&& fetchDto.getIsStoreActive().equals(Status.ACTIVE)
+					&& Channel.WEB.equals(channel)) {
+				responseDto = customerProfileRepo.findAllByParentCustomerIdAndUserTypeAndIsActive(
+						orgProfile.getCustomerId(), UserType.STORE, pageable);
+			}
+			else if (StringUtils.isBlank(fetchDto.getSearchText())) {
 				responseDto = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(),
 						UserType.STORE, pageable);
 			} else {
