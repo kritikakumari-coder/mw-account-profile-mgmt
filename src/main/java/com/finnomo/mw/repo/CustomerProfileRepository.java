@@ -459,11 +459,11 @@ public class CustomerProfileRepository {
 		return response;
 	}
 	
-	public ResponseDTO findAllByParentCustomerIdAndUserTypeAndIsActive(Long customerId, UserType userType, Pageable pageable) {
+	public ResponseDTO findAllByParentCustomerIdAndUserTypeAndIsActive(Long customerId, UserType userType, Pageable pageable, boolean isStoreActive) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ApplicationConstants.PARENT_CUSTOMER_ID, customerId, SearchOperation.EQUAL),
 				new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
-				new SearchCriteria(IS_ACTIVE, true, SearchOperation.EQUAL),
+				new SearchCriteria(IS_ACTIVE, isStoreActive, SearchOperation.EQUAL),
 				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
