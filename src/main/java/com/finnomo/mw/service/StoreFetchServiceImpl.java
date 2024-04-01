@@ -111,12 +111,9 @@ public class StoreFetchServiceImpl implements FetchUserService {
 
 		if (orgProfile != null) {
 			log.info("RequestId :{} , Organization Id : {} ", requestId, orgProfile.getReferenceId());
-			Channel channel = Utility.getChannel(request);
-			if (StringUtils.isBlank(fetchDto.getSearchText())
-					&& fetchDto.getIsStoreActive().equals(Status.ACTIVE)
-					&& Channel.WEB.equals(channel)) {
+			if ( StringUtils.isNotBlank(fetchDto.getIsStoreActive().name())) {
 				responseDto = customerProfileRepo.findAllByParentCustomerIdAndUserTypeAndIsActive(
-						orgProfile.getCustomerId(), UserType.STORE, pageable);
+						orgProfile.getCustomerId(), UserType.STORE, pageable, Status.ACTIVE.equals(fetchDto.getIsStoreActive()));
 			}
 			else if (StringUtils.isBlank(fetchDto.getSearchText())) {
 				responseDto = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(),
