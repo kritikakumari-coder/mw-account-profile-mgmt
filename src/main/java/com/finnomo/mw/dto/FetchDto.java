@@ -64,4 +64,6 @@ public class FetchDto implements Serializable {
 	private FileType fileType;
 	
 	private Status isStoreActive;
+	
+	private String customerId;
 }
