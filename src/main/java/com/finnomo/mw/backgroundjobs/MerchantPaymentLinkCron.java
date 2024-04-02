@@ -1,36 +1,78 @@
 package com.finnomo.mw.backgroundjobs;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.config.CronConfig;
+import com.finnomo.mw.constants.ResponseConstant;
+import com.finnomo.mw.dto.CronStatusMessage;
+import com.finnomo.mw.util.DateUtility;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.stereotype.Component;
 
-import com.finnomo.mw.util.Utility;
-
-
-
 @Component
-@EnableScheduling
+@Slf4j
 public class MerchantPaymentLinkCron {
-	
-	private final Logger log = LoggerFactory.getLogger("API_Log");
-	
-	@Value("${system.host.name}")
-	private String hostName;
-	
-	@Autowired
-	private MerchantPaymentLinkCronService merchantPaymentLinkCronService;
-	
-	//@Scheduled(cron = "${merchant.payment.link.expiry}")
-	public void expirePaymentLink() {
-		if (hostName.equalsIgnoreCase(Utility.getSystemHostName())) {
-			log.info("Merchant payment link Cron Job ::: Started At {}", LocalDate.now());
-			//merchantPaymentLinkCronService.expirePaymentLink();
-			log.info("Merchant payment link Cron Job ::: End At {}", LocalDate.now());
-		}
-	}
+
+    @Value("${topic.cron.final.status}")
+    private String topic;
+
+    @Autowired
+    private KafkaTemplate<String, String> kafkaTemplate;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private MerchantPaymentLinkCronService merchantPaymentLinkCronService;
+
+    public static final String X_CORRELATION_ID = "X-CorrelationID";
+    private static final String ALREADY_RUNNING_CRON_LOG = "{} : is already running so rejecting this execution ::: At {}";
+    public static final String MERCHANT_PAYMENT_LINK_EXPIRY = "merchant.payment.link.expiry";
+    public static final String ERROR = "Error {} : {}, {}";
+    public static final String STARTED_AT_LOG = " Started At : {}";
+    public static final String ENDED_AT_LOG = " Ended At : {}";
+
+
+    @KafkaListener(topics = "${merchant.payment.link.expiry}", groupId = "${spring.kafka.consumer.group-id}")
+    public void expirePaymentLinkCron(@Header(X_CORRELATION_ID) String correlationID) throws JsonProcessingException {
+
+        CronStatusMessage cronStatusMessage = null;
+        MDC.put(X_CORRELATION_ID, correlationID);
+        String cronName = MERCHANT_PAYMENT_LINK_EXPIRY;
+
+        if (Boolean.TRUE.equals(CronConfig.isCronRunning(cronName))) {
+            log.info(ALREADY_RUNNING_CRON_LOG, cronName, DateUtility.getCurrentTimeStamp());
+            return;
+        }
+        try {
+            CronConfig.markCronRunning(cronName);
+            log.info(cronName + STARTED_AT_LOG, LocalDateTime.now());
+            merchantPaymentLinkCronService.expirePaymentLink();
+
+        } catch (Exception e) {
+            log.error(ERROR, cronName, e.getMessage(), ExceptionUtils.getStackTrace(e));
+            cronStatusMessage = new CronStatusMessage(ResponseConstant.FAILURE, e.getMessage(), correlationID);
+        } finally {
+            CronConfig.markCronCompleted(cronName);
+            log.info(cronName + ENDED_AT_LOG, LocalDateTime.now());
+
+            try {
+                kafkaTemplate.send(topic, objectMapper.writeValueAsString(cronStatusMessage));
+            } catch (JsonProcessingException e) {
+                log.error("Error processing JSON: {}", e.getMessage());
+            }
+        }
+    }
 }

@@ -29,7 +29,6 @@ public class MerchantPaymentLinkCronServiceImpl implements MerchantPaymentLinkCr
 	private MerchantPaymentLinkRepository merchantPaymentLinkRepo;
 	
 	@Override
-	@Scheduled(cron = "${merchant.payment.link.expiry}")
 	public void expirePaymentLink() {
 		String pattern = "dd-MM-yy";
 		SimpleDateFormat obj = new SimpleDateFormat(pattern); 
