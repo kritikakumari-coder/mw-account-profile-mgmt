@@ -266,4 +266,5 @@ public class ApplicationConstants {
 	public static final String BLANK = "";
 	public static final String AGENTS = "agents";
 	public static final String MW_ACCOUNT_PROFILE_MGMT = "mw-account-profile-mgmt";
+	public static final String MERCHANT_FUN_MODIDICATION_MODULE = "enable_disable_cico";
 }
