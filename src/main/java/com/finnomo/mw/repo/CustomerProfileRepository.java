@@ -79,6 +79,7 @@ public class CustomerProfileRepository {
 	public static final String LONGITUDE = "longitude";
 	public static final String CREATED_BY = "createdBy";
 	private static final String CREATED_DATE_TIME = "createdTimestamp";
+	private static final String IS_ACTIVE = "isActive";
 
 	public CustomerProfile findFirstByReferenceIdAndUserType(String referenceId, UserType userType) {
 		List<SearchCriteria> criterias = Arrays.asList(
@@ -456,6 +457,18 @@ public class CustomerProfileRepository {
 		ResponseDTO response =  webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
 		return response;
+	}
+	
+	public ResponseDTO findAllByParentCustomerIdAndUserTypeAndIsActive(Long customerId, UserType userType, Pageable pageable, boolean isStoreActive) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ApplicationConstants.PARENT_CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL),
+				new SearchCriteria(IS_ACTIVE, isStoreActive, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+
 	}
 
 }

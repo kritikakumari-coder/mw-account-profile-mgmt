@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.List;
 
 import com.finnomo.mw.enums.FileType;
+import com.finnomo.mw.enums.Status;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.AgentDetail.AgentLevel;
@@ -61,4 +62,6 @@ public class FetchDto implements Serializable {
 	private AgentLevel agentLevel;
 	
 	private FileType fileType;
+	
+	private Status isStoreActive;
 }
