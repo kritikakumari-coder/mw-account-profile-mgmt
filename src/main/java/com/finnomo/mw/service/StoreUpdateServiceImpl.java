@@ -114,7 +114,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 			StoreUpdateMasterDto masterDto) {
 		validateChannel(request);
 		validateStore(storeUpdateDto, masterDto);
-		validateMobile(request, storeUpdateDto);
+	//	validateMobile(request, storeUpdateDto);  MM-10832 : Mobile Validation removed for store
 		validateEmail(storeUpdateDto);
 		validateOrganization(storeUpdateDto, masterDto);
 		validateAddress(masterDto);
@@ -344,7 +344,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 				queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.REJECTED_STORE_UPDATION)
 						.customerId(masterDto.getStore().getCustomerId()).lang(masterDto.getStore().getAppLanguage())
 						.additionalFields(map).build();
-				producer.sendEmailAndSmsToTopic(queueDTO);
+			//	producer.sendEmailAndSmsToTopic(queueDTO);
 
 			}
 			return responseDTO;
@@ -363,7 +363,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.SUCCESS_STORE_UPDATION)
 				.customerId(masterDto.getStore().getCustomerId()).lang(masterDto.getStore().getAppLanguage())
 				.additionalFields(map).build();
-		producer.sendEmailAndSmsToTopic(queueDTO);
+	//	producer.sendEmailAndSmsToTopic(queueDTO);
 		return responseDtoBuilder.build(responseDTO.getStatusCode(), responseDTO.getMessage());
 
 	}
