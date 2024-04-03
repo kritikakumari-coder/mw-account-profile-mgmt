@@ -247,7 +247,11 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			cistDTO.setTicketCategory(BORequestType.MERCHANT_CR_EXPIRY_UPDATE.name());
 			cistDTO.setRequestDescription("Updating expired organisation kyc of CR");
 			module = ApplicationConstants.CR_EXPIRY_RESUBMIT_MODULE;
-		} else {
+		} else if (orgUpdateDto!=null && BORequestType.MERCHANT_FUNCTIONALITY_MODIFICATION.equals(orgUpdateDto.getRequestType())) {
+			module = ApplicationConstants.MERCHANT_FUN_MODIDICATION_MODULE;
+			cistDTO.setRequestDescription("creating Organization fun update ticket");
+		}
+		else {
 			cistDTO.setTicketCategory(orgUpdateDto.getRequestType().name());
 			cistDTO.setRequestDescription("creating Organization update ticket");
 		}
@@ -283,7 +287,8 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 				.findByUserIdAndModuleIgnoreCase(String.valueOf(agentId), module);
 		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstant.INVALID_AGENT_ACCESS_RIGHTS,
 				new Object[] { agentId, module });
-
+		log.info("access rights : {}",agentAccessRights);
+		
 		if (ApplicationConstants.NO_MC.equalsIgnoreCase(agentAccessRights.getMakerChecker())) {
 			cistDTO.setRequesterUserType(ApplicationConstants.L2_USER_TYPE);
 			cistDTO.setL1Status(ApplicationConstants.APPROVED_STATUS);
