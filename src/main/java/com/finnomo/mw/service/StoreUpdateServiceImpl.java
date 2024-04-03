@@ -114,7 +114,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 			StoreUpdateMasterDto masterDto) {
 		validateChannel(request);
 		validateStore(storeUpdateDto, masterDto);
-		validateMobile(request, storeUpdateDto);
+	//	validateMobile(request, storeUpdateDto);  MM-10832 : Mobile Validation removed for store
 		validateEmail(storeUpdateDto);
 		validateOrganization(storeUpdateDto, masterDto);
 		validateAddress(masterDto);
