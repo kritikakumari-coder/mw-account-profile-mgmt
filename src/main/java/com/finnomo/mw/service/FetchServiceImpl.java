@@ -113,7 +113,7 @@ public class FetchServiceImpl implements FetchService {
 		
 		if (StringUtils.isNotBlank(fetchDto.getCustomerId()) && StringUtils.isNotEmpty(fetchDto.getCustomerId())
 				&& fetchDto.getCustomerId() != null) {
-			log.info("searching is based on mobile: {}", fetchDto.getMobile());
+			log.info("profile searching is based on customerId: {}", fetchDto.getCustomerId());
 			customerProfile = customerProfileRepository
 					.findByCustomerId(Long.valueOf(fetchDto.getCustomerId()));
 		}
