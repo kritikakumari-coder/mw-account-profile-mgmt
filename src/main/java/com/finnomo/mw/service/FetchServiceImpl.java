@@ -110,7 +110,14 @@ public class FetchServiceImpl implements FetchService {
 
 	private ResponseDTO fetchDetails(HttpServletRequest request, @Valid FetchDto fetchDto, List<SearchUserEnum> searches) {
 		CustomerProfile customerProfile = null;
-		if (StringUtils.isNotBlank(fetchDto.getMobile())) {
+		
+		if (StringUtils.isNotBlank(fetchDto.getCustomerId()) && StringUtils.isNotEmpty(fetchDto.getCustomerId())
+				&& fetchDto.getCustomerId() != null) {
+			log.info("profile searching is based on customerId: {}", fetchDto.getCustomerId());
+			customerProfile = customerProfileRepository
+					.findByCustomerId(Long.valueOf(fetchDto.getCustomerId()));
+		}
+		else if (StringUtils.isNotBlank(fetchDto.getMobile())) {
 			log.info("searching is based on mobile: {}", fetchDto.getMobile());
 			customerProfile = customerProfileRepository
 					.findFirstByMobileAndUserTypeAndUserSubType(fetchDto.getMobile(),fetchDto.getUserType(),fetchDto.getUserSubType());
