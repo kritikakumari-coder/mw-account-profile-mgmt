@@ -299,25 +299,32 @@ public class ProfileUpdateService {
 
 		ResponseDTO data = null;
 		try {
-			String headerCustomerId = request.getHeader(ApplicationConstants.CUSTOMER_ID) != null
-					? request.getHeader(ApplicationConstants.CUSTOMER_ID)
-					: "0";
-			Long customerId = Long.valueOf(headerCustomerId);
+			log.info("Inside enableDisableBioDetails with bio: {}",bio);
+			String customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
+			log.info("CustomerId from headers: {}",customerId);
+			if(StringUtils.isEmpty(customerId) || "0".equals(customerId))
+			{
+				return new ResponseEntity<>(responseDtoBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE), HttpStatus.OK);
+			}
 			UserDetail userDetail = null;
 			boolean status = true;
 			String username = Utility.fetchUserName(request);
+			log.info("fetched username from request: {}",username);
 			if (StringUtils.isNotBlank(username)) {
-				userDetail = userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(customerId,
+				
+				userDetail = userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long.parseLong(customerId),
 						username, username);
 			} else {
-				userDetail = userDetailRepository.findFirstByCustomerId(customerId);
+				userDetail = userDetailRepository.findFirstByCustomerId(Long.parseLong(customerId));
 			}
+			log.info("fetched userDetail : {}",userDetail);
 			if (userDetail == null) {
 				log.info(LoggerConstants.USER_DETAILS_DOES_NOT_EXIST, customerId);
 				return new ResponseEntity<>(responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE),
 						HttpStatus.OK);
 			}
 			CustomerAuth customerAuthInstance = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
+			log.info("fetched customerAuthInstance : {}",customerAuthInstance);
 			if (customerAuthInstance == null) {
 				log.info("Customer Id {} , Customer auth details does not exist", customerId);
 				return new ResponseEntity<>(responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE),
@@ -332,7 +339,10 @@ public class ProfileUpdateService {
 				status = false;
 
 			if (status) {
+				log.info("updating customerAuth : {}",customerAuthInstance);
 				customerAuthRepository.update(authMap, customerAuthInstance);
+				log.info("customerAuth updated : {}, going to revoke token for userdetailId : {}",customerAuthInstance,userDetail.getUserDetailId());
+
 				deleteToken(userDetail.getUserDetailId());
 				
 				if (bio.getAction().equalsIgnoreCase(ApplicationConstants.BIO_ENABLE))
