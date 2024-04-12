@@ -57,7 +57,7 @@ public class ThirdPartyRequestResponseLogger {
 	private String requestIp;
 
 	@CreationTimestamp
-	@Column(name = "request_date_time")
+	@Column(name = "request_date_time", updatable =  false)
 	private Timestamp requestDateTime;
 
 	@UpdateTimestamp
