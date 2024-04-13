@@ -249,6 +249,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			module = ApplicationConstants.CR_EXPIRY_RESUBMIT_MODULE;
 		} else if (orgUpdateDto!=null && BORequestType.MERCHANT_FUNCTIONALITY_MODIFICATION.equals(orgUpdateDto.getRequestType())) {
 			module = ApplicationConstants.MERCHANT_FUN_MODIDICATION_MODULE;
+			cistDTO.setTicketCategory(orgUpdateDto.getRequestType().name());
 			cistDTO.setRequestDescription("creating Organization fun update ticket");
 		}
 		else {

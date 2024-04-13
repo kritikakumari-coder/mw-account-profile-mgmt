@@ -137,14 +137,17 @@ public class Utility {
 	}
 
 	public static String fetchUserName(HttpServletRequest request) {
+		String username = "";
 		try {
-			String username = String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
-			if (!ApplicationConstants.NULL_AS_STRING.equalsIgnoreCase(username))
-				return username;
+			username=String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
+			if (StringUtils.isEmpty(username))
+			{
+				username=request.getHeader(ApplicationConstants.USERNAME);
+			}
 		} catch (Exception e) {
 			log.error("Error while retreiving username from Request  attribute {}", e.getMessage());
 		}
-		return "";
+		return username;
 	}
 
 	public static void setUserType(HttpServletRequest request, UserType userType) {
@@ -168,16 +171,19 @@ public class Utility {
 	}
 
 	public static String fetchUserNameFromCurrentReqSession() {
+		String username = "";
 		try {
 			HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())
 					.getRequest();
-			String username = String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
-			if (!ApplicationConstants.NULL_AS_STRING.equalsIgnoreCase(username))
-				return username;
+			username = String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
+			if (StringUtils.isEmpty(username))
+			{
+				username=request.getHeader(ApplicationConstants.USERNAME);
+			}
 		} catch (Exception e) {
 			log.error("Error while retreiving username from Request  attribute {}", e.getMessage());
 		}
-		return "";
+		return username;
 	}
 
 	public static Long getRequestId(HttpServletRequest request) {
