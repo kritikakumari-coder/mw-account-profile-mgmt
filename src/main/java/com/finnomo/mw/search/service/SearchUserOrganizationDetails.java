@@ -9,6 +9,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ImageDTO;
 import com.finnomo.mw.dto.OrganizationSearchMasterDataObject;
@@ -41,6 +42,7 @@ public class SearchUserOrganizationDetails implements SearchUserService {
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 		log.info("searching org Details for customerId: {}", profile.getCustomerId());
 		OrganizationDetails organizationDetails = organisationDetailsRepository.findByOrgId(profile.getCustomerId());
+
 		ValidatorUtility.isNotNull(organizationDetails, ResponseCodeConstant.NO_DATA_FOUND_CODE);
 
 		OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
@@ -65,6 +67,16 @@ public class SearchUserOrganizationDetails implements SearchUserService {
 		searchOrganizationDetailDto.setLongitude(profile.getLongitude());
 		searchOrganizationDetailDto.setIsNotificationEnabled(profile.getIsNotificationEnabled());
 		searchOrganizationDetailDto.setAppLanguage(profile.getAppLanguage());
+
+		// ios app search org issue
+		String channel = request.getHeader(ApplicationConstants.CHANNEL);
+		String deviceType = request.getHeader(ApplicationConstants.DEVICE_TYPE);
+		String appName = request.getHeader("appname");
+		if ("APP".equalsIgnoreCase(channel) && "IOS".equalsIgnoreCase(deviceType)
+				&& "iPayMerchant".equalsIgnoreCase(appName)) {
+			searchOrganizationDetailDto.setCutoffBalance(null);
+
+		}
 
 		organizationSearchMasterDataObject.setOrgDetails(searchOrganizationDetailDto);
 		log.info("Org Details setted for customerId: {}", profile.getCustomerId());
