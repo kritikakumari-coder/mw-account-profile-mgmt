@@ -11,6 +11,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
@@ -35,6 +36,7 @@ import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.EmailDto;
 import com.finnomo.mw.dto.EmailVerifyRequestDTO;
 import com.finnomo.mw.dto.EnableDisableBioDTO;
+import com.finnomo.mw.dto.OauthAccessToken;
 import com.finnomo.mw.dto.ProfileUpdateDTO;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -55,6 +57,7 @@ import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.EmailVerifyRequestRepository;
+import com.finnomo.mw.repo.OauthAccessTokenRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.NonNullBeanUtil;
@@ -90,9 +93,6 @@ public class ProfileUpdateService {
 	private ResponseDTOBuilder responseDtoBuilder;
 
 	@Autowired
-	private WebClientUtility webClientUtility;
-
-	@Autowired
 	private EngagementMasterService engagementMasterService;
 	@Autowired
 	private NotificationQueueService notificationService;
@@ -104,6 +104,9 @@ public class ProfileUpdateService {
 	private RfiService rfiService;
 	@Autowired
 	private Producer producer;
+	
+	@Autowired
+	private OauthAccessTokenRepository oauthAccessTokenRepository;
 
 	@Value("${security.signing-key}")
 	private String secret;
@@ -130,7 +133,10 @@ public class ProfileUpdateService {
 		if (Channel.APP.equals(Utility.getChannel(request))
 				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
 			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
-
+		
+		if(profileUpdateDTO.getMobile()!=null && checkIfMobileAlreadyRegisteredWithOtherOrg(profileUpdateDTO.getMobile()))
+			return responseDtoBuilder.build(ResponseCodeConstant.MOBILE_NUMBER_ALREADY_REGISTERED);
+		
 		CustomerProfile profile = validateProfile(customerId);
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.OLD_MOBILE, profile.getMobile());
@@ -293,25 +299,32 @@ public class ProfileUpdateService {
 
 		ResponseDTO data = null;
 		try {
-			String headerCustomerId = request.getHeader(ApplicationConstants.CUSTOMER_ID) != null
-					? request.getHeader(ApplicationConstants.CUSTOMER_ID)
-					: "0";
-			Long customerId = Long.valueOf(headerCustomerId);
+			log.info("Inside enableDisableBioDetails with bio: {}",bio);
+			String customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
+			log.info("CustomerId from headers: {}",customerId);
+			if(StringUtils.isEmpty(customerId) || "0".equals(customerId))
+			{
+				return new ResponseEntity<>(responseDtoBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE), HttpStatus.OK);
+			}
 			UserDetail userDetail = null;
 			boolean status = true;
 			String username = Utility.fetchUserName(request);
+			log.info("fetched username from request: {}",username);
 			if (StringUtils.isNotBlank(username)) {
-				userDetail = userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(customerId,
+				
+				userDetail = userDetailRepository.findFirstByCustomerIdAndMobileOrCustomerIdAndEmail(Long.parseLong(customerId),
 						username, username);
 			} else {
-				userDetail = userDetailRepository.findFirstByCustomerId(customerId);
+				userDetail = userDetailRepository.findFirstByCustomerId(Long.parseLong(customerId));
 			}
+			log.info("fetched userDetail : {}",userDetail);
 			if (userDetail == null) {
 				log.info(LoggerConstants.USER_DETAILS_DOES_NOT_EXIST, customerId);
 				return new ResponseEntity<>(responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE),
 						HttpStatus.OK);
 			}
 			CustomerAuth customerAuthInstance = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
+			log.info("fetched customerAuthInstance : {}",customerAuthInstance);
 			if (customerAuthInstance == null) {
 				log.info("Customer Id {} , Customer auth details does not exist", customerId);
 				return new ResponseEntity<>(responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE),
@@ -326,9 +339,12 @@ public class ProfileUpdateService {
 				status = false;
 
 			if (status) {
+				log.info("updating customerAuth : {}",customerAuthInstance);
 				customerAuthRepository.update(authMap, customerAuthInstance);
+				log.info("customerAuth updated : {}, going to revoke token for userdetailId : {}",customerAuthInstance,userDetail.getUserDetailId());
 
-				webClientUtility.revokeToken();
+				deleteToken(userDetail.getUserDetailId());
+				
 				if (bio.getAction().equalsIgnoreCase(ApplicationConstants.BIO_ENABLE))
 					data = responseDtoBuilder.build(ResponseCodeConstant.BIOMETRIC_SUCCESS_CODE);
 				else if (bio.getAction().equalsIgnoreCase(ApplicationConstants.BIO_DISABLE))
@@ -361,8 +377,11 @@ public class ProfileUpdateService {
 		if (Channel.APP.equals(Utility.getChannel(request))
 				&& !StringUtils.isEmpty(request.getHeader(ApplicationConstants.CUSTOMER_ID)))
 			customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
-
+		
 		CustomerProfile profile = validateProfile(customerId);
+		if(!verifyIfEmailExistsWithSameOrgType(profile,email)) {
+			return responseDtoBuilder.build(ResponseCodeConstant.EMAIL_ALREDY_EXISTS_CODE);
+		}
 		log.info(ApplicationConstants.LOG_PREFIX + "Profile found", api, requestId, customerId);
 
 		if (isEmailAlreadyVerified(email, profile)) {
@@ -390,6 +409,11 @@ public class ProfileUpdateService {
 				.collect(Collectors.toList());
 		return updateEmailAndSendNotification(requestId, customerId, statusCode, api, profile, token,
 				emailVerifyRequests);
+	}
+
+	private boolean verifyIfEmailExistsWithSameOrgType(CustomerProfile profile, String email) {
+		CustomerProfile emailProfile = customerProfileRepository.findAllByUserSubTypeAndEmail(profile.getUserSubType(), email);
+		return emailProfile==null;
 	}
 
 	private ResponseDTO updateEmailAndSendNotification(Long requestId, Long customerId, Integer statusCode, String api,
@@ -490,6 +514,23 @@ public class ProfileUpdateService {
 			emailVerifyRequestRepository.update(map, previousEmailVerifyRequest);
 		}
 		log.info("CustomerId {} ,Email request saved successfully", newEmailVerifyRequest.getCustomerId());
+	}
+	
+	private boolean checkIfMobileAlreadyRegisteredWithOtherOrg(String mobile) {
+		Optional<List<CustomerProfile>> profile = Optional.ofNullable(customerProfileRepository.findAllByUserTypeAndMobile(UserType.ORGANIZATION, mobile));
+		if(profile.isPresent()) return CollectionUtils.isNotEmpty(profile.get());
+		return false;
+	}
+	
+	private void deleteToken(Long userDetailId) {
+
+		List<OauthAccessToken> oauthAccessTokenList = oauthAccessTokenRepository.findAllByUserDetailId(userDetailId);
+		log.info("oauthAccessTokenList size : {}", oauthAccessTokenList.size());
+		for (OauthAccessToken oauthAccessToken : oauthAccessTokenList) {
+			oauthAccessTokenRepository.delete(oauthAccessToken);
+		}
+		log.info("Delete Access Token Ended");
+
 	}
 
 }

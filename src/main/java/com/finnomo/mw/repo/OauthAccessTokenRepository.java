@@ -39,4 +39,15 @@ public class OauthAccessTokenRepository {
 
 		return webClient.getFirstInstance(responseDTO, OauthAccessToken.class);
 	}
+	
+	public List<OauthAccessToken> findAllByUserDetailId(Long userDetailId) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(USER_DETAIL_ID, userDetailId, SearchOperation.EQUAL));
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.SESSION_MANAGEMENT, criterias, null);
+		return webClient.getInstances(responseDTO, OauthAccessToken.class);
+	}
+	
+	public void delete(OauthAccessToken oauthAccessToken) {
+		webClient.deleteCore(CoreAPIConstants.SESSION_MANAGEMENT.concat(oauthAccessToken.getOauthAccessTokenId().toString()));
+	}
 }

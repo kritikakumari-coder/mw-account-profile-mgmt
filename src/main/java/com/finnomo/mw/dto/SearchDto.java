@@ -55,6 +55,7 @@ public class SearchDto implements Serializable {
 	@Schema(description = "This is crNumber field before signup")
 	private String crNo;
 
+	private List<UserSubType> excludeUserSubType; //for m2m change
 
 	public void addCustomerId(Long id) {
 		if (this.customerIds == null)

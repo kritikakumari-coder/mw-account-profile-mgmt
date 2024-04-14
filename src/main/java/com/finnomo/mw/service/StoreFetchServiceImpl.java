@@ -23,17 +23,22 @@ import com.finnomo.mw.dto.Store;
 import com.finnomo.mw.dto.StoreFetch;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
-import com.finnomo.mw.enums.UserSubType;
+import com.finnomo.mw.enums.OrganizationType;
+import com.finnomo.mw.enums.Status;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.fetch.service.FetchUserService;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.CustomerWallet;
+import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.AgentLevelDataRepository;
 import com.finnomo.mw.repo.AlertConfigRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.CustomerWalletRepository;
+import com.finnomo.mw.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
 
@@ -54,7 +59,12 @@ public class StoreFetchServiceImpl implements FetchUserService {
 	@Autowired
 	private AlertConfigRepository alertConfigRepo;
 	@Autowired
+	private OrganizationDetailsRepository organizationDetailsRepository;
+	@Autowired
 	private WebClientUtility webClient;
+
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Override
 	public void fetch(HttpServletRequest request, FetchDto fetchDto, FetchMasterDataObject masterData,
@@ -76,22 +86,23 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		}
 
 		response = validateProfile(orgProfile);
-		if (response.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
+		if (orgProfile != null && response.getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
 			orgMasterDataObject.setStoreList(null);
 			throw new ValidationException(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
 		}
-		log.info("RequestId :{} , Organization Id : {} ", requestId, orgProfile.getReferenceId());
-
-
 		ResponseDTO responseDto = null;
 		List<CustomerProfile> storeList = new ArrayList<>();
-		if (fetchDto.getOrganizationId() == null ) {
+		if (fetchDto.getOrganizationId() == null) {
 			if (StringUtils.isNotBlank(fetchDto.getSearchText())) {
 				responseDto = customerProfileRepo.findAllStoresBySearchText(fetchDto.getSearchText(), pageable);
 				storeList = webClient.getInstances(responseDto, CustomerProfile.class);
-			}
-			else {
+			} else {
 				responseDto = customerProfileRepo.findAllByUserType(UserType.STORE, pageable);
+				storeList = webClient.getInstances(responseDto, CustomerProfile.class);
+			}
+			if (storeList.isEmpty()) {
+				orgMasterDataObject.setStoreList(null);
+				throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
 		} else {
 			log.error("No organization found with org id : {}", fetchDto.getOrganizationId());
@@ -99,8 +110,12 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		}
 
 		if (orgProfile != null) {
-
-			if (StringUtils.isBlank(fetchDto.getSearchText())) {
+			log.info("RequestId :{} , Organization Id : {} ", requestId, orgProfile.getReferenceId());
+			if (fetchDto.getIsStoreActive()!=null) {
+				responseDto = customerProfileRepo.findAllByParentCustomerIdAndUserTypeAndIsActive(
+						orgProfile.getCustomerId(), UserType.STORE, pageable, Status.ACTIVE.equals(fetchDto.getIsStoreActive()));
+			}
+			else if (StringUtils.isBlank(fetchDto.getSearchText())) {
 				responseDto = customerProfileRepo.findAllByParentCustomerIdAndUserType(orgProfile.getCustomerId(),
 						UserType.STORE, pageable);
 			} else {
@@ -110,11 +125,6 @@ public class StoreFetchServiceImpl implements FetchUserService {
 			storeList = webClient.getInstances(responseDto, CustomerProfile.class);
 		}
 		log.info("RequestId :{} , Store List : {} ", requestId, storeList.size());
-
-		if (storeList.isEmpty()) {
-			orgMasterDataObject.setStoreList(null);
-			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
-		}
 
 		try {
 			if (StringUtils.isNoneBlank(fetchDto.getStoreMobileNo()))
@@ -127,7 +137,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 						.filter(x -> x != null && fetchDto.getStoreUniqueId().equalsIgnoreCase(x.getReferenceId()))
 						.collect(Collectors.toList());
 			if (Channel.APP.equals(Utility.getChannel(request))) {
-				log.info("RequestId:{} , OrganizationId: {}, channel {} ", requestId, orgProfile.getCustomerId(),
+				log.info("RequestId:{} , OrganizationId: {}, channel {} ", requestId, orgProfile!=null?orgProfile.getCustomerId():null,
 						Channel.APP.name());
 				allStores = storeList.stream()
 						.map(x -> Store.builder().storeName(x.getFullName()).storeId(x.getReferenceId()).build())
@@ -141,14 +151,18 @@ public class StoreFetchServiceImpl implements FetchUserService {
 								profile.getCustomerId());
 					}
 					String location = address == null ? null : address.getCity();
+					orgProfile = customerProfileRepo.findByCustomerId(profile.getParentCustomerId());
 					StoreFetch store = buildStoreResponse(profile, orgProfile);
+					CustomerWallet wallet = customerWalletRepository.findByCustomerId(profile.getCustomerId());
+					if (wallet != null)
+						store.setBalance(wallet.getBalance());
 					store.setStoreLocation(location);
 					allStores.add(Store.builder().storeProfile(store).storeAddress(buildStoreAddress(address)).build());
 
 				}
 			}
 
-			log.info("RequestId:{} , OrganizationId: {}, Fetched Store List {} ", requestId, orgProfile.getCustomerId(),
+			log.info("RequestId:{} , OrganizationId: {}, Fetched Store List {} ", requestId, orgProfile!=null?orgProfile.getCustomerId():null,
 					allStores);
 
 		} catch (Exception e) {
@@ -175,9 +189,13 @@ public class StoreFetchServiceImpl implements FetchUserService {
 				.storeId(profile.getCustomerId()).storeName(profile.getFullName())
 				.organizationId(profile.getParentCustomerId()).residentId(profile.getResidentId())
 				.longitude(profile.getLongitude()).latitude(profile.getLatitude())
-				.organizationName(orgProfile.getFullName()).storeType(profile.getUserSubType().name())
-				.storeLevel(profile.getStoreType()).createdagentId(profile.getCreatedBy()).build();
-		if (orgProfile.getUserSubType() == UserSubType.LFR_MERCHANT) {
+				.organizationName(orgProfile.getFullName()).storeSubType(profile.getUserSubType().name())
+				.storeType(profile.getUserType().name()).storeLevel(profile.getStoreType())
+				.createdagentId(profile.getCreatedBy()).build();
+
+		OrganizationDetails orgDetails = organizationDetailsRepository.findByOrgId(orgProfile.getCustomerId());
+
+		if (orgDetails.getOrgType() == OrganizationType.LFR_MERCHANT) {
 			Optional.ofNullable(customerWalletRepository.findByCustomerId(profile.getCustomerId()))
 					.ifPresent(wallet -> {
 						Optional.ofNullable(alertConfigRepo.findByWalletId(wallet.getCustomerWalletId()))
@@ -209,7 +227,6 @@ public class StoreFetchServiceImpl implements FetchUserService {
 
 	}
 
-
 	private ResponseDTO validateProfile(CustomerProfile profile) {
 		if (profile != null && profile.getIsEnabled())
 			return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).data(profile).build();
@@ -232,7 +249,7 @@ public class StoreFetchServiceImpl implements FetchUserService {
 		StoreFetch store = buildStoreResponse(profile, orgProfile);
 		store.setStoreLocation(location);
 
-		return ResponseDTO.builder().statusCode(ResponseCodeConstant.SUCCESS_CODE).data(store).build();
+		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, store);
 	}
 
 }

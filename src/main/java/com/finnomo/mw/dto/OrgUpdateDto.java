@@ -27,5 +27,11 @@ public class OrgUpdateDto {
 	
 	@JsonIgnore
 	private OrganizationDetails orgDetails;
+	
+	@JsonIgnore
+	private SaveTicketResponse saveTicketResponse;
+	
+	@Schema(description = "Check when Cr Expiry request is updated")
+	private Boolean isCrExpiryResubmit;
 
 }

@@ -43,7 +43,7 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
       super(builder);
     }
     private RegulatoryRequestStepRequest() {
-      requestDTO = "";
+      requestDTO_ = "";
     }
 
     @java.lang.Override
@@ -72,21 +72,21 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
     }
 
     public static final int REQUESTDTO_FIELD_NUMBER = 1;
-    private volatile java.lang.Object requestDTO;
+    private volatile java.lang.Object requestDTO_;
     /**
      * <code>string requestDTO = 1;</code>
      * @return The requestDTO.
      */
     @java.lang.Override
     public java.lang.String getRequestDTO() {
-      java.lang.Object ref = requestDTO;
+      java.lang.Object ref = requestDTO_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        requestDTO = s;
+        requestDTO_ = s;
         return s;
       }
     }
@@ -97,12 +97,12 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getRequestDTOBytes() {
-      java.lang.Object ref = requestDTO;
+      java.lang.Object ref = requestDTO_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        requestDTO = b;
+        requestDTO_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -123,8 +123,8 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestDTO)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, requestDTO);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestDTO_)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, requestDTO_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -135,8 +135,8 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestDTO)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, requestDTO);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestDTO_)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, requestDTO_);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -155,10 +155,10 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
 
       if (!getRequestDTO()
           .equals(other.getRequestDTO())) return false;
-      return getUnknownFields().equals(other.getUnknownFields());
+      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+      return true;
     }
 
-    @java.lang.SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -260,7 +260,8 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-    	return new Builder(parent);
+      Builder builder = new Builder(parent);
+      return builder;
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.RegulatoryRequestStepRequest}
@@ -295,7 +296,7 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        requestDTO = "";
+        requestDTO_ = "";
 
         return this;
       }
@@ -323,7 +324,7 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceOuterClass.RegulatoryRequestStepRequest buildPartial() {
         com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceOuterClass.RegulatoryRequestStepRequest result = new com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceOuterClass.RegulatoryRequestStepRequest(this);
-        result.requestDTO = requestDTO;
+        result.requestDTO_ = requestDTO_;
         onBuilt();
         return result;
       }
@@ -373,7 +374,7 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
       public Builder mergeFrom(com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceOuterClass.RegulatoryRequestStepRequest other) {
         if (other == com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceOuterClass.RegulatoryRequestStepRequest.getDefaultInstance()) return this;
         if (!other.getRequestDTO().isEmpty()) {
-          requestDTO = other.requestDTO;
+          requestDTO_ = other.requestDTO_;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -403,18 +404,18 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
                 done = true;
                 break;
               case 10: {
-                requestDTO = input.readStringRequireUtf8();
+                requestDTO_ = input.readStringRequireUtf8();
 
                 break;
               } // case 10
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; 
+                  done = true; // was an endgroup tag
                 }
                 break;
-              } 
-            } 
-          } 
+              } // default:
+            } // switch (tag)
+          } // while (!done)
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
@@ -423,18 +424,18 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
         return this;
       }
 
-      private java.lang.Object requestDTO = "";
+      private java.lang.Object requestDTO_ = "";
       /**
        * <code>string requestDTO = 1;</code>
        * @return The requestDTO.
        */
       public java.lang.String getRequestDTO() {
-        java.lang.Object ref = requestDTO;
+        java.lang.Object ref = requestDTO_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          requestDTO = s;
+          requestDTO_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -446,12 +447,12 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getRequestDTOBytes() {
-        java.lang.Object ref = requestDTO;
+        java.lang.Object ref = requestDTO_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          requestDTO = b;
+          requestDTO_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -468,7 +469,7 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   
-        requestDTO = value;
+        requestDTO_ = value;
         onChanged();
         return this;
       }
@@ -478,7 +479,7 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
        */
       public Builder clearRequestDTO() {
         
-        requestDTO = getDefaultInstance().getRequestDTO();
+        requestDTO_ = getDefaultInstance().getRequestDTO();
         onChanged();
         return this;
       }
@@ -494,7 +495,7 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
   }
   checkByteStringIsUtf8(value);
         
-        requestDTO = value;
+        requestDTO_ = value;
         onChanged();
         return this;
       }
@@ -602,7 +603,7 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
       super(builder);
     }
     private RegulatoryRequestStepResponse() {
-      responseDTO = "";
+      responseDTO_ = "";
     }
 
     @java.lang.Override
@@ -630,27 +631,27 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
               com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceOuterClass.RegulatoryRequestStepResponse.class, com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceOuterClass.RegulatoryRequestStepResponse.Builder.class);
     }
 
-    private int bitField0;
+    private int bitField0_;
     public static final int STATUS_FIELD_NUMBER = 1;
-    private int status;
+    private int status_;
     /**
      * <code>int32 status = 1;</code>
      * @return The status.
      */
     @java.lang.Override
     public int getStatus() {
-      return status;
+      return status_;
     }
 
     public static final int RESPONSEDTO_FIELD_NUMBER = 2;
-    private volatile java.lang.Object responseDTO;
+    private volatile java.lang.Object responseDTO_;
     /**
      * <code>optional string responseDTO = 2;</code>
      * @return Whether the responseDTO field is set.
      */
     @java.lang.Override
     public boolean hasResponseDTO() {
-      return ((bitField0 & 0x00000001) != 0);
+      return ((bitField0_ & 0x00000001) != 0);
     }
     /**
      * <code>optional string responseDTO = 2;</code>
@@ -658,14 +659,14 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
      */
     @java.lang.Override
     public java.lang.String getResponseDTO() {
-      java.lang.Object ref = responseDTO;
+      java.lang.Object ref = responseDTO_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        responseDTO = s;
+        responseDTO_ = s;
         return s;
       }
     }
@@ -676,12 +677,12 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getResponseDTOBytes() {
-      java.lang.Object ref = responseDTO;
+      java.lang.Object ref = responseDTO_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        responseDTO = b;
+        responseDTO_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -702,11 +703,11 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (status != 0) {
-        output.writeInt32(1, status);
+      if (status_ != 0) {
+        output.writeInt32(1, status_);
       }
-      if (((bitField0 & 0x00000001) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, responseDTO_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -717,12 +718,12 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (status != 0) {
+      if (status_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(1, status);
+          .computeInt32Size(1, status_);
       }
-      if (((bitField0 & 0x00000001) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, responseDTO);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, responseDTO_);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -742,14 +743,14 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
       if (getStatus()
           != other.getStatus()) return false;
       if (hasResponseDTO() != other.hasResponseDTO()) return false;
-      if (hasResponseDTO() && !getResponseDTO()
-              .equals(other.getResponseDTO())) {
-         return false;
+      if (hasResponseDTO()) {
+        if (!getResponseDTO()
+            .equals(other.getResponseDTO())) return false;
       }
-      return getUnknownFields().equals(other.getUnknownFields());
+      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+      return true;
     }
 
-    @java.lang.SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -855,7 +856,8 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-    	return new Builder(parent);
+      Builder builder = new Builder(parent);
+      return builder;
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.RegulatoryRequestStepResponse}
@@ -890,10 +892,10 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        status = 0;
+        status_ = 0;
 
-        responseDTO = "";
-        bitField0 = (bitField0 & ~0x00000001);
+        responseDTO_ = "";
+        bitField0_ = (bitField0_ & ~0x00000001);
         return this;
       }
 
@@ -920,14 +922,14 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceOuterClass.RegulatoryRequestStepResponse buildPartial() {
         com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceOuterClass.RegulatoryRequestStepResponse result = new com.finnomo.mw.grpc.config.RegulatoryRequestStepRepositoryServiceOuterClass.RegulatoryRequestStepResponse(this);
-        int fromBitField0 = bitField0;
-        int toBitField0 = 0;
-        result.status = status;
-        if (((fromBitField0 & 0x00000001) != 0)) {
-          toBitField0 |= 0x00000001;
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        result.status_ = status_;
+        if (((from_bitField0_ & 0x00000001) != 0)) {
+          to_bitField0_ |= 0x00000001;
         }
-        result.responseDTO = responseDTO;
-        result.bitField0 = toBitField0;
+        result.responseDTO_ = responseDTO_;
+        result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
       }
@@ -980,8 +982,8 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
           setStatus(other.getStatus());
         }
         if (other.hasResponseDTO()) {
-          bitField0 |= 0x00000001;
-          responseDTO = other.responseDTO;
+          bitField0_ |= 0x00000001;
+          responseDTO_ = other.responseDTO_;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -1011,13 +1013,13 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
                 done = true;
                 break;
               case 8: {
-                status = input.readInt32();
+                status_ = input.readInt32();
 
                 break;
               } // case 8
               case 18: {
-                responseDTO = input.readStringRequireUtf8();
-                bitField0 |= 0x00000001;
+                responseDTO_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000001;
                 break;
               } // case 18
               default: {
@@ -1035,16 +1037,16 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
         } // finally
         return this;
       }
-      private int bitField0;
+      private int bitField0_;
 
-      private int status ;
+      private int status_ ;
       /**
        * <code>int32 status = 1;</code>
        * @return The status.
        */
       @java.lang.Override
       public int getStatus() {
-        return status;
+        return status_;
       }
       /**
        * <code>int32 status = 1;</code>
@@ -1053,7 +1055,7 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
        */
       public Builder setStatus(int value) {
         
-        status = value;
+        status_ = value;
         onChanged();
         return this;
       }
@@ -1063,30 +1065,30 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
        */
       public Builder clearStatus() {
         
-        status = 0;
+        status_ = 0;
         onChanged();
         return this;
       }
 
-      private java.lang.Object responseDTO = "";
+      private java.lang.Object responseDTO_ = "";
       /**
        * <code>optional string responseDTO = 2;</code>
        * @return Whether the responseDTO field is set.
        */
       public boolean hasResponseDTO() {
-        return ((bitField0 & 0x00000001) != 0);
+        return ((bitField0_ & 0x00000001) != 0);
       }
       /**
        * <code>optional string responseDTO = 2;</code>
        * @return The responseDTO.
        */
       public java.lang.String getResponseDTO() {
-        java.lang.Object ref = responseDTO;
+        java.lang.Object ref = responseDTO_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          responseDTO = s;
+          responseDTO_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1098,12 +1100,12 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
        */
       public com.google.protobuf.ByteString
           getResponseDTOBytes() {
-        java.lang.Object ref = responseDTO;
+        java.lang.Object ref = responseDTO_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          responseDTO = b;
+          responseDTO_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1119,8 +1121,8 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000001;
-        responseDTO = value;
+  bitField0_ |= 0x00000001;
+        responseDTO_ = value;
         onChanged();
         return this;
       }
@@ -1129,8 +1131,8 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
        * @return This builder for chaining.
        */
       public Builder clearResponseDTO() {
-        bitField0 = (bitField0 & ~0x00000001);
-        responseDTO = getDefaultInstance().getResponseDTO();
+        bitField0_ = (bitField0_ & ~0x00000001);
+        responseDTO_ = getDefaultInstance().getResponseDTO();
         onChanged();
         return this;
       }
@@ -1145,8 +1147,8 @@ public final class RegulatoryRequestStepRepositoryServiceOuterClass {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000001;
-        responseDTO = value;
+        bitField0_ |= 0x00000001;
+        responseDTO_ = value;
         onChanged();
         return this;
       }

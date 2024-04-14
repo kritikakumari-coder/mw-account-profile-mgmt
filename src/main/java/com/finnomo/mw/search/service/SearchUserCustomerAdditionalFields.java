@@ -9,8 +9,11 @@ import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.reactive.function.BodyInserters;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -19,25 +22,29 @@ import com.finnomo.mw.dto.AdditionalFieldsDTO;
 import com.finnomo.mw.dto.CustomerProfileCompletionDTO;
 import com.finnomo.mw.dto.CustomerSearchMasterDataObject;
 import com.finnomo.mw.dto.SearchMasterDataObject;
+import com.finnomo.mw.dto.WalletVelocityDto;
 import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.ResidentIdType;
+import com.finnomo.mw.enums.UserSubType;
+import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields;
-import com.finnomo.mw.model.WalletData;
+import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.repo.AddressRepository;
 import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerRFIFieldsRepository;
-import com.finnomo.mw.repo.WalletDataRepository;
+import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.MessageService;
 import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
+import reactor.core.publisher.Mono;
 
 @Slf4j
 @Service
@@ -47,16 +54,20 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 	private AddressRepository addressRepository;
 	@Autowired
 	private CustomerAuthRepository customerAuthRepository;
-	@Autowired
-	private WalletDataRepository walletDataRepository;
 
 	@Autowired
 	CustomerKycRepository customerKycRepository;
+	@Autowired
+	private UserDetailRepository userDetailRepository;
 
 	@Autowired
 	private CustomerRFIFieldsRepository customerRFIFieldsRepository;
 	@Autowired
 	private MessageService messageService;
+
+	@Autowired
+	private WebClient webClient;
+
 	@Value("${brand.name}")
 	private String brandName;
 
@@ -68,11 +79,14 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	@Value("${passport.kyc.grace.period}")
 	private Integer passportGracePeriod;
-	
+
 	@Value("${app.uri.ios}")
 	private String appUriIos;
 	@Value("${app.uri.android}")
 	private String appUriAndroid;
+
+	@Value("${core.velocity.url}")
+	String coreVelocityUrl;
 
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
@@ -82,11 +96,25 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			String rfiMessage = "";
 			Boolean isBiometricEnabled = false;
 			AdditionalFieldsDTO additionalFieldsDTO = null;
-			WalletData walletData;
 			Long customerId = profile.getCustomerId();
-			CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(customerId);
-			walletData = walletDataRepository.findByCustomerId(customerId);
-			String walletLimit = walletData != null ? walletData.getWalletLimit() : null;
+
+			UserType userType = profile.getUserType();
+			UserSubType userSubType = profile.getUserSubType();
+
+			log.info("Fetching all wallet limit comfiguration for customerId: {}, userType: {}, userSubType: {}",
+					customerId,
+					userType, userSubType);
+
+			String coreVelocityApi = coreVelocityUrl + APIConstants.VELOCITY + APIConstants.WALLET;
+			WalletVelocityDto walletVelocityDto = WalletVelocityDto.builder().userType(userType)
+					.userSubType(userSubType).customerId(customerId).build();
+
+			UserDetail userDetailData = userDetailRepository.findFirstByCustomerId(customerId);
+			CustomerAuth customerAuth = null;
+			if (userDetailData != null) {
+				customerAuth = customerAuthRepository.findByUserDetailId(userDetailData.getUserDetailId());
+			}
+			String walletLimit = executePostRequest(coreVelocityApi, walletVelocityDto);;
 			isBiometricEnabled = customerAuth != null ? customerAuth.getIsBiometricEnabled() : Boolean.FALSE;
 			List<Address> customerAddressLst = addressRepository.findAllByCustomerId(customerId);
 			List<CustomerRFIFields> rfiFields = customerRFIFieldsRepository
@@ -111,16 +139,46 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 					.isRfiRequired(isRfiRequired)
 					.profileCompletionIndex(getProfileCompletionDetails(request, APIConstants.ADDITIONAL_FIELDS,
 							profile, customerAddressLst))
-					.walletLimit(walletLimit).rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
+					.rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
+				if(walletLimit!=null) {
+					log.info("customer wallet limit is search is : {}",walletLimit );
+					additionalFieldsDTO.setWalletLimit(walletLimit);	
+					}
 
 			setExpiryStatus(profile, additionalFieldsDTO);
-			setKycRejectionParams(request,profile, additionalFieldsDTO);
+			setKycRejectionParams(request, profile, additionalFieldsDTO);
 			CustomerSearchMasterDataObject customerSearchMasterDataObject = SearchMasterDataObject
 					.getCustomerMasterDataObject(masterData);
 
 			customerSearchMasterDataObject.setAdditionalFields(additionalFieldsDTO);
 		} catch (Exception e) {
 			log.error("Exception occured:{}", e);
+		}
+	}
+
+	private String executePostRequest(String url, WalletVelocityDto requestObject) {
+
+		try {
+			url = url + APIConstants.MAX_WALLET_BALANCE_LIMIT;
+			log.info("Executing post request for url: {}, with request-object :{}", url, requestObject);
+
+			Mono<ResponseEntity<String>> responseMono = webClient.post()
+					.uri(url)
+					.body(BodyInserters.fromValue(requestObject))
+					.retrieve()
+					.toEntity(String.class);
+
+			ResponseEntity<String> responseEntity = responseMono.block();
+
+			log.info("Response from core-velocity: {}", responseEntity);
+		
+			return responseEntity!=null? responseEntity.getBody():null;
+			
+
+		} catch (Exception e) {
+			log.error("Exception-occurred", e);
+			return null;
+
 		}
 	}
 
@@ -187,14 +245,14 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	private Integer getGracePeriod(ResidentIdType residentIdType) {
 		switch (residentIdType) {
-		case QID:
-			return qidGracePeriod;
-		case PASSPORT:
-			return passportGracePeriod;
-		case GCCID:
-			return gccidGracePeriod;
-		default:
-			return 0;
+			case QID:
+				return qidGracePeriod;
+			case PASSPORT:
+				return passportGracePeriod;
+			case GCCID:
+				return gccidGracePeriod;
+			default:
+				return 0;
 		}
 
 	}
@@ -245,9 +303,11 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 		}
 	}
 
-	private void setKycRejectionParams(HttpServletRequest request, CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
+	private void setKycRejectionParams(HttpServletRequest request, CustomerProfile profile,
+			AdditionalFieldsDTO additionalFieldsDTO) {
 
-		log.info("inside setKycRejectionParams with profile : {} and additionalFieldsDTO : {}",profile,additionalFieldsDTO);
+		log.info("inside setKycRejectionParams with profile : {} and additionalFieldsDTO : {}", profile,
+				additionalFieldsDTO);
 		int failureCounter = 0;
 		List<CustomerKyc> customerKycList = customerKycRepository
 				.findAllByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
@@ -264,25 +324,27 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 				else if (failureCounter < 3 && customerKyc.getKycStatus().equals(KycStatus.FAILURE))
 					++failureCounter;
 			}
-			log.info("failure counter: {}",failureCounter);
+			log.info("failure counter: {}", failureCounter);
 			String deviceType = request.getHeader(ApplicationConstants.DEVICE_TYPE);
 			Object[] args = null;
 			if ("ios".equalsIgnoreCase(deviceType)) {
-				args = new Object[] { appUriIos,profile.getResidentIdType()};
+				args = new Object[] { appUriIos, profile.getResidentIdType() };
 			} else {
-				args = new Object[] { appUriAndroid,profile.getResidentIdType()};
+				args = new Object[] { appUriAndroid, profile.getResidentIdType() };
 			}
 			if (failureCounter < 3) {
 				additionalFieldsDTO.setCanKYCbeResubmittedViaApp(true);
 
 				additionalFieldsDTO.setKycRejectionMessage(
-						messageService.getMessage((ResponseCodeConstant.REJECTED_KYC_CAN_BE_RESUBMITTED_VIA_APP),args));
+						messageService.getMessage((ResponseCodeConstant.REJECTED_KYC_CAN_BE_RESUBMITTED_VIA_APP),
+								args));
 			} else {
-//				// Three time failure
+				// // Three time failure
 				additionalFieldsDTO.setCanKYCbeResubmittedViaApp(false);
 
 				additionalFieldsDTO.setKycRejectionMessage(
-						messageService.getMessage((ResponseCodeConstant.REJECTED_KYC_CANNOT_BE_RESUBMITTED_VIA_APP),args));
+						messageService.getMessage((ResponseCodeConstant.REJECTED_KYC_CANNOT_BE_RESUBMITTED_VIA_APP),
+								args));
 			}
 		}
 

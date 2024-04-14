@@ -11,6 +11,7 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.BeanUtils;
@@ -31,6 +32,7 @@ import com.finnomo.mw.dto.SignatoryModel.SignatoryUserType;
 import com.finnomo.mw.dto.SignatoryUpdateModel;
 import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.AddressUserType;
+import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
@@ -102,7 +104,8 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		SignatoryUpdateModel powerOfAttorney = orgUpdateDetailDto.getPowerOfAttorney();
 		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
-
+		CustomerProfile orgProfile = orgUpdateDto.getCustomerProfile();
+		
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
 			log.info("mapping imageIds");
 			imageService.saveCustomerImages(orgUpdateDetailDto.getCustomerId(), orgUpdateDetailDto.getImageIds());
@@ -115,21 +118,25 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		}
 
 		log.info("updating rfi for signatories: {}", orgUpdateDetailDto.getCustomerId());
-		if(CollectionUtils.isNotEmpty(orgUpdateDetailDto.getSignatories())) updateRfiForSignatories(request, orgUpdateDetailDto.getSignatories());
-		if(orgUpdateDetailDto.getPowerOfAttorney()!=null) {
+		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getSignatories()))
+			updateRfiForSignatories(request, orgUpdateDetailDto.getSignatories());
+		if (orgUpdateDetailDto.getPowerOfAttorney() != null) {
 			List<SignatoryUpdateModel> poaList = new ArrayList<>();
 			poaList.add(orgUpdateDetailDto.getPowerOfAttorney());
-			updateRfiForSignatories(request,poaList );
+			updateRfiForSignatories(request, poaList);
 		}
 
 		log.info("updated rfi for signatories: {}", orgUpdateDetailDto.getCustomerId());
 
 		if (updateDetails != null) {
-			log.info("updating org Details");
+			log.info("updating org Details: {}", updateDetails);
 			NonNullBeanUtil.copyProperties(updateDetails, orgDetails);
 			if (updateDetails.getEstDate() != null)
 				orgDetails
 						.setDateOfEst(DateUtility.getDateFromLong(updateDetails.getEstDate(), DateUtility.DD_MM_YYYY));
+			if (updateDetails.getCcExpiry() != null && !updateDetails.getCcExpiry().contains("-") )
+				orgDetails
+						.setCcExpiry(DateUtility.getDateFromLong(Long.parseLong(updateDetails.getCcExpiry()), DateUtility.DD_MM_YYYY));
 			masterData.setOrganizationDetails(orgDetails);
 		}
 
@@ -206,7 +213,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 				customerKyc.setResidentId(updateDetails.getCrNo());
 				customerKyc.setRidExpiryDate(DateUtility.getSqlDateFromUtilDate(crExpiryDate));
-
+				customerKyc.setKycStatus(KycStatus.SUCCESS);
 				masterData.setCustomerKyc(customerKyc);
 			} catch (Exception e) {
 				log.info("error in updateCrDetails: {}, stackTrace: {}", e.getMessage(),
@@ -244,8 +251,14 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		OrgCommission.builder().orgCode(String.valueOf(customerId)).slabStart(orgServiceChargeDTO.getStartRange())
 				.slabEnd(orgServiceChargeDTO.getEndRange()).commissionValue(orgServiceChargeDTO.getVodafoneComm())
 				.commissionType(orgServiceChargeDTO.getCommisionType())
-				.dateTimeOfLastUpdate(DateUtility.getCurrentTimeStamp()).commissionSource("MERCHANT")
-				.commissionValueFlat(orgServiceChargeDTO.getVodafoneCommFlat()).build()
+				.dateTimeOfLastUpdate(DateUtility.getCurrentTimeStamp())
+				.commissionSource(
+						orgServiceChargeDTO.getCommissionSource() != null ? orgServiceChargeDTO.getCommissionSource()
+								: "MERCHANT")
+				.commissionValueFlat(orgServiceChargeDTO.getVodafoneCommFlat())
+				.merchantCommissionValue(orgServiceChargeDTO.getMerchantCommissionValue())
+				.merchantCommissionValueFlat(orgServiceChargeDTO.getMerchantCommissionValueFlat())
+				.txnSubType(orgServiceChargeDTO.getTxnSubType()).build()
 
 		).collect(Collectors.toList());
 		masterData.setOrgServiceCharge(updatedServiceCharge);
@@ -422,6 +435,15 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				profile.setIsNotificationEnabled(updateDetails.getIsNotificationEnabled());
 			if (updateDetails.getLandline() != null)
 				profile.setMobile(updateDetails.getLandline());
+			profile.setIsBiometricPopUp(
+					ObjectUtils.defaultIfNull(updateDetails.getIsBiometricPopUp(), profile.getIsBiometricPopUp()));
+			if (orgUpdateDetailDto.getAddressOfHq() != null) {
+				profile.setLongitude(StringUtils.defaultIfBlank(orgUpdateDetailDto.getAddressOfHq().getLongitude()
+						, profile.getLongitude()));
+				profile.setLatitude(StringUtils.defaultIfBlank(orgUpdateDetailDto.getAddressOfHq().getLatitude()
+						, profile.getLatitude()));
+			}
+
 			masterData.setCustomerProfile(profile);
 		}
 	}

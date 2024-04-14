@@ -17,7 +17,6 @@ import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.RolesAccessMapping;
 import com.finnomo.mw.model.TicketDetailsModel;
-import com.finnomo.mw.repo.OrgAccessFunctionalityConfigRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.repo.TicketDetailsRepository;
@@ -34,9 +33,6 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 
 	@Autowired
 	private OrganizationDetailsRepository organizationDetailsRepo;
-
-	@Autowired
-	OrgAccessFunctionalityConfigRepository functionalityConfigRepository;
 
 	@Autowired
 	private TicketDetailsRepository ticketDetailsRepository;
@@ -81,7 +77,10 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 					.digitalCapabilities(orgDetails.isDigitalCapabilities())
 					.organizationRegistration(orgAccessFunctionalities.getOrganizationRegistration())
 					.customerRegistration(orgAccessFunctionalities.getCustomerRegistration())
-					.ticketStatus(orgAccessFunctionalities.getTicketStatus()).build());
+					.ticketStatus(orgAccessFunctionalities.getTicketStatus())
+					.utilityPayment(orgAccessFunctionalities.getUtilityPayment())
+					.cashInPOS(orgAccessFunctionalities.getCashInPOS())
+					.customerPaymentPOS(orgAccessFunctionalities.getCustomerPaymentPOS()).build());
 
 		} catch (Exception e) {
 			log.info(

@@ -26,62 +26,35 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-@Entity
-@Table(name = "mw_locking_grid")
+
 @Getter
 @Setter
 @ToString
 @Builder(toBuilder = true)
 @AllArgsConstructor
 @NoArgsConstructor
-public class MWLockingGrid implements Serializable {
-	/**
-	* 
-	*/
-	private static final long serialVersionUID = 3282907588229859469L;
-
-	@Id
-	@Column(name = "locking_grid_id", nullable = false, unique = true)
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-	@SequenceGenerator(name = "id_Sequence", sequenceName = "ID_SEQ")
+public class MWLockingGrid{
+	
 	private Long lockingGridId;
 
-	@Column(name = "mobile_number")
 	private String mobileNumber;
 
-	@Column(name = "customer_id", nullable = false)
 	private Long customerId;
 
-	@Enumerated(EnumType.STRING)
-	@Column(name = "lock_event_type")
 	private LockEventType lockEventType;
 
-	@Enumerated(EnumType.STRING)
-	@Column(name = "profile_lock")
 	private ProfileLock profileLock;
 
-	@Enumerated(EnumType.STRING)
-	@Column(name = "txn_lock")
 	private TransactionLock txnLock;
 
-	@Enumerated(EnumType.STRING)
-	@Column(name = "kyc_lock")
 	private KYCLock kycLock;
 
-	@Enumerated(EnumType.STRING)
-	@Column(name = "aml_lock")
 	private AMLLock amlLock;
 
-	@UpdateTimestamp
-	@Column(name = "update_timestamp", nullable = false)
 	private Timestamp updateTimestamp;
 
-	@CreationTimestamp
-	@Column(name = "creation_timestamp")
 	private Timestamp creationTimestamp;
 
-	@Column(name = "is_deleted", nullable = true, columnDefinition = "NUMBER(1, 0) DEFAULT 0", length = 1)
-	@Type(type = "org.hibernate.type.NumericBooleanType")
 	private boolean deleted;
 
 	public enum ProfileLock {

@@ -11,6 +11,7 @@ public class CoreAPIConstants {
 
 	public static final String SAVE_TICKET = "/create";
 	public static final String UPDATE_TICKET = "/update";
+	public static final String BULK_UPDATE_TICKET = "/bulkUpdate";
 
 	public static final String SAVE_AGENT_DATA = "/agent-level-data";
 	public static final String PATH_VARIABLE_ID = "{id}";
@@ -86,4 +87,18 @@ public class CoreAPIConstants {
 	public static final String CUSTOMER_IMAGE_MAPPING = "/customer-images";
 	
 	public static final String VIEW_TICKET = "/view/{ticketId}";
+	public static final String MODULE_DROPOWN = "/module/disability";
+	public static final String USER_VALIDATION = "/user/validation";
+	public static final String VELOCITY_CHECK = "/user/velocity/check";
+	public static final String SAVE_QR = "/qr/save";
+	public static final String GET_QR = "/qr/get";
+	
+	
+	public static final String MERCHANT_PAYMENT_LINK = "/merchant-payment-link/";
+	public static final String WPS_CONSENT = "/wps-consent/";
+	
+	public static final String DEFAULT_ACCESS = "/default-access";
+	public static final String ALL = "/all";
+
+
 }

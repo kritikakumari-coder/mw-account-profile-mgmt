@@ -5,6 +5,7 @@ import java.sql.Timestamp;
 
 import com.finnomo.mw.enums.Status;
 import com.finnomo.mw.enums.TerminalCategory;
+import com.finnomo.mw.model.TerminalDetails.POSModel;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -45,4 +46,15 @@ public class TerminalDTO implements Serializable {
 	private Long storeId;
 	private Boolean notificationEnabled;
 	private String storeName;
+	
+	private Boolean isDeleted;
+	private Boolean enableRefund;
+	private POSModel posModel;
+	private String simNumber;
+	private String posDeviceId;
+	private String msisdn;
+	private Boolean customerPaymentPOS;
+	private Boolean cashInPOS;
+	private String ipAddress;
+	
 }

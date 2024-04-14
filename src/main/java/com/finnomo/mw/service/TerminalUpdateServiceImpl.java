@@ -18,7 +18,6 @@ import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.TerminalUpdateRequestDTO;
 import com.finnomo.mw.enums.Channel;
-import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.Status;
 import com.finnomo.mw.enums.TerminalCategory;
 import com.finnomo.mw.model.CustomerAuth;
@@ -83,8 +82,7 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 
 			
 			List<UserDetail> userDetails =  userDetailRepository.findByCustomerId(terminalDetails.getStoreId());
-			Integer tempLockCounter = Optional.ofNullable(auth).map(CustomerAuth::getTempLockCounter).orElse(0);
-
+			
 			for (UserDetail userDetail : userDetails) {
 
 				if (!StringUtils.isBlank(userDetail.getUsername())
@@ -120,16 +118,11 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 						Status.INACTIVE.name())) {
 					updateTerminalParamMap.put(ApplicationConstants.STATUS, ApplicationConstants.Status.INACTIVE);
 					if(auth !=null) {
-						Map<String, Object> updateParamMap = new HashMap<>();
-						updateParamMap.put(ApplicationConstants.ACCOUNT_LOCK_TYPE, ApplicationConstants.TEMPORARY_LOCK_TYPE);
-						updateParamMap.put(ApplicationConstants.TEMP_LOCK_TIMESTAMP, DateUtility.getCurrentTimeStamp());
-						updateParamMap.put(ApplicationConstants.TEMP_LOCK_COUNTER,tempLockCounter + 1 );
-						updateParamMap.put(ApplicationConstants.FAILED_ATTEMPT_COUNTER, 0);					
+						Map<String, Object> updateParamMap = new HashMap<>();				
 						updateParamMap.put(ApplicationConstants.IS_ENABLED, false);
 						updateParamMap.put(ApplicationConstants.UPDATE_TIMESTAMP, DateUtility.getCurrentTimeStamp());
 						customerAuthRepository.update(updateParamMap,auth.getCustomerAuthId());		
 					}
-					eventLockService.lockByEvent(requestId, terminalDetails.getStoreId(), LockEventType.TEMP_LOCK);
 
 				}
 			}
@@ -185,12 +178,12 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 			}
 
 			if (!StringUtils.isBlank(terminalUpdateDTO.getEncPassword()) && terminalDetails.getUserName() != null) {
-				CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(terminalDetails.getStoreId());
+//				CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(terminalDetails.getStoreId());
 				
 				Map<String, Object> updateParamMap = new HashMap<>();
 				updateParamMap.put(ApplicationConstants.PASSWORD, terminalUpdateDTO.getEncPassword());
 				updateParamMap.put(ApplicationConstants.UPDATE_TIMESTAMP, DateUtility.getCurrentTimeStamp());				
-				customerAuthRepository.update(updateParamMap, customerAuth.getCustomerAuthId());
+				customerAuthRepository.update(updateParamMap, auth.getCustomerAuthId());
 			}
 
 			if (terminalUpdateDTO.getIsLoginEnable() != null && !terminalUpdateDTO.getIsLoginEnable()) {
@@ -202,6 +195,46 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 			}
 
 			updateTerminalParamMap.put(ApplicationConstants.LAST_UPDATED_DATE, DateUtility.getCurrentTimeStamp());
+			
+			//changes for CR179A
+			if (terminalUpdateDTO.getEnableRefund() != null
+					&& !terminalDetails.getEnableRefund().equals(terminalUpdateDTO.getEnableRefund())) {
+				updateTerminalParamMap.put(ApplicationConstants.ENABLE_REFUND, terminalUpdateDTO.getEnableRefund());
+			}
+			
+			if (!StringUtils.isBlank(terminalUpdateDTO.getPosDeviceId())
+					&& !StringUtils.equals(terminalUpdateDTO.getPosDeviceId(), terminalDetails.getPosDeviceId())) {
+				updateTerminalParamMap.put(ApplicationConstants.POS_DEVICE_ID, terminalUpdateDTO.getPosDeviceId());
+			}
+			
+			if (!StringUtils.isBlank(terminalUpdateDTO.getSimNumber())
+					&& !StringUtils.equals(terminalUpdateDTO.getSimNumber(), terminalDetails.getSimNumber())) {
+				updateTerminalParamMap.put(ApplicationConstants.SIM_NUMBER, terminalUpdateDTO.getSimNumber());
+			}
+			
+			if (terminalDetails.getPosModel() == null || terminalUpdateDTO.getPosModel() != null && !StringUtils
+					.equals(terminalUpdateDTO.getPosModel().toString(), terminalDetails.getPosModel().toString())) {
+				updateTerminalParamMap.put(ApplicationConstants.POS_MODEL, terminalUpdateDTO.getPosModel());
+			}
+			
+			if (!StringUtils.isBlank(terminalUpdateDTO.getMsisdn())
+					&& !StringUtils.equals(terminalUpdateDTO.getMsisdn(), terminalDetails.getMsisdn())) {
+				updateTerminalParamMap.put(ApplicationConstants.MSISDN,
+						terminalUpdateDTO.getMsisdn() == null ? null : terminalUpdateDTO.getMsisdn());
+			}
+			
+			if (terminalUpdateDTO.getCashInPOS() != null
+					&& !terminalDetails.getCashInPOS().equals(terminalUpdateDTO.getCashInPOS())) {
+				updateTerminalParamMap.put(ApplicationConstants.CASH_IN_POS,
+						terminalUpdateDTO.getCashInPOS() == null ? null : terminalUpdateDTO.getCashInPOS());
+			}
+			
+			if (terminalUpdateDTO.getCustomerPaymentPOS() != null
+					&& !terminalDetails.getCustomerPaymentPOS().equals(terminalUpdateDTO.getCustomerPaymentPOS())) {
+				updateTerminalParamMap.put(ApplicationConstants.CUSTOMER_PAYMENT_POS,
+						terminalUpdateDTO.getCustomerPaymentPOS() == null ? null : terminalUpdateDTO.getCustomerPaymentPOS());
+			}
+			
 			terminalRepository.update(updateTerminalParamMap,terminalDetails.getTerminalId());
 			log.info(ApplicationConstants.LOG_PREFIX, " Status {} for TerminalId :{} and TerminalName :{}",
 					requestId, terminalDetails.getTerminalId(), terminalUpdateDTO.getStatus(),

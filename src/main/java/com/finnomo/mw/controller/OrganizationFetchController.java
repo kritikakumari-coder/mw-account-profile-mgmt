@@ -1,6 +1,7 @@
 package com.finnomo.mw.controller;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,11 +18,13 @@ import org.springframework.web.bind.annotation.RestController;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.FetchDto;
+import com.finnomo.mw.dto.FetchOrgSubTypeDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.service.FetchService;
 
+import io.swagger.annotations.ApiOperation;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 
@@ -122,14 +125,14 @@ public class OrganizationFetchController {
 	}
 
 	private void setOrganizationUserType(FetchDto fetchDto) {
-		fetchDto.setUserType(UserType.ORGANIZATION);
+		fetchDto.setUserType(fetchDto.getUserType()==null?UserType.ORGANIZATION:fetchDto.getUserType());
 	}
 
 	@PostMapping(value = APIConstants.AGENTS, produces = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "This API is used to fetch org agents")
 	public ResponseEntity<ResponseDTO> viewOrgAgentDetail(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
-			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = 1, sort = {
 					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
 		log.info("viewOrgAgentDetail started-> request: {}", fetchDto);
 		setOrganizationUserType(fetchDto);
@@ -203,8 +206,7 @@ public class OrganizationFetchController {
 	@Operation(summary = "This API is used to fetch terminal")
 	public ResponseEntity<ResponseDTO> viewOrgTerminalList(HttpServletRequest request,
 			@Valid @RequestBody(required = true) FetchDto fetchDto,
-			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE, sort = {
-					ApplicationConstants.CUSTOMER_ID }) Pageable pageable) {
+			@PageableDefault(page = ApplicationConstants.DEFAULT_PAGE_NUMBER, size = ApplicationConstants.DEFAULT_PAGE_SIZE) Pageable pageable) {
 		log.info("viewOrgTerminalList started-> request: {}", fetchDto);
 		if (fetchDto.getUserType() == null) {
 			setOrganizationUserType(fetchDto);
@@ -216,4 +218,13 @@ public class OrganizationFetchController {
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
 
+	
+	@PostMapping(value = { APIConstants.FETCH_ORG_SUB_TYPES})
+	@ApiOperation(value = "This API is used in M2M transfer to return small shop merchant and merchant userSubTypes only, for a user mobile", consumes = "application/json")
+	public ResponseEntity<Object> fetchOrgSubTypes(HttpServletRequest request,
+			HttpServletResponse response, @Valid @RequestBody FetchOrgSubTypeDTO fetchOrgSubTypeDTO ) {
+		String api = APIConstants.FETCH_ORG_SUB_TYPES;
+		log.info(ApplicationConstants.LOG_PREFIX + ", Inside API", api, null, null);
+		return fetchService.fetchOrgSubType(request,fetchOrgSubTypeDTO);
+	}
 }

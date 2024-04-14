@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.DeleteBOAgentDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.UpdateAssignedTicketList;
 import com.finnomo.mw.service.AgentUpdateService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,6 +35,17 @@ public class ProfileDeleteController {
 			@Valid @RequestBody DeleteBOAgentDTO agentUpdateDto) {
 		log.info("updateStore() started with request: {}", agentUpdateDto);
 		ResponseDTO responseDTO = agentUpdateService.deleteAgent(request, agentUpdateDto);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+	}
+	
+	@PostMapping(path = APIConstants.BULK_UPDATE_AGENT_DETAILS)
+	public ResponseEntity<Object> updateTicketAndDeleteAgent(@Valid @RequestBody UpdateAssignedTicketList agentUpdateDto, HttpServletRequest request) {
+		String api = APIConstants.BULK_UPDATE_AGENT_DETAILS;
+		log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
+		ResponseDTO responseDTO = agentUpdateService.updateTicketAndDeleteAgent(request,agentUpdateDto);
+		log.info(ApplicationConstants.LOG_PREFIX + ApplicationConstants.COMPLETED_LOG_PREFIX, api, null, null,
+				responseDTO);
+
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 

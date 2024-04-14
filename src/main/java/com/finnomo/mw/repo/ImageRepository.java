@@ -1,9 +1,11 @@
 package com.finnomo.mw.repo;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -44,6 +46,19 @@ public class ImageRepository {
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.IMAGES, criterias, null);
 
 		return webClient.getFirstInstance(responseDTO, ImageDTO.class);
+	}
+
+	public List<ImageDTO> findByImageIdsIn(List<String> imageIds) {
+		List<Long> resultList = new ArrayList<>();
+		for (String s : imageIds) {
+			if (StringUtils.isNumeric(s))
+				resultList.add(Long.valueOf(s));
+		}
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(IMAGE_ID, resultList, SearchOperation.IN));
+
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.IMAGES, criterias, null);
+
+		return webClient.getInstances(responseDTO, ImageDTO.class);
 	}
 
 	public ImageDTO findFirstByCustomerIdAndImageType(Long customerId, ImageType type) {

@@ -22,4 +22,61 @@ update mw_properties set application='application' , profile = 'global' where ke
 delete from mw_properties where key = 'is.soap.active' and application ='account-profile-mgmt';
 
 
+INSERT INTO "IPAYACCTPFLMGMTUSER"."MW_MESSAGES" (CODE, MESSAGE_EN, MESSAGE_HI, MESSAGE_AR) VALUES ('789', 'Invalid Headers of file, Please download the sample format for your reference', 'फ़ाइल के अमान्य शीर्षलेख, कृपया अपने संदर्भ के लिए नमूना प्रारूप डाउनलोड करे', 'رؤوس الملف غير صالحة ، يرجى تنزيل نموذج التنسيق للرجوع إليه')
+
+
+// 24-07-2023 (SAGAR)
+INSERT INTO "IPAYNOTFNMGMTUSER"."MW_NOTIFICATION_ENGAGEMENT_MASTER" (ID, ARABIC_TEXT, CLICK_ACTION, CODE, COMMUNICATION_MODE, CREATION_TIME_STAMP, EMAIL_SUBJECT, ENGLISH_TEXT, HINDI_TEXT, IS_ACTIVE, MODULE, PLATFORM, PUSH_TYPE, SCHEDULE_ID, TARGET_ACTION, TITLE, TITLE_DISCRIPTION, UPDATE_TIME_STAMP) VALUES ( (select max(id)+1 from "IPAYNOTFNMGMTUSER"."MW_NOTIFICATION_ENGAGEMENT_MASTER"), 'مرحبًا {(o.firstName)!} ، تمت الموافقة على الحساب مع {(o.mobile)!} المسجل ضمن طلب {(o.brandName)!} لـ {(o.module)!}. يمكنك الآن الوصول إلى حسابك.', 'UPGRADE_MERCHANT', '1234', 'NOTIFICATION', TO_TIMESTAMP('2022-12-18 12:58:28.414592000', 'YYYY-MM-DD HH24:MI:SS.FF'), 'MERCHANT UPGRADE', 'Hi {(o.firstName)!}, Account with {(o.mobile)!} registered under {(o.brandName)!} request for  {(o.module)!}, is approved. You can now access your account.', 'नमस्ते {(o.firstName)!}, {(o.mobile)!} वाला खाता {(o.brandName)!} के तहत पंजीकृत है, {(o.module)!} के लिए अनुरोध स्वीकृत है। अब आप अपने खाते तक पहुंच सकते हैं.', '1', 'MERCHANT_UPGRADE', 'MERCHANT_APP', '4', '1', '5', 'MERCHANT_UPGRADE', 'MERCHANT UPGRADE', TO_TIMESTAMP('2022-12-18 12:58:28.951337000', 'YYYY-MM-DD HH24:MI:SS.FF'));
+INSERT INTO "IPAYNOTFNMGMTUSER"."MW_NOTIFICATION_ENGAGEMENT_MASTER" (ID, ARABIC_TEXT, CLICK_ACTION, CODE, COMMUNICATION_MODE, CREATION_TIME_STAMP, EMAIL_SUBJECT, ENGLISH_TEXT, HINDI_TEXT, IS_ACTIVE, MODULE, PLATFORM, PUSH_TYPE, SCHEDULE_ID, TARGET_ACTION, TITLE, TITLE_DISCRIPTION, UPDATE_TIME_STAMP) VALUES ( (select max(id)+1 from "IPAYNOTFNMGMTUSER"."MW_NOTIFICATION_ENGAGEMENT_MASTER"), 'مرحبًا {(o.firstName)!} ، تم رفض الحساب مع {(o.mobile!)} المسجل ضمن طلب {(o.brandName)!} لـ {(o.module)!} ، يرجى الاتصال بـ {(o. customerCareHelp)!} لمزيد من المساعدة.', 'UPGRADE_MERCHANT', '12345', 'NOTIFICATION', TO_TIMESTAMP('2022-12-18 12:58:28.414592000', 'YYYY-MM-DD HH24:MI:SS.FF'), 'MERCHANT UPGRADE', 'Hi {(o.firstName)!}, Account with {(o.mobile!)} registered under {(o.brandName)!} request for  {(o.module)!}, is rejected.Please contact {(o.customerCareHelp)!} for further assistance.', 'नमस्ते {(o.firstName)!}, {(o.brandName)!} के तहत पंजीकृत {(o.mobile!)} वाला खाता, {(o.module)!} के लिए अनुरोध अस्वीकार कर दिया गया है। कृपया संपर्क करें {(o. आगे की सहायता के लिए customerCareHelp)!}।', '1', 'MERCHANT_UPGRADE', 'MERCHANT_APP', '4', '1', '5', 'MERCHANT_UPGRADE', 'MERCHANT UPGRADE', TO_TIMESTAMP('2022-12-18 12:58:28.951337000', 'YYYY-MM-DD HH24:MI:SS.FF'));
+commit;
+
+// 27-07-2023(PRASHANT)
+INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES (CODE, MESSAGE_EN, MESSAGE_HI, MESSAGE_AR) VALUES('4789', 'Cannot delete Admin Agent for this Organisation', 'इस संगठन के लिए व्यवस्थापक एजेंट को हटाया नहीं जा सकता', 'لا يمكن حذف وكيل المسؤول لهذه المنظمة');
+
+// 31-07-2023(PRASHANT)
+INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES (CODE, MESSAGE_EN, MESSAGE_HI, MESSAGE_AR) VALUES('1237', 'Mobile number is already registered', 'मोबाइल नंबर पहले से ही पंजीकृत है', 'رقم الهاتف الجوال مسجل بالفعل');
+
+//15-8-23(abid)
+insert into mw_properties values ((select max(id) +1 from mw_properties),'account-profile-mgmt','development',1,'qr.code.merchant.city','Doha');
+insert into mw_properties values ((select max(id) +1 from mw_properties),'account-profile-mgmt','development',1,'vodafone.comm.settlemet.credit.acc.currency','QAR');
+INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES  VALUES ('4106', 'Transaction cannot be completed due to your profile has been disabled','आपकी प्रोफ़ाइल अक्षम कर दिए जाने के कारण लेन-देन पूरा नहीं किया जा सकता','لا يمكن إتمام المعاملة بسبب تعطيل ملف التعريف الخاص بك');
+INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES  VALUES ('484', 'Incomplete profile.','अपूर्ण प्रोफ़ाइल.','الملف الشخصي غير مكتمل.');
+INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES  VALUES ('1302', 'Please ask {0} to share different QR Code to complete the transaction','कृपया लेन-देन पूरा करने के लिए {0} से दोबारा  क्यूआर कोड शेयर करने के लिए कहें','يُرجى مطالبة {0} باستخدام رمز QR مختلف لإكمال المعاملة');
+INSERT INTO IPAYACCTPFLMGMTUSER.MW_MESSAGES  VALUES ('4201', 'QR code not readable.','QR कोड पढ़ा नहीं जा सका।','لا يمكن قراءة رمز QR.');
+
+
+
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102367,'account-profile-mgmt','development','1','merchant.payment.link.proxy.enabled','true');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102366,'account-profile-mgmt','development','1','system.host.name','localhost');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102365,'account-profile-mgmt','development','1','merchant.payment.link.expiry.days','365');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102364,'account-profile-mgmt','development','1','merchant.payment.link.expiry','0 15 0 * * ?');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102363,'account-profile-mgmt','development','1','firebase.ios.appstore.id','1581998579');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102362,'account-profile-mgmt','development','1','firebase.ios.bundle.id','com.vodafone.wallet.ipay');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102361,'account-profile-mgmt','development','1','firebase.android.package.name','com.mwallet.vfq');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102360,'account-profile-mgmt','development','1','merchant.payment.link','https://ipay.qa/?');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102359,'account-profile-mgmt','development','1','merchant.domain.uri.prefix','https://ipayqatar.page.link');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102358,'account-profile-mgmt','development','1','merchant.payment.link.size','50');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102357,'account-profile-mgmt','development','1','merchant.link.comment.validator','^[a-zA-Z0-9 .]*$');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102356,'account-profile-mgmt','development','1','merchant.firebase.key','AIzaSyAdR9ZTAVN23ObkGFlD8oTpEg4f0D5fTEY');
+Insert into IPAYMWUSER.MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values (102355,'application','global','1','core.internal.payment.url','http://localhost:8089/internal-payment-mgmt/v1');
+
+//12-11-23(priyansh)
+  CREATE TABLE "MW_KARAWA_PAYMENTS"
+   (	"KARAWA_QR_CODE_ID" NUMBER(19,0) NOT NULL ENABLE,
+	"CREATED_DATE_TIME" TIMESTAMP (6),
+	"DATA" VARCHAR2(255 CHAR),
+	"FARE" FLOAT(126),
+	"TRIP_ID" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+	"TRIP_TYPE" VARCHAR2(255 CHAR),
+	"UPDATED_DATE_TIME" TIMESTAMP (6),
+	 PRIMARY KEY ("KARAWA_QR_CODE_ID")) ;
+
+select * from MW_KARAWA_PAYMENTS;
+
+CREATE SEQUENCE  "IPAY_MW"."KARAWA_QR_CODE_ID_SEQ"  MINVALUE 1 MAXVALUE 9999999999999999999999999999 INCREMENT BY 50 START WITH 1 CACHE 20 NOORDER  NOCYCLE  NOKEEP  NOSCALE  GLOBAL ;
+
+insert into mw_messages (code,message_en,message_hi,message_ar) VALUES ('4205','Selected QR is not valid','चुना गया QR कोड मान्य नहीं है','رمز الاستجابة السريعة المحدد غير صالح');
+
+Insert into MW_MESSAGES (CODE,MESSAGE_EN,MESSAGE_HI,MESSAGE_AR) values ('4440','Number is not valid!',null,null);
+
 

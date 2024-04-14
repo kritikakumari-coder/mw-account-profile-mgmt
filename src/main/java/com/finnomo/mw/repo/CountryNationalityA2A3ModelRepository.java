@@ -22,6 +22,7 @@ public class CountryNationalityA2A3ModelRepository {
 	private static final String COUNTRY_NATIONALITY = "countryNationality";
 	private static final String COUNTRY_A2_CODE = "countryA2Code";
 	private static final String COUNTRY_A3_CODE = "countryA3Code";
+	private static final String COUNTRY_NAME = "countryName";
 	
 
 	@Autowired
@@ -30,7 +31,8 @@ public class CountryNationalityA2A3ModelRepository {
 	public CountryNationalityA2A3Model findByCountryNationalityIgnoreCase(String countryNationality) {
 
 		List<SearchCriteria> criterias = Arrays
-				.asList(new SearchCriteria(COUNTRY_NATIONALITY, countryNationality, SearchOperation.MATCH));
+				.asList(new SearchCriteria(COUNTRY_NATIONALITY, countryNationality, SearchOperation.EQUAL_IGNORE_CASE),
+						new SearchCriteria(true, COUNTRY_NAME, countryNationality, SearchOperation.EQUAL_IGNORE_CASE));
 
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.COUNTRY_NATIONALITY,
 				criterias, null);

@@ -19,6 +19,10 @@ import lombok.Setter;
 @NoArgsConstructor
 public class TerminalDetails implements Serializable {
 
+	public enum POSModel {
+		CS50, K11
+	}
+	
 	private static final long serialVersionUID = 4308939260227908367L;
 	private Long terminalId;
 	private String terminalName;
@@ -41,4 +45,14 @@ public class TerminalDetails implements Serializable {
 	
 	private Boolean isDeleted;
 
+	// CR179A
+	private Boolean enableRefund;
+	private POSModel posModel;
+	private String simNumber;
+	private String posDeviceId;
+	private String msisdn;
+	
+	private Boolean customerPaymentPOS;
+	private Boolean cashInPOS;
+	private String ipAddress;
 }

@@ -113,7 +113,7 @@ public class KycServiceImpl implements KycService {
 		Map<String, Object> profileUpdates = new HashMap<>();
 		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstant.PENDING_CODE);
 		if (Channel.APP.equals(channel) || (agentType != null && agentType.isRequestCompleted(updateKycDto))) {
-			updateKycByCase(updateKycDto, masterDto, profileUpdates, kycUpdates);
+			updateKycByCase(request, updateKycDto, masterDto, profileUpdates, kycUpdates);
 			log.info("Resubmit Request updated");
 
 			responseDTO = sendNotification(request, updateKycDto, masterDto);
@@ -230,7 +230,7 @@ public class KycServiceImpl implements KycService {
 		updateKycDto.getIdType().validateSignature(updateKycDto.getIdDetail());
 	}
 
-	private void updateKycByCase( UpdateKycDto updateKycDto, UpdateKycMasterDto masterDto,
+	private void updateKycByCase(HttpServletRequest request, UpdateKycDto updateKycDto, UpdateKycMasterDto masterDto,
 			Map<String, Object> profileUpdates, Map<String, Object> kycUpdates) {
 		CustomerKyc kycInstance = masterDto.getCustomerKyc();
 		CustomerProfile profileInstance = masterDto.getCustomerProfile();
@@ -250,7 +250,7 @@ public class KycServiceImpl implements KycService {
 			kycUpdates.put(TICKET_TYPE, updateKycDto.getKycTicketType());
 			kycUpdates.put(IS_ENABLED, true);
 
-			updateKycDto.getIdType().unlockEvents(updateKycDto.getCustomerId());
+			updateKycDto.getIdType().unlockEvents(request, updateKycDto.getCustomerId());
 		}
 		updateKycDto.getIdType().getUpdates(profileUpdates, updateKycDto.getIdDetail());
 
@@ -324,15 +324,15 @@ public class KycServiceImpl implements KycService {
 				queueDTO.setCodeConstant(EngagementConstants.REGISTRATION_SUCCESS_CODE);
 				additionalFields.put(EngagementConstants.KYC_TYPE, masterDto.getCustomerKyc().getKycType());
 
-				eventLockService.unlockByEvent(updateKycDataDto.getCustomerId(), LockEventType.KYC_APPROVED);
-				eventLockService.unlockByEvent(updateKycDataDto.getCustomerId(), LockEventType.QID_EXTENDED);
+				eventLockService.unlockByEvent(request, updateKycDataDto.getCustomerId(), LockEventType.KYC_APPROVED, null, updateKycDataDto.getKycStatusType());
+				eventLockService.unlockByEvent(request, updateKycDataDto.getCustomerId(), LockEventType.QID_EXTENDED, null, updateKycDataDto.getKycStatusType());
 			} else {
 
 				queueDTO.setCodeConstant(EngagementConstants.UPDATE_KYC_FAILURE_CODE);
 				additionalFields.put(EngagementConstants.BRAND_NAME, brandName);
 				additionalFields.put(EngagementConstants.REJECTION_REASON, updateKycDataDto.getApproveReason());
 
-				eventLockService.lockByEvent(null, updateKycDataDto.getCustomerId(), LockEventType.KYC_REJECTED);
+				eventLockService.lockByEvent(request, null, updateKycDataDto.getCustomerId(), LockEventType.KYC_REJECTED, null, updateKycDataDto.getKycStatusType());
 			}
 			queueDTO.setAdditionalFields(additionalFields);
 

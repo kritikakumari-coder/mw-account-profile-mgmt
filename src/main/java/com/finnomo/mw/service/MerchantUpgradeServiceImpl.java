@@ -25,7 +25,10 @@ import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.KycStatus;
+import com.finnomo.mw.enums.NotificationChannels;
+import com.finnomo.mw.enums.NotificationType;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
@@ -253,6 +256,11 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 			log.info("admin agent found for customerId: {}", customerProfile.getCustomerId());
 			queueDTO.setAgentId(agentDetail.getAgentDetailId());
 			producer.sendEmailAndSmsToTopic(queueDTO);
+//			sending inapp noti
+			queueDTO.setActionType(ClickAction.UPGRADE_MERCHANT.name());
+			queueDTO.setNotificationType(NotificationType.INAPP.name());
+			queueDTO.setNotificationChannel(NotificationChannels.INAPP);
+			producer.sendMsgToTopic(queueDTO);
 		}
 		
 		queueDTO.setAgentId(null);

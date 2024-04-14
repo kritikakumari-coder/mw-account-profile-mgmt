@@ -2,6 +2,7 @@ package com.finnomo.mw.model;
 
 import java.sql.Timestamp;
 
+import com.finnomo.mw.enums.OrgWpsStatus;
 import com.finnomo.mw.enums.OrganizationType;
 import com.finnomo.mw.enums.UserSubType;
 
@@ -66,9 +67,10 @@ public class OrganizationDetails {
 	private String merchantUrl;
 	private WalletConfiguration walletConfiguration;
 	private boolean allowPaymentNotification;
-	private String isAutoStoreClearance;
+	private String autoStoreClearance;
 	private String storeClearanceFrequency;
 	private Double cutoffBalance;
 	private String organizationNotificationUrl;
+	private OrgWpsStatus wpsStatus;
 
 }

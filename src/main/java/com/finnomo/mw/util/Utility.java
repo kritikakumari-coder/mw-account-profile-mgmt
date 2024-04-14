@@ -2,6 +2,7 @@ package com.finnomo.mw.util;
 
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Date;
@@ -11,10 +12,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.MDC;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Order;
@@ -23,6 +26,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.AgentActionDto;
@@ -45,7 +49,8 @@ public class Utility {
 	private Utility() {
 	}
 
-	private static ObjectMapper objectMapper = new ObjectMapper();
+	private static ObjectMapper objectMapper = new ObjectMapper()
+			.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
 	public static Channel getChannel(HttpServletRequest request) {
 		try {
@@ -53,6 +58,17 @@ public class Utility {
 		} catch (Exception e) {
 			return null;
 		}
+	}
+
+	public static String getString(Object object) {
+		try {
+			if (object == null)
+				return "";
+			return objectMapper.writeValueAsString(object);
+		} catch (Exception e) {
+			log.error("error while getString method : {}", e.getMessage());
+		}
+		return null;
 	}
 
 	public static String getLanguage(HttpServletRequest request) {
@@ -121,14 +137,17 @@ public class Utility {
 	}
 
 	public static String fetchUserName(HttpServletRequest request) {
+		String username = "";
 		try {
-			String username = String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
-			if (!ApplicationConstants.NULL_AS_STRING.equalsIgnoreCase(username))
-				return username;
+			username=String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
+			if (StringUtils.isEmpty(username))
+			{
+				username=request.getHeader(ApplicationConstants.USERNAME);
+			}
 		} catch (Exception e) {
 			log.error("Error while retreiving username from Request  attribute {}", e.getMessage());
 		}
-		return "";
+		return username;
 	}
 
 	public static void setUserType(HttpServletRequest request, UserType userType) {
@@ -152,16 +171,19 @@ public class Utility {
 	}
 
 	public static String fetchUserNameFromCurrentReqSession() {
+		String username = "";
 		try {
 			HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())
 					.getRequest();
-			String username = String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
-			if (!ApplicationConstants.NULL_AS_STRING.equalsIgnoreCase(username))
-				return username;
+			username = String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
+			if (StringUtils.isEmpty(username))
+			{
+				username=request.getHeader(ApplicationConstants.USERNAME);
+			}
 		} catch (Exception e) {
 			log.error("Error while retreiving username from Request  attribute {}", e.getMessage());
 		}
-		return "";
+		return username;
 	}
 
 	public static Long getRequestId(HttpServletRequest request) {
@@ -303,9 +325,10 @@ public class Utility {
 		return (OrgFunctionalityUpdateDTO) agentActionDto;
 	}
 
+//	ticket data will be Web Encrypted by Core:
 	public static String createTicketData(Object o) {
 		try {
-			return Base64.getEncoder().encodeToString(objectMapper.writeValueAsBytes(o));
+			return objectMapper.writeValueAsString(o);
 		} catch (JsonProcessingException e) {
 			log.info("error while converting object to String, reason: {}", e.getMessage());
 		}
@@ -314,12 +337,17 @@ public class Utility {
 
 	public static <T> T getObjectFromTicketData(String data, Class<T> elementClass) {
 		try {
-			byte[] decordedData = Base64.getDecoder().decode(data);
+			byte[] decordedData = One97PayWalletWebEncription.decrypt(data).getBytes();
 			return objectMapper.readValue(decordedData, elementClass);
 		} catch (IOException e) {
 			log.info("error while converting String to Object, reason: {}", e.getMessage());
 		}
 		return null;
+	}
+
+	@SuppressWarnings("unchecked")
+	public static Map<String, Object> getMapOfObject(Object data) {
+		return objectMapper.convertValue(data, Map.class);
 	}
 
 	public static String generateToken(String customerId, String secretKey, int tokenValidity) {
@@ -336,5 +364,32 @@ public class Utility {
 
 	public static String valueOf(Object o) {
 		return o == null ? null : String.valueOf(o);
+	}
+	
+	public static String getCorrelationId() {
+		return UUID.randomUUID().toString().toUpperCase();
+	}
+	
+	public static String getSystemHostName() {
+		InetAddress ip;
+		String hostname = null;
+		try {
+			ip = InetAddress.getLocalHost();
+			hostname = ip.getHostName();
+		} catch (UnknownHostException e) {
+			log.error("Unable to Get HostName {}", e.getMessage());
+		}
+		return hostname;
+	}
+	
+	public String getCorrelationIdForNextCall(String microServiceName) {
+		String token = MDC.get(ApplicationConstants.CORRELATION_ID);
+		if (token == null) {
+			token = UUID.randomUUID().toString();
+			MDC.put(ApplicationConstants.CORRELATION_ID, token);
+		}
+		log.info("microservice called is : {} with correlation id to pass  in next call is : {}", microServiceName,
+				token);
+		return token;
 	}
 }

@@ -3,16 +3,19 @@ package com.finnomo.mw.repo;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.enums.ActionType;
-import com.finnomo.mw.grpc.config.RegulatoryRequestRepositoryServiceGrpc;
 import com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryResponse;
+import com.finnomo.mw.grpc.config.RegulatoryRequestRepositoryServiceGrpc;
 import com.finnomo.mw.grpc.config.RegulatoryRequestRepositoryServiceGrpc.RegulatoryRequestRepositoryServiceBlockingStub;
 import com.finnomo.mw.model.RegulatoryRequest;
+import com.finnomo.mw.util.CorrelationClientInterceptor;
+import com.finnomo.mw.util.Utility;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -27,12 +30,15 @@ public class RegulatoryRequestRepository {
 
 	@Value("${registration.grpc.port}")
 	private String port;
-
+	@Autowired
+	private Utility utility;
+	
 	public RegulatoryRequest findFirstByCustomerIdAndAction(Long customerId, ActionType registration) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			RegulatoryRequestRepositoryServiceBlockingStub stub = RegulatoryRequestRepositoryServiceGrpc
 					.newBlockingStub(channel);
@@ -55,15 +61,16 @@ public class RegulatoryRequestRepository {
 		List<RegulatoryRequest> response = new ArrayList<>();
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			RegulatoryRequestRepositoryServiceBlockingStub stub = RegulatoryRequestRepositoryServiceGrpc
 					.newBlockingStub(channel);
 
 			RegulatoryResponse grpcResponse = stub
 					.findAllByRfiFlag(com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryRequest
-							.newBuilder().setRfiFlag(false).build());
+							.newBuilder().setRfiFlag(rfiFlag).build());
 
 			channel.shutdown();
 			log.info(LoggerConstants.GRPC_RESPONSE_STATUS, grpcResponse.getStatus());
@@ -81,8 +88,9 @@ public class RegulatoryRequestRepository {
 	public RegulatoryRequest saveAndFlush(RegulatoryRequest mwRegulatoryRequest) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			RegulatoryRequestRepositoryServiceBlockingStub stub = RegulatoryRequestRepositoryServiceGrpc
 					.newBlockingStub(channel);

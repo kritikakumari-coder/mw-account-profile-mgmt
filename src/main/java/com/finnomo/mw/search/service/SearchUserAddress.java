@@ -35,9 +35,10 @@ public class SearchUserAddress implements SearchUserService {
 
 		List<Address> addresses = addressRepository.findAllByCustomerIdAndUserType(profile.getCustomerId(),
 				profile.getUserType());
-		List<CustomerAddressDTO> customerAddress = addresses.stream().map(this::buildCustomerAddress)
+		List<CustomerAddressDTO> customerAddress = addresses.stream().map(x -> buildCustomerAddress(x,profile))
 				.collect(Collectors.toList());
 		if (profile.getUserType().equals(UserType.ORGANIZATION)) {
+			
 			OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
 					.getOrganizationMasterDataObject(masterData);
 			setOrgAddress(customerAddress, organizationSearchMasterDataObject);
@@ -49,20 +50,24 @@ public class SearchUserAddress implements SearchUserService {
 		log.info("address setted for customerId: {}", profile.getCustomerId());
 	}
 
-	public CustomerAddressDTO buildCustomerAddress(Address address) {
+	public CustomerAddressDTO buildCustomerAddress(Address address,CustomerProfile profile) {
 
 		return CustomerAddressDTO.builder().country(address.getCountry()).customerAddressType(address.getAddressType())
 				.customerBuildingName(address.getHouseNo()).customerCity(address.getCity()).customerTown(address.getCity())
 				.customerPinCode(address.getPinCode()).customerStreet(address.getStreetNumber())
-				.unitNumber(address.getUnitNumber()).zoneNumber(address.getZoneNumber()).build();
+				.unitNumber(address.getUnitNumber()).zoneNumber(address.getZoneNumber()).buildingNumber(address.getHouseNo())
+				.latitude(profile.getLatitude()).longitude(profile.getLongitude()).build();
 
 	}
 
 	private void setOrgAddress(List<CustomerAddressDTO> customerAddress,
 			OrganizationSearchMasterDataObject masterData) {
+		
 		for (CustomerAddressDTO address : customerAddress) {
 			if (address.getCustomerAddressType().equals(AddressTypeEnum.PRIMARY))
 				masterData.setAddressOfEst(address);
+			else if(address.getCustomerAddressType().equals(AddressTypeEnum.DELIVERY))
+				masterData.setCardDeliveryAddress(address);
 			else
 				masterData.setAddressOfHQ(address);
 		}

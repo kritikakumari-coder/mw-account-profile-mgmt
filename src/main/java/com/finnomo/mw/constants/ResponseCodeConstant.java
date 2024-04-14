@@ -144,4 +144,28 @@ public final class ResponseCodeConstant {
 	public static final int ATTACHMENT_IMAGE_DOESNT_EXISTS = 4026;
 	public static final int TICKET_SUCCESS_RESPONSE = 20003;
 	public static final int NO_ACTIVE_TERMINAL_FOUND_CODE = 912;
+	public static final int INVALID_HEADERS = 789;
+	
+	public static final int CANNOT_DELETE_ADMIN_AGENT = 4789;
+	public static final int MOBILE_NUMBER_ALREADY_REGISTERED = 1237;
+	
+	//QR Code
+	public static final int KYC_NOT_EXIST_CODE = 4105;
+	public static final int KYC_DISABLED_CODE = 4106;
+	public static final int INCOMPLETE_PROFILE = 484;
+	public static final int ALREADY_USED_QR_CODE = 1302;
+	public static final int INVALID_QR_CODE = 4201;
+	public static final int NO_ACTIVE_CUSTOMER_PROFILE_FOUND_CODE = 905;
+	public static final int CANNOT_DELETE_AGENT = 4790;
+
+	public static final int INVALID_KARAWA_QR_CODE = 8880;
+
+	// CR189.1
+	public static final int INVALID_GALLERY_QR_CODE = 4205;
+	
+	public static final int NUMBER_NOT_VALID = 4440;
+	
+	public static final int MIN_TXN_AMOUNT_BREACHED = 5925;
+	public static final int MAX_TXN_AMOUNT_REACHED = 5525;
+	public static final int INVALID_PAYMENT_LINK = 4251;
 }

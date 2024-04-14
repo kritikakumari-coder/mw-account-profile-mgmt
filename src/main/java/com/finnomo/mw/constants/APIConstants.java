@@ -1,5 +1,4 @@
 
-
 package com.finnomo.mw.constants;
 
 /**
@@ -73,23 +72,55 @@ public final class APIConstants {
 	public static final String DATA = "/data";
 	public static final String ADDITIONAL_FIELDS = "/additional-fields";
 	public static final String ENABLE_DISABLE_BIO_DETAILS = "/biometric";
-	
+
 	public static final String WALLET_DETAILS = "/wallet-details";
 	public static final String KYC_LIST = "/kyc-list";
 	public static final String EMAIL_MOBILE = "/email-mobile";
 	public static final String EMAIL = "/email";
 
-	
 	public static final String STORES = "/store";
 	public static final String SAVE = "/save";
-	
+
 	public static final String TYPE = "/type";
 	public static final String UPDATE_AGENT_DETAILS = "/updateAgentDetails";
+	public static final String BULK_UPDATE_AGENT_DETAILS = "/updateTicketAndDeleteAgent";
 	public static final String SLASH = "/";
 	public static final String PATH_VARIABLE_ID = "{id}";
 	public static final String ACCESS_RIGHTS = "/access-rights";
-	
+
 	public static final String TERMINAL = "/terminal";
+	public static final String REGULATORY_REQUEST = "/regulatoryRequest/";
 
 	public static final String LOCK_STATUS = "/lock-status";
+
+	public static final String COMPARE = "/compare/{ticketId}";
+	public static final String AGENT_ID = "/{agentId}";
+	public static final String SAMPLE = "/sample";
+	public static final String UPLOAD = "/upload";
+
+	// QR Code
+	public static final String QR = "/qr";
+	public static final String GENERATE = "/generate";
+	public static final String PARSE = "/parse";
+
+	public static final String CUSTOMER_WALLET_TO_SYSTEM_WALLET = "/customerWalletToSystemWalletTransaction";
+
+	public static final String CREATE_PAYMENT_LINK = "/create-payment-link";
+	public static final String UPDATE_MERCHANT_PAYMENT_LINK_FAVOURITE = "/update-merchant-paymentlink-favourite";
+	public static final String FETCH_PREVIOUS_LINKS = "/fetch-previous-links";
+	public static final String DELETE_MERCHANT_PAYMENT_LINK = "/delete-merchant-paymentlink";
+	public static final String GET_MERCHANT_PAYMENT_LINK_TRANSACTION_HISTORY = "/get-merchant-paymentlink-transactionHistory";
+	public static final String FETCH_PAYMENT_LINK_BY_COMMENT = "/fetch-paymentlink-by-comment";
+	public static final String PAYMENT_LINK_EXPIRY = "/expire-paymentlink";
+	public static final String DECODE_PAYMENT_CODE = "/decode-payment-code";
+
+	public static final String INFO = "/info";
+	public static final String FETCH_ORG_SUB_TYPES = "/orgSubTypes";
+
+	public static final String PARSE_QRCODE_V2 = "/parseV2";
+	public static final String VELOCITY = "/velocity";
+	public static final String MAX_WALLET_BALANCE_LIMIT = "/max-wallet-balance-limit";
+	public static final String GET_CUST_BY_AGENT = "/getCustomerByAgent";
+	public static final String DOWNLOAD = "/download";
+
 }

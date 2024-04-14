@@ -16,14 +16,22 @@ spec:
       containers:
       - name: account-profile-mgmt
         image: acripaydev.azurecr.io/mw-account-profile-mgmt
-        
+        resources:
+          requests:
+            cpu: "0.1"
+            memory: "800Mi"
+          limits:
+            cpu: "1"
+            memory: "2Gi"
      
         
         
         imagePullPolicy: Always
        
         ports:
-        - containerPort: 9001
+        - containerPort: 8080
+        - containerPort: 8081
+        - containerPort: 8082
         - containerPort: 9060
         env:
         - name: DB_DRIVER

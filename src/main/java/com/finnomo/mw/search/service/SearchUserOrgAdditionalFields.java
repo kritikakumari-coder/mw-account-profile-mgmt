@@ -65,6 +65,7 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 				.isNotificationEnabled(profile.getIsNotificationEnabled()).build();
 		Long customerId = profile.getCustomerId();
 
+		organizationAdditionalFieldsDTO.setIsBiometricPopUp(profile.getIsBiometricPopUp());
 		if (organizationSearchMasterDataObject.getOrgDetails() != null) {
 //			this block means that user is hitting search/organization API, So no extra core call
 			log.info("org details are already fetched for customerId: {}", customerId);
@@ -136,7 +137,8 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 					.findFirstByOrganizationIdAndAgentRoleLike(String.valueOf(profile.getCustomerId()), "admin");
 			if (agentDetail != null)
 				organizationAdditionalFieldsDTO.setAdminAgentName(agentDetail.getAgentName());
-
+			//set organization mobile number
+			organizationAdditionalFieldsDTO.setOrgMobile(profile.getMobile());
 		}
 
 		organizationSearchMasterDataObject.setOrgAdditionalFields(organizationAdditionalFieldsDTO);

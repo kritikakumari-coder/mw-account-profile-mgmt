@@ -202,6 +202,12 @@ public class ApplicationConstants {
 	public static final String SSM_LATITUDE = "ssmLatitude";
 	public static final String SSM_LONGITUDE = "ssmLongitude";
 	public static final String LAST_UPDATED_DATE = "lastUpdatedDate";
+	//CR179A - terminal update
+	public static final String ENABLE_REFUND = "enableRefund";
+	public static final String POS_MODEL = "posModel";
+	public static final String SIM_NUMBER = "simNumber";
+	public static final String POS_DEVICE_ID = "posDeviceId";
+	public static final String MSISDN = "msisdn";
 
 	// CustomerAuth Update
 	public static final String UPDATE_TIMESTAMP = "updateTimestamp";
@@ -218,7 +224,47 @@ public class ApplicationConstants {
 	public static final String OLD_MOBILE = "oldMobile";
 
 	public static final String LOCK_STATUS_MAPPING_LOG = "lockStatusMapping found : {}, for Request: {}";
-	public static final String DELINK_ACTION_TYPE = "DELINK MOBILE WITH QID: %s %s-%s";
+	public static final String DELINK_ACTION_TYPE = "DELINK MOBILE WITH %s %s-%s";
 	public static final String VAT_STATUS = "vatStatus";
 	public static final String HYSTRIX_FALLBACK_LOGGER = "HYSTRIX fallBack method called for url: {} ";
+	public static final String CREATOR_MERCHANT_CODE = "creatorMerchantCode";
+	
+	public static final String AGENT_CODE_LIST = "agentCodeList";
+	public static final String CUSTOMER_AGENT_CODE_HEADERS = "AGENT_CODE,AGENT_CHANNEL,DISTRIBUTOR";
+	public static final int NUMBER_OF_COLUMNS_CUSTOMER_AGENT = 3;
+	public static final String MERCHANT_AGENT_CODE_HEADERS = "AGENT_CODE,DISTRIBUTOR,MOBILE_NUM,AGENT_CHANNEL";
+	public static final int NUMBER_OF_COLUMNS_MERCHANT_AGENT = 4;
+	
+	public static final String GRPC_RESPONSE_STATUS = "Received status from grpc as : {}";
+	public static final String CSV = "csv";
+	public static final String FORWARD_SLASH = "/";
+	
+	public static final String INACTIVE_TEMP_LOCK = "Inactive_Templock";
+	public static final String KYC_STATUS = "kycStatus";
+	public static final String MPL_REST_TEMPLATE = "RestTemplate";
+	public static final String REST_LOG_PREFIX = "RequestID {}, Rest service config not defined for service : {}";
+	public static final String AES_CBC_PKCS5PADDING = "AES/CBC/PKCS5PADDING";
+	public static final String CR_EXPIRY_RESUBMIT_MODULE = "org_resubmit_kyc";
+
+	public static final String KARWA_QRCODE_URL_CHECK = "karwatechnologies.com";
+	public static final String CORRELATION_ID = "X-CorrelationID";
+	
+	public static final String TRANSACTION_VELOCITY_LIMIT = "/transaction/velocity-limit";
+	public static final String CONSENTED  = "CONSENTED";
+
+	public static final String ACTIVE = "ACTIVE";
+	public static final String INACTIVE = "INACTIVE";
+	public static final Object DEFAULT_MAKSED_BITS = "X";
+	public static final String ECR_AGENT_NAME = "ecrAgentName";
+	public static final String ID_TYPE = "idType";
+	public static final String ID_NUMBER = "idNumber";
+	public static final String CASH_IN_POS = "cashInPOS";
+	public static final String CUSTOMER_PAYMENT_POS = "customerPaymentPOS";
+	public static final String DOWNLOAD_STORE = "DOWNLOAD_STORE";
+	public static final String DOWNLOAD_AGENT = "DOWNLOAD_AGENT";
+	public static final String DOWNLOAD_TERMINAL = "DOWNLOAD_TERMINAL";
+	public static final String BLANK = "";
+	public static final String AGENTS = "agents";
+	public static final String MW_ACCOUNT_PROFILE_MGMT = "mw-account-profile-mgmt";
+	public static final String MERCHANT_FUN_MODIDICATION_MODULE = "enable_disable_cico";
 }

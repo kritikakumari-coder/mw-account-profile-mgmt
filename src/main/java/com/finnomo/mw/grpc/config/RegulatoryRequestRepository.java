@@ -110,10 +110,10 @@ public final class RegulatoryRequestRepository {
       super(builder);
     }
     private RegulatoryRequest() {
-      customerId = "";
-      registration = "";
-      action = "";
-      requestDto = "";
+      customerId_ = "";
+      registration_ = "";
+      action_ = "";
+      requestDto_ = "";
     }
 
     @java.lang.Override
@@ -141,16 +141,16 @@ public final class RegulatoryRequestRepository {
               com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryRequest.class, com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryRequest.Builder.class);
     }
 
-    private int bitField0;
+    private int bitField0_;
     public static final int CUSTOMERID_FIELD_NUMBER = 1;
-    private volatile java.lang.Object customerId;
+    private volatile java.lang.Object customerId_;
     /**
      * <code>optional string customerId = 1;</code>
      * @return Whether the customerId field is set.
      */
     @java.lang.Override
     public boolean hasCustomerId() {
-      return ((bitField0 & 0x00000001) != 0);
+      return ((bitField0_ & 0x00000001) != 0);
     }
     /**
      * <code>optional string customerId = 1;</code>
@@ -158,14 +158,14 @@ public final class RegulatoryRequestRepository {
      */
     @java.lang.Override
     public java.lang.String getCustomerId() {
-      java.lang.Object ref = customerId;
+      java.lang.Object ref = customerId_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        customerId = s;
+        customerId_ = s;
         return s;
       }
     }
@@ -176,12 +176,12 @@ public final class RegulatoryRequestRepository {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getCustomerIdBytes() {
-      java.lang.Object ref = customerId;
+      java.lang.Object ref = customerId_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        customerId = b;
+        customerId_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -189,14 +189,14 @@ public final class RegulatoryRequestRepository {
     }
 
     public static final int REGISTRATION_FIELD_NUMBER = 2;
-    private volatile java.lang.Object registration;
+    private volatile java.lang.Object registration_;
     /**
      * <code>optional string registration = 2;</code>
      * @return Whether the registration field is set.
      */
     @java.lang.Override
     public boolean hasRegistration() {
-      return ((bitField0 & 0x00000002) != 0);
+      return ((bitField0_ & 0x00000002) != 0);
     }
     /**
      * <code>optional string registration = 2;</code>
@@ -204,14 +204,14 @@ public final class RegulatoryRequestRepository {
      */
     @java.lang.Override
     public java.lang.String getRegistration() {
-      java.lang.Object ref = registration;
+      java.lang.Object ref = registration_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        registration = s;
+        registration_ = s;
         return s;
       }
     }
@@ -222,12 +222,12 @@ public final class RegulatoryRequestRepository {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getRegistrationBytes() {
-      java.lang.Object ref = registration;
+      java.lang.Object ref = registration_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        registration = b;
+        registration_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -235,14 +235,14 @@ public final class RegulatoryRequestRepository {
     }
 
     public static final int RFIFLAG_FIELD_NUMBER = 3;
-    private boolean rfiFlag;
+    private boolean rfiFlag_;
     /**
      * <code>optional bool rfiFlag = 3;</code>
      * @return Whether the rfiFlag field is set.
      */
     @java.lang.Override
     public boolean hasRfiFlag() {
-      return ((bitField0 & 0x00000004) != 0);
+      return ((bitField0_ & 0x00000004) != 0);
     }
     /**
      * <code>optional bool rfiFlag = 3;</code>
@@ -250,18 +250,18 @@ public final class RegulatoryRequestRepository {
      */
     @java.lang.Override
     public boolean getRfiFlag() {
-      return rfiFlag;
+      return rfiFlag_;
     }
 
     public static final int ACTION_FIELD_NUMBER = 4;
-    private volatile java.lang.Object action;
+    private volatile java.lang.Object action_;
     /**
      * <code>optional string action = 4;</code>
      * @return Whether the action field is set.
      */
     @java.lang.Override
     public boolean hasAction() {
-      return ((bitField0 & 0x00000008) != 0);
+      return ((bitField0_ & 0x00000008) != 0);
     }
     /**
      * <code>optional string action = 4;</code>
@@ -269,14 +269,14 @@ public final class RegulatoryRequestRepository {
      */
     @java.lang.Override
     public java.lang.String getAction() {
-      java.lang.Object ref = action;
+      java.lang.Object ref = action_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        action = s;
+        action_ = s;
         return s;
       }
     }
@@ -287,12 +287,12 @@ public final class RegulatoryRequestRepository {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getActionBytes() {
-      java.lang.Object ref = action;
+      java.lang.Object ref = action_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        action = b;
+        action_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -300,14 +300,14 @@ public final class RegulatoryRequestRepository {
     }
 
     public static final int REQUESTDTO_FIELD_NUMBER = 5;
-    private volatile java.lang.Object requestDto;
+    private volatile java.lang.Object requestDto_;
     /**
      * <code>optional string requestDto = 5;</code>
      * @return Whether the requestDto field is set.
      */
     @java.lang.Override
     public boolean hasRequestDto() {
-      return ((bitField0 & 0x00000010) != 0);
+      return ((bitField0_ & 0x00000010) != 0);
     }
     /**
      * <code>optional string requestDto = 5;</code>
@@ -315,14 +315,14 @@ public final class RegulatoryRequestRepository {
      */
     @java.lang.Override
     public java.lang.String getRequestDto() {
-      java.lang.Object ref = requestDto;
+      java.lang.Object ref = requestDto_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        requestDto = s;
+        requestDto_ = s;
         return s;
       }
     }
@@ -333,12 +333,12 @@ public final class RegulatoryRequestRepository {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getRequestDtoBytes() {
-      java.lang.Object ref = requestDto;
+      java.lang.Object ref = requestDto_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        requestDto = b;
+        requestDto_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -359,20 +359,20 @@ public final class RegulatoryRequestRepository {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (((bitField0 & 0x00000001) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, customerId);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, customerId_);
       }
-      if (((bitField0 & 0x00000002) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, registration);
+      if (((bitField0_ & 0x00000002) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, registration_);
       }
-      if (((bitField0 & 0x00000004) != 0)) {
-        output.writeBool(3, rfiFlag);
+      if (((bitField0_ & 0x00000004) != 0)) {
+        output.writeBool(3, rfiFlag_);
       }
-      if (((bitField0 & 0x00000008) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 4, action);
+      if (((bitField0_ & 0x00000008) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 4, action_);
       }
-      if (((bitField0 & 0x00000010) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 5, requestDto);
+      if (((bitField0_ & 0x00000010) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 5, requestDto_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -383,21 +383,21 @@ public final class RegulatoryRequestRepository {
       if (size != -1) return size;
 
       size = 0;
-      if (((bitField0 & 0x00000001) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, customerId);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, customerId_);
       }
-      if (((bitField0 & 0x00000002) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, registration);
+      if (((bitField0_ & 0x00000002) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, registration_);
       }
-      if (((bitField0 & 0x00000004) != 0)) {
+      if (((bitField0_ & 0x00000004) != 0)) {
         size += com.google.protobuf.CodedOutputStream
-          .computeBoolSize(3, rfiFlag);
+          .computeBoolSize(3, rfiFlag_);
       }
-      if (((bitField0 & 0x00000008) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(4, action);
+      if (((bitField0_ & 0x00000008) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(4, action_);
       }
-      if (((bitField0 & 0x00000010) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(5, requestDto);
+      if (((bitField0_ & 0x00000010) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(5, requestDto_);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -415,34 +415,34 @@ public final class RegulatoryRequestRepository {
       com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryRequest other = (com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryRequest) obj;
 
       if (hasCustomerId() != other.hasCustomerId()) return false;
-      if (hasCustomerId() && !getCustomerId()
-              .equals(other.getCustomerId())) {
-    	  return false;
+      if (hasCustomerId()) {
+        if (!getCustomerId()
+            .equals(other.getCustomerId())) return false;
       }
       if (hasRegistration() != other.hasRegistration()) return false;
-      if (hasRegistration() && !getRegistration()
-              .equals(other.getRegistration())) {
-         return false;
+      if (hasRegistration()) {
+        if (!getRegistration()
+            .equals(other.getRegistration())) return false;
       }
       if (hasRfiFlag() != other.hasRfiFlag()) return false;
-      if (hasRfiFlag() && getRfiFlag()
-              != other.getRfiFlag()) {
-         return false;
+      if (hasRfiFlag()) {
+        if (getRfiFlag()
+            != other.getRfiFlag()) return false;
       }
       if (hasAction() != other.hasAction()) return false;
-      if (hasAction() && !getAction()
-              .equals(other.getAction())) {
-         return false;
+      if (hasAction()) {
+        if (!getAction()
+            .equals(other.getAction())) return false;
       }
       if (hasRequestDto() != other.hasRequestDto()) return false;
-      if (hasRequestDto() && !getRequestDto()
-              .equals(other.getRequestDto())) {
-         return false;
+      if (hasRequestDto()) {
+        if (!getRequestDto()
+            .equals(other.getRequestDto())) return false;
       }
-      return getUnknownFields().equals(other.getUnknownFields());
+      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+      return true;
     }
 
-    @java.lang.SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -563,7 +563,8 @@ public final class RegulatoryRequestRepository {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-    	return new Builder(parent);
+      Builder builder = new Builder(parent);
+      return builder;
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.RegulatoryRequest}
@@ -598,16 +599,16 @@ public final class RegulatoryRequestRepository {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        customerId = "";
-        bitField0 = (bitField0 & ~0x00000001);
-        registration = "";
-        bitField0 = (bitField0 & ~0x00000002);
-        rfiFlag = false;
-        bitField0 = (bitField0 & ~0x00000004);
-        action = "";
-        bitField0 = (bitField0 & ~0x00000008);
-        requestDto = "";
-        bitField0 = (bitField0 & ~0x00000010);
+        customerId_ = "";
+        bitField0_ = (bitField0_ & ~0x00000001);
+        registration_ = "";
+        bitField0_ = (bitField0_ & ~0x00000002);
+        rfiFlag_ = false;
+        bitField0_ = (bitField0_ & ~0x00000004);
+        action_ = "";
+        bitField0_ = (bitField0_ & ~0x00000008);
+        requestDto_ = "";
+        bitField0_ = (bitField0_ & ~0x00000010);
         return this;
       }
 
@@ -634,29 +635,29 @@ public final class RegulatoryRequestRepository {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryRequest buildPartial() {
         com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryRequest result = new com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryRequest(this);
-        int fromBitField0 = bitField0;
-        int toBitField0 = 0;
-        if (((fromBitField0 & 0x00000001) != 0)) {
-          toBitField0 |= 0x00000001;
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) != 0)) {
+          to_bitField0_ |= 0x00000001;
         }
-        result.customerId = customerId;
-        if (((fromBitField0 & 0x00000002) != 0)) {
-          toBitField0 |= 0x00000002;
+        result.customerId_ = customerId_;
+        if (((from_bitField0_ & 0x00000002) != 0)) {
+          to_bitField0_ |= 0x00000002;
         }
-        result.registration = registration;
-        if (((fromBitField0 & 0x00000004) != 0)) {
-          result.rfiFlag = rfiFlag;
-          toBitField0 |= 0x00000004;
+        result.registration_ = registration_;
+        if (((from_bitField0_ & 0x00000004) != 0)) {
+          result.rfiFlag_ = rfiFlag_;
+          to_bitField0_ |= 0x00000004;
         }
-        if (((fromBitField0 & 0x00000008) != 0)) {
-          toBitField0 |= 0x00000008;
+        if (((from_bitField0_ & 0x00000008) != 0)) {
+          to_bitField0_ |= 0x00000008;
         }
-        result.action = action;
-        if (((fromBitField0 & 0x00000010) != 0)) {
-          toBitField0 |= 0x00000010;
+        result.action_ = action_;
+        if (((from_bitField0_ & 0x00000010) != 0)) {
+          to_bitField0_ |= 0x00000010;
         }
-        result.requestDto = requestDto;
-        result.bitField0 = toBitField0;
+        result.requestDto_ = requestDto_;
+        result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
       }
@@ -706,26 +707,26 @@ public final class RegulatoryRequestRepository {
       public Builder mergeFrom(com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryRequest other) {
         if (other == com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryRequest.getDefaultInstance()) return this;
         if (other.hasCustomerId()) {
-          bitField0 |= 0x00000001;
-          customerId = other.customerId;
+          bitField0_ |= 0x00000001;
+          customerId_ = other.customerId_;
           onChanged();
         }
         if (other.hasRegistration()) {
-          bitField0 |= 0x00000002;
-          registration = other.registration;
+          bitField0_ |= 0x00000002;
+          registration_ = other.registration_;
           onChanged();
         }
         if (other.hasRfiFlag()) {
           setRfiFlag(other.getRfiFlag());
         }
         if (other.hasAction()) {
-          bitField0 |= 0x00000008;
-          action = other.action;
+          bitField0_ |= 0x00000008;
+          action_ = other.action_;
           onChanged();
         }
         if (other.hasRequestDto()) {
-          bitField0 |= 0x00000010;
-          requestDto = other.requestDto;
+          bitField0_ |= 0x00000010;
+          requestDto_ = other.requestDto_;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -755,38 +756,38 @@ public final class RegulatoryRequestRepository {
                 done = true;
                 break;
               case 10: {
-                customerId = input.readStringRequireUtf8();
-                bitField0 |= 0x00000001;
+                customerId_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000001;
                 break;
               } // case 10
               case 18: {
-                registration = input.readStringRequireUtf8();
-                bitField0 |= 0x00000002;
+                registration_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000002;
                 break;
               } // case 18
               case 24: {
-                rfiFlag = input.readBool();
-                bitField0 |= 0x00000004;
+                rfiFlag_ = input.readBool();
+                bitField0_ |= 0x00000004;
                 break;
               } // case 24
               case 34: {
-                action = input.readStringRequireUtf8();
-                bitField0 |= 0x00000008;
+                action_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000008;
                 break;
               } // case 34
               case 42: {
-                requestDto = input.readStringRequireUtf8();
-                bitField0 |= 0x00000010;
+                requestDto_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000010;
                 break;
               } // case 42
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
-                  done = true; 
+                  done = true; // was an endgroup tag
                 }
                 break;
-              } 
-            } 
-          } 
+              } // default:
+            } // switch (tag)
+          } // while (!done)
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
           throw e.unwrapIOException();
         } finally {
@@ -794,27 +795,27 @@ public final class RegulatoryRequestRepository {
         } // finally
         return this;
       }
-      private int bitField0;
+      private int bitField0_;
 
-      private java.lang.Object customerId = "";
+      private java.lang.Object customerId_ = "";
       /**
        * <code>optional string customerId = 1;</code>
        * @return Whether the customerId field is set.
        */
       public boolean hasCustomerId() {
-        return ((bitField0 & 0x00000001) != 0);
+        return ((bitField0_ & 0x00000001) != 0);
       }
       /**
        * <code>optional string customerId = 1;</code>
        * @return The customerId.
        */
       public java.lang.String getCustomerId() {
-        java.lang.Object ref = customerId;
+        java.lang.Object ref = customerId_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          customerId = s;
+          customerId_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -826,12 +827,12 @@ public final class RegulatoryRequestRepository {
        */
       public com.google.protobuf.ByteString
           getCustomerIdBytes() {
-        java.lang.Object ref = customerId;
+        java.lang.Object ref = customerId_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          customerId = b;
+          customerId_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -847,8 +848,8 @@ public final class RegulatoryRequestRepository {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000001;
-        customerId = value;
+  bitField0_ |= 0x00000001;
+        customerId_ = value;
         onChanged();
         return this;
       }
@@ -857,8 +858,8 @@ public final class RegulatoryRequestRepository {
        * @return This builder for chaining.
        */
       public Builder clearCustomerId() {
-        bitField0 = (bitField0 & ~0x00000001);
-        customerId = getDefaultInstance().getCustomerId();
+        bitField0_ = (bitField0_ & ~0x00000001);
+        customerId_ = getDefaultInstance().getCustomerId();
         onChanged();
         return this;
       }
@@ -873,31 +874,31 @@ public final class RegulatoryRequestRepository {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000001;
-        customerId = value;
+        bitField0_ |= 0x00000001;
+        customerId_ = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object registration = "";
+      private java.lang.Object registration_ = "";
       /**
        * <code>optional string registration = 2;</code>
        * @return Whether the registration field is set.
        */
       public boolean hasRegistration() {
-        return ((bitField0 & 0x00000002) != 0);
+        return ((bitField0_ & 0x00000002) != 0);
       }
       /**
        * <code>optional string registration = 2;</code>
        * @return The registration.
        */
       public java.lang.String getRegistration() {
-        java.lang.Object ref = registration;
+        java.lang.Object ref = registration_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          registration = s;
+          registration_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -909,12 +910,12 @@ public final class RegulatoryRequestRepository {
        */
       public com.google.protobuf.ByteString
           getRegistrationBytes() {
-        java.lang.Object ref = registration;
+        java.lang.Object ref = registration_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          registration = b;
+          registration_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -930,8 +931,8 @@ public final class RegulatoryRequestRepository {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000002;
-        registration = value;
+  bitField0_ |= 0x00000002;
+        registration_ = value;
         onChanged();
         return this;
       }
@@ -940,8 +941,8 @@ public final class RegulatoryRequestRepository {
        * @return This builder for chaining.
        */
       public Builder clearRegistration() {
-        bitField0 = (bitField0 & ~0x00000002);
-        registration = getDefaultInstance().getRegistration();
+        bitField0_ = (bitField0_ & ~0x00000002);
+        registration_ = getDefaultInstance().getRegistration();
         onChanged();
         return this;
       }
@@ -956,20 +957,20 @@ public final class RegulatoryRequestRepository {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000002;
-        registration = value;
+        bitField0_ |= 0x00000002;
+        registration_ = value;
         onChanged();
         return this;
       }
 
-      private boolean rfiFlag ;
+      private boolean rfiFlag_ ;
       /**
        * <code>optional bool rfiFlag = 3;</code>
        * @return Whether the rfiFlag field is set.
        */
       @java.lang.Override
       public boolean hasRfiFlag() {
-        return ((bitField0 & 0x00000004) != 0);
+        return ((bitField0_ & 0x00000004) != 0);
       }
       /**
        * <code>optional bool rfiFlag = 3;</code>
@@ -977,7 +978,7 @@ public final class RegulatoryRequestRepository {
        */
       @java.lang.Override
       public boolean getRfiFlag() {
-        return rfiFlag;
+        return rfiFlag_;
       }
       /**
        * <code>optional bool rfiFlag = 3;</code>
@@ -985,8 +986,8 @@ public final class RegulatoryRequestRepository {
        * @return This builder for chaining.
        */
       public Builder setRfiFlag(boolean value) {
-        bitField0 |= 0x00000004;
-        rfiFlag = value;
+        bitField0_ |= 0x00000004;
+        rfiFlag_ = value;
         onChanged();
         return this;
       }
@@ -995,31 +996,31 @@ public final class RegulatoryRequestRepository {
        * @return This builder for chaining.
        */
       public Builder clearRfiFlag() {
-        bitField0 = (bitField0 & ~0x00000004);
-        rfiFlag = false;
+        bitField0_ = (bitField0_ & ~0x00000004);
+        rfiFlag_ = false;
         onChanged();
         return this;
       }
 
-      private java.lang.Object action = "";
+      private java.lang.Object action_ = "";
       /**
        * <code>optional string action = 4;</code>
        * @return Whether the action field is set.
        */
       public boolean hasAction() {
-        return ((bitField0 & 0x00000008) != 0);
+        return ((bitField0_ & 0x00000008) != 0);
       }
       /**
        * <code>optional string action = 4;</code>
        * @return The action.
        */
       public java.lang.String getAction() {
-        java.lang.Object ref = action;
+        java.lang.Object ref = action_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          action = s;
+          action_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1031,12 +1032,12 @@ public final class RegulatoryRequestRepository {
        */
       public com.google.protobuf.ByteString
           getActionBytes() {
-        java.lang.Object ref = action;
+        java.lang.Object ref = action_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          action = b;
+          action_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1052,8 +1053,8 @@ public final class RegulatoryRequestRepository {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000008;
-        action = value;
+  bitField0_ |= 0x00000008;
+        action_ = value;
         onChanged();
         return this;
       }
@@ -1062,8 +1063,8 @@ public final class RegulatoryRequestRepository {
        * @return This builder for chaining.
        */
       public Builder clearAction() {
-        bitField0 = (bitField0 & ~0x00000008);
-        action = getDefaultInstance().getAction();
+        bitField0_ = (bitField0_ & ~0x00000008);
+        action_ = getDefaultInstance().getAction();
         onChanged();
         return this;
       }
@@ -1078,31 +1079,31 @@ public final class RegulatoryRequestRepository {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000008;
-        action = value;
+        bitField0_ |= 0x00000008;
+        action_ = value;
         onChanged();
         return this;
       }
 
-      private java.lang.Object requestDto = "";
+      private java.lang.Object requestDto_ = "";
       /**
        * <code>optional string requestDto = 5;</code>
        * @return Whether the requestDto field is set.
        */
       public boolean hasRequestDto() {
-        return ((bitField0 & 0x00000010) != 0);
+        return ((bitField0_ & 0x00000010) != 0);
       }
       /**
        * <code>optional string requestDto = 5;</code>
        * @return The requestDto.
        */
       public java.lang.String getRequestDto() {
-        java.lang.Object ref = requestDto;
+        java.lang.Object ref = requestDto_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          requestDto = s;
+          requestDto_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1114,12 +1115,12 @@ public final class RegulatoryRequestRepository {
        */
       public com.google.protobuf.ByteString
           getRequestDtoBytes() {
-        java.lang.Object ref = requestDto;
+        java.lang.Object ref = requestDto_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          requestDto = b;
+          requestDto_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1135,8 +1136,8 @@ public final class RegulatoryRequestRepository {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000010;
-        requestDto = value;
+  bitField0_ |= 0x00000010;
+        requestDto_ = value;
         onChanged();
         return this;
       }
@@ -1145,8 +1146,8 @@ public final class RegulatoryRequestRepository {
        * @return This builder for chaining.
        */
       public Builder clearRequestDto() {
-        bitField0 = (bitField0 & ~0x00000010);
-        requestDto = getDefaultInstance().getRequestDto();
+        bitField0_ = (bitField0_ & ~0x00000010);
+        requestDto_ = getDefaultInstance().getRequestDto();
         onChanged();
         return this;
       }
@@ -1161,8 +1162,8 @@ public final class RegulatoryRequestRepository {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000010;
-        requestDto = value;
+        bitField0_ |= 0x00000010;
+        requestDto_ = value;
         onChanged();
         return this;
       }
@@ -1295,8 +1296,8 @@ public final class RegulatoryRequestRepository {
       super(builder);
     }
     private RegulatoryResponse() {
-      regulatoryRequest = "";
-      regulatoryRequestList = com.google.protobuf.LazyStringArrayList.EMPTY;
+      regulatoryRequest_ = "";
+      regulatoryRequestList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
     }
 
     @java.lang.Override
@@ -1324,27 +1325,27 @@ public final class RegulatoryRequestRepository {
               com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryResponse.class, com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryResponse.Builder.class);
     }
 
-    private int bitField0;
+    private int bitField0_;
     public static final int STATUS_FIELD_NUMBER = 1;
-    private int status;
+    private int status_;
     /**
      * <code>int32 status = 1;</code>
      * @return The status.
      */
     @java.lang.Override
     public int getStatus() {
-      return status;
+      return status_;
     }
 
     public static final int REGULATORYREQUEST_FIELD_NUMBER = 2;
-    private volatile java.lang.Object regulatoryRequest;
+    private volatile java.lang.Object regulatoryRequest_;
     /**
      * <code>optional string regulatoryRequest = 2;</code>
      * @return Whether the regulatoryRequest field is set.
      */
     @java.lang.Override
     public boolean hasRegulatoryRequest() {
-      return ((bitField0 & 0x00000001) != 0);
+      return ((bitField0_ & 0x00000001) != 0);
     }
     /**
      * <code>optional string regulatoryRequest = 2;</code>
@@ -1352,14 +1353,14 @@ public final class RegulatoryRequestRepository {
      */
     @java.lang.Override
     public java.lang.String getRegulatoryRequest() {
-      java.lang.Object ref = regulatoryRequest;
+      java.lang.Object ref = regulatoryRequest_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        regulatoryRequest = s;
+        regulatoryRequest_ = s;
         return s;
       }
     }
@@ -1370,12 +1371,12 @@ public final class RegulatoryRequestRepository {
     @java.lang.Override
     public com.google.protobuf.ByteString
         getRegulatoryRequestBytes() {
-      java.lang.Object ref = regulatoryRequest;
+      java.lang.Object ref = regulatoryRequest_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        regulatoryRequest = b;
+        regulatoryRequest_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -1383,21 +1384,21 @@ public final class RegulatoryRequestRepository {
     }
 
     public static final int REGULATORYREQUESTLIST_FIELD_NUMBER = 3;
-    private com.google.protobuf.LazyStringList regulatoryRequestList;
+    private com.google.protobuf.LazyStringList regulatoryRequestList_;
     /**
      * <code>repeated string regulatoryRequestList = 3;</code>
      * @return A list containing the regulatoryRequestList.
      */
     public com.google.protobuf.ProtocolStringList
         getRegulatoryRequestListList() {
-      return regulatoryRequestList;
+      return regulatoryRequestList_;
     }
     /**
      * <code>repeated string regulatoryRequestList = 3;</code>
      * @return The count of regulatoryRequestList.
      */
     public int getRegulatoryRequestListCount() {
-      return regulatoryRequestList.size();
+      return regulatoryRequestList_.size();
     }
     /**
      * <code>repeated string regulatoryRequestList = 3;</code>
@@ -1405,7 +1406,7 @@ public final class RegulatoryRequestRepository {
      * @return The regulatoryRequestList at the given index.
      */
     public java.lang.String getRegulatoryRequestList(int index) {
-      return regulatoryRequestList.get(index);
+      return regulatoryRequestList_.get(index);
     }
     /**
      * <code>repeated string regulatoryRequestList = 3;</code>
@@ -1414,7 +1415,7 @@ public final class RegulatoryRequestRepository {
      */
     public com.google.protobuf.ByteString
         getRegulatoryRequestListBytes(int index) {
-      return regulatoryRequestList.getByteString(index);
+      return regulatoryRequestList_.getByteString(index);
     }
 
     private byte memoizedIsInitialized = -1;
@@ -1431,14 +1432,14 @@ public final class RegulatoryRequestRepository {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (status != 0) {
-        output.writeInt32(1, status);
+      if (status_ != 0) {
+        output.writeInt32(1, status_);
       }
-      if (((bitField0 & 0x00000001) != 0)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, regulatoryRequest);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, regulatoryRequest_);
       }
-      for (int i = 0; i < regulatoryRequestList.size(); i++) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, regulatoryRequestList.getRaw(i));
+      for (int i = 0; i < regulatoryRequestList_.size(); i++) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, regulatoryRequestList_.getRaw(i));
       }
       getUnknownFields().writeTo(output);
     }
@@ -1449,19 +1450,21 @@ public final class RegulatoryRequestRepository {
       if (size != -1) return size;
 
       size = 0;
-      if (status != 0) {
+      if (status_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(1, status);
+          .computeInt32Size(1, status_);
       }
-      if (((bitField0 & 0x00000001) != 0)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, regulatoryRequest);
+      if (((bitField0_ & 0x00000001) != 0)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, regulatoryRequest_);
       }
-      int dataSize = 0;
-      for (int i = 0; i < regulatoryRequestList.size(); i++) {
-        dataSize += computeStringSizeNoTag(regulatoryRequestList.getRaw(i));
+      {
+        int dataSize = 0;
+        for (int i = 0; i < regulatoryRequestList_.size(); i++) {
+          dataSize += computeStringSizeNoTag(regulatoryRequestList_.getRaw(i));
+        }
+        size += dataSize;
+        size += 1 * getRegulatoryRequestListList().size();
       }
-      size += dataSize;
-      size += 1 * getRegulatoryRequestListList().size();
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
       return size;
@@ -1480,16 +1483,16 @@ public final class RegulatoryRequestRepository {
       if (getStatus()
           != other.getStatus()) return false;
       if (hasRegulatoryRequest() != other.hasRegulatoryRequest()) return false;
-      if (hasRegulatoryRequest() && !getRegulatoryRequest()
-              .equals(other.getRegulatoryRequest())) {
-         return false;
+      if (hasRegulatoryRequest()) {
+        if (!getRegulatoryRequest()
+            .equals(other.getRegulatoryRequest())) return false;
       }
       if (!getRegulatoryRequestListList()
           .equals(other.getRegulatoryRequestListList())) return false;
-      return getUnknownFields().equals(other.getUnknownFields());
+      if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+      return true;
     }
 
-    @java.lang.SuppressWarnings("unchecked")
     @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
@@ -1599,7 +1602,8 @@ public final class RegulatoryRequestRepository {
     @java.lang.Override
     protected Builder newBuilderForType(
         com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
-    	return new Builder(parent);
+      Builder builder = new Builder(parent);
+      return builder;
     }
     /**
      * Protobuf type {@code com.finnomo.mw.grpc.config.RegulatoryResponse}
@@ -1634,12 +1638,12 @@ public final class RegulatoryRequestRepository {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        status = 0;
+        status_ = 0;
 
-        regulatoryRequest = "";
-        bitField0 = (bitField0 & ~0x00000001);
-        regulatoryRequestList = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0 = (bitField0 & ~0x00000002);
+        regulatoryRequest_ = "";
+        bitField0_ = (bitField0_ & ~0x00000001);
+        regulatoryRequestList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
+        bitField0_ = (bitField0_ & ~0x00000002);
         return this;
       }
 
@@ -1666,19 +1670,19 @@ public final class RegulatoryRequestRepository {
       @java.lang.Override
       public com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryResponse buildPartial() {
         com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryResponse result = new com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryResponse(this);
-        int fromBitField0 = bitField0;
-        int toBitField0 = 0;
-        result.status = status;
-        if (((fromBitField0 & 0x00000001) != 0)) {
-          toBitField0 |= 0x00000001;
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        result.status_ = status_;
+        if (((from_bitField0_ & 0x00000001) != 0)) {
+          to_bitField0_ |= 0x00000001;
         }
-        result.regulatoryRequest = regulatoryRequest;
-        if (((bitField0 & 0x00000002) != 0)) {
-          regulatoryRequestList = regulatoryRequestList.getUnmodifiableView();
-          bitField0 = (bitField0 & ~0x00000002);
+        result.regulatoryRequest_ = regulatoryRequest_;
+        if (((bitField0_ & 0x00000002) != 0)) {
+          regulatoryRequestList_ = regulatoryRequestList_.getUnmodifiableView();
+          bitField0_ = (bitField0_ & ~0x00000002);
         }
-        result.regulatoryRequestList = regulatoryRequestList;
-        result.bitField0 = toBitField0;
+        result.regulatoryRequestList_ = regulatoryRequestList_;
+        result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
       }
@@ -1731,17 +1735,17 @@ public final class RegulatoryRequestRepository {
           setStatus(other.getStatus());
         }
         if (other.hasRegulatoryRequest()) {
-          bitField0 |= 0x00000001;
-          regulatoryRequest = other.regulatoryRequest;
+          bitField0_ |= 0x00000001;
+          regulatoryRequest_ = other.regulatoryRequest_;
           onChanged();
         }
-        if (!other.regulatoryRequestList.isEmpty()) {
-          if (regulatoryRequestList.isEmpty()) {
-            regulatoryRequestList = other.regulatoryRequestList;
-            bitField0 = (bitField0 & ~0x00000002);
+        if (!other.regulatoryRequestList_.isEmpty()) {
+          if (regulatoryRequestList_.isEmpty()) {
+            regulatoryRequestList_ = other.regulatoryRequestList_;
+            bitField0_ = (bitField0_ & ~0x00000002);
           } else {
             ensureRegulatoryRequestListIsMutable();
-            regulatoryRequestList.addAll(other.regulatoryRequestList);
+            regulatoryRequestList_.addAll(other.regulatoryRequestList_);
           }
           onChanged();
         }
@@ -1772,19 +1776,19 @@ public final class RegulatoryRequestRepository {
                 done = true;
                 break;
               case 8: {
-                status = input.readInt32();
+                status_ = input.readInt32();
 
                 break;
               } // case 8
               case 18: {
-                regulatoryRequest = input.readStringRequireUtf8();
-                bitField0 |= 0x00000001;
+                regulatoryRequest_ = input.readStringRequireUtf8();
+                bitField0_ |= 0x00000001;
                 break;
               } // case 18
               case 26: {
                 java.lang.String s = input.readStringRequireUtf8();
                 ensureRegulatoryRequestListIsMutable();
-                regulatoryRequestList.add(s);
+                regulatoryRequestList_.add(s);
                 break;
               } // case 26
               default: {
@@ -1802,16 +1806,16 @@ public final class RegulatoryRequestRepository {
         } // finally
         return this;
       }
-      private int bitField0;
+      private int bitField0_;
 
-      private int status ;
+      private int status_ ;
       /**
        * <code>int32 status = 1;</code>
        * @return The status.
        */
       @java.lang.Override
       public int getStatus() {
-        return status;
+        return status_;
       }
       /**
        * <code>int32 status = 1;</code>
@@ -1820,7 +1824,7 @@ public final class RegulatoryRequestRepository {
        */
       public Builder setStatus(int value) {
         
-        status = value;
+        status_ = value;
         onChanged();
         return this;
       }
@@ -1830,30 +1834,30 @@ public final class RegulatoryRequestRepository {
        */
       public Builder clearStatus() {
         
-        status = 0;
+        status_ = 0;
         onChanged();
         return this;
       }
 
-      private java.lang.Object regulatoryRequest = "";
+      private java.lang.Object regulatoryRequest_ = "";
       /**
        * <code>optional string regulatoryRequest = 2;</code>
        * @return Whether the regulatoryRequest field is set.
        */
       public boolean hasRegulatoryRequest() {
-        return ((bitField0 & 0x00000001) != 0);
+        return ((bitField0_ & 0x00000001) != 0);
       }
       /**
        * <code>optional string regulatoryRequest = 2;</code>
        * @return The regulatoryRequest.
        */
       public java.lang.String getRegulatoryRequest() {
-        java.lang.Object ref = regulatoryRequest;
+        java.lang.Object ref = regulatoryRequest_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          regulatoryRequest = s;
+          regulatoryRequest_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1865,12 +1869,12 @@ public final class RegulatoryRequestRepository {
        */
       public com.google.protobuf.ByteString
           getRegulatoryRequestBytes() {
-        java.lang.Object ref = regulatoryRequest;
+        java.lang.Object ref = regulatoryRequest_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          regulatoryRequest = b;
+          regulatoryRequest_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
@@ -1886,8 +1890,8 @@ public final class RegulatoryRequestRepository {
         if (value == null) {
     throw new NullPointerException();
   }
-  bitField0 |= 0x00000001;
-        regulatoryRequest = value;
+  bitField0_ |= 0x00000001;
+        regulatoryRequest_ = value;
         onChanged();
         return this;
       }
@@ -1896,8 +1900,8 @@ public final class RegulatoryRequestRepository {
        * @return This builder for chaining.
        */
       public Builder clearRegulatoryRequest() {
-        bitField0 = (bitField0 & ~0x00000001);
-        regulatoryRequest = getDefaultInstance().getRegulatoryRequest();
+        bitField0_ = (bitField0_ & ~0x00000001);
+        regulatoryRequest_ = getDefaultInstance().getRegulatoryRequest();
         onChanged();
         return this;
       }
@@ -1912,17 +1916,17 @@ public final class RegulatoryRequestRepository {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        bitField0 |= 0x00000001;
-        regulatoryRequest = value;
+        bitField0_ |= 0x00000001;
+        regulatoryRequest_ = value;
         onChanged();
         return this;
       }
 
-      private com.google.protobuf.LazyStringList regulatoryRequestList = com.google.protobuf.LazyStringArrayList.EMPTY;
+      private com.google.protobuf.LazyStringList regulatoryRequestList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
       private void ensureRegulatoryRequestListIsMutable() {
-        if (((bitField0 & 0x00000002) == 0)) {
-          regulatoryRequestList = new com.google.protobuf.LazyStringArrayList(regulatoryRequestList);
-          bitField0 |= 0x00000002;
+        if (!((bitField0_ & 0x00000002) != 0)) {
+          regulatoryRequestList_ = new com.google.protobuf.LazyStringArrayList(regulatoryRequestList_);
+          bitField0_ |= 0x00000002;
          }
       }
       /**
@@ -1931,14 +1935,14 @@ public final class RegulatoryRequestRepository {
        */
       public com.google.protobuf.ProtocolStringList
           getRegulatoryRequestListList() {
-        return regulatoryRequestList.getUnmodifiableView();
+        return regulatoryRequestList_.getUnmodifiableView();
       }
       /**
        * <code>repeated string regulatoryRequestList = 3;</code>
        * @return The count of regulatoryRequestList.
        */
       public int getRegulatoryRequestListCount() {
-        return regulatoryRequestList.size();
+        return regulatoryRequestList_.size();
       }
       /**
        * <code>repeated string regulatoryRequestList = 3;</code>
@@ -1946,7 +1950,7 @@ public final class RegulatoryRequestRepository {
        * @return The regulatoryRequestList at the given index.
        */
       public java.lang.String getRegulatoryRequestList(int index) {
-        return regulatoryRequestList.get(index);
+        return regulatoryRequestList_.get(index);
       }
       /**
        * <code>repeated string regulatoryRequestList = 3;</code>
@@ -1955,7 +1959,7 @@ public final class RegulatoryRequestRepository {
        */
       public com.google.protobuf.ByteString
           getRegulatoryRequestListBytes(int index) {
-        return regulatoryRequestList.getByteString(index);
+        return regulatoryRequestList_.getByteString(index);
       }
       /**
        * <code>repeated string regulatoryRequestList = 3;</code>
@@ -1969,7 +1973,7 @@ public final class RegulatoryRequestRepository {
     throw new NullPointerException();
   }
   ensureRegulatoryRequestListIsMutable();
-        regulatoryRequestList.set(index, value);
+        regulatoryRequestList_.set(index, value);
         onChanged();
         return this;
       }
@@ -1984,7 +1988,7 @@ public final class RegulatoryRequestRepository {
     throw new NullPointerException();
   }
   ensureRegulatoryRequestListIsMutable();
-        regulatoryRequestList.add(value);
+        regulatoryRequestList_.add(value);
         onChanged();
         return this;
       }
@@ -1997,7 +2001,7 @@ public final class RegulatoryRequestRepository {
           java.lang.Iterable<java.lang.String> values) {
         ensureRegulatoryRequestListIsMutable();
         com.google.protobuf.AbstractMessageLite.Builder.addAll(
-            values, regulatoryRequestList);
+            values, regulatoryRequestList_);
         onChanged();
         return this;
       }
@@ -2006,8 +2010,8 @@ public final class RegulatoryRequestRepository {
        * @return This builder for chaining.
        */
       public Builder clearRegulatoryRequestList() {
-        regulatoryRequestList = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0 = (bitField0 & ~0x00000002);
+        regulatoryRequestList_ = com.google.protobuf.LazyStringArrayList.EMPTY;
+        bitField0_ = (bitField0_ & ~0x00000002);
         onChanged();
         return this;
       }
@@ -2023,7 +2027,7 @@ public final class RegulatoryRequestRepository {
   }
   checkByteStringIsUtf8(value);
         ensureRegulatoryRequestListIsMutable();
-        regulatoryRequestList.add(value);
+        regulatoryRequestList_.add(value);
         onChanged();
         return this;
       }
