@@ -139,7 +139,9 @@ public class Utility {
 	public static String fetchUserName(HttpServletRequest request) {
 		String username = "";
 		try {
-			username=String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
+			if(request.getAttribute(ApplicationConstants.USERNAME) != null) {
+				username= String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
+			}
 			if (StringUtils.isEmpty(username))
 			{
 				username=request.getHeader(ApplicationConstants.USERNAME);
@@ -169,13 +171,16 @@ public class Utility {
 	public static void setCustomerId(HttpServletRequest request, Long customerId) {
 		request.setAttribute(ApplicationConstants.CUSTOMER_ID, customerId);
 	}
+	
 
 	public static String fetchUserNameFromCurrentReqSession() {
 		String username = "";
 		try {
 			HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())
 					.getRequest();
-			username = String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
+			if(request.getAttribute(ApplicationConstants.USERNAME) != null) {
+				username= String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
+			}
 			if (StringUtils.isEmpty(username))
 			{
 				username=request.getHeader(ApplicationConstants.USERNAME);
