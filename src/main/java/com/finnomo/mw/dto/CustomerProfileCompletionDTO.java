@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.sql.Date;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -29,7 +31,7 @@ public class CustomerProfileCompletionDTO {
 	private String placeOfBirth;
 	private String sourceOfFunds;
 	private String customerNationality;
-	private Long dateOfBirth;
+	private Date dateOfBirth;
 	private String countryOfStudy;
 	private String profession;
 	private String expectedIncome;
