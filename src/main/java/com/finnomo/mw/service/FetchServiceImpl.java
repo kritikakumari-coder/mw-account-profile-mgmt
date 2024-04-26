@@ -73,6 +73,7 @@ public class FetchServiceImpl implements FetchService {
 
 	private ResponseDTO fetch(HttpServletRequest request, FetchDto fetchDto,List<SearchUserEnum> searches,Pageable pageable) {
 		UserType userType = fetchDto.getUserType();
+		log.info("UserType is :{}", userType);
 		ResponseDTO responseDto = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		FetchMasterDataObject masterData = FetchMasterDataObject.getResponseMasterDataObject(userType);
 		if (Channel.APP.equals(Utility.getChannel(request))

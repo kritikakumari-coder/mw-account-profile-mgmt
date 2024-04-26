@@ -63,22 +63,27 @@ public class TerminalFetchServiceImpl implements FetchUserService {
 				throw new ValidationException(ResponseCodeConstant.NO_ACTIVE_CUSTOMER_FOUND_CODE);
 			}
 
-			List<TerminalDTO> terminalDetailList;
+			List<TerminalDTO> terminalDetailList = new ArrayList<>();
 			ResponseDTO responseDTO = null;
 			if ((fetchDto.getTerminalId() != null && !fetchDto.getStoreId().isEmpty())) {
 				responseDTO = terminalRepository.findAllByParentOrganizationIdAndTerminalId(customerId,
 						fetchDto.getTerminalId(), pageable);
+				log.info("response from core: terminal-details -> {} : ", responseDTO);
 				terminalDetailList = webClient.getInstances(responseDTO, TerminalDTO.class);
-
+				log.info("terminalDetailList size is : {}, terminalDetailList found is: {}", terminalDetailList.size(), terminalDetailList);
 				terminalDetailList = filterTerminalListForStoreId(fetchDto.getStoreId(), terminalDetailList);
+				log.info("filtered terniamlList is: {}", terminalDetailList);
 			} else if (fetchDto.getTerminalId() != null) {
 				responseDTO = terminalRepository.findAllByParentOrganizationIdAndTerminalId(customerId,
 						fetchDto.getTerminalId(), pageable);
+				log.info("response from core: terminal-details -> {} : ", responseDTO);
 				terminalDetailList = webClient.getInstances(responseDTO, TerminalDTO.class);
-
+				log.info("terminalDetailList size is : {}, terminalDetailList found is: {}", terminalDetailList.size(), terminalDetailList);
 			} else if (CollectionUtils.isNotEmpty(fetchDto.getStoreId())) {
 				responseDTO = terminalRepository.findAllByParentOrganizationId(customerId, pageable);
+				log.info("response from core: terminal-details -> {} : ", responseDTO);
 				terminalDetailList = webClient.getInstances(responseDTO, TerminalDTO.class);
+				log.info("terminalDetailList size is : {}, terminalDetailList found is: {}", terminalDetailList.size(), terminalDetailList);
 				Comparator<TerminalDTO> comparator = Comparator
 						.comparing(TerminalDTO::getLastUpdatedDate, Comparator.nullsLast(Comparator.naturalOrder()))
 						.reversed();
@@ -87,11 +92,14 @@ public class TerminalFetchServiceImpl implements FetchUserService {
 			} else if (CollectionUtils.isEmpty(fetchDto.getStoreId())
 					&& StringUtils.isBlank(fetchDto.getOrganizationId()) && fetchDto.getTerminalId() == null) {
 				responseDTO = terminalRepository.findNonDeletedTerminals(pageable);
+				log.info("response from core: terminal-details -> {} : ", responseDTO);
 				terminalDetailList = webClient.getInstances(responseDTO, TerminalDTO.class);
-
+				log.info("terminalDetailList size is : {}, terminalDetailList found is: {}", terminalDetailList.size(), terminalDetailList);
 			} else {
 				responseDTO = terminalRepository.findAllByParentOrganizationId(customerId, pageable);
+				log.info("response from core: terminal-details -> {} : ", responseDTO);
 				terminalDetailList = webClient.getInstances(responseDTO, TerminalDTO.class);
+				log.info("terminalDetailList size is : {}, terminalDetailList found is: {}", terminalDetailList.size(), terminalDetailList);
 				Comparator<TerminalDTO> comparator = Comparator
 						.comparing(TerminalDTO::getLastUpdatedDate, Comparator.nullsLast(Comparator.naturalOrder()))
 						.reversed();
@@ -99,6 +107,7 @@ public class TerminalFetchServiceImpl implements FetchUserService {
 			}
 			orgMasterDataObject.setTerminal(terminalDetailList);
 			orgMasterDataObject.setPageData(responseDTO != null ? responseDTO.getPageData() : null);
+			log.info("Response found is :{}", orgMasterDataObject);
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
 		}
@@ -111,6 +120,7 @@ public class TerminalFetchServiceImpl implements FetchUserService {
 				filteredList.add(terminal);
 			}
 		}
+		log.info("filteredList size in filterTerminalListForStoreId: {}", filteredList.size());
 		return filteredList;
 	}
 
