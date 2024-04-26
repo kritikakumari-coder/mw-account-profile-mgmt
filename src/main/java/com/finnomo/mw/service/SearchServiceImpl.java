@@ -120,6 +120,16 @@ public class SearchServiceImpl implements SearchService {
 			log.info("No profiles exists for Request: {}", searchDto);
 			return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
+		//filer with creator merchant code
+		log.info("creator merchant code : {}",searchDto.getCreatorMerchantCode());
+		if(StringUtils.isNotEmpty(searchDto.getCreatorMerchantCode()))
+		{
+			profiles = profiles.stream()
+					.filter(profile -> profile.getCreatorMerchantCode().equals(searchDto.getCreatorMerchantCode()))
+					.collect(Collectors.toList());
+			log.info("filtered list based on  CreatorMerchantCode: {}",profiles);
+		}
+
 		log.info("customer ids to search data : {}",
 				profiles.stream().mapToLong(CustomerProfile::getCustomerId).toArray());
 		List<SearchMasterDataObject> masterDataList = new ArrayList<>();

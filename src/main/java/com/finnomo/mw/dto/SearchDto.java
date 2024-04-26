@@ -10,6 +10,7 @@ import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 
+import io.swagger.annotations.ApiModelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -19,6 +20,10 @@ public class SearchDto implements Serializable {
 	private static final long serialVersionUID = 3903240515889955739L;
 
 //	request from frontend
+	@ApiModelProperty(value = "Creator Merchant code")
+	@Schema(description = "This is creater merchant code field")
+	private String creatorMerchantCode;
+	
 	@Schema(description = "This is customer/org mobile field")
 	private String mobile;
 	@Schema(description = "This is customer/org email field")
