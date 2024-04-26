@@ -125,7 +125,7 @@ public class SearchServiceImpl implements SearchService {
 		if(StringUtils.isNotEmpty(searchDto.getCreatorMerchantCode()))
 		{
 			profiles = profiles.stream()
-					.filter(profile -> profile.getCreatorMerchantCode().equals(searchDto.getCreatorMerchantCode()))
+					.filter(profile -> searchDto.getCreatorMerchantCode().equals(profile.getCreatorMerchantCode()))
 					.collect(Collectors.toList());
 			log.info("filtered list based on  CreatorMerchantCode: {}",profiles);
 		}
