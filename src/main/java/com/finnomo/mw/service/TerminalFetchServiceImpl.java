@@ -107,6 +107,7 @@ public class TerminalFetchServiceImpl implements FetchUserService {
 			}
 			orgMasterDataObject.setTerminal(terminalDetailList);
 			orgMasterDataObject.setPageData(responseDTO != null ? responseDTO.getPageData() : null);
+			log.info("Response found is :{}", orgMasterDataObject);
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getMessage());
 		}
