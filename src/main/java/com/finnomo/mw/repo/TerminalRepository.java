@@ -87,4 +87,12 @@ public class TerminalRepository {
 				Utility.getPageableParams(pageable));
 	}
 	
+	public ResponseDTO findAllByParentOrganizationIdNonPageable(Long parentOorganizationId,Pageable pageable) {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(PARENT_ORGANIZATION_ID, parentOorganizationId, SearchOperation.EQUAL),
+						new SearchCriteria(ApplicationConstants.IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
+		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.TERMINAL_DETAILS, criterias,
+				null);
+		}
+	
 }
