@@ -44,5 +44,5 @@ public class CustomerAuth implements Serializable {
 	private Boolean isBiometricEnabled;
 	private Timestamp fisrtLoginDatetime;
 	private Boolean isPasswordTemporary;
-	private Boolean isDeleted;
+	private boolean isDeleted;
 }
