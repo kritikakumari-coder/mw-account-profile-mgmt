@@ -374,13 +374,15 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 					agentDetail.getEmail());
 			if (userDetail != null) {
 				log.info("user detail found for agent");
-				userDetailRepository.update(updateParamMap, userDetail);
+				userDetail.setDeleted(true);
+				userDetailRepository.save(userDetail);
+				
 				log.info("user detail marked inactive, fetching auth");
 				CustomerAuth auth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
 				if (auth != null) {
-					updateParamMap.put(ApplicationConstants.IS_ENABLED, Boolean.FALSE);
-					customerAuthRepository.update(updateParamMap, auth);
-					updateParamMap.remove(ApplicationConstants.IS_ENABLED);
+					auth.setIsDeleted(true);
+					auth.setIsEnabled(false);
+					customerAuthRepository.save(auth);
 					log.info("auth marked inactive");
 				}
 
