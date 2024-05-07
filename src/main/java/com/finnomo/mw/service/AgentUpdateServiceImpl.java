@@ -380,7 +380,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 				log.info("user detail marked inactive, fetching auth");
 				CustomerAuth auth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
 				if (auth != null) {
-					auth.setIsDeleted(true);
+					auth.setDeleted(true);
 					auth.setIsEnabled(false);
 					customerAuthRepository.save(auth);
 					log.info("auth marked inactive");
