@@ -41,6 +41,7 @@ import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.AgentDetail.AgentLevel;
+import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.TicketDetailsModel;
 import com.finnomo.mw.model.UserDetail;
@@ -48,6 +49,7 @@ import com.finnomo.mw.repo.AgentAccessRightsRepo;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.BulkUpdateTicketDTO;
 import com.finnomo.mw.repo.CoreTicketServiceImpl;
+import com.finnomo.mw.repo.CustomerAuthRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.TicketCategoryDetailsRepository;
@@ -99,6 +101,9 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 	@Autowired
 	private CoreTicketServiceImpl coreTicketService;
 
+	@Autowired
+	private CustomerAuthRepository customerAuthRepository;
+	
 	@Override
 	public ResponseDTO updateAgent(HttpServletRequest request, AgentUpdateReqDTO agentUpdateDto) {
 		if (agentUpdateDto.getAgentId() == null) {
@@ -301,15 +306,10 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 				pendingTicketDTO.setPendingTicketResponse(pendingResponse);
 				return responseDTOBuilder.build(ResponseCodeConstant.CANNOT_DELETE_AGENT,pendingTicketDTO);
 			}
-			Map<String, Object> updateParamMap = new HashMap<>();
-			updateParamMap.put("isDeleted", Boolean.TRUE);
-			try {
-				updateResponse = agentDetailRepository.updateAgentProfile(String.valueOf(agentDetail.getAgentDetailId()),
-						updateParamMap);
-			} catch (Exception e) {
-				log.info("error in deleting agent profile : {}", e.getMessage());
-				return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
-			}
+			updateResponse = deleteAgent(agentDetail);
+			if(ResponseCodeConstant.FAILURE_CODE==updateResponse.getStatusCode()) 
+				return updateResponse;
+			log.info("agent marked inactive");
 		}
 		return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS,new Object[] {agentDetail!= null ? agentDetail.getAgentName() : null});
 	}
@@ -363,6 +363,36 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 	
 	private boolean checkForOrgAdminAgentBasedOnMobile(Long customerId , String agentMobile) {
 		return Optional.ofNullable(organizationDetailsRepository.findByOrgIdAndAgentMobile(customerId, agentMobile)).isPresent();		
+	}
+	
+	private ResponseDTO deleteAgent(AgentDetail agentDetail) {
+		Map<String, Object> updateParamMap = new HashMap<>();
+		updateParamMap.put(ApplicationConstants.IS_DELETED, Boolean.TRUE);
+		try {
+			log.info("fetching user detail for agent : {}", agentDetail);
+			UserDetail userDetail = userDetailRepository.findByCustomerIdAndEmailIgnoreCase(agentDetail.getCustomerId(),
+					agentDetail.getEmail());
+			if (userDetail != null) {
+				log.info("user detail found for agent");
+				userDetailRepository.update(updateParamMap, userDetail);
+				log.info("user detail marked inactive, fetching auth");
+				CustomerAuth auth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
+				if (auth != null) {
+					updateParamMap.put(ApplicationConstants.IS_ENABLED, Boolean.FALSE);
+					customerAuthRepository.update(updateParamMap, auth);
+					updateParamMap.remove(ApplicationConstants.IS_ENABLED);
+					log.info("auth marked inactive");
+				}
+
+			}
+
+			return agentDetailRepository.updateAgentProfile(String.valueOf(agentDetail.getAgentDetailId()),
+					updateParamMap);
+		} catch (Exception e) {
+			log.info("error in deleting agent profile : {}", e.getMessage());
+			return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+		}
+
 	}
 
 }
