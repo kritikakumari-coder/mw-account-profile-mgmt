@@ -490,24 +490,30 @@ public class SearchServiceImpl implements SearchService {
 	}
 	
 	private List<CustomerProfile> filterIncompleteProfiles(HttpServletRequest request, List<CustomerProfile> profiles) {
-		List<Long> customerIds = profiles.stream().map(CustomerProfile::getCustomerId).collect(Collectors.toList());
-		List<JourneyCustomerIdMapping> journeycodeList = journeyCustomerIdMappingRepository.findByCustomerIds(request, customerIds);
-		if(!CollectionUtils.isEmpty(journeycodeList)) {
-			journeycodeList = journeycodeList.stream()
-					.filter(mapping -> mapping.getStatus() == JourneyCustomerIdMapping.JourneyStatus.ACTIVE)
-					.collect(Collectors.toList());
-			final List<JourneyCustomerIdMapping> finalActiveJourneyCodes = journeycodeList;
+		try {
+			List<Long> customerIds = profiles.stream().map(CustomerProfile::getCustomerId).collect(Collectors.toList());
+			List<JourneyCustomerIdMapping> journeycodeList = journeyCustomerIdMappingRepository.findByCustomerIds(request, customerIds);
+			log.info("Fteched list : {}",journeycodeList);
+			if(!CollectionUtils.isEmpty(journeycodeList)) {
+				journeycodeList = journeycodeList.stream()
+						.filter(mapping -> mapping.getStatus() == JourneyCustomerIdMapping.JourneyStatus.ACTIVE)
+						.collect(Collectors.toList());
+				final List<JourneyCustomerIdMapping> finalActiveJourneyCodes = journeycodeList;
 
-			if(CollectionUtils.isEmpty(finalActiveJourneyCodes)) {
-				return profiles;
+				if(!CollectionUtils.isEmpty(finalActiveJourneyCodes)) {
+					return profiles.stream()
+							.filter(profile -> finalActiveJourneyCodes.stream()
+									.noneMatch(mapping -> mapping.getCustomerId() == profile.getCustomerId()))
+							.collect(Collectors.toList());
+				}
+				
 			}
-			return profiles.stream()
-					.filter(profile -> finalActiveJourneyCodes.stream()
-							.noneMatch(mapping -> mapping.getCustomerId() == profile.getCustomerId()))
-					.collect(Collectors.toList());
-
+			return profiles;
 		}
-		return profiles;
+		catch (Exception e) {
+			log.error("filterIncompleteProfiles error : {}",e.getLocalizedMessage());
+			return profiles;
+		}
 		
 	}
 
