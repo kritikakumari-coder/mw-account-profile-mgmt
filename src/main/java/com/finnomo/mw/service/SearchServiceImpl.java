@@ -40,14 +40,15 @@ import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerWallet;
+import com.finnomo.mw.model.JourneyCustomerIdMapping;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.CustomerKycRepository;
 import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.JourneyCustomerIdMappingRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.search.service.SearchUserFactory;
 import com.finnomo.mw.search.service.SearchUserService;
 import com.finnomo.mw.search.service.SearchUserWallet;
-import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.JourneyCodeUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
@@ -82,6 +83,8 @@ public class SearchServiceImpl implements SearchService {
 
 	@Autowired
 	private OrganizationDetailsRepository organizationDetailsRepo;
+	@Autowired
+	private JourneyCustomerIdMappingRepository journeyCustomerIdMappingRepository;
 
 	@Override
 	public ResponseDTO searchSpecificDetail(HttpServletRequest request, SearchDto searchDto, Pageable pageable,
@@ -129,7 +132,7 @@ public class SearchServiceImpl implements SearchService {
 					.collect(Collectors.toList());
 			log.info("filtered list based on  CreatorMerchantCode: {}",profiles);
 		}
-
+		profiles = filterIncompleteProfiles(request,profiles);
 		log.info("customer ids to search data : {}",
 				profiles.stream().mapToLong(CustomerProfile::getCustomerId).toArray());
 		List<SearchMasterDataObject> masterDataList = new ArrayList<>();
@@ -484,6 +487,28 @@ public class SearchServiceImpl implements SearchService {
 		}
 		responseDto.setData(data);
 		return responseDto;
+	}
+	
+	private List<CustomerProfile> filterIncompleteProfiles(HttpServletRequest request, List<CustomerProfile> profiles) {
+		List<Long> customerIds = profiles.stream().map(CustomerProfile::getCustomerId).collect(Collectors.toList());
+		List<JourneyCustomerIdMapping> journeycodeList = journeyCustomerIdMappingRepository.findByCustomerIds(request, customerIds);
+		if(!CollectionUtils.isEmpty(journeycodeList)) {
+			journeycodeList = journeycodeList.stream()
+					.filter(mapping -> mapping.getStatus() == JourneyCustomerIdMapping.JourneyStatus.ACTIVE)
+					.collect(Collectors.toList());
+			final List<JourneyCustomerIdMapping> finalActiveJourneyCodes = journeycodeList;
+
+			if(CollectionUtils.isEmpty(finalActiveJourneyCodes)) {
+				return profiles;
+			}
+			return profiles.stream()
+					.filter(profile -> finalActiveJourneyCodes.stream()
+							.noneMatch(mapping -> mapping.getCustomerId() == profile.getCustomerId()))
+					.collect(Collectors.toList());
+
+		}
+		return profiles;
+		
 	}
 
 }
