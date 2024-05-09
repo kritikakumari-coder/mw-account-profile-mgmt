@@ -525,7 +525,8 @@ public class SearchServiceImpl implements SearchService {
 					for (CustomerProfile profile : profiles) {
 						boolean found = false;
 						for (JourneyCustomerIdMapping mapping : activeJourneyCodes) {
-							if (mapping.getCustomerId() == profile.getCustomerId()) {
+							log.info("journey code customerId : {} , profile custid : {} ",mapping.getCustomerId(),profile.getCustomerId());
+							if (mapping.getCustomerId().equals(profile.getCustomerId())) {
 								log.info("Active journey codes Exisist with details: {}", mapping);
 								found = true;
 								break;
