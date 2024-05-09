@@ -77,6 +77,9 @@ public class WebClientUtility {
 	private String ticketingSystemUrl;
 	@Value("${mw.wps.base.url}")
 	private String mwWpsBaseUrl;
+	@Value("${registration.url}")
+	private String mwRegBaseUrl;
+	
 	
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
@@ -500,6 +503,8 @@ public class WebClientUtility {
 		switch (urlType) {
 		case WPS:
 			return mwWpsBaseUrl;
+		case ACC_REG:
+			return mwRegBaseUrl;
 		default:
 			return null;
 		}
@@ -509,9 +514,9 @@ public class WebClientUtility {
 	public ResponseDTO callMwViaPostAPI(MWBaseUrlType urlType, String url, Object requestBody,
 			HttpHeaders allHeaders) {
 		try {
-			log.info("callMwViaGetAPI() with urlType :: {}, url :: {} & requestBody :: {}", urlType, url, requestBody);
+			log.info("callMwViaPostAPI() with urlType :: {}, url :: {} & requestBody :: {}", urlType, url, requestBody);
 			URI uri = (new DefaultUriBuilderFactory(getMWWBaseUrl(urlType)).builder().path(url)).build();
-			log.info("callMwViaGetAPI() uri formed :: {}", uri);
+			log.info("callMwViaPostAPI() uri formed :: {}", uri);
 			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(requestBody)
 					.headers(httpHeaders -> httpHeaders.addAll(allHeaders == null ? new HttpHeaders() : allHeaders))
 					.retrieve().bodyToMono(ResponseDTO.class).block();
