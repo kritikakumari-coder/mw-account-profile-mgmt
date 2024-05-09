@@ -494,21 +494,54 @@ public class SearchServiceImpl implements SearchService {
 			List<Long> customerIds = profiles.stream().map(CustomerProfile::getCustomerId).collect(Collectors.toList());
 			List<JourneyCustomerIdMapping> journeycodeList = journeyCustomerIdMappingRepository.findByCustomerIds(request, customerIds);
 			log.info("Fteched list : {}",journeycodeList);
-			if(!CollectionUtils.isEmpty(journeycodeList)) {
-				journeycodeList = journeycodeList.stream()
-						.filter(mapping -> mapping.getStatus() == JourneyCustomerIdMapping.JourneyStatus.ACTIVE)
-						.collect(Collectors.toList());
-				final List<JourneyCustomerIdMapping> finalActiveJourneyCodes = journeycodeList;
-
-				if(!CollectionUtils.isEmpty(finalActiveJourneyCodes)) {
-					return profiles.stream()
-							.filter(profile -> finalActiveJourneyCodes.stream()
-									.noneMatch(mapping -> mapping.getCustomerId() == profile.getCustomerId()))
-							.collect(Collectors.toList());
+//			if(!CollectionUtils.isEmpty(journeycodeList)) {
+//				journeycodeList = journeycodeList.stream()
+//						.filter(mapping -> mapping.getStatus() == JourneyCustomerIdMapping.JourneyStatus.ACTIVE)
+//						.collect(Collectors.toList());
+//				final List<JourneyCustomerIdMapping> finalActiveJourneyCodes = journeycodeList;
+//				log.info("finalActiveJourneyCodes list : {}",finalActiveJourneyCodes);
+//				if(!CollectionUtils.isEmpty(finalActiveJourneyCodes)) {
+//					return profiles.stream()
+//							.filter(profile -> finalActiveJourneyCodes.stream()
+//									.noneMatch(mapping -> mapping.getCustomerId() == profile.getCustomerId()))
+//							.collect(Collectors.toList());
+//				}
+//				
+//			}
+//			return profiles;
+			if (!CollectionUtils.isEmpty(journeycodeList)) {
+				log.info("filtering active journeyCodes");
+				List<JourneyCustomerIdMapping> activeJourneyCodes = new ArrayList<>();
+				for (JourneyCustomerIdMapping mapping : journeycodeList) {
+					if (mapping.getStatus() == JourneyCustomerIdMapping.JourneyStatus.ACTIVE) {
+						activeJourneyCodes.add(mapping);
+					}
 				}
-				
+
+				log.info("Active journey codes list: {}", activeJourneyCodes);
+
+				if (!CollectionUtils.isEmpty(activeJourneyCodes)) {
+					List<CustomerProfile> filteredProfiles = new ArrayList<>();
+					for (CustomerProfile profile : profiles) {
+						boolean found = false;
+						for (JourneyCustomerIdMapping mapping : activeJourneyCodes) {
+							if (mapping.getCustomerId() == profile.getCustomerId()) {
+								log.info("Active journey codes Exisist with details: {}", mapping);
+								found = true;
+								break;
+							}
+						}
+						if (!found) {
+							filteredProfiles.add(profile);
+						}
+					}
+					log.info("profile after filter : {}",filteredProfiles);
+					return filteredProfiles;
+				}
 			}
+			log.info("profile with no filter filter : {}",profiles);
 			return profiles;
+
 		}
 		catch (Exception e) {
 			log.error("filterIncompleteProfiles error : {}",e.getLocalizedMessage());
