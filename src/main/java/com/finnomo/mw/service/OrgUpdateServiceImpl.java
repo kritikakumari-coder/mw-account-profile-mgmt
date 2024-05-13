@@ -184,7 +184,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			if (!CollectionUtils.isEmpty(tickets)) {
 				log.info("Pending ticket already found in system with ticketId: {}", tickets.get(0).getTicketId());
 				throw new ValidationException(ResponseCodeConstant.TICKET_ALREADY_PRESENT,
-						new Object[] { orgUpdateDto.getRequestType(), tickets.get(0).getTicketId() });
+						new Object[] { orgUpdateDto.getRequestType(), String.valueOf(tickets.get(0).getTicketId())});
 			}
 			log.info("No pending ticket for {} for {}", orgUpdateDto.getCustomerId(), orgUpdateDto.getRequestType());
 
