@@ -524,6 +524,7 @@ public class SearchServiceImpl implements SearchService {
 					List<CustomerProfile> filteredProfiles = new ArrayList<>();
 					for (CustomerProfile profile : profiles) {
 						boolean found = false;
+						log.info("profile : {}",profile);
 						for (JourneyCustomerIdMapping mapping : activeJourneyCodes) {
 							log.info("journey code customerId : {} , profile custid : {} ",mapping.getCustomerId(),profile.getCustomerId());
 							if (mapping.getCustomerId().equals(profile.getCustomerId())) {
@@ -533,6 +534,7 @@ public class SearchServiceImpl implements SearchService {
 							}
 						}
 						if (!found) {
+							log.info("not found with profile : {}",profile);
 							filteredProfiles.add(profile);
 						}
 					}
