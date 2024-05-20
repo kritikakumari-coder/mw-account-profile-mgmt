@@ -68,13 +68,13 @@ spec:
           secretName: keystore-mw-public-pfx
       livenessProbe:
           httpGet:
-            path: /account-auth-mgmt/actuator/health
+            path: /account-profile-mgmt/actuator/health
             port: 8080
           initialDelaySeconds: 10
           periodSeconds: 10
       readinessProbe:
           httpGet:
-            path: /account-auth-mgmt/actuator/health
+            path: /account-profile-mgmt/actuator/health
             port: 8080
           initialDelaySeconds: 20
           periodSeconds: 5
