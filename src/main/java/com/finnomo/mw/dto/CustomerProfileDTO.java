@@ -80,5 +80,8 @@ public class CustomerProfileDTO {
 	Timestamp updateTimestamp;
 
 	private UserSubType userSubType;
+	
+	private String leavingReason;
+	private Timestamp deregisterTimestamp;
 
 }
