@@ -81,7 +81,7 @@ public class CustomerProfileDTO {
 
 	private UserSubType userSubType;
 	
-	private String leavingReason;
-	private Timestamp deregisterTimestamp;
+//	private String leavingReason;
+//	private Timestamp deregisterTimestamp;
 
 }
