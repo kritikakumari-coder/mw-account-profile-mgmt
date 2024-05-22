@@ -50,4 +50,7 @@ public class AgentDetail implements Serializable {
 	private Long resetAttempt;
 	private String passwordLink;
 	private Timestamp lastEmailSentTime;
+	// CR261
+	private String lastLongitude;
+	private String lastLatitude;
 }
