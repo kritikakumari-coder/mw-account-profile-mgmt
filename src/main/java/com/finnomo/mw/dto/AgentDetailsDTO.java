@@ -117,6 +117,9 @@ public class AgentDetailsDTO {
 	private String storeSubType;
 
 	private String agentOtherMobile;
+	// CR261
+	private String lastLongitude;
+	private String lastLatitude;
 
 	public void setRfiFields(List<CustomerRFIFields> rfiList) {
 		StringBuilder strBuilder = new StringBuilder();
