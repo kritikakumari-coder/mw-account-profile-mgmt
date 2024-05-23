@@ -67,11 +67,6 @@ public class TerminalCsvService {
 	    };
 
 	}
-	//"terminalId", "terminalName", "parentOrganizationId", "status", "ssmLatitude", "ssmLongitude",
-	//	        "ssmAddress", "ssmCoordinates", "lastUpdatedDate", "createdDate", "createdAgentId", "createdAgentName",
-	//	        "terminalCategory", "userName", "storeId", "notificationEnabled", "storeName", "isDeleted", "enableRefund",
-	//	        "posModel", "simNumber", "posDeviceId", "msisdn", "customerPaymentPOS", "cashInPOS"
-	// "ORGANIZATION_NAME", "REFUND",
 
 	private static String[] getValues(TerminalDTO terminal) {
 	    String terminalId = terminal.getTerminalId() != null ? String.valueOf(terminal.getTerminalId()) : "";

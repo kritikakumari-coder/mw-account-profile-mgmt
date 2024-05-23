@@ -96,7 +96,12 @@ public class DownloadTerminalServiceImpl implements DownloadService {
 			String fileName = getFileName(fetchDto.getFileType());
 			if (fetchDto.getFileType() == null)
 				fetchDto.setFileType(FileType.CSV);
-			executeCsvRequest(csvString, response, fileName);
+			if(FileType.CSV.equals(fetchDto.getFileType())){
+				executeCsvRequest(csvString, response, fileName);
+			} else if(FileType.PDF.equals(fetchDto.getFileType())){
+				executePdfRequest(csvString, response, fileName);
+			}
+
 
 		} catch (Exception e) {
 			log.error(LoggerConstants.ERROR_OCCURED, e.getLocalizedMessage());
