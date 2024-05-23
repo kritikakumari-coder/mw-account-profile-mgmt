@@ -8,6 +8,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -22,6 +23,7 @@ import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.SearchCriteria;
 import com.finnomo.mw.util.SearchCriteria.SearchOperation;
+import com.finnomo.mw.util.Utility;
 import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +34,7 @@ public class UserDetailRepository {
 	
 	public static final String IS_DELETED = "isDeleted";
 	private static final String CUSTOMER_ID = "customerId";
+	private static final String CREATED_ON = "createdOn";
 
 	@Value("${core.profile.url}")
 	private String profileURI;
@@ -122,6 +125,15 @@ public class UserDetailRepository {
 	
 	public UserDetail saveCore(UserDetail userDetail) {
 		return webClient.saveCore(CoreAPIConstants.USER_DETAIL, userDetail, UserDetail.class);
+	}
+	
+	public List<UserDetail> findAllByCustomerIdOrderByCreatedOn(Long customerId){
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(CUSTOMER_ID, customerId, EQUAL),
+				new SearchCriteria(IS_DELETED, false, EQUAL));
+
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.USER_DETAIL, criterias, Utility.getSortParam(CREATED_ON,Direction.ASC));
+
+		return webClient.getInstances(responseDTO, UserDetail.class);
 	}
 	
 }
