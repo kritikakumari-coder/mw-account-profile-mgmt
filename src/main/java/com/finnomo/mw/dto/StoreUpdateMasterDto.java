@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.CustomerAuth;
 import com.finnomo.mw.model.CustomerProfile;
@@ -27,5 +29,6 @@ public class StoreUpdateMasterDto {
 	private UserDetail userDetail;
 	private CustomerAuth customerAuth;
 	private Address address;
+	private List<UserDetail> allUserDetails;
 
 }
