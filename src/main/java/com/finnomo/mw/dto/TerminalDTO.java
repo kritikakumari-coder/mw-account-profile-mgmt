@@ -56,5 +56,6 @@ public class TerminalDTO implements Serializable {
 	private Boolean customerPaymentPOS;
 	private Boolean cashInPOS;
 	private String ipAddress;
+	private String parentOrganizationName;
 	
 }
