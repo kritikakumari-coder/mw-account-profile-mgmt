@@ -37,8 +37,6 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
-import com.finnomo.mw.onboard.util.One97PayWalletEncription;
-import com.finnomo.mw.onboard.util.One97PayWalletWebEncription;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
