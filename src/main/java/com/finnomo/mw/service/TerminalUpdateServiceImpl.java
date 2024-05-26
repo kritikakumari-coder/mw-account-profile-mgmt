@@ -163,7 +163,7 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 						.createdOn(new Timestamp(System.currentTimeMillis()))
 						.updateTimestamp(new Timestamp(System.currentTimeMillis()))
 						.registrationMode(Channel.WEB.toString()).username(terminalUpdateDTO.getUserName())
-						.password(terminalUpdateDTO.getEncPassword()).build();
+						.password(Utility.getEncodedPassword(request, terminalUpdateDTO.getEncPassword())).build();
 
 				UserDetail userdetail = UserDetail.builder()
 						.customerId(terminalDetails.getStoreId())
@@ -181,7 +181,7 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 //				CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(terminalDetails.getStoreId());
 				
 				Map<String, Object> updateParamMap = new HashMap<>();
-				updateParamMap.put(ApplicationConstants.PASSWORD, terminalUpdateDTO.getEncPassword());
+				updateParamMap.put(ApplicationConstants.PASSWORD, Utility.getEncodedPassword(request, terminalUpdateDTO.getEncPassword()));
 				updateParamMap.put(ApplicationConstants.UPDATE_TIMESTAMP, DateUtility.getCurrentTimeStamp());				
 				customerAuthRepository.update(updateParamMap, auth.getCustomerAuthId());
 			}

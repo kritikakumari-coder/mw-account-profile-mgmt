@@ -37,6 +37,8 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.onboard.util.One97PayWalletEncription;
+import com.finnomo.mw.onboard.util.One97PayWalletWebEncription;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -396,5 +398,19 @@ public class Utility {
 		log.info("microservice called is : {} with correlation id to pass  in next call is : {}", microServiceName,
 				token);
 		return token;
+	}
+//	password should be plain text
+	public static String getEncodedPassword(HttpServletRequest request, String password) {
+		if (StringUtils.isBlank(password))
+			return null;
+		Channel channel = getChannel(request);
+		if (Channel.WEB.equals(channel) || Channel.ECR.equals(channel)) {
+			String tempPass = One97PayWalletWebEncription.decrypt(password);
+			return One97PayWalletEncription.encrypt(tempPass);
+		}
+		if (Channel.APP.equals(channel)) {
+			return password;
+		}
+		return null;
 	}
 }
