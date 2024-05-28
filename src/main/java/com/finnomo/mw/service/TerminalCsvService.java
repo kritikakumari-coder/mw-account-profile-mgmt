@@ -59,11 +59,11 @@ public class TerminalCsvService {
 
 	private static String[] getHeaders() {
 	    return new String[] {
-	        "terminalId", "terminalName", "parentOrganizationId", "status", "ssmLatitude", "ssmLongitude",
-	        "ssmAddress", "ssmCoordinates", "lastUpdatedDate", "createdDate", "createdAgentId", "createdAgentName",
-	        "terminalCategory", "userName", "storeId", "notificationEnabled", "storeName", "isDeleted", "enableRefund",
-	        "posModel", "simNumber", "posDeviceId", "msisdn", "customerPaymentPOS", "cashInPOS"
 	        // Add more headers here if needed
+				"ORGANIZATION_ID", "ORGANIZATION_NAME", "STORE_ID", "STORE_NAME", "TERMINAL_ID", "TERMINAL_NAME",
+				"STATUS", "ADDRESS", " LATITUDE", "LONGITUDE", "SSM_COORDINATES", "CREATED_DATE_TIME", "LAST_UPDATED_DATE_TIME",
+				"CREATED_AGENT_NAME", "CREATED_AGENTID", "USER_NAME", "TERMINAL_CATEGORY", "POS_MODEL", "MSISDN", "SIM_NUMBER",
+				"POS_DEVICE_ID", "REFUND", "IP_ADDRESS"
 	    };
 
 	}
@@ -84,21 +84,18 @@ public class TerminalCsvService {
 	    String terminalCategory = terminal.getTerminalCategory() != null ? terminal.getTerminalCategory().toString() : "";
 	    String userName = terminal.getUserName() != null ? terminal.getUserName() : "";
 	    String storeId = terminal.getStoreId() != null ? String.valueOf(terminal.getStoreId()) : "";
-	    String notificationEnabled = terminal.getNotificationEnabled() != null ? terminal.getNotificationEnabled().toString() : "";
 	    String storeName = terminal.getStoreName() != null ? terminal.getStoreName() : "";
-	    String isDeleted = terminal.getIsDeleted() != null ? terminal.getIsDeleted().toString() : "";
 	    String enableRefund = terminal.getEnableRefund() != null ? terminal.getEnableRefund().toString() : "";
 	    String posModel = terminal.getPosModel() != null ? terminal.getPosModel().toString() : "";
 	    String simNumber = terminal.getSimNumber() != null ? terminal.getSimNumber() : "";
 	    String posDeviceId = terminal.getPosDeviceId() != null ? terminal.getPosDeviceId() : "";
 	    String msisdn = terminal.getMsisdn() != null ? terminal.getMsisdn() : "";
-	    String customerPaymentPOS = terminal.getCustomerPaymentPOS() != null ? terminal.getCustomerPaymentPOS().toString() : "";
-	    String cashInPOS = terminal.getCashInPOS() != null ? terminal.getCashInPOS().toString() : "";
+		String parentOrganizationName = terminal.getParentOrganizationName()!= null ? terminal.getParentOrganizationName() : "";
+		String ipAddress = terminal.getIpAddress()!= null ? terminal.getIpAddress() : "";
 
-	    return new String[] { terminalId, terminalName, parentOrganizationId, status, ssmLatitude, ssmLongitude,
-	        ssmAddress, ssmCoordinates, lastUpdatedDate, createdDate, createdAgentId, createdAgentName, terminalCategory,
-	        userName, storeId, notificationEnabled, storeName, isDeleted, enableRefund, posModel, simNumber, posDeviceId,
-	        msisdn, customerPaymentPOS, cashInPOS
+	    return new String[] { parentOrganizationId, parentOrganizationName, storeId, storeName, terminalId, terminalName,
+				status, ssmAddress, ssmLatitude, ssmLongitude, ssmCoordinates, createdDate, lastUpdatedDate, createdAgentName,
+				createdAgentId, userName, terminalCategory, posModel, msisdn, simNumber, posDeviceId, enableRefund, ipAddress
 	        // Add more values here if needed
 	    };
 	}

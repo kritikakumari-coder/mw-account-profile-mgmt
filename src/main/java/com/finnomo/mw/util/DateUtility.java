@@ -31,6 +31,7 @@ public class DateUtility {
 	public static final String YYYY_MM_DD_T_HHMMSS_SSS_Z = "YYYY-MM-DD'T'HH:mm:ss.SSS'Z'";
 	public static final String YYYY_MM_DD_T_HHMMSS_SSS_XXX = "yyyy-MM-dd'T'HH:mm:ss.SSSXXX";
 	public static final String DD_MM_YYYY_HH_MM_SS_AA = "dd-MM-yyyy hh:mm:ss aa";
+	public static final String YYYY_MM_DD_HH_MM_SS = "YYYYMMDDHHMMSS";
 
 	private DateUtility() {
 	}

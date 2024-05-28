@@ -157,13 +157,17 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 					&& !StringUtils.isBlank(terminalUpdateDTO.getEncPassword())
 					&& (TerminalCategory.POS.equals(terminalUpdateDTO.getTerminalCategory())
 							|| TerminalCategory.POS.equals(terminalDetails.getTerminalCategory()))) {
+				String password = Utility.getEncodedPassword(request, terminalUpdateDTO.getEncPassword());
+				log.info("EncodedPassword : {} ",password);
+				if(StringUtils.isBlank(password))
+					return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 				updateTerminalParamMap.put(ApplicationConstants.TERMINAL_USERNAME, terminalUpdateDTO.getUserName());
 
 				CustomerAuth customerAuth = CustomerAuth.builder().isEnabled(true)
 						.createdOn(new Timestamp(System.currentTimeMillis()))
 						.updateTimestamp(new Timestamp(System.currentTimeMillis()))
 						.registrationMode(Channel.WEB.toString()).username(terminalUpdateDTO.getUserName())
-						.password(terminalUpdateDTO.getEncPassword()).build();
+						.password(password).build();
 
 				UserDetail userdetail = UserDetail.builder()
 						.customerId(terminalDetails.getStoreId())
@@ -179,9 +183,12 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 
 			if (!StringUtils.isBlank(terminalUpdateDTO.getEncPassword()) && terminalDetails.getUserName() != null) {
 //				CustomerAuth customerAuth = customerAuthRepository.findByCustomerId(terminalDetails.getStoreId());
-				
+				String password = Utility.getEncodedPassword(request, terminalUpdateDTO.getEncPassword());
+				log.info("EncodedPassword : {} ",password);
+				if(StringUtils.isBlank(password))
+					return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 				Map<String, Object> updateParamMap = new HashMap<>();
-				updateParamMap.put(ApplicationConstants.PASSWORD, terminalUpdateDTO.getEncPassword());
+				updateParamMap.put(ApplicationConstants.PASSWORD, password);
 				updateParamMap.put(ApplicationConstants.UPDATE_TIMESTAMP, DateUtility.getCurrentTimeStamp());				
 				customerAuthRepository.update(updateParamMap, auth.getCustomerAuthId());
 			}

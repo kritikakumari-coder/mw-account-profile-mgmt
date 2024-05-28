@@ -397,4 +397,18 @@ public class Utility {
 				token);
 		return token;
 	}
+//	password should be plain text
+	public static String getEncodedPassword(HttpServletRequest request, String password) {
+		if (StringUtils.isBlank(password))
+			return null;
+		Channel channel = getChannel(request);
+		if (Channel.WEB.equals(channel) || Channel.ECR.equals(channel)) {
+			String tempPass = One97PayWalletWebEncription.decrypt(password);
+			return One97PayWalletEncription.encrypt(tempPass);
+		}
+		if (Channel.APP.equals(channel)) {
+			return password;
+		}
+		return null;
+	}
 }

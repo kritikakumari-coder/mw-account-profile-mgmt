@@ -22,11 +22,13 @@ import static com.finnomo.mw.repo.CustomerProfileRepository.USER_SUB_TYPE;
 
 import java.sql.Timestamp;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.transaction.Transactional;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -44,7 +46,6 @@ import com.finnomo.mw.dto.StoreUpdateMasterDto;
 import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.OrganizationType;
-import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
@@ -114,7 +115,6 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 			StoreUpdateMasterDto masterDto) {
 		validateChannel(request);
 		validateStore(storeUpdateDto, masterDto);
-	//	validateMobile(request, storeUpdateDto);  MM-10832 : Mobile Validation removed for store
 		validateEmail(storeUpdateDto);
 		validateOrganization(storeUpdateDto, masterDto);
 		validateAddress(masterDto);
@@ -139,24 +139,6 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		}
 		storeUpdateDto.setOrganizationCode(String.valueOf(store.getParentCustomerId()));
 		masterDto.setStore(store);
-	}
-
-	private void validateMobile(HttpServletRequest request, StoreUpdateDto storeUpdateDto) {
-		String mobile = storeUpdateDto.getMobile();
-		if (StringUtils.isBlank(mobile))
-			return;
-		if (!ValidatorUtility.isValidMsisdn(mobile)) {
-			log.info("invalid mobile: {}", mobile);
-			throw new ValidationException(ResponseCodeConstant.INVALID_MSISDN_CODE);
-		}
-		UserType userType = Utility.getUserType(request);
-		UserSubType userSubType = Utility.getUserSubType(request);
-		CustomerProfile customerProfile = customerProfileRepository.findFirstByMobileAndUserTypeAndUserSubType(mobile,
-				userType, userSubType);
-		if (customerProfile != null) {
-			log.info("user already exist for mobile: {}, userType: {}, userSubType: {}", mobile, userType, userSubType);
-			throw new ValidationException(ResponseCodeConstant.USER_ALREDY_EXISTS_CODE);
-		}
 	}
 
 	private void validateEmail(StoreUpdateDto storeUpdateDto) {
@@ -191,12 +173,14 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 	}
 
 	private void validateUserDetail(StoreUpdateMasterDto masterDto) {
-		UserDetail userDetail = userDetailRepository.findFirstByCustomerId(masterDto.getStore().getCustomerId());
-		if (userDetail == null) {
+		List<UserDetail> userDetails=userDetailRepository.findAllByCustomerIdOrderByCreatedOn(masterDto.getStore().getCustomerId());
+		if (CollectionUtils.isEmpty(userDetails)) {
 			log.info("Store user details does not exist for customerId: {}", masterDto.getStore().getCustomerId());
 			throw new ValidationException(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 		}
-		masterDto.setUserDetail(userDetail);
+		masterDto.setUserDetail(userDetails.get(0));
+		masterDto.setAllUserDetails(userDetails);
+
 	}
 
 	private void validateCustomerAuth(StoreUpdateMasterDto masterDto) {
@@ -214,18 +198,24 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		CustomerProfile storeProfile = masterDto.getStore();
 		if (StringUtils.isNotBlank(storeUpdateDto.getMobile())) {
 			storeUpdateDetails.put(MOBILE, storeUpdateDto.getMobile());
-			masterDto.getUserDetail().setMobile(storeUpdateDto.getMobile());
+			masterDto.getAllUserDetails().get(0).setMobile(storeUpdateDto.getMobile());
 			if (StringUtils.equals(masterDto.getStore().getMobile(), masterDto.getUserDetail().getUsername()))
-				masterDto.getUserDetail().setUsername(storeUpdateDto.getMobile());
+				masterDto.getAllUserDetails().get(0).setUsername(storeUpdateDto.getMobile());
 		}
 		if (StringUtils.isNotBlank(storeUpdateDto.getEmail())) {
-			masterDto.getUserDetail().setEmail(storeUpdateDto.getEmail());
+			masterDto.getAllUserDetails().get(0).setEmail(storeUpdateDto.getEmail());
 			storeUpdateDetails.put(EMAIL, storeUpdateDto.getEmail());
 			if (StringUtils.equals(masterDto.getStore().getEmail(), masterDto.getUserDetail().getUsername()))
-				masterDto.getUserDetail().setUsername(storeUpdateDto.getEmail());
+				masterDto.getAllUserDetails().get(0).setUsername(storeUpdateDto.getEmail());
 		}
 		if (storeUpdateDto.getUserSubType() != null)
+		{
 			storeUpdateDetails.put(USER_SUB_TYPE, storeUpdateDto.getUserSubType());
+			for(UserDetail userDetail : masterDto.getAllUserDetails())
+			{
+				userDetail.setUserSubType(storeUpdateDto.getUserSubType());
+			}
+		}
 		storeUpdateDetails.put(FIRST_NAME,
 				StringUtils.defaultIfBlank(storeUpdateDto.getFirstName(), storeProfile.getFirstName()));
 		storeUpdateDetails.put(NATIONALITY,
@@ -325,7 +315,7 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 			Map<String, Object> addressUpdateDetails) {
 		ResponseDTO responseDTO = responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 		CustomerProfile store = masterDto.getStore();
-		UserDetail storeAgent = masterDto.getUserDetail();
+		List<UserDetail> userDetails = masterDto.getAllUserDetails();
 		QueueDTO queueDTO = null;
 		Map<String, Object> map = new HashMap<>();
 		map.put(ApplicationConstants.ORGANIZATION_NAME, masterDto.getOrganization().getFullName());
@@ -359,7 +349,10 @@ public class StoreUpdateServiceImpl implements StoreUpdateService {
 		if (responseDTO.getStatusCode() > ResponseCodeConstant.SUCCESS_CODE) {
 			responseDTO.setMessage("Store updated succesfully");
 		}
-		userDetailRepository.save(storeAgent);
+		for(UserDetail userDetail :  userDetails)
+		{
+			userDetailRepository.save(userDetail);
+		}
 		queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.SUCCESS_STORE_UPDATION)
 				.customerId(masterDto.getStore().getCustomerId()).lang(masterDto.getStore().getAppLanguage())
 				.additionalFields(map).build();
