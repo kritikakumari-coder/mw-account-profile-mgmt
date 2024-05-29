@@ -58,13 +58,13 @@ spec:
           httpGet:
             path: /account-profile-mgmt/actuator/health
             port: 8080
-          initialDelaySeconds: 100
+          initialDelaySeconds: 50
           periodSeconds: 10
         readinessProbe:
           httpGet:
             path: /account-profile-mgmt/actuator/health
             port: 8080
-          initialDelaySeconds: 130
+          initialDelaySeconds: 70
           periodSeconds: 5
         
          
