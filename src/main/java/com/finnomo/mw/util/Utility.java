@@ -160,7 +160,7 @@ public class Utility {
 
 		if (request.getAttribute(ApplicationConstants.CUSTOMER_ID) == null) {
 			String customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
-			if (customerId != null)
+			if (StringUtils.isNotEmpty(customerId) && !" ".equals(customerId))
 				return Long.valueOf(customerId);
 			return null;
 		}
