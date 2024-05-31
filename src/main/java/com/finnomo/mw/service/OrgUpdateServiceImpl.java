@@ -355,10 +355,11 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		ValidatorUtility.isNotNull(ticket, ResponseCodeConstant.INVALID_TICKET_NUMBER);
 
 //		No data found if ticket is closed
-		if (!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
-			CompareDataResponseDto closedTicketResponse= Utility.getObjectFromTicketData(ticket.getTicketData(), CompareDataResponseDto.class);
-			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, closedTicketResponse);
-		}
+		// removing this check so that comparison data for closed tickets can be made for closed tickets as well. 
+//		if (!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
+//			CompareDataResponseDto closedTicketResponse= Utility.getObjectFromTicketData(ticket.getTicketData(), CompareDataResponseDto.class);
+//			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, closedTicketResponse);
+//		}
 
 		String ticketData = ticket.getTicketData();
 		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstant.NO_DATA_FOUND_CODE);
