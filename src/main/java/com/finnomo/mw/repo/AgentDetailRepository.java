@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
@@ -242,7 +243,8 @@ public class AgentDetailRepository {
 	}
 	public AgentDetail findFirstByCustomerIdAndMobile(Long customerId, String mobile) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MOBILE, mobile, SearchOperation.MATCH),
-				new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+				new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
@@ -250,7 +252,7 @@ public class AgentDetailRepository {
 	}
 	public AgentDetail getAgentDetail(OrganizationDetails orgDetails) {
 		AgentDetail agentDetail = null;
-		if (orgDetails != null) {
+		if (orgDetails != null && StringUtils.isNotBlank(orgDetails.getAgentMobileNumber())) {
 			agentDetail = findFirstByCustomerIdAndMobile(orgDetails.getOrgId(),
 					orgDetails.getAgentMobileNumber());
 

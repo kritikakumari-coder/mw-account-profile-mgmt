@@ -2,6 +2,7 @@ package com.finnomo.mw.search.service;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -35,7 +36,8 @@ public class SearchUserAgentDetails implements SearchUserService {
 		log.info("finding agents for customerId: {}", profile.getCustomerId());
 		AgentDetail agentDetail = null;
 		OrganizationDetails org = organizationDetailsRepository.findByOrgId(profile.getCustomerId());
-		if (org != null) {
+		if (org != null && StringUtils.isNotBlank(org.getAgentMobileNumber())) {
+			
 			agentDetail = agentDetailRepository.findFirstByCustomerIdAndMobile(profile.getCustomerId(),
 					org.getAgentMobileNumber());
 

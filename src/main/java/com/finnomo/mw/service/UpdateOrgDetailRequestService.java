@@ -145,7 +145,10 @@ public class UpdateOrgDetailRequestService extends BORequest {
 						.setCcExpiry(DateUtility.getDateFromLong(Long.parseLong(updateDetails.getCcExpiry()), DateUtility.DD_MM_YYYY));
 			
 			if(StringUtils.isNotBlank(updateDetails.getAdminAgentEmail())) {
+				log.info("updated AdminAgent for org: {} started", orgUpdateDetailDto.getCustomerId());
 				updateAdminAgent(orgDetails,updateDetails.getAdminAgentEmail());
+				log.info("updated AdminAgent for org: {} completed", orgUpdateDetailDto.getCustomerId());
+
 			}
 			masterData.setOrganizationDetails(orgDetails);
 		}
