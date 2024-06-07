@@ -22,7 +22,6 @@ import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrganisationBeneficiaryBank;
-import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.OrganisationBeneficiaryBank.OrganizationSubAccountType;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.OrganisationBankRepository;
@@ -100,7 +99,7 @@ public class UpdateOrgBankRequestService extends BORequest {
 		orgBank.setIsAccountVerified(Boolean.FALSE);
 		organisationBankRepository.save(orgBank);
 
-		AgentDetail adminAgent = getAgentDetail(orgUpdateDto.getOrgDetails());
+		AgentDetail adminAgent = agentDetailRepository.getAgentDetail(orgUpdateDto.getOrgDetails());
 		if (adminAgent != null) {
 			Map<String, Object> map = new HashMap<>();
 			map.put(EngagementConstants.FIRST_NAME, orgUpdateBankDto.getCustomerProfile().getFirstName());
@@ -119,19 +118,4 @@ public class UpdateOrgBankRequestService extends BORequest {
 	private OrgUpdateBankDto getDTO(OrgUpdateDto orgUpdateDto) {
 		return (OrgUpdateBankDto) orgUpdateDto;
 	}
-	private AgentDetail getAgentDetail(OrganizationDetails orgDetails) {
-		AgentDetail agentDetail = null;
-		if (orgDetails != null) {
-			agentDetail = agentDetailRepository.findFirstByCustomerIdAndMobile(orgDetails.getOrgId(),
-					orgDetails.getAgentMobileNumber());
-
-		}
-		if (agentDetail == null) {
-			agentDetail = agentDetailRepository.findAdminAgent(orgDetails.getOrgId());
-
-		}
-		return agentDetail;
-
-	}
-
 }

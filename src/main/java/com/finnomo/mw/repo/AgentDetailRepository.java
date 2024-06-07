@@ -15,6 +15,7 @@ import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.model.AgentDetail;
+import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.SearchCriteria;
@@ -247,6 +248,19 @@ public class AgentDetailRepository {
 
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
-	
+	public AgentDetail getAgentDetail(OrganizationDetails orgDetails) {
+		AgentDetail agentDetail = null;
+		if (orgDetails != null) {
+			agentDetail = findFirstByCustomerIdAndMobile(orgDetails.getOrgId(),
+					orgDetails.getAgentMobileNumber());
+
+		}
+		if (agentDetail == null) {
+			agentDetail = findAdminAgent(orgDetails.getOrgId());
+
+		}
+		return agentDetail;
+
+	}
 
 }

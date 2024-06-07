@@ -105,7 +105,7 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		}
 		CustomerProfile orgProfile = customerProfileRepository.findByCustomerIdAndUserType(orgUpdateDto.getCustomerId(),
 				UserType.ORGANIZATION);
-		AgentDetail agentDetail = getAgentDetail(orgDetails);
+		AgentDetail agentDetail = agentDetailRepo.getAgentDetail(orgDetails);
 		
 		String email = agentDetail.getEmail() == null ? orgProfile.getEmail() : agentDetail.getEmail();
 		log.info("Sending email to agent id : {} and email id : {}",agentDetail.getAgentDetailId(),email);
@@ -150,20 +150,6 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 	
 	private OrgUpdateFunctionalityDto getDTO(OrgUpdateDto orgUpdateDto) {
 		return (OrgUpdateFunctionalityDto) orgUpdateDto;
-	}
-	private AgentDetail getAgentDetail(OrganizationDetails orgDetails) {
-		AgentDetail agentDetail = null;
-		if (orgDetails != null) {
-			agentDetail = agentDetailRepo.findFirstByCustomerIdAndMobile(orgDetails.getOrgId(),
-					orgDetails.getAgentMobileNumber());
-
-		}
-		if (agentDetail == null) {
-			agentDetail = agentDetailRepo.findAdminAgent(orgDetails.getOrgId());
-
-		}
-		return agentDetail;
-
 	}
 
 }

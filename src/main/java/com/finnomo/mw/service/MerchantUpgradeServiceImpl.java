@@ -251,7 +251,7 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 		QueueDTO queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.UPGRADE_MERCHANT)
 				.lang(customerProfile.getAppLanguage()).additionalFields(map).build();
 		
-		AgentDetail agentDetail = getAgentDetail(merchantUpgradeDto.getOrganizationDetails());
+		AgentDetail agentDetail = agentDetailRepository.getAgentDetail(merchantUpgradeDto.getOrganizationDetails());
 		if (agentDetail != null) {
 			log.info("admin agent found for customerId: {}", customerProfile.getCustomerId());
 			queueDTO.setAgentId(agentDetail.getAgentDetailId());
@@ -268,20 +268,6 @@ public class MerchantUpgradeServiceImpl implements MerchantUpgradeService {
 		producer.sendEmailAndSmsToTopic(queueDTO);
 
 		return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
-	}
-	private AgentDetail getAgentDetail(OrganizationDetails orgDetails) {
-		AgentDetail agentDetail = null;
-		if (orgDetails != null) {
-			agentDetail = agentDetailRepository.findFirstByCustomerIdAndMobile(orgDetails.getOrgId(),
-					orgDetails.getAgentMobileNumber());
-
-		}
-		if (agentDetail == null) {
-			agentDetail = agentDetailRepository.findAdminAgent(orgDetails.getOrgId());
-
-		}
-		return agentDetail;
-
 	}
 
 }
