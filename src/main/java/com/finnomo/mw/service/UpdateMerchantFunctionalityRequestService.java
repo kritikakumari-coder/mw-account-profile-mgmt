@@ -23,6 +23,7 @@ import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.model.RolesAccessMapping;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
@@ -77,6 +78,7 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		OrgUpdateFunctionalityDto orgUpdateFunctionalityDto = getDTO(orgUpdateDto);
 		MerchantFunctionalityDTO functionality = orgUpdateFunctionalityDto.getFunctionality();
 		RolesAccessMapping rolesAccessMapping = orgUpdateFunctionalityDto.getRolesAccessMapping();
+		OrganizationDetails orgDetails = orgUpdateDto.getOrgDetails();
 		if (rolesAccessMapping == null) {
 			rolesAccessMapping = RolesAccessMapping.builder()
 					.organizationCode(orgUpdateFunctionalityDto.getCustomerId()).isActive(true).isAllowed(true)
@@ -103,7 +105,8 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		}
 		CustomerProfile orgProfile = customerProfileRepository.findByCustomerIdAndUserType(orgUpdateDto.getCustomerId(),
 				UserType.ORGANIZATION);
-		AgentDetail agentDetail = agentDetailRepo.findAdminAgent(orgProfile.getCustomerId());
+		AgentDetail agentDetail = getAgentDetail(orgDetails);
+		
 		String email = agentDetail.getEmail() == null ? orgProfile.getEmail() : agentDetail.getEmail();
 		log.info("Sending email to agent id : {} and email id : {}",agentDetail.getAgentDetailId(),email);
 		sendSuccessCommForUpdateFunctionality(Utility.getRequestId(request), functionality, orgProfile, "approved", email);
@@ -147,6 +150,20 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 	
 	private OrgUpdateFunctionalityDto getDTO(OrgUpdateDto orgUpdateDto) {
 		return (OrgUpdateFunctionalityDto) orgUpdateDto;
+	}
+	private AgentDetail getAgentDetail(OrganizationDetails orgDetails) {
+		AgentDetail agentDetail = null;
+		if (orgDetails != null) {
+			agentDetail = agentDetailRepo.findFirstByCustomerIdAndMobile(orgDetails.getOrgId(),
+					orgDetails.getAgentMobileNumber());
+
+		}
+		if (agentDetail == null) {
+			agentDetail = agentDetailRepo.findAdminAgent(orgDetails.getOrgId());
+
+		}
+		return agentDetail;
+
 	}
 
 }

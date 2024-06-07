@@ -38,12 +38,14 @@ import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.Agent;
+import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields.RFIField;
 import com.finnomo.mw.model.OrgCommission;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AddressRepository;
+import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentRepository;
 import com.finnomo.mw.repo.OrgCommissionRepository;
 import com.finnomo.mw.util.DateUtility;
@@ -74,6 +76,10 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 	@Autowired
 	OrgCommissionRepository orgCommissionRepository;
+	
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
+
 
 	@Override
 	public void validateBoRequest(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
@@ -137,6 +143,10 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			if (updateDetails.getCcExpiry() != null && !updateDetails.getCcExpiry().contains("-") )
 				orgDetails
 						.setCcExpiry(DateUtility.getDateFromLong(Long.parseLong(updateDetails.getCcExpiry()), DateUtility.DD_MM_YYYY));
+			
+			if(StringUtils.isNotBlank(updateDetails.getAdminAgentEmail())) {
+				updateAdminAgent(orgDetails,updateDetails.getAdminAgentEmail());
+			}
 			masterData.setOrganizationDetails(orgDetails);
 		}
 
@@ -450,5 +460,17 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 	private OrgUpdateDetailDto getDTO(OrgUpdateDto orgUpdateDto) {
 		return (OrgUpdateDetailDto) orgUpdateDto;
+	}
+	private void updateAdminAgent(OrganizationDetails orgDetails,String email) {
+		AgentDetail agent = agentDetailRepository.findFirstByOrganisationIdAndEmailId(orgDetails.getOrgId(), email);
+		if(agent==null) {
+			log.info("invalid email: {}", email);
+			throw new ValidationException(ResponseCodeConstant.INVALID_EMAIL_CODE);
+		}
+		else if(StringUtils.isNotBlank(agent.getMobile()) &&  
+				!StringUtils.equals(agent.getMobile(), orgDetails.getAgentMobileNumber())) {
+			orgDetails.setAgentMobileNumber(agent.getMobile());
+		}
+
 	}
 }

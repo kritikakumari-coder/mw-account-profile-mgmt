@@ -133,8 +133,7 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 				}
 			}
 
-			AgentDetail agentDetail = agentDetailRepository
-					.findFirstByOrganizationIdAndAgentRoleLike(String.valueOf(profile.getCustomerId()), "admin");
+			AgentDetail agentDetail = getAgentDetail(orgDetails);
 			if (agentDetail != null)
 				organizationAdditionalFieldsDTO.setAdminAgentName(agentDetail.getAgentName());
 			//set organization mobile number
@@ -142,6 +141,20 @@ public class SearchUserOrgAdditionalFields implements SearchUserService {
 		}
 
 		organizationSearchMasterDataObject.setOrgAdditionalFields(organizationAdditionalFieldsDTO);
+
+	}
+	private AgentDetail getAgentDetail(OrganizationDetails orgDetails) {
+		AgentDetail agentDetail = null;
+		if (orgDetails != null) {
+			agentDetail = agentDetailRepository.findFirstByCustomerIdAndMobile(orgDetails.getOrgId(),
+					orgDetails.getAgentMobileNumber());
+
+		}
+		if (agentDetail == null) {
+			agentDetail = agentDetailRepository.findAdminAgent(orgDetails.getOrgId());
+
+		}
+		return agentDetail;
 
 	}
 
