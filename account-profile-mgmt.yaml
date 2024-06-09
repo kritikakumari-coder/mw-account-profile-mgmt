@@ -52,8 +52,20 @@ spec:
           mountPath: "/etc/cert/Keystore_iPayProd.jks"
           subPath: "Keystore_iPayProd.jks"
         - name: keystore-mw-public-pfx
-          mountPath: "/etc/cert/Keystore_mpc_pub.jks"
-          subPath: "Keystore_mpc_pub.jks"
+          mountPath: "/etc/cert/Keystore_iPayTest.jks"
+          subPath: "Keystore_iPayTest.jks"
+        livenessProbe:
+          httpGet:
+            path: /account-profile-mgmt/actuator/health
+            port: 8080
+          initialDelaySeconds: 50
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /account-profile-mgmt/actuator/health
+            port: 8080
+          initialDelaySeconds: 70
+          periodSeconds: 5
         
          
         
