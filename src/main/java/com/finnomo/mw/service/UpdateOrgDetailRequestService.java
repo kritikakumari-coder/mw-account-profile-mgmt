@@ -111,6 +111,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
 		CustomerProfile orgProfile = orgUpdateDto.getCustomerProfile();
 		AgentDetail currAdminAgent = null;
+		boolean isAdminAgentUpdated = false;
 		
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
 			log.info("mapping imageIds");
@@ -146,7 +147,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			if(StringUtils.isNotBlank(updateDetails.getAdminAgentEmail())) {
 				log.info("updated AdminAgent for org: {} started", orgUpdateDetailDto.getCustomerId());
 				currAdminAgent = agentDetailRepository.findAdminAgent(orgDetails.getOrgId());
-				updateAdminAgent(masterData,orgDetails,updateDetails.getAdminAgentEmail());
+				isAdminAgentUpdated = updateAdminAgent(masterData,orgDetails,updateDetails.getAdminAgentEmail());
 				log.info("updated AdminAgent for org: {} completed", orgUpdateDetailDto.getCustomerId());
 
 			}
@@ -197,7 +198,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		updateCrDetailsInKyc(orgUpdateDetailDto, masterData);
 
 		ResponseDTO response = webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
-		if(currAdminAgent!=null) {
+		if(currAdminAgent!=null && isAdminAgentUpdated) {
 			log.info("update current admin agent");
 			currAdminAgent.setIsAdmin(Boolean.FALSE);
 			agentDetailRepository.save(currAdminAgent);
@@ -469,18 +470,17 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		return (OrgUpdateDetailDto) orgUpdateDto;
 	}
 	
-	private void updateAdminAgent(MerchantCoreMasterData masterData, OrganizationDetails orgDetails,String email) {
+	private boolean updateAdminAgent(MerchantCoreMasterData masterData, OrganizationDetails orgDetails,String email) {
 		AgentDetail agent = agentDetailRepository.findFirstByOrganisationIdAndEmailId(orgDetails.getOrgId(), email);
 		if(agent==null) {
 			log.info("invalid email: {}", email);
-			throw new ValidationException(ResponseCodeConstant.INVALID_EMAIL_CODE);
 		}
-		else if(StringUtils.isNotBlank(agent.getMobile()) &&  
-				!StringUtils.equals(agent.getMobile(), orgDetails.getAgentMobileNumber())) {
-			orgDetails.setAgentMobileNumber(agent.getMobile());
+		else if(Boolean.FALSE.equals(agent.getIsAdmin())){
 			agent.setIsAdmin(Boolean.TRUE);
 			masterData.setAgentDetail(agent);
+			return true;
 		}
+		return false;
 
 	}
 }
