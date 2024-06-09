@@ -44,6 +44,8 @@ public class AgentDetailRepository {
 	private static final String AGENT_LEVEL = "agentLevel";
 	private static final String SUPER_USER = "super_user";
 	private static final String USER_SUBTYPE = "userSubType";
+	private static final String IS_ADMIN = "isAdmin";
+
 
 
 	public AgentDetail findByAgentId(Long agentDetailId) {
@@ -124,9 +126,8 @@ public class AgentDetailRepository {
 
 	public AgentDetail findByOrganizationIdAndAgentRoleLike(String orgId, String agentRole) {
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(true, AGENT_ROLE, agentRole, SearchOperation.MATCH_IGNORE_CASE),
-				new SearchCriteria(true, AGENT_ROLE, SUPER_USER, SearchOperation.MATCH_IGNORE_CASE),
 				new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_ADMIN, Boolean.TRUE, SearchOperation.EQUAL),
 				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
@@ -135,8 +136,7 @@ public class AgentDetailRepository {
 
 	public AgentDetail findFirstByOrganizationIdAndAgentRoleLike(String orgId, String agentRole) {
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(true, AGENT_ROLE, agentRole, SearchOperation.MATCH_IGNORE_CASE),
-				new SearchCriteria(true, AGENT_ROLE, SUPER_USER, SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(IS_ADMIN, Boolean.TRUE, SearchOperation.EQUAL),
 				new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
 
@@ -204,8 +204,7 @@ public class AgentDetailRepository {
 
 	public AgentDetail findAdminAgent(Long orgId) {
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(true, AGENT_ROLE, "admin", SearchOperation.MATCH_IGNORE_CASE),
-				new SearchCriteria(true, AGENT_ROLE, SUPER_USER, SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(IS_ADMIN, Boolean.TRUE, SearchOperation.EQUAL),
 				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, orgId, SearchOperation.EQUAL),
 				new SearchCriteria(ApplicationConstants.IS_DELETED, false, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);

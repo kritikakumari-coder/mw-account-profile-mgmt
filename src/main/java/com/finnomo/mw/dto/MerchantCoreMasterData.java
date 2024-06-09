@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.finnomo.mw.model.Address;
+import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.OrgCommission;
@@ -37,6 +38,7 @@ public class MerchantCoreMasterData {
 	private List<SignatoryModel> signatories;
 	private SignatoryModel powerOfAttorney;
 	private List<OrgCommission> orgServiceCharge;
+	private AgentDetail agentDetail;
 
 
 	public void addOrgAddress(Address address) {
