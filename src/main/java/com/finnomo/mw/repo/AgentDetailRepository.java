@@ -38,11 +38,9 @@ public class AgentDetailRepository {
 	private static final String ORGANIZATION_ID = "organizationId";
 	private static final String CUSTOMER_ID = "customerId";
 	private static final String AGENT_DETAIL_ID = "agentDetailId";
-	private static final String AGENT_ROLE = "agentRole";
 	private static final String AGENT_NAME = "agentName";
 	private static final String IS_DELETED = "isDeleted";
 	private static final String AGENT_LEVEL = "agentLevel";
-	private static final String SUPER_USER = "super_user";
 	private static final String USER_SUBTYPE = "userSubType";
 	private static final String IS_ADMIN = "isAdmin";
 
@@ -236,6 +234,10 @@ public class AgentDetailRepository {
 				new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL),
 				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias,
-				Utility.getPageableParams(pageable));	}
+				Utility.getPageableParams(pageable));	
+		}
+	public AgentDetail save(AgentDetail agentDetail) {
+		return webClient.saveCore(CoreAPIConstants.AGENT_DETAIL, agentDetail, null);
+	}
 
 }

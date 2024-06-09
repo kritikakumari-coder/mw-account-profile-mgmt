@@ -110,6 +110,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
 		CustomerProfile orgProfile = orgUpdateDto.getCustomerProfile();
+		AgentDetail currAdminAgent = null;
 		
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
 			log.info("mapping imageIds");
@@ -144,6 +145,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 						.setCcExpiry(DateUtility.getDateFromLong(Long.parseLong(updateDetails.getCcExpiry()), DateUtility.DD_MM_YYYY));
 			if(StringUtils.isNotBlank(updateDetails.getAdminAgentEmail())) {
 				log.info("updated AdminAgent for org: {} started", orgUpdateDetailDto.getCustomerId());
+				currAdminAgent = agentDetailRepository.findAdminAgent(orgDetails.getOrgId());
 				updateAdminAgent(masterData,orgDetails,updateDetails.getAdminAgentEmail());
 				log.info("updated AdminAgent for org: {} completed", orgUpdateDetailDto.getCustomerId());
 
@@ -195,7 +197,11 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		updateCrDetailsInKyc(orgUpdateDetailDto, masterData);
 
 		ResponseDTO response = webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
-
+		if(currAdminAgent!=null) {
+			log.info("update current admin agent");
+			currAdminAgent.setIsAdmin(Boolean.FALSE);
+			agentDetailRepository.save(currAdminAgent);
+		}
 		return response != null ? responseDTOBuilder.build(response.getStatusCode())
 				: responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE, "Issue at CORE");
 	}
