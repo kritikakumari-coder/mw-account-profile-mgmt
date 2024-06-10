@@ -1,7 +1,6 @@
 package com.finnomo.mw.dto;
 
 import java.sql.Timestamp;
-
 import com.finnomo.mw.enums.CardActivationStatus;
 import com.finnomo.mw.enums.CardStatus;
 import com.finnomo.mw.enums.WpsCardType;
