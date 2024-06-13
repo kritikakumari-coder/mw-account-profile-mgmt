@@ -65,7 +65,14 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 					orgAccessFunctionalities = rolesAccessMappingRepository
 							.findByOrganizationCodeAndIsActive(orgCode, true);
 				}
-				if (orgAccessFunctionalities ==null) return;
+				if (orgAccessFunctionalities ==null)
+				{
+					if(orgDetails.isDigitalCapabilities())
+						orgMasterDataObject.setOrgAccessFunctionalities(OrgAccessFunctionalities.builder()
+								.digitalCapabilities(orgDetails.isDigitalCapabilities())
+								.build());
+					return;
+				}
 					
 			} else {
 				log.info("Organisation is not registered  {}", orgCode);
