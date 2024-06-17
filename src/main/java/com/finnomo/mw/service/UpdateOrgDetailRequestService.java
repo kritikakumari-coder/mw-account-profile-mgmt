@@ -112,6 +112,8 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		CustomerProfile orgProfile = orgUpdateDto.getCustomerProfile();
 		AgentDetail currAdminAgent = null;
 		boolean isAdminAgentUpdated = false;
+		List<SignatoryUpdateModel> shareholders = orgUpdateDetailDto.getShareholders();
+
 		
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
 			log.info("mapping imageIds");
@@ -197,6 +199,14 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 		updateCrDetailsInKyc(orgUpdateDetailDto, masterData);
 
+		if (CollectionUtils.isNotEmpty(shareholders)) {
+			log.info("updating shareholders");
+			for (SignatoryUpdateModel shareholder : shareholders) {
+				createSignatoryModel(shareholder, masterData, orgUpdateDetailDto.getCustomerId(),
+						SignatoryUserType.SHAREHOLDER);
+			}
+		}
+		
 		ResponseDTO response = webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
 		if(currAdminAgent!=null && isAdminAgentUpdated) {
 			log.info("update current admin agent");
