@@ -20,7 +20,7 @@ import lombok.ToString;
 public class Agent {
 
 	public enum SignatoryUserType {
-		POWER_OF_ATTORNEY, SIGNATORY;
+		POWER_OF_ATTORNEY, SIGNATORY,SHAREHOLDER;
 	}
 
 	private Long id;
