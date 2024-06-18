@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.sql.Timestamp;
+
 import com.finnomo.mw.enums.CardActivationStatus;
 import com.finnomo.mw.enums.CardStatus;
 import com.finnomo.mw.enums.WpsCardType;
@@ -23,7 +25,8 @@ public class FetchAvailableCardsDTO {
     private CardStatus status;
     private Boolean isSdkUnlocked;
     private String tutorialUrl;
-    
+	private Timestamp updatedTimstamp;
+
 	public FetchAvailableCardsDTO(String maskedCardNo, String kitNo, CardActivationStatus activationStatus,
 			WpsCardType cardType, CardStatus status) {
 		this.maskedCardNo = maskedCardNo;

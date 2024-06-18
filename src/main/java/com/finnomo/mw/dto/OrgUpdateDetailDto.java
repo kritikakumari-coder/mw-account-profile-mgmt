@@ -37,4 +37,7 @@ public class OrgUpdateDetailDto extends OrgUpdateDto {
 	@Schema(description = "This is Organisation Service Charge field")
 	private List<OrganisationServiceChargeDTO> organisationServiceCharge;
 	
+	@Schema(description = "This is shareholders field")
+	private List<SignatoryUpdateModel> shareholders;
+	
 }

@@ -38,12 +38,14 @@ import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
 import com.finnomo.mw.model.Agent;
+import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.CustomerKyc;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields.RFIField;
 import com.finnomo.mw.model.OrgCommission;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.AddressRepository;
+import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.AgentRepository;
 import com.finnomo.mw.repo.OrgCommissionRepository;
 import com.finnomo.mw.util.DateUtility;
@@ -74,6 +76,9 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 	@Autowired
 	OrgCommissionRepository orgCommissionRepository;
+	
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
 
 	@Override
 	public void validateBoRequest(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
@@ -105,6 +110,10 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
 		CustomerProfile orgProfile = orgUpdateDto.getCustomerProfile();
+		AgentDetail currAdminAgent = null;
+		boolean isAdminAgentUpdated = false;
+		List<SignatoryUpdateModel> shareholders = orgUpdateDetailDto.getShareholders();
+
 		
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
 			log.info("mapping imageIds");
@@ -137,6 +146,13 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			if (updateDetails.getCcExpiry() != null && !updateDetails.getCcExpiry().contains("-") )
 				orgDetails
 						.setCcExpiry(DateUtility.getDateFromLong(Long.parseLong(updateDetails.getCcExpiry()), DateUtility.DD_MM_YYYY));
+			if(StringUtils.isNotBlank(updateDetails.getAdminAgentEmail())) {
+				log.info("updated AdminAgent for org: {} started", orgUpdateDetailDto.getCustomerId());
+				currAdminAgent = agentDetailRepository.findAdminAgent(orgDetails.getOrgId());
+				isAdminAgentUpdated = updateAdminAgent(masterData,orgDetails,updateDetails.getAdminAgentEmail());
+				log.info("updated AdminAgent for org: {} completed", orgUpdateDetailDto.getCustomerId());
+
+			}
 			masterData.setOrganizationDetails(orgDetails);
 		}
 
@@ -183,8 +199,20 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 		updateCrDetailsInKyc(orgUpdateDetailDto, masterData);
 
+		if (CollectionUtils.isNotEmpty(shareholders)) {
+			log.info("updating shareholders");
+			for (SignatoryUpdateModel shareholder : shareholders) {
+				createSignatoryModel(shareholder, masterData, orgUpdateDetailDto.getCustomerId(),
+						SignatoryUserType.SHAREHOLDER);
+			}
+		}
+		
 		ResponseDTO response = webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
-
+		if(currAdminAgent!=null && isAdminAgentUpdated) {
+			log.info("update current admin agent");
+			currAdminAgent.setIsAdmin(Boolean.FALSE);
+			agentDetailRepository.save(currAdminAgent);
+		}
 		return response != null ? responseDTOBuilder.build(response.getStatusCode())
 				: responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE, "Issue at CORE");
 	}
@@ -450,5 +478,19 @@ public class UpdateOrgDetailRequestService extends BORequest {
 
 	private OrgUpdateDetailDto getDTO(OrgUpdateDto orgUpdateDto) {
 		return (OrgUpdateDetailDto) orgUpdateDto;
+	}
+	
+	private boolean updateAdminAgent(MerchantCoreMasterData masterData, OrganizationDetails orgDetails,String email) {
+		AgentDetail agent = agentDetailRepository.findFirstByOrganisationIdAndEmailId(orgDetails.getOrgId(), email);
+		if(agent==null) {
+			log.info("invalid email: {}", email);
+		}
+		else if(Boolean.FALSE.equals(agent.getIsAdmin())){
+			agent.setIsAdmin(Boolean.TRUE);
+			masterData.setAgentDetail(agent);
+			return true;
+		}
+		return false;
+
 	}
 }
