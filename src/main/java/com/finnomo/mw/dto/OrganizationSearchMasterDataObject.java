@@ -63,5 +63,7 @@ public class OrganizationSearchMasterDataObject extends SearchMasterDataObject {
 	private CustomerAddressDTO cardDeliveryAddress;
 
 	private OrgWpsDetails wpsDetails;
+	
+	private List<SearchAgentResponseDto> shareholders;
 
 }
