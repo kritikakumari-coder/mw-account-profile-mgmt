@@ -98,7 +98,26 @@ public class SearchUserSignatory implements SearchUserService {
 			}
 			organizationSearchMasterDataObject.setPowerOfAttorney(currAgent);
 		}
+		log.info("searching shareholders for customerId: {}", profile.getCustomerId());
 
+		List<Agent> shareholders = agentRepository.findAllByOrganisationIdAndSignatoryUserType(
+				String.valueOf(profile.getCustomerId()), SignatoryUserType.SHAREHOLDER);
+		log.info("shareholders fetched for customerId: {}", profile.getCustomerId());
+		if (CollectionUtils.isNotEmpty(shareholders)) {
+			log.info("shareholders is not empty for customerID: {}", profile.getCustomerId());
+			List<SearchAgentResponseDto> searchAgentResponseDtos = new ArrayList<>();
+			for (Agent agent : shareholders) {
+				SearchAgentResponseDto currAgent = getSearchAgentResponseDto(agent,profile);
+				List<Address> address = addressRepository.findFirstByAgentIdAndUserType(agent.getId(),
+						AddressUserType.SHAREHOLDER);	
+				if (CollectionUtils.isNotEmpty(address)) {
+					List<CustomerAddressDTO> modifiedAddress = buildCustomerAddress(address);
+					setSignatoryAddress(modifiedAddress,currAgent);
+				}
+				searchAgentResponseDtos.add(currAgent);
+			}
+			organizationSearchMasterDataObject.setShareholders(searchAgentResponseDtos);
+		}
 		log.info("signatories setted for customerId: {}", profile.getCustomerId());
 	}
 
