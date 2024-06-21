@@ -41,6 +41,14 @@ spec:
             configMapKeyRef:
               name: db-config
               key: JDBC_URL
+        - name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
+          value: "health,metrics,prometheus"
+         
+        - name: MANAGEMENT_METRICS_TAGS_APPLICATION
+          valueFrom:
+            configMapKeyRef:
+              name: application-config
+              key: spring.application.name
         envFrom:
         - secretRef:
             name: middleware-config-server
