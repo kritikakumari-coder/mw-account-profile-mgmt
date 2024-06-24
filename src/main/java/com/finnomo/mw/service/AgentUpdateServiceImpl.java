@@ -234,6 +234,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 					return responseDTOBuilder.build(ResponseCodeConstant.CANNOT_DELETE_ADMIN_AGENT);
 			SearchUserTicketDTO searchTicketDto = SearchUserTicketDTO.builder()
 					.categoryType("ALL")
+					.viewType("deleteAgent")
 					.ticketStatus(ApplicationConstants.PENDING_STATUS).techUserId(agentDetail.getAgentDetailId()).build();
 		
 			
