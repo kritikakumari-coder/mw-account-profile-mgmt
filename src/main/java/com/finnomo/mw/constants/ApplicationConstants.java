@@ -271,4 +271,5 @@ public class ApplicationConstants {
 	public static final String TOTAL_ELEMENTS = "totalElements";
 	public static final String TOTAL_PAGES = "totalPages";
 	public static final String PAGE_DATA = "pageData";
+	public static final String SHAREHOLDER_ADDITION = "SHAREHOLDER_ADDITION";
 }
