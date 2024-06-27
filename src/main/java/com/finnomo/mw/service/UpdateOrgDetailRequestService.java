@@ -127,7 +127,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		CustomerProfile orgProfile = orgUpdateDto.getCustomerProfile();
 		AgentDetail currAdminAgent = null;
 		boolean isAdminAgentUpdated = false;
-		boolean callShareholderAmlCheck = false;
+		boolean callSignatoryShareholderAmlCheck = false;
 		List<SignatoryUpdateModel> shareholders = orgUpdateDetailDto.getShareholders();
 		
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
@@ -198,6 +198,10 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		if (CollectionUtils.isNotEmpty(signatories)) {
 			log.info("updating signatory");
 			for (SignatoryUpdateModel signatory : signatories) {
+				if (signatory.getAuthSignId() == null) {
+					log.info("New signatory will be added");
+					callSignatoryShareholderAmlCheck = true;
+				}
 				createSignatoryModel(signatory, masterData, orgUpdateDetailDto.getCustomerId(),
 						SignatoryUserType.SIGNATORY);
 			}
@@ -218,8 +222,8 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			log.info("updating shareholders");
 			for (SignatoryUpdateModel shareholder : shareholders) {
 				if (shareholder.getAuthSignId() == null) {
-					log.info("New chareholder will be added");
-					callShareholderAmlCheck = true;
+					log.info("New shareholder will be added");
+					callSignatoryShareholderAmlCheck = true;
 				}
 				createSignatoryModel(shareholder, masterData, orgUpdateDetailDto.getCustomerId(),
 						SignatoryUserType.SHAREHOLDER);
@@ -232,7 +236,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			currAdminAgent.setIsAdmin(Boolean.FALSE);
 			agentDetailRepository.save(currAdminAgent);
 		}
-		amlCallForShareHolder(response,request, callShareholderAmlCheck, orgDetails.getOrgId());
+		amlCallForSignatoryShareHolderAddition(response,request, callSignatoryShareholderAmlCheck, orgDetails.getOrgId());
 		return response != null ? responseDTOBuilder.build(response.getStatusCode())
 				: responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE, "Issue at CORE");
 	}
@@ -514,7 +518,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 	private Agent validateAgent(Long authSignId, SignatoryUserType userType) {
 
 		if (authSignId == null) {
-			return SignatoryUserType.SHAREHOLDER.equals(userType) ? Agent.builder().build() : null;
+			return Agent.builder().build();
 		}
 		return agentRepository.findById(authSignId);
 
@@ -534,11 +538,11 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		return address;
 	}
 
-	private void amlCallForShareHolder(ResponseDTO response, HttpServletRequest request, boolean callShareholderAmlCheck, Long customerId) {
+	private void amlCallForSignatoryShareHolderAddition(ResponseDTO response, HttpServletRequest request, boolean callShareholderAmlCheck, Long customerId) {
 		if (callShareholderAmlCheck && (response!=null && response.getStatusCode()>= ResponseCodeConstant.SUCCESS_CODE)) {
 			Long requestId = Utility.getRequestId(request);
 			log.info("AML call for added shareholders for organization : {}",customerId);
-			amlCallService.sendStatusChangeAmlNotification(request, requestId, customerId, ApplicationConstants.SHAREHOLDER_ADDITION);
+			amlCallService.sendStatusChangeAmlNotification(request, requestId, customerId, ApplicationConstants.SIGNATORY_SHAREHOLDER_ADDITION);
 		}
 
 	}
