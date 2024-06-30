@@ -86,7 +86,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 	@Autowired
 	private AmlCallService amlCallService;
 
-	@Value("${max.shareholder.size:5}")
+	@Value("${max.shareholder.size}")
 	private Integer maxShareholderSize;
 
 	@Override
