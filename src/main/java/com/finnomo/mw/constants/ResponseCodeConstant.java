@@ -168,5 +168,5 @@ public final class ResponseCodeConstant {
 	public static final int MIN_TXN_AMOUNT_BREACHED = 5925;
 	public static final int MAX_TXN_AMOUNT_REACHED = 5525;
 	public static final int INVALID_PAYMENT_LINK = 4251;
-	public static final int SHAREHOLDER_LIMIT_EXCEEDED = 9999;
+	public static final int SHAREHOLDER_LIMIT_EXCEEDED = 10000;
 }
