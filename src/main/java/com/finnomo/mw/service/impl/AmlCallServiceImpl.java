@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -49,10 +50,12 @@ public class AmlCallServiceImpl implements AmlCallService{
 		amlRequestDTO.setChannel(Utility.getChannel(request));
 		amlRequestDTO.setCustomerId(Optional.ofNullable(customerId).orElse(Utility.getCustomerId(request)));
 		amlRequestDTO.setThirdPartyAction(thirdPartyAction);
-		amlRequestDTO.setStatus(updatedStatus);
-		amlRequestDTO.setAmlStatusUpdateCheck(true);
+		if(!ApplicationConstants.SIGNATORY_SHAREHOLDER_ADDITION.equals(updatedStatus)){
+			amlRequestDTO.setStatus(updatedStatus);
+			amlRequestDTO.setAmlStatusUpdateCheck(true);
+		}
 
-		log.info("AMLRequestDTO object sending to producer!");
+		log.info("AMLRequestDTO object sending to producer! , with request dto : {}",amlRequestDTO);
 		amlService.sendAmlRequest(amlRequestDTO);
 	}
 }
