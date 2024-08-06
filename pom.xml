@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<parent>
 		<groupId>org.springframework.boot</groupId>
@@ -31,7 +33,7 @@
 			<version>2.0.2</version>
 			<scope>test</scope>
 		</dependency>
-			<!-- https://mvnrepository.com/artifact/org.mockito/mockito-core -->
+		<!-- https://mvnrepository.com/artifact/org.mockito/mockito-core -->
 		<dependency>
 			<groupId>org.mockito</groupId>
 			<artifactId>mockito-core</artifactId>
@@ -55,7 +57,8 @@
 			<artifactId>grpc-stub</artifactId>
 			<version>1.53.0</version> <!--$NO-MVN-MAN-VER$-->
 		</dependency>
-		<!-- https://mvnrepository.com/artifact/com.google.protobuf/protobuf-java -->
+		<!--
+		https://mvnrepository.com/artifact/com.google.protobuf/protobuf-java -->
 		<dependency>
 			<groupId>com.google.protobuf</groupId>
 			<artifactId>protobuf-java</artifactId>
@@ -207,7 +210,7 @@
 			<artifactId>commons-beanutils</artifactId>
 			<version>1.9.4</version>
 		</dependency>
-		
+
 		<dependency>
 			<groupId>org.modelmapper</groupId>
 			<artifactId>modelmapper</artifactId>
@@ -226,7 +229,7 @@
 			<artifactId>spring-cloud-starter-netflix-hystrix-dashboard</artifactId>
 
 		</dependency>
-		
+
 		<!-- QR Code Util dependency -->
 		<dependency>
 			<groupId>com.google.zxing</groupId>
@@ -248,7 +251,10 @@
 			<artifactId>opencsv</artifactId>
 			<version>5.5.2</version> <!-- Use the latest version available -->
 		</dependency>
-
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+		</dependency>
 	</dependencies>
 
 	<dependencyManagement>
