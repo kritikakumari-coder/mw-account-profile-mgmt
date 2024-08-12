@@ -18,4 +18,4 @@ ENV APPLICATION_INSIGHTS_IKEY=5029d0f4-d00b-4404-8145-584398155d65
 ENV JAVA_TOOL_OPTIONS="-javaagent:/applicationinsights-agent-3.5.4.jar -Dapplicationinsights.role.name=account-profile -Dapplicationinsights.internal.max.concurrent.exports=5"
 
 
-ENTRYPOINT ["java", "-javaagent:/applicationinsights-agent-3.5.4.jar ","-jar","account-profile-mgmt-1.0.jar"]
+ENTRYPOINT ["java", "-javaagent:/applicationinsights-agent-3.5.4.jar","-jar","account-profile-mgmt-1.0.jar"]
