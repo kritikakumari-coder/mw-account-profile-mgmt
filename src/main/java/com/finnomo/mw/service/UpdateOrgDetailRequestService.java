@@ -509,6 +509,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		else if(Boolean.FALSE.equals(agent.getIsAdmin())){
 			agent.setIsAdmin(Boolean.TRUE);
 			masterData.setAgentDetail(agent);
+			orgDetails.setAgentMobileNumber(agent.getMobile());
 			return true;
 		}
 		return false;
