@@ -19,7 +19,6 @@ import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.FileType;
-import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.util.One97PayWalletWebEncription;
@@ -35,9 +34,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service(value = ApplicationConstants.DOWNLOAD_AGENT)
 public class DownloadAgentServiceImpl implements DownloadService {
-
-	@Autowired
-	private FetchService fetchService;
 
 	@Autowired
 	AgentDetailCsvService agentDetailCsvService;
