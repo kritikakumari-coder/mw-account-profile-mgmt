@@ -26,6 +26,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.MSConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.QrCoreDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
@@ -543,6 +544,17 @@ public class WebClientUtility {
 			log.info("Exception caught in getHeaders(). Exception: {}", e.getMessage());
 			return null;
 		}
+	}
+	
+	public ResponseDTO getAgentReportData(String url, FetchDto fetchDto) {
+
+		URI uri = buildCoreUrl(url, null);
+		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(fetchDto).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
+
 	}
 
 }

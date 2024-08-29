@@ -41,6 +41,9 @@ public class DownloadAgentServiceImpl implements DownloadService {
 
 	@Autowired
 	AgentDetailCsvService agentDetailCsvService;
+	
+	@Autowired
+	AgentDetailDownloadService agentDetailDownloadService;
 
 	@Override
 	public void download(HttpServletRequest request, String encryptedString, HttpServletResponse response,
@@ -63,8 +66,8 @@ public class DownloadAgentServiceImpl implements DownloadService {
 			String customerId = fetchDto.getOrganizationId();
 			log.info("Fetching agent details for requestId : {}, org id : {}, and email : {}", requestId, customerId,
 					fetchDto.getEmailId());
-			ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_AGENT,
-					pageable);
+			ResponseDTO responseDto = agentDetailDownloadService.getAllAgentsReportList(request,fetchDto);
+					
 			FetchMasterDataObject obj = (FetchMasterDataObject) responseDto.getData();
 			agentDetailList = obj != null ? (List<AgentDetail>) obj.getAgentDetail() : new ArrayList<>();
 			String csvString = agentDetailCsvService.convertJsonToCSV(agentDetailList);
