@@ -183,11 +183,18 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
 
+			CustomerKyc userKyc = customerKycRepository
+					.findByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
+			log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, userKyc);
+			if (userKyc == null) {
+				log.info("No kyc exists for Request: {}", profile);
+				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+			}
 			if (Boolean.FALSE.equals(profile.getIsDeleted()) && profile.getResidentIdType() != null
 					&& ResidentIdType.PASSPORT.equals(profile.getResidentIdType())) {
 				Long daysCount = null;
 				if (profile.getPassPortExpiryDate() != null) {
-					daysCount = DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
+					daysCount = DateUtility.getidExpiringDays(userKyc.getRidExpiryDate());
 
 				}
 				if ((daysCount != null && (0 > daysCount && daysCount >= -passportKycGracePeriod))) {
@@ -215,14 +222,6 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 							profile.getResidentIdType() + daysCount.toString());
 					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 				}
-			}
-
-			CustomerKyc userKyc = customerKycRepository
-					.findByCustomerIdOrderByCreationDateTimeDesc(profile.getCustomerId());
-			log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, userKyc);
-			if (userKyc == null) {
-				log.info("No kyc exists for Request: {}", profile);
-				return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 			}
 
 			if (Boolean.FALSE.equals(profile.getIsDeleted()) && profile.getResidentIdType() != null
