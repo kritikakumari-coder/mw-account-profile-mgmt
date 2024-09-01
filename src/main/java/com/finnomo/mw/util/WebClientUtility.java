@@ -26,6 +26,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.MSConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.QrCoreDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
@@ -79,6 +80,9 @@ public class WebClientUtility {
 	private String mwWpsBaseUrl;
 	@Value("${registration.url}")
 	private String mwRegBaseUrl;
+	
+	@Value("${core.report.download.url}")
+	private String coreReportBaseUrl;
 	
 	
 	@Autowired
@@ -543,6 +547,17 @@ public class WebClientUtility {
 			log.info("Exception caught in getHeaders(). Exception: {}", e.getMessage());
 			return null;
 		}
+	}
+	
+	public ResponseDTO getAgentReportData(String url, FetchDto fetchDto) {
+
+		URI uri = new DefaultUriBuilderFactory(coreReportBaseUrl).builder().path(url).build();
+		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(fetchDto).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
+
 	}
 
 }

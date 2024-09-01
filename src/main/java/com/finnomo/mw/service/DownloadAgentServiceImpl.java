@@ -19,7 +19,6 @@ import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.FileType;
-import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.util.One97PayWalletWebEncription;
@@ -37,10 +36,10 @@ import lombok.extern.slf4j.Slf4j;
 public class DownloadAgentServiceImpl implements DownloadService {
 
 	@Autowired
-	private FetchService fetchService;
-
-	@Autowired
 	AgentDetailCsvService agentDetailCsvService;
+	
+	@Autowired
+	AgentDetailDownloadService agentDetailDownloadService;
 
 	@Override
 	public void download(HttpServletRequest request, String encryptedString, HttpServletResponse response,
@@ -63,8 +62,8 @@ public class DownloadAgentServiceImpl implements DownloadService {
 			String customerId = fetchDto.getOrganizationId();
 			log.info("Fetching agent details for requestId : {}, org id : {}, and email : {}", requestId, customerId,
 					fetchDto.getEmailId());
-			ResponseDTO responseDto = fetchService.fetchSpecificDetail(request, fetchDto, SearchUserEnum.ORG_AGENT,
-					pageable);
+			ResponseDTO responseDto = agentDetailDownloadService.getAllAgentsReportList(request,fetchDto);
+					
 			FetchMasterDataObject obj = (FetchMasterDataObject) responseDto.getData();
 			agentDetailList = obj != null ? (List<AgentDetail>) obj.getAgentDetail() : new ArrayList<>();
 			String csvString = agentDetailCsvService.convertJsonToCSV(agentDetailList);

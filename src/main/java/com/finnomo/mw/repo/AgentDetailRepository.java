@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Component;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.model.AgentDetail;
@@ -238,6 +241,11 @@ public class AgentDetailRepository {
 		}
 	public AgentDetail save(AgentDetail agentDetail) {
 		return webClient.saveCore(CoreAPIConstants.AGENT_DETAIL, agentDetail, null);
+	}
+
+	public List<AgentDetail> findAgentReportList(HttpServletRequest request, FetchDto fetchDto) {
+		ResponseDTO responseDto = webClient.getAgentReportData(CoreAPIConstants.AGENT_REPORT_LIST, fetchDto);
+		return webClient.getInstances(responseDto, AgentDetail.class);
 	}
 
 }
