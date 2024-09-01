@@ -9,6 +9,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.FetchDto;
 import com.finnomo.mw.dto.FetchMasterDataObject;
@@ -37,12 +38,17 @@ public class AgentDetailDownloadService {
 			log.info("Fetching agent details for requestId : {}, org id : {}, and searchText : {}", requestId,
 					customerId, fetchDto.getSearchText());
 			agentDetailList = agentDetailRepository.findAgentReportList(request, fetchDto);
-			log.info("agent list size recieved:{}",agentDetailList.size());
-			
+			log.info("agent list size recieved:{}", agentDetailList.size());
+
+			if (agentDetailList.isEmpty()) {
+				ResponseDTO.builder().statusCode(ResponseCodeConstant.NO_DATA_FOUND_CODE)
+						.message(ApplicationConstants.NO_DATA_FOUND).build();
+			}
+
 			fetchMasterDataObject.setAgentDetail(agentDetailList);
 
 			return ResponseDTO.builder().data(fetchMasterDataObject).statusCode(ResponseCodeConstant.SUCCESS_CODE)
-					.build();
+					.message(ApplicationConstants.SUCCESS).build();
 
 		} catch (Exception e) {
 			log.error("Exception occured in fetching all agents for download :{}", ExceptionUtils.getStackTrace(e));
