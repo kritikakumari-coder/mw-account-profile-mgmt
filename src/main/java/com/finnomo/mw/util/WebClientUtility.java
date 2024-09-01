@@ -81,6 +81,9 @@ public class WebClientUtility {
 	@Value("${registration.url}")
 	private String mwRegBaseUrl;
 	
+	@Value("${core.report.download.url}")
+	private String coreReportBaseUrl;
+	
 	
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
@@ -548,7 +551,7 @@ public class WebClientUtility {
 	
 	public ResponseDTO getAgentReportData(String url, FetchDto fetchDto) {
 
-		URI uri = buildCoreUrl(url, null);
+		URI uri = new DefaultUriBuilderFactory(coreReportBaseUrl).builder().path(url).build();
 		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
 		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(fetchDto).retrieve()
 				.bodyToMono(ResponseDTO.class).block();
