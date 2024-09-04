@@ -109,7 +109,7 @@ public class AddressRepository {
 	public Address findFirstByCustomerIdAndCustomerAddressTypeAndUserType(Long signatoryId, AddressTypeEnum addressType, AddressUserType userType) {
 
 		List<SearchCriteria> params = new ArrayList<>();
-		params.add(new SearchCriteria(SIGNATORY_ID, signatoryId, SearchOperation.EQUAL));
+		params.add(new SearchCriteria(ApplicationConstants.CUSTOMER_ID, signatoryId, SearchOperation.EQUAL));
 		params.add(new SearchCriteria(ADDRESS_TYPE, addressType, SearchOperation.EQUAL));
 		params.add(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL));
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_ADDRESS , params, null);
@@ -119,7 +119,7 @@ public class AddressRepository {
 	public Address findFirstByCustomerIdAndCustomerAddressType(Long signatoryId, AddressTypeEnum addressType) {
 
 		List<SearchCriteria> params = new ArrayList<>();
-		params.add(new SearchCriteria(SIGNATORY_ID, signatoryId, SearchOperation.EQUAL));
+		params.add(new SearchCriteria(ApplicationConstants.CUSTOMER_ID, signatoryId, SearchOperation.EQUAL));
 		params.add(new SearchCriteria(ADDRESS_TYPE, addressType, SearchOperation.EQUAL));
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_ADDRESS , params, null);
 		return webClient.getFirstInstance(responseDTO, Address.class);

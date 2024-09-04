@@ -174,11 +174,12 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		if (orgUpdateDetailDto.getAddressOfEst() != null) {
 			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(
 					orgUpdateDetailDto.getCustomerId(), AddressTypeEnum.PRIMARY, AddressUserType.ORGANIZATION);
+			log.info("fetched primary address : {}",address);
 			if (address == null)
 				address = Address.builder().customerId(orgUpdateDetailDto.getCustomerId())
 						.addressType(AddressTypeEnum.PRIMARY).userType(AddressUserType.ORGANIZATION).build();
 
-			log.info("updating primary address");
+			log.info("updating primary address: {}",address);
 			updateAddressFields(orgUpdateDetailDto.getAddressOfEst(), address);
 			masterData.addOrgAddress(address);
 		}
@@ -186,11 +187,12 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		if (orgUpdateDetailDto.getAddressOfHq() != null) {
 			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(
 					orgUpdateDetailDto.getCustomerId(), AddressTypeEnum.SECONDARY, AddressUserType.ORGANIZATION);
+			log.info("fetched secondary address : {}",address);
 			if (address == null)
 				address = Address.builder().customerId(orgUpdateDetailDto.getCustomerId())
 						.addressType(AddressTypeEnum.SECONDARY).userType(AddressUserType.ORGANIZATION).build();
 
-			log.info("updating secondary address");
+			log.info("updating secondary address: {}",address);
 			updateAddressFields(orgUpdateDetailDto.getAddressOfHq(), address);
 			masterData.addOrgAddress(address);
 		}
@@ -509,6 +511,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		else if(Boolean.FALSE.equals(agent.getIsAdmin())){
 			agent.setIsAdmin(Boolean.TRUE);
 			masterData.setAgentDetail(agent);
+			orgDetails.setAgentMobileNumber(agent.getMobile());
 			return true;
 		}
 		return false;
