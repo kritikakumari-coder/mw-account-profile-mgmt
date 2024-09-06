@@ -11,6 +11,7 @@ import java.util.Map.Entry;
 
 import javax.servlet.http.HttpServletRequest;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -38,15 +39,12 @@ import com.finnomo.mw.exception.BaseException;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.exception.WebClientException;
 import com.finnomo.mw.repo.BulkUpdateTicketDTO;
-import com.netflix.hystrix.contrib.javanica.annotation.DefaultProperties;
-import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
 
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author sagar.kalra
  */
-@DefaultProperties
 @Service
 @Slf4j
 public class WebClientUtility {
@@ -102,7 +100,7 @@ public class WebClientUtility {
 
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseDTO saveCore(String url, Object data) {
 
 		URI uri = new DefaultUriBuilderFactory(coreOnboardBaseUrl).builder().path(url).build();
@@ -115,7 +113,7 @@ public class WebClientUtility {
 
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	@SuppressWarnings("unchecked")
 	public <T> T saveCore(String url, Object data, Class<T> elementClass) {
 		try {
@@ -137,7 +135,7 @@ public class WebClientUtility {
 		}
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseDTO updateCore(String url, Map<String, Object> map) {
 
 		URI uri = buildCoreUrl(url, null);
@@ -150,7 +148,7 @@ public class WebClientUtility {
 
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	@SuppressWarnings("unchecked")
 	public <T> T updateCore(String url, Map<String, Object> updateParams, Class<T> elementClass) {
 		try {
@@ -175,7 +173,7 @@ public class WebClientUtility {
 		}
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseDTO deleteCore(String url) {
 
 		URI uri = buildCoreUrl(url, null);
@@ -202,7 +200,7 @@ public class WebClientUtility {
 		return uriBuilder.build();
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseDTO saveTicket(String url, SaveCistDTO data) {
 
 		URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
@@ -271,7 +269,7 @@ public class WebClientUtility {
 		}
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseDTO searchTicketDetailsFromCore(String url, SearchUserTicketDTO searchUserTicketDTO) {
 		try {
 		URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
@@ -300,7 +298,7 @@ public class WebClientUtility {
 		}
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseDTO saveTicket(String url, TicketDTO data) {
 
 		ResponseDTO responseDTO = webClientBuilder.build().post().uri(coreTicketBaseUrl.concat(url)).bodyValue(data)
@@ -310,7 +308,7 @@ public class WebClientUtility {
 
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	@SuppressWarnings("unchecked")
 	public <T> T getTicketDetails(String url, Long ticketId, Class<T> elementClass) {
 		try {
@@ -329,7 +327,7 @@ public class WebClientUtility {
 		}
 	}
 	
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseDTO updateBulkTicketDetails(String url, BulkUpdateTicketDTO ticket) {
 		try {
 			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
