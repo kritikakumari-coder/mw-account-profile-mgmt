@@ -122,5 +122,7 @@ public final class APIConstants {
 	public static final String MAX_WALLET_BALANCE_LIMIT = "/max-wallet-balance-limit";
 	public static final String GET_CUST_BY_AGENT = "/getCustomerByAgent";
 	public static final String DOWNLOAD = "/download";
+	//rekyc
+	public static final String REKYC_CHECK = "/reKycCheck";
 
 }
