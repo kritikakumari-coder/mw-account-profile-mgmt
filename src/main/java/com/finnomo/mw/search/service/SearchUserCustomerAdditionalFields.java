@@ -16,6 +16,8 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
@@ -95,6 +97,9 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	@Value("${core.velocity.url}")
 	String coreVelocityUrl;
+	
+	private static final ObjectMapper objectMapper = new ObjectMapper()
+			.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
@@ -177,7 +182,8 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			}
 			else
 			{
-				RekycCheckDTO rekycCheckDTO=(RekycCheckDTO)respDTO.getData();
+				RekycCheckDTO rekycCheckDTO=objectMapper.convertValue(respDTO.getData(), RekycCheckDTO.class);
+				log.info("rekycCheckDTO : {}",rekycCheckDTO);
 				if(rekycCheckDTO!=null && Boolean.TRUE.equals(rekycCheckDTO.getIsApplicableForReKyc()))
 				{
 					log.info("customer with mobile : {} has to do re kyc",profile.getMobile());
