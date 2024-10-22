@@ -123,6 +123,6 @@ public final class APIConstants {
 	public static final String GET_CUST_BY_AGENT = "/getCustomerByAgent";
 	public static final String DOWNLOAD = "/download";
 	//rekyc
-	public static final String REKYC_CHECK = "/reKycCheck";
+	public static final String REKYC_CHECK = "/v1/reKycCheck";
 
 }
