@@ -174,7 +174,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 	private void checkForReKyc(CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
 		try
 		{
-			ResponseDTO respDTO=webClientUtility.callMwViaPostAPI(MWBaseUrlType.ACC_REG,APIConstants.REKYC_CHECK , RekycCheckDTO.builder().mobile(profile.getMobile()).build(), null);
+			ResponseDTO respDTO=webClientUtility.callMwViaPostAPI(MWBaseUrlType.ACC_REG,APIConstants.REKYC_CHECK , RekycCheckDTO.builder().mobile(profile.getMobile()).customerId(profile.getCustomerId().toString()).build(), null);
 			log.info("rekyc check response form reg : {}",respDTO);
 			if(respDTO.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE)
 			{

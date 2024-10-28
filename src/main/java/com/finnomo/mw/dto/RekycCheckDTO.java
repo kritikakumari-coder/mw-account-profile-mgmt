@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 public class RekycCheckDTO {
 	
 	private String mobile;
+	private String customerId;
 	private Boolean isApplicableForReKyc;
 	private String rekycThreshold;
 }
