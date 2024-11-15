@@ -2,6 +2,8 @@ package com.finnomo.mw.search.service;
 
 import java.lang.reflect.Field;
 import java.sql.Date;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -172,30 +174,36 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 	}
 
 	private void checkForReKyc(CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
-		try
-		{
-			ResponseDTO respDTO=webClientUtility.callMwViaPostAPI(MWBaseUrlType.ACC_REG,APIConstants.REKYC_CHECK , RekycCheckDTO.builder().mobile(profile.getMobile()).customerId(profile.getCustomerId().toString()).build(), null);
-			log.info("rekyc check response form reg : {}",respDTO);
-			if(respDTO.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE)
-			{
+		try {
+			ResponseDTO respDTO = webClientUtility
+					.callMwViaPostAPI(
+							MWBaseUrlType.ACC_REG, APIConstants.REKYC_CHECK, RekycCheckDTO.builder()
+									.mobile(profile.getMobile()).customerId(profile.getCustomerId().toString()).build(),
+							null);
+			log.info("rekyc check response form reg : {}", respDTO);
+			if (respDTO.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 				log.info("rekyc check form reg failed.");
-			}
-			else
-			{
-				RekycCheckDTO rekycCheckDTO=objectMapper.convertValue(respDTO.getData(), RekycCheckDTO.class);
-				log.info("rekycCheckDTO : {}",rekycCheckDTO);
-				if(rekycCheckDTO!=null && Boolean.TRUE.equals(rekycCheckDTO.getIsApplicableForReKyc()))
-				{
-					log.info("customer with mobile : {} has to do re kyc",profile.getMobile());
-					additionalFieldsDTO.setReKycMessage(messageService.getMessage(ResponseCodeConstant.REKYC_MESSAGE,rekycCheckDTO.getRekycThreshold()));
+			} else {
+				RekycCheckDTO rekycCheckDTO = objectMapper.convertValue(respDTO.getData(), RekycCheckDTO.class);
+				log.info("rekycCheckDTO : {}", rekycCheckDTO);
+				if (rekycCheckDTO != null && Boolean.TRUE.equals(rekycCheckDTO.getIsApplicableForReKyc())) {
+					String reKycThresholdDate = rekycCheckDTO.getRekycThreshold();
+
+					DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
+					DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+					String formattedDate = LocalDateTime.parse(reKycThresholdDate, inputFormatter).format(outputFormatter);
+					System.out.println("Formatted Date: " + formattedDate);
+
+					log.info("customer with mobile : {} has to do re kyc", profile.getMobile());
+					additionalFieldsDTO.setReKycMessage(messageService.getMessage(ResponseCodeConstant.REKYC_MESSAGE,
+							formattedDate));
 				}
 			}
-		}
-		catch (Exception e) {
+		} catch (Exception e) {
 			log.info("Exception occurred in checkForReKyc : {}", ExceptionUtils.getStackTrace(e));
 			log.info("continue for other checks");
 		}
-		
+
 	}
 
 	private String executePostRequest(String url, WalletVelocityDto requestObject) {
