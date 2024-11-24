@@ -233,6 +233,14 @@ public class AgentCodeConfigServiceImpl implements AgentCodeConfigService {
 
 				agentCodeConfigs.add(getAgentCodeFromLine(data, agentType));
 			}
+			// checking for duplicate agent codes
+			Set<String> agentCodeSet = new HashSet<>();
+			for (AgentCodeConfig config : agentCodeConfigs) {
+				if (!agentCodeSet.add(config.getAgentCode())) {
+					log.info("Duplicate agent code : {}", config.getAgentCode());
+					return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+				}
+			}
 
 			agentCodeConfigRepository.saveAll(agentCodeConfigs);
 
