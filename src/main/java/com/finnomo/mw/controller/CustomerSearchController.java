@@ -3,6 +3,7 @@ package com.finnomo.mw.controller;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import com.finnomo.mw.service.UtilityPartnerBillFetch;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -41,6 +42,9 @@ public class CustomerSearchController {
 	@Autowired
 	private SearchService searchService;
 
+	@Autowired
+	private UtilityPartnerBillFetch utilityPartnerBillFetch;
+
 	@PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "This API is used to search Customer on the basis of many filters", description = "This is a general search API, which in returns all searched fields")
 	public ResponseEntity<ResponseDTO> searchCustomer(HttpServletRequest request,
@@ -50,7 +54,7 @@ public class CustomerSearchController {
 		log.info("searchCustomer started-> request: {}", searchDto);
 		setCustomerUserType(searchDto);
 		ResponseDTO responseDto = searchService.search(request, searchDto, pageable);
-
+		utilityPartnerBillFetch.fetchPartnerBillDetails(request, searchDto, responseDto);
 		log.info("searchCustomer completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}

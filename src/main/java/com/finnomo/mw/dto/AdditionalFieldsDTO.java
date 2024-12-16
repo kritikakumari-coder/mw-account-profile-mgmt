@@ -35,4 +35,6 @@ public class AdditionalFieldsDTO {
 	private Boolean canKYCbeResubmittedViaApp ;
 	
 	private Boolean isBiometricPopUp;
+	
+	private String reKycMessage;
 }

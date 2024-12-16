@@ -2,10 +2,13 @@ package com.finnomo.mw.search.service;
 
 import java.lang.reflect.Field;
 import java.sql.Date;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,15 +18,20 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AdditionalFieldsDTO;
 import com.finnomo.mw.dto.CustomerProfileCompletionDTO;
 import com.finnomo.mw.dto.CustomerSearchMasterDataObject;
+import com.finnomo.mw.dto.RekycCheckDTO;
+import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchMasterDataObject;
 import com.finnomo.mw.dto.WalletVelocityDto;
 import com.finnomo.mw.enums.KycStatus;
+import com.finnomo.mw.enums.MWBaseUrlType;
 import com.finnomo.mw.enums.ResidentIdType;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
@@ -42,6 +50,7 @@ import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.MessageService;
 import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
@@ -67,6 +76,9 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	@Autowired
 	private WebClient webClient;
+	
+	@Autowired
+	private WebClientUtility webClientUtility;
 
 	@Value("${brand.name}")
 	private String brandName;
@@ -87,6 +99,9 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	@Value("${core.velocity.url}")
 	String coreVelocityUrl;
+	
+	private static final ObjectMapper objectMapper = new ObjectMapper()
+			.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
@@ -114,7 +129,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			if (userDetailData != null) {
 				customerAuth = customerAuthRepository.findByUserDetailId(userDetailData.getUserDetailId());
 			}
-			String walletLimit = executePostRequest(coreVelocityApi, walletVelocityDto);;
+			String walletLimit = executePostRequest(coreVelocityApi, walletVelocityDto);
 			isBiometricEnabled = customerAuth != null ? customerAuth.getIsBiometricEnabled() : Boolean.FALSE;
 			List<Address> customerAddressLst = addressRepository.findAllByCustomerId(customerId);
 			List<CustomerRFIFields> rfiFields = customerRFIFieldsRepository
@@ -145,6 +160,8 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 					additionalFieldsDTO.setWalletLimit(walletLimit);	
 					}
 
+			//check if customer is applicable for re-kyc
+			checkForReKyc(profile, additionalFieldsDTO);
 			setExpiryStatus(profile, additionalFieldsDTO);
 			setKycRejectionParams(request, profile, additionalFieldsDTO);
 			CustomerSearchMasterDataObject customerSearchMasterDataObject = SearchMasterDataObject
@@ -154,6 +171,39 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 		} catch (Exception e) {
 			log.error("Exception occured:{}", e);
 		}
+	}
+
+	private void checkForReKyc(CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
+		try {
+			ResponseDTO respDTO = webClientUtility
+					.callMwViaPostAPI(
+							MWBaseUrlType.ACC_REG, APIConstants.REKYC_CHECK, RekycCheckDTO.builder()
+									.mobile(profile.getMobile()).customerId(profile.getCustomerId().toString()).build(),
+							null);
+			log.info("rekyc check response form reg : {}", respDTO);
+			if (respDTO.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+				log.info("rekyc check form reg failed.");
+			} else {
+				RekycCheckDTO rekycCheckDTO = objectMapper.convertValue(respDTO.getData(), RekycCheckDTO.class);
+				log.info("rekycCheckDTO : {}", rekycCheckDTO);
+				if (rekycCheckDTO != null && Boolean.TRUE.equals(rekycCheckDTO.getIsApplicableForReKyc())) {
+					String reKycThresholdDate = rekycCheckDTO.getRekycThreshold();
+
+					DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
+					DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+					String formattedDate = LocalDateTime.parse(reKycThresholdDate, inputFormatter).format(outputFormatter);
+					System.out.println("Formatted Date: " + formattedDate);
+
+					log.info("customer with mobile : {} has to do re kyc", profile.getMobile());
+					additionalFieldsDTO.setReKycMessage(messageService.getMessage(ResponseCodeConstant.REKYC_MESSAGE,
+							formattedDate));
+				}
+			}
+		} catch (Exception e) {
+			log.info("Exception occurred in checkForReKyc : {}", ExceptionUtils.getStackTrace(e));
+			log.info("continue for other checks");
+		}
+
 	}
 
 	private String executePostRequest(String url, WalletVelocityDto requestObject) {
