@@ -57,9 +57,6 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 	private MWLockingGridRepository mwLockingGridRepository;
 	
 	@Autowired
-	private EventLockService eventLockService;
-	
-	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Override
@@ -173,6 +170,7 @@ public class TerminalUpdateServiceImpl implements TerminalUpdateService {
 						.customerId(terminalDetails.getStoreId())
 						.username(terminalUpdateDTO.getUserName()).loginType(UserDetailType.POS_USER)
 						.userSubType(customerProfile.getUserSubType())
+						.mobile(terminalUpdateDTO.getUserName())
 						.userType(customerProfile.getUserType()).build();
 
 				userdetail = userDetailRepository.saveCore(userdetail);
