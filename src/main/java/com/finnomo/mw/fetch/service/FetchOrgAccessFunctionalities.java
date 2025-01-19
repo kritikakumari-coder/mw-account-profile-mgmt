@@ -70,6 +70,8 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 					if(orgDetails.isDigitalCapabilities())
 						orgMasterDataObject.setOrgAccessFunctionalities(OrgAccessFunctionalities.builder()
 								.digitalCapabilities(orgDetails.isDigitalCapabilities())
+								.fundTransferApiCapabilities(orgDetails.isFundTransferApiCapabilities())
+								.fundTransferBoCapabilities(orgDetails.isFundTransferBoCapabilities())
 								.build());
 					return;
 				}
@@ -82,6 +84,8 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 			orgMasterDataObject.setOrgAccessFunctionalities(OrgAccessFunctionalities.builder()
 					.cashIn(orgAccessFunctionalities.getCashIn()).cashOut(orgAccessFunctionalities.getCashOut())
 					.digitalCapabilities(orgDetails.isDigitalCapabilities())
+					.fundTransferApiCapabilities(orgDetails.isFundTransferBoCapabilities())
+					.fundTransferBoCapabilities(orgDetails.isFundTransferBoCapabilities())
 					.organizationRegistration(orgAccessFunctionalities.getOrganizationRegistration())
 					.customerRegistration(orgAccessFunctionalities.getCustomerRegistration())
 					.ticketStatus(orgAccessFunctionalities.getTicketStatus())

@@ -95,5 +95,7 @@ public class OrgUpdateRequestDto {
 	
 	@Schema(description = "This is adminAgent email field")
 	private String adminAgentEmail;
+	private Boolean fundTransferBoCapabilities;
+	private Boolean fundTransferApiCapabilities;
 
 }
