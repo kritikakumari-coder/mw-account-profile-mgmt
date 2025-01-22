@@ -91,9 +91,7 @@ public class FetchOrgAccessFunctionalities implements FetchUserService {
 					.ticketStatus(orgAccessFunctionalities.getTicketStatus())
 					.utilityPayment(orgAccessFunctionalities.getUtilityPayment())
 					.cashInPOS(orgAccessFunctionalities.getCashInPOS())
-					.customerPaymentPOS(orgAccessFunctionalities.getCustomerPaymentPOS())
-					.fundTransferBoCapabilities(orgAccessFunctionalities.getFundTransferCapabilitiesBO())
-					.fundTransferApiCapabilities(orgAccessFunctionalities.getFundTransferCapabilitiesAPI()).build());
+					.customerPaymentPOS(orgAccessFunctionalities.getCustomerPaymentPOS()).build());
 
 		} catch (Exception e) {
 			log.info(
