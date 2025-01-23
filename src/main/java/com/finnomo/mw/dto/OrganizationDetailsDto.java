@@ -57,6 +57,4 @@ public class OrganizationDetailsDto {
 	private String isAutoStoreClearance;
 	private String storeClearanceFrequency;
 	private Long cutOffBalance;
-	private Boolean fundTransferBoCapabilities;
-	private Boolean fundTransferApiCapabilities;
 }

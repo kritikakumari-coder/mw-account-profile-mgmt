@@ -72,7 +72,5 @@ public class OrganizationDetails {
 	private Double cutoffBalance;
 	private String organizationNotificationUrl;
 	private OrgWpsStatus wpsStatus;
-	private boolean fundTransferBoCapabilities;
-	private boolean fundTransferApiCapabilities;
 
 }

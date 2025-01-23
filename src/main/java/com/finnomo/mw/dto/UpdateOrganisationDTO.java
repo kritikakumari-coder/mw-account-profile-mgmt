@@ -143,9 +143,6 @@ public class UpdateOrganisationDTO extends AgentInfoDTO {
 
 	@ApiModelProperty(value = "Digital Capabilities", required = false)
     private Boolean digitalCapabilities;
-
-	private Boolean fundTransferBoCapabilities;
-	private Boolean fundTransferApiCapabilities;
 	
 	private void writeObject(java.io.ObjectOutputStream stream)
 	        throws IOException {
