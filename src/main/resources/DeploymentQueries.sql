@@ -79,4 +79,5 @@ insert into mw_messages (code,message_en,message_hi,message_ar) VALUES ('4205','
 
 Insert into MW_MESSAGES (CODE,MESSAGE_EN,MESSAGE_HI,MESSAGE_AR) values ('4440','Number is not valid!',null,null);
 
-
+-- agent deletion message
+Insert into IPAYACCTPFLMGMTUSER.MW_MESSAGES (CODE,MESSAGE_EN,MESSAGE_HI,MESSAGE_AR) values ('45001','Your request for deleting agent has been successfully received and is being processed.','एजेंट को हटाने का आपका अनुरोध सफलतापूर्वक प्राप्त हो गया है और उस पर कार्रवाई की जा रही है।','لقد تم استلام طلبك لحذف الوكيل بنجاح وجارٍ معالجته.');
