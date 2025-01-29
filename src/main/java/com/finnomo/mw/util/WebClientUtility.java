@@ -32,6 +32,7 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.TicketDTO;
+import com.finnomo.mw.dto.UpdateAssignedTicketList;
 import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.MWBaseUrlType;
@@ -338,6 +339,21 @@ public class WebClientUtility {
 		try {
 			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
 			ResponseDTO responseDTO = webClientBuilder.build().put().uri(uri).bodyValue(ticket).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+
+		} catch (Exception e) {
+			log.info("Exception caught in updateTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+	
+	//@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO reassignTickets(String url, UpdateAssignedTicketList agentUpdateDto) {
+		try {
+			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(agentUpdateDto).retrieve()
 					.bodyToMono(ResponseDTO.class).block();
 			checkCoreException(responseDTO);
 			return responseDTO;
