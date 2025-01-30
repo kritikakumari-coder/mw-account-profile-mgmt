@@ -376,7 +376,6 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 			log.info("fetching user detail for agent : {}", agentDetail);
 			UserDetail userDetail = userDetailRepository.findByCustomerIdAndEmailIgnoreCase(agentDetail.getCustomerId(),
 					agentDetail.getEmail());
-			userDetail.setDeleted(true);
 			if (userDetail != null && Boolean.FALSE.equals(userDetail.isDeleted())) {
 				log.info("user detail found for agent");
 				userDetail.setDeleted(true);
