@@ -313,7 +313,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				.merchantCommissionValue(orgServiceChargeDTO.getMerchantCommissionValue())
 				.merchantCommissionValueFlat(orgServiceChargeDTO.getMerchantCommissionValueFlat())
 				.txnSubType(orgServiceChargeDTO.getTxnSubType())
-				.txnType(orgServiceChargeDTO.getTransactionType())
+				.txnType(orgServiceChargeDTO.getTxnType())
 				.build()
 
 		).collect(Collectors.toList());

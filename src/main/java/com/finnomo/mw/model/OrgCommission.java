@@ -24,12 +24,8 @@ public class OrgCommission implements Serializable {
 		PERCENTAGE, FLAT
 	}
 
-	public enum TxnType {
-		DEFAULT, DYNAMIC, FUND_TRANSFER, PEER_TO_MERCHANT, DIGITAL_PAYMENT
-	}
-
 	private Long id;
-	private TxnType txnType;
+	private String txnType;
 	private Double slabStart;
 	private Double slabEnd;
 	private CommssionType commissionType;
