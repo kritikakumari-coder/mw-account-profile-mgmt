@@ -312,7 +312,9 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				.commissionValueFlat(orgServiceChargeDTO.getVodafoneCommFlat())
 				.merchantCommissionValue(orgServiceChargeDTO.getMerchantCommissionValue())
 				.merchantCommissionValueFlat(orgServiceChargeDTO.getMerchantCommissionValueFlat())
-				.txnSubType(orgServiceChargeDTO.getTxnSubType()).build()
+				.txnSubType(orgServiceChargeDTO.getTxnSubType())
+				.txnType(orgServiceChargeDTO.getTransactionType())
+				.build()
 
 		).collect(Collectors.toList());
 		masterData.setOrgServiceCharge(updatedServiceCharge);

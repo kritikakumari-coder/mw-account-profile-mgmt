@@ -3,6 +3,7 @@ package com.finnomo.mw.dto;
 import java.io.Serializable;
 
 import com.finnomo.mw.model.OrgCommission.CommssionType;
+import com.finnomo.mw.model.OrgCommission.TxnType;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -51,5 +52,6 @@ public class OrganisationServiceChargeDTO implements Serializable{
 	@ApiModelProperty(value = "txnSubType", required = false)
 	private String txnSubType;
 	
+	private TxnType transactionType; 
 	
 }

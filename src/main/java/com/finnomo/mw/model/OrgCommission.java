@@ -25,7 +25,7 @@ public class OrgCommission implements Serializable {
 	}
 
 	public enum TxnType {
-		DEFAULT, DYNAMIC
+		DEFAULT, DYNAMIC, FUND_TRANSFER, PEER_TO_MERCHANT, DIGITAL_PAYMENT
 	}
 
 	private Long id;
