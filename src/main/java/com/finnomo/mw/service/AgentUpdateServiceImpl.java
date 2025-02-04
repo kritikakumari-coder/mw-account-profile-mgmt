@@ -242,6 +242,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 			log.info("Checking pending tickets for agent id : {}", agentDetail.getAgentDetailId());
 
 			List<TicketDetailsModel> ticketList = ticketDetailsRepo.searchTickets(searchTicketDto);
+			log.info("List of unique pending tickets : {}", ticketList.size());
 			if (!ticketList.isEmpty()) {
 				Map<Long, String> ticketCategoryMap = ticketList.stream()
 						.collect(Collectors.toMap(TicketDetailsModel::getTicketCategoryId, ticket -> {
