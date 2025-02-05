@@ -1,0 +1,41 @@
+package com.finnomo.mw.repo;
+
+import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.dto.MaintenanceDto;
+import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.enums.MWBaseUrlType;
+import com.finnomo.mw.util.Utility;
+import com.finnomo.mw.util.WebClientUtility;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import javax.servlet.http.HttpServletRequest;
+
+@Slf4j
+@Component
+public class CustomerWalletMaintenanceRepository {
+
+    @Value("${mw.registration.url}")
+    private String url;
+
+    @Autowired
+    private Utility utility;
+    @Autowired
+    private WebClientUtility webClient;
+
+    public static final String SET_DEFAULT_WALLET = "/set-default-wallet";
+
+    public ResponseDTO save(HttpServletRequest request, MaintenanceDto dto) {
+        try {
+            ResponseDTO responseDTO = webClient.callMwViaPostAPI(MWBaseUrlType.ACC_REG,
+                                                                 APIConstants.API_VERSIONING + APIConstants.MAINTENANCE + SET_DEFAULT_WALLET, dto, webClient.getHeaders(request));
+            log.info("response from acc-reg : {} ", responseDTO);
+            return responseDTO;
+        } catch (Exception e) {
+            log.error("Error occured while setting customer default : {}", e.getLocalizedMessage());
+            return null;
+        }
+    }
+}
