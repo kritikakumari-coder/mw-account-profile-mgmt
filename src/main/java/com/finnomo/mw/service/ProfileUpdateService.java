@@ -138,14 +138,14 @@ public class ProfileUpdateService {
 			return responseDto;
 		}
 
-        // set default wallet request from BO Web portal
-        if (Channel.WEB.equals(Utility.getChannel(request))) {
-            responseDto = updateCustomerDefaultAccount(profileUpdateDTO, profile.getCustomerId(), request);
-            if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
-                log.info("set default account Fails");
-                return responseDto;
-            }
-        }
+//        // set default wallet request from BO Web portal
+//        if (Channel.WEB.equals(Utility.getChannel(request))) {
+//            responseDto = updateCustomerDefaultAccount(profileUpdateDTO, profile.getCustomerId(), request);
+//            if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+//                log.info("set default account Fails");
+//                return responseDto;
+//            }
+//        }
 
 		if (profileUpdateDTO.getMobile() != null) {
 			QueueDTO queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.SUCCESS_ORGANIZATION_MOBILE_UPDATE)
