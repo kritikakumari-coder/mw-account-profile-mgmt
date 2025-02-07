@@ -129,16 +129,7 @@ public class ProfileUpdateService {
 			return responseDtoBuilder.build(ResponseCodeConstant.MOBILE_NUMBER_ALREADY_REGISTERED);
 		
 		CustomerProfile profile = validateProfile(customerId);
-		Map<String, Object> map = new HashMap<>();
-		map.put(EngagementConstants.OLD_MOBILE, profile.getMobile());
-		map.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
-		map.put(EngagementConstants.CC_DETAILS, customerCareHelp);
-		ResponseDTO responseDto = updateProfile(profileUpdateDTO, profile);
-		if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
-			log.info("Customer Profile Update Fails");
-			return responseDto;
-		}
-
+        ResponseDTO responseDto;
         // set default wallet request from BO Web portal
         if (Channel.WEB.equals(Utility.getChannel(request))) {
             responseDto = updateCustomerDefaultAccount(profileUpdateDTO, profile.getCustomerId(), request);
@@ -147,6 +138,19 @@ public class ProfileUpdateService {
                 return responseDto;
             }
         }
+
+		Map<String, Object> map = new HashMap<>();
+		map.put(EngagementConstants.OLD_MOBILE, profile.getMobile());
+		map.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
+		map.put(EngagementConstants.CC_DETAILS, customerCareHelp);
+		//ResponseDTO responseDto = updateProfile(profileUpdateDTO, profile);
+        responseDto = updateProfile(profileUpdateDTO, profile);
+		if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+			log.info("Customer Profile Update Fails");
+			return responseDto;
+		}
+
+
 
 		if (profileUpdateDTO.getMobile() != null) {
 			QueueDTO queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.SUCCESS_ORGANIZATION_MOBILE_UPDATE)
