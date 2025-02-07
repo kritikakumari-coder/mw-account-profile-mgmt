@@ -114,6 +114,7 @@ public class ProfileUpdateService {
 	private String customerCareHelp;
 
 	public ResponseDTO update(HttpServletRequest request, ProfileUpdateDTO profileUpdateDTO) {
+        log.info("Initialize customer update profile ProfileUpdateService.update() channel {}",Utility.getChannel(request));
 		if (profileUpdateDTO == null) {
 			log.info("update() fails, Invalid Request, language is null");
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
@@ -138,14 +139,14 @@ public class ProfileUpdateService {
 			return responseDto;
 		}
 
-//        // set default wallet request from BO Web portal
-//        if (Channel.WEB.equals(Utility.getChannel(request))) {
-//            responseDto = updateCustomerDefaultAccount(profileUpdateDTO, profile.getCustomerId(), request);
-//            if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
-//                log.info("set default account Fails");
-//                return responseDto;
-//            }
-//        }
+        // set default wallet request from BO Web portal
+        if (Channel.WEB.equals(Utility.getChannel(request))) {
+            responseDto = updateCustomerDefaultAccount(profileUpdateDTO, profile.getCustomerId(), request);
+            if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+                log.info("set default account Fails");
+                return responseDto;
+            }
+        }
 
 		if (profileUpdateDTO.getMobile() != null) {
 			QueueDTO queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.SUCCESS_ORGANIZATION_MOBILE_UPDATE)
@@ -264,6 +265,7 @@ public class ProfileUpdateService {
                                                .defaultWallet(profileUpdateDTO.getDefaultWallet())
                                                .accountAlias(profileUpdateDTO.getAccountAlias())
                                                .build();
+            log.info("Created MaintenanceDto {}",dto);
                     customerWalletMaintenanceRepository.save(request, dto);
         } catch (Exception e) {
             log.info("updateCustomerDefaultAccount() fails, reason: {}", e.getLocalizedMessage());

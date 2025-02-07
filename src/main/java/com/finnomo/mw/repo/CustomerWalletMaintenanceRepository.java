@@ -29,6 +29,8 @@ public class CustomerWalletMaintenanceRepository {
 
     public ResponseDTO save(HttpServletRequest request, MaintenanceDto dto) {
         try {
+            log.info("Request is initiated from CustomerWalletMaintenanceRepository.save() to {}",MWBaseUrlType.ACC_REG+
+                     APIConstants.API_VERSIONING + APIConstants.MAINTENANCE + SET_DEFAULT_WALLET);
             ResponseDTO responseDTO = webClient.callMwViaPostAPI(MWBaseUrlType.ACC_REG,
                                                                  APIConstants.API_VERSIONING + APIConstants.MAINTENANCE + SET_DEFAULT_WALLET, dto, webClient.getHeaders(request));
             log.info("response from acc-reg : {} ", responseDTO);
