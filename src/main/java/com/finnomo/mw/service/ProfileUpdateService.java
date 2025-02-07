@@ -217,6 +217,10 @@ public class ProfileUpdateService {
 			map.remove("customerAddress");
 		if (map.containsKey("isRfiUpdate"))
 			map.remove("isRfiUpdate");
+        if(map.containsKey("defaultWallet"))
+            map.remove("defaultWallet");
+        if(map.containsKey("accountAlias"))
+            map.remove("accountAlias");
 
 		if (map.isEmpty()) {
 			log.info("No Profile Update");
