@@ -410,6 +410,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 								.commissionSource(x.getCommissionSource())
 								.merchantCommissionValue(x.getMerchantCommissionValue())
 								.merchantCommissionValueFlat(x.getMerchantCommissionValueFlat())
+								.txnType(x.getTxnType())
 								.txnSubType(x.getTxnSubType()).build())
 						.collect(Collectors.toList());
 			}
