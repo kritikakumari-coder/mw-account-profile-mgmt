@@ -94,7 +94,20 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		NonNullBeanUtil.copyProperties(functionality, rolesAccessMapping);
 		
 		log.info("functionality:{},rolesAccessMapping:{}",functionality,rolesAccessMapping);
-		
+		if (orgUpdateFunctionalityDto.getFunctionality() != null
+				&& orgUpdateFunctionalityDto.getFunctionality().getFundTransferApiCapabilities() != null) {
+			log.info("Fund Transfer API Capabilities for Roles AccessMapping for org ID: {}",
+					orgUpdateFunctionalityDto.getCustomerId());
+			rolesAccessMapping.setFundTransferCapabilitiesAPI(orgUpdateFunctionalityDto
+					.getFunctionality().getFundTransferApiCapabilities());
+		}
+		if (orgUpdateFunctionalityDto.getFunctionality() != null
+				&& orgUpdateFunctionalityDto.getFunctionality().getFundTransferBoCapabilities() != null) {
+			log.info("Fund Transfer BO Capabilities for Roles AccessMapping for org ID: {}",
+					orgUpdateFunctionalityDto.getCustomerId());
+			rolesAccessMapping.setFundTransferCapabilitiesBO(orgUpdateFunctionalityDto
+					.getFunctionality().getFundTransferBoCapabilities());
+}		
 		rolesAccessMappingRepository.save(rolesAccessMapping);
 		if(functionality.getDigitalCapabilities()!=null) {
 			Map<String, Object> map = new HashMap<>();
