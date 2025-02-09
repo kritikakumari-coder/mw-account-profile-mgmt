@@ -2,6 +2,7 @@ package com.finnomo.mw.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.finnomo.mw.model.OrgCommission.CommssionType;
+import com.finnomo.mw.model.OrgCommission.TxnType;
 
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +15,7 @@ public class OrgCommissionDTO {
 	private Long id;
 
 	@JsonProperty(value = "txnType")
-	private String txnType;
+	private TxnType txnType;
 
 	@JsonProperty(value = "slabStart")
 	private Double slabStart;

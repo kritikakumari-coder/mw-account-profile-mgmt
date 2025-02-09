@@ -48,8 +48,6 @@ public class SearchUserOrgFunctionality implements SearchUserService {
 					.ticketStatus(Utility.valueOf(rolesAccessMapping.getTicketStatus()))
 					.customerPaymentPOS(rolesAccessMapping.getCustomerPaymentPOS())
 					.cashInPOS(rolesAccessMapping.getCashInPOS()).utilityPayment(rolesAccessMapping.getUtilityPayment())
-					.fundTransferBoCapabilities(rolesAccessMapping.getFundTransferCapabilitiesBO())
-					.fundTransferApiCapabilities(rolesAccessMapping.getFundTransferCapabilitiesAPI())
 					.build();
 		}
 

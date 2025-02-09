@@ -43,7 +43,6 @@ public class SearchUserCommission implements SearchUserService {
 			orgServiceCharge = serviceCharge.stream()
 					.map(x -> OrganisationServiceChargeDTO.builder().startRange(x.getSlabStart())
 							.endRange(x.getSlabEnd()).vodafoneComm(x.getCommissionValue())
-							.txnType(x.getTxnType())
 							.commisionType(x.getCommissionType())
 							.vodafoneCommFlat(x.getCommissionValueFlat())
 							.commissionSource(x.getCommissionSource()).merchantCommissionValue(x.getMerchantCommissionValue()) 
