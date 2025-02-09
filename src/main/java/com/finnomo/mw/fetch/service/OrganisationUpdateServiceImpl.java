@@ -683,7 +683,6 @@ public class OrganisationUpdateServiceImpl implements OrganisationUpdateService 
 						orgDTO.setMerchantCommissionValue(orgService.getMerchantCommissionValue());
 						orgDTO.setMerchantCommissionValueFlat(orgService.getMerchantCommissionValueFlat());
 						orgDTO.setTxnSubType(orgService.getTxnSubType());
-						orgDTO.setTxnType(orgService.getTxnType());
 						oldCommissionDetails.add(orgDTO);
 					}
 					for (OrganisationServiceChargeDTO orgServiceChargeDTO : orgUpdateDTO

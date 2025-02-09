@@ -24,7 +24,5 @@ public class OrgBOAccessFunctionalityDTO {
 	private Boolean utilityPayment;
 	private Boolean cashInPOS;
 	private Boolean customerPaymentPOS;
-	private Boolean fundTransferBoCapabilities;
-	private Boolean fundTransferApiCapabilities;
 
 }

@@ -33,6 +33,4 @@ public class OrgAccessFunctionalities {
 	private Boolean utilityPayment;
 	private Boolean cashInPOS;
 	private Boolean customerPaymentPOS;
-	private Boolean fundTransferBoCapabilities;
-	private Boolean fundTransferApiCapabilities;
 }
