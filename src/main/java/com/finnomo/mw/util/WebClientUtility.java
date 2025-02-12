@@ -561,4 +561,22 @@ public class WebClientUtility {
 		}
 	}
 
+	public ResponseDTO getAgentDetails(String url, String agentDetailId, String requiredRights) {
+		log.info("Url: {}, agentDetailId: {}, requiredRights: {}", url, agentDetailId, requiredRights);
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url)
+					.queryParam(ApplicationConstants.AGENT_DETAIL_ID, agentDetailId)
+					.queryParam(ApplicationConstants.RIGHT_NAME, requiredRights)
+					.build();
+			log.info("Final uri: {}", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
+					.block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caught in getTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
 }
