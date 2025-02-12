@@ -140,7 +140,8 @@ public class ProfileUpdateService {
             log.info("agent role from core {} ",agentDetail.getAgentRole());
             List<DefaultAccessRights> defaultAccessRights = defaultAccessRightsRepository.findByUserType(agentDetail.getAgentRole());
             log.info("list of defaul access: {}",defaultAccessRights.size());
-            String rightName = defaultAccessRights.stream().map(DefaultAccessRights::getRightName).findFirst().orElse(null);
+            String rightName = defaultAccessRights.stream().filter(right-> right.getRightName().equalsIgnoreCase(profileUpdateDTO.getAccessRoleName()))
+                                                  .map(DefaultAccessRights::getRightName).findFirst().orElse(null);
             log.info("rightName {}",rightName);
             if(rightName != null && rightName.equalsIgnoreCase(profileUpdateDTO.getAccessRoleName())) {
             responseDto = updateCustomerDefaultAccount(profileUpdateDTO, profile.getCustomerId(), request);
