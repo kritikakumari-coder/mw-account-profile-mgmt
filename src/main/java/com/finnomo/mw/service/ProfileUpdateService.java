@@ -234,6 +234,10 @@ public class ProfileUpdateService {
             map.remove("defaultWallet");
         if(map.containsKey("accountAlias"))
             map.remove("accountAlias");
+        if(map.containsKey("email"))
+            map.remove("email");
+        if(map.containsKey("accessRoleName"))
+            map.remove("accessRoleName");
 
 		if (map.isEmpty()) {
 			log.info("No Profile Update");
