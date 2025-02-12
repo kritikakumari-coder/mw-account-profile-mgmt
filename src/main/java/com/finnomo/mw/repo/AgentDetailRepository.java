@@ -243,6 +243,29 @@ public class AgentDetailRepository {
 		return webClient.saveCore(CoreAPIConstants.AGENT_DETAIL, agentDetail, null);
 	}
 
+//    public List<AgentDetail> findFirstByMobileOrNameOrEmail(String mobile) {
+//        log.info("Fetching agent data from core with username : {}", mobile);
+//        List<SearchCriteria> criterias = Arrays.asList(
+//                new SearchCriteria(MOBILE, mobile, SearchOperation.EQUAL),
+//                new SearchCriteria(true, AGENT_NAME, mobile, SearchOperation.EQUAL),
+//                new SearchCriteria(true, EMAIL, mobile, SearchOperation.EQUAL_IGNORE_CASE),
+//                new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+//
+//        ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
+//
+//        return webClient.getInstances(responseDto, AgentDetail.class);
+//    }
+
+    public AgentDetail findByEmail(String email) {
+        log.info("Fetching agent data from core with email : {}", email);
+        List<SearchCriteria> criterias = Arrays.asList(
+                new SearchCriteria(EMAIL, email, SearchOperation.EQUAL_IGNORE_CASE),
+                new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+        ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.AGENT_DETAIL, criterias, null);
+        return webClient.getFirstInstance(responseDto, AgentDetail.class);
+    }
+
 	public List<AgentDetail> findAgentReportList(HttpServletRequest request, FetchDto fetchDto) {
 		ResponseDTO responseDto = webClient.getAgentReportData(CoreAPIConstants.AGENT_REPORT_LIST, fetchDto);
 		return webClient.getInstances(responseDto, AgentDetail.class);

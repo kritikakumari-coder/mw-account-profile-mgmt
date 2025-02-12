@@ -85,4 +85,10 @@ public class ProfileUpdateDTO {
     @Schema(description = "This is accountAlias field", required = false)
     private String accountAlias;
 
+    @Schema(description = "This is agent email field", required = false)
+    private String email;
+
+    @Schema(description = "This is agent access role name field", required = false)
+    private String accessRoleName;
+
 }

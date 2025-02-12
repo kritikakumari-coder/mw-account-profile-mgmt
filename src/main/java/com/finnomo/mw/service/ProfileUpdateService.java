@@ -18,6 +18,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import com.finnomo.mw.dto.*;
+import com.finnomo.mw.model.*;
 import com.finnomo.mw.repo.*;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -40,12 +41,8 @@ import com.finnomo.mw.enums.Language;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
-import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
-import com.finnomo.mw.model.CustomerAuth;
-import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields.RFIField;
-import com.finnomo.mw.model.UserDetail;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -90,6 +87,12 @@ public class ProfileUpdateService {
     @Autowired
     private CustomerWalletMaintenanceRepository customerWalletMaintenanceRepository;
 
+    @Autowired
+    AgentDetailRepository agentDetailRepository;
+
+    @Autowired
+    DefaultAccessRightsRepository defaultAccessRightsRepository;
+
 	@Autowired
 	private RfiService rfiService;
 	@Autowired
@@ -131,11 +134,20 @@ public class ProfileUpdateService {
 		CustomerProfile profile = validateProfile(customerId);
         ResponseDTO responseDto;
         // set default wallet request from BO Web portal
+        log.info("Agent detail email= {}, access role = {}, check default = {}",profileUpdateDTO.getEmail(),profileUpdateDTO.getAccessRoleName(),profileUpdateDTO.getDefaultWallet());
         if (Channel.WEB.equals(Utility.getChannel(request))) {
+            AgentDetail agentDetail =  agentDetailRepository.findByEmail(profileUpdateDTO.getEmail());
+            log.info("agent role from core {} ",agentDetail.getAgentRole());
+            List<DefaultAccessRights> defaultAccessRights = defaultAccessRightsRepository.findByUserType(agentDetail.getAgentRole());
+            log.info("list of defaul access: {}",defaultAccessRights.size());
+            String rightName = defaultAccessRights.stream().map(DefaultAccessRights::getRightName).findFirst().orElse(null);
+            log.info("rightName {}",rightName);
+            if(rightName != null && rightName.equalsIgnoreCase(profileUpdateDTO.getAccessRoleName())) {
             responseDto = updateCustomerDefaultAccount(profileUpdateDTO, profile.getCustomerId(), request);
-            if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
-                log.info("set default account Fails");
-                return responseDto;
+                if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+                    log.info("set default account Fails");
+                    return responseDto;
+                }
             }
         }
 
