@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
@@ -243,9 +244,10 @@ public class AgentDetailRepository {
 		return webClient.saveCore(CoreAPIConstants.AGENT_DETAIL, agentDetail, null);
 	}
 
-	public List<AgentDetail> findAgentReportList(HttpServletRequest request, FetchDto fetchDto) {
-		ResponseDTO responseDto = webClient.getAgentReportData(CoreAPIConstants.AGENT_REPORT_LIST, fetchDto);
-		return webClient.getInstances(responseDto, AgentDetail.class);
+	public List<AgentDetail> getAgentDetails(Long agentDetailId, String requiredRights) {
+		String url = APIConstants.AGENT_DETAIL_WITH_ACCESS;
+		ResponseDTO responseDTO = webClient.getAgentDetails(url, String.valueOf(agentDetailId), requiredRights);
+		return responseDTO == null ? new ArrayList<>() : webClient.getInstances(responseDTO, AgentDetail.class);
 	}
 
 }
