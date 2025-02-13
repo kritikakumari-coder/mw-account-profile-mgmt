@@ -362,7 +362,7 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 					ExceptionUtils.getStackTrace(e));
 			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
 		} finally {
-			executor.shutdown(); // Optionally shutdown the thread pool if tasks are short-lived
+			executor.shutdown();
 		}
 	}
 	
