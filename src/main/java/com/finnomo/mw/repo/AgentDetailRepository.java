@@ -244,6 +244,11 @@ public class AgentDetailRepository {
 		return webClient.saveCore(CoreAPIConstants.AGENT_DETAIL, agentDetail, null);
 	}
 
+	public List<AgentDetail> findAgentReportList(HttpServletRequest request, FetchDto fetchDto) {
+		ResponseDTO responseDto = webClient.getAgentReportData(CoreAPIConstants.AGENT_REPORT_LIST, fetchDto);
+		return webClient.getInstances(responseDto, AgentDetail.class);
+	}
+
 	public List<AgentDetail> getAgentDetails(Long agentDetailId, String requiredRights) {
 		String url = APIConstants.AGENT_DETAIL_WITH_ACCESS;
 		ResponseDTO responseDTO = webClient.getAgentDetails(url, String.valueOf(agentDetailId), requiredRights);
