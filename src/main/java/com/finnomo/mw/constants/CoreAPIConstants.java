@@ -101,6 +101,7 @@ public class CoreAPIConstants {
 	public static final String ALL = "/all";
 	public static final String AGENT_REPORT_LIST = "/report/agentReportList";
 	public static final String REASSIGN_TICKETS = "/reassignTickets";
+    public static final String AGENT_DETAIL_WITH_ACCESS = "/agent-with-access";
 
 
 }
