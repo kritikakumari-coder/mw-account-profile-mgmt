@@ -66,6 +66,5 @@ public class SearchOrganizationDetailDto {
 	private String latitude;
 	private Boolean isNotificationEnabled;
 	private String appLanguage;
-	
 
 }
