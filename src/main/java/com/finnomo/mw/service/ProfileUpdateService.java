@@ -134,20 +134,20 @@ public class ProfileUpdateService {
 		CustomerProfile profile = validateProfile(customerId);
         ResponseDTO responseDto;
         // set default wallet request from BO Web portal
-        log.info("Agent detail email= {}, access role = {}, check default = {}",profileUpdateDTO.getEmail(),profileUpdateDTO.getAccessRoleName(),profileUpdateDTO.getDefaultWallet());
+        log.info("Agent detail email= {}, access role = {}, check default = {}",
+                 profileUpdateDTO.getEmail(), profileUpdateDTO.getAccessRoleName(),
+                 profileUpdateDTO.getDefaultWallet());
         if (Channel.WEB.equals(Utility.getChannel(request))) {
-            AgentDetail agentDetail =  agentDetailRepository.findByEmail(profileUpdateDTO.getEmail());
-            log.info("agent role from core {} ",agentDetail.getAgentRole());
-            List<DefaultAccessRights> defaultAccessRights = defaultAccessRightsRepository.findByUserType(agentDetail.getAgentRole());
-            log.info("list of defaul access: {}",defaultAccessRights.size());
-            String rightName = defaultAccessRights.stream().filter(right-> right.getRightName().equalsIgnoreCase(profileUpdateDTO.getAccessRoleName()))
-                                                  .map(DefaultAccessRights::getRightName).findFirst().orElse(null);
-            log.info("rightName {}",rightName);
-            if(rightName != null && rightName.equalsIgnoreCase(profileUpdateDTO.getAccessRoleName())) {
-            responseDto = updateCustomerDefaultAccount(profileUpdateDTO, profile.getCustomerId(), request);
-                if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
-                    log.info("set default account Fails");
-                    return responseDto;
+            responseDto = findCustomerAssociateByFcCustomerId(profile.getCustomerId(), request);
+            if ((responseDto.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) && responseDto.getData() != null) {
+                MaintenanceDto maintenanceDto = (MaintenanceDto) responseDto.getData();
+                if ((maintenanceDto.getDefaultWallet() != profileUpdateDTO.getDefaultWallet()) && !maintenanceDto.getAccountAlias()
+                                                                                                                 .equalsIgnoreCase(profileUpdateDTO.getAccountAlias())) {
+                    responseDto = updateCustomerDefaultAccount(profileUpdateDTO,
+                                                               profile.getCustomerId(), request);
+                    if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+                        log.info("set default account Fails");
+                    }
                 }
             }
         }
@@ -291,12 +291,24 @@ public class ProfileUpdateService {
                                                .accountAlias(profileUpdateDTO.getAccountAlias())
                                                .build();
             log.info("Created MaintenanceDto {}",dto);
-                    customerWalletMaintenanceRepository.save(request, dto);
+                 return customerWalletMaintenanceRepository.save(request, dto);
         } catch (Exception e) {
             log.info("updateCustomerDefaultAccount() fails, reason: {}", e.getLocalizedMessage());
             return responseDtoBuilder.build(ResponseCodeConstant.FAILURE_CODE);
         }
-        return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+    }
+
+    private ResponseDTO findCustomerAssociateByFcCustomerId(Long customerId, HttpServletRequest request) {
+        try {
+            MaintenanceDto dto = MaintenanceDto.builder()
+                                               .customerId(customerId)
+                                               .build();
+            log.info("Created MaintenanceDto {}",dto);
+            return customerWalletMaintenanceRepository.findCustomerAssociateByFcCustomerId(request, dto);
+        } catch (Exception e) {
+            log.info("updateCustomerDefaultAccount() fails, reason: {}", e.getLocalizedMessage());
+            return responseDtoBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+        }
     }
 
 	private void setAddressfields(Map<String, Object> addressMap, CustomerAddressDTO address) {

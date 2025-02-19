@@ -26,6 +26,7 @@ public class CustomerWalletMaintenanceRepository {
     private WebClientUtility webClient;
 
     public static final String SET_DEFAULT_WALLET = "/set-default-wallet";
+    public static final String GET_PROFILE = "/get-profile";
 
     public ResponseDTO save(HttpServletRequest request, MaintenanceDto dto) {
         try {
@@ -34,6 +35,21 @@ public class CustomerWalletMaintenanceRepository {
             ResponseDTO responseDTO = webClient.callMwViaPostAPI(MWBaseUrlType.ACC_REG,
                                                                  APIConstants.API_VERSIONING + APIConstants.MAINTENANCE + SET_DEFAULT_WALLET, dto, webClient.getHeaders(request));
             log.info("response from acc-reg : {} ", responseDTO);
+            return responseDTO;
+        } catch (Exception e) {
+            log.error("Error occured while setting customer default : {}", e.getLocalizedMessage());
+            return null;
+        }
+    }
+
+    public ResponseDTO findCustomerAssociateByFcCustomerId(HttpServletRequest request,  MaintenanceDto dto) {
+        try {
+            log.info(" URI {}, fc customer id {}",MWBaseUrlType.ACC_REG+
+                    APIConstants.API_VERSIONING + APIConstants.MAINTENANCE + GET_PROFILE,dto.getCustomerId());
+            ResponseDTO responseDTO = webClient.callMwViaPostAPI(MWBaseUrlType.ACC_REG,
+                                                                 APIConstants.API_VERSIONING + APIConstants.MAINTENANCE + GET_PROFILE, dto, webClient.getHeaders(request));
+            log.info("response from acc-reg : {} ", responseDTO);
+            log.info("response status code from acc-reg : {} ", responseDTO.getStatusCode());
             return responseDTO;
         } catch (Exception e) {
             log.error("Error occured while setting customer default : {}", e.getLocalizedMessage());
