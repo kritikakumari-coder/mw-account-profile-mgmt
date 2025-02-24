@@ -47,7 +47,7 @@ public class CustomerWalletMaintenanceRepository {
             log.info(" URI {}, fc customer id {}",MWBaseUrlType.ACC_REG+
                     APIConstants.API_VERSIONING + APIConstants.MAINTENANCE + GET_PROFILE,dto.getCustomerId());
             ResponseDTO responseDTO = webClient.callMwViaPostAPI(MWBaseUrlType.ACC_REG,
-                                                                 APIConstants.API_VERSIONING + APIConstants.MAINTENANCE + GET_PROFILE, dto, webClient.getHeaders(request));
+                                                                 APIConstants.API_VERSIONING + GET_PROFILE, dto, webClient.getHeaders(request));
             log.info("findCustomerAssociateByFcCustomerId response from registration: {} ", responseDTO);
             log.info("findCustomerAssociateByFcCustomerId response status code from acc-reg : {} ", responseDTO.getStatusCode());
             return responseDTO;
