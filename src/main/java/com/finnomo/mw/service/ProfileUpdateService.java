@@ -147,17 +147,18 @@ public class ProfileUpdateService {
 
                 ///MaintenanceDto maintenanceDto = (MaintenanceDto) responseDto.getData();
                 log.info("MaintenanceDto {}",maintenanceDto);
-            log.info("maintenanceDto.getAccountAlias() {}",maintenanceDto.getQmpAlias());
-            log.info("profileUpdateDTO.getAccountAlias() {}",profileUpdateDTO.getAccountAlias());
+                log.info("maintenanceDto.getAccountAlias() {}",maintenanceDto.getQmpAlias());
+                log.info("profileUpdateDTO.getAccountAlias() {}",profileUpdateDTO.getAccountAlias());
 
                 if ((maintenanceDto.getIsDefault() != profileUpdateDTO.getDefaultWallet()) || !maintenanceDto.getQmpAlias()
                                                                                                                  .equalsIgnoreCase(profileUpdateDTO.getAccountAlias())) {
                     log.info("updating the alias to QCB");
-                    responseDto = updateCustomerDefaultAccount(profileUpdateDTO,
+                    MaintenanceResponseDto maintenanceResponseDto = updateCustomerDefaultAccount(profileUpdateDTO,
                                                                profile.getCustomerId(), request);
-                    log.info("before set default account Fails {}",responseDto);
-                    if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
+                    log.info("before set default account Fails {}",maintenanceResponseDto);
+                    if ("RJT".equalsIgnoreCase(maintenanceResponseDto.getResponseStatus())) {
                         log.info("set default account Fails");
+                        return responseDtoBuilder.build(ResponseCodeConstant.FAILURE_CODE,maintenanceResponseDto.getOriginalMessageNarration());
                     }
                 }
             //}
@@ -294,7 +295,7 @@ public class ProfileUpdateService {
 
 	}
 
-    private ResponseDTO updateCustomerDefaultAccount(ProfileUpdateDTO profileUpdateDTO, Long customerId, HttpServletRequest request) {
+    private MaintenanceResponseDto updateCustomerDefaultAccount(ProfileUpdateDTO profileUpdateDTO, Long customerId, HttpServletRequest request) {
         try {
             log.info("updateCustomerDefaultAccount profileUpdateDTO {} customerId {} ",profileUpdateDTO,customerId);
             MaintenanceDto dto = MaintenanceDto.builder()
@@ -303,10 +304,11 @@ public class ProfileUpdateService {
                                                .accountAlias(profileUpdateDTO.getAccountAlias())
                                                .build();
             log.info("Created MaintenanceDto {}",dto);
-                 return customerWalletMaintenanceRepository.save(request, dto);
+               ResponseDTO responseDTO = customerWalletMaintenanceRepository.save(request, dto);
+            return webClient.getFirstInstance(responseDTO, MaintenanceResponseDto.class);
         } catch (Exception e) {
             log.info("updateCustomerDefaultAccount() fails, reason: {}", e.getLocalizedMessage());
-            return responseDtoBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+            throw new WebClientException(e.getMessage());
         }
     }
 
