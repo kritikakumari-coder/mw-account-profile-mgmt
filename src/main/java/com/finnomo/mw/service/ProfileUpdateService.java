@@ -150,7 +150,7 @@ public class ProfileUpdateService {
             log.info("maintenanceDto.getAccountAlias() {}",maintenanceDto.getQmpAlias());
             log.info("profileUpdateDTO.getAccountAlias() {}",profileUpdateDTO.getAccountAlias());
 
-                if ((maintenanceDto.getIsDefault() != profileUpdateDTO.getDefaultWallet()) && !maintenanceDto.getQmpAlias()
+                if ((maintenanceDto.getIsDefault() != profileUpdateDTO.getDefaultWallet()) || !maintenanceDto.getQmpAlias()
                                                                                                                  .equalsIgnoreCase(profileUpdateDTO.getAccountAlias())) {
                     log.info("updating the alias to QCB");
                     responseDto = updateCustomerDefaultAccount(profileUpdateDTO,
