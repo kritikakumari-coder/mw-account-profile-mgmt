@@ -138,11 +138,16 @@ public class ProfileUpdateService {
                  profileUpdateDTO.getEmail(), profileUpdateDTO.getAccessRoleName(),
                  profileUpdateDTO.getDefaultWallet());
         if (Channel.WEB.equals(Utility.getChannel(request))) {
+            log.info("inside the channel");
             responseDto = findCustomerAssociateByFcCustomerId(profile.getCustomerId(), request);
+            log.info("responseDto.getData() {}",responseDto.getData() !=null);
+
             if ((responseDto.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) && responseDto.getData() != null) {
                 MaintenanceDto maintenanceDto = (MaintenanceDto) responseDto.getData();
+                log.info("MaintenanceDto {}",maintenanceDto);
                 if ((maintenanceDto.getDefaultWallet() != profileUpdateDTO.getDefaultWallet()) && !maintenanceDto.getAccountAlias()
                                                                                                                  .equalsIgnoreCase(profileUpdateDTO.getAccountAlias())) {
+                    log.info("updating the alias to QCB");
                     responseDto = updateCustomerDefaultAccount(profileUpdateDTO,
                                                                profile.getCustomerId(), request);
                     if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
@@ -285,6 +290,7 @@ public class ProfileUpdateService {
 
     private ResponseDTO updateCustomerDefaultAccount(ProfileUpdateDTO profileUpdateDTO, Long customerId, HttpServletRequest request) {
         try {
+            log.info("updateCustomerDefaultAccount profileUpdateDTO {} customerId {} ",profileUpdateDTO,customerId);
             MaintenanceDto dto = MaintenanceDto.builder()
                                                .customerId(customerId)
                                                .defaultWallet(profileUpdateDTO.getDefaultWallet())
@@ -300,6 +306,7 @@ public class ProfileUpdateService {
 
     private ResponseDTO findCustomerAssociateByFcCustomerId(Long customerId, HttpServletRequest request) {
         try {
+            log.info("findCustomerAssociateByFcCustomerId customerId{}",customerId);
             MaintenanceDto dto = MaintenanceDto.builder()
                                                .customerId(customerId)
                                                .build();
