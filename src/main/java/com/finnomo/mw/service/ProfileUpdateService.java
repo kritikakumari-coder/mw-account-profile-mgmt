@@ -140,17 +140,17 @@ public class ProfileUpdateService {
                  profileUpdateDTO.getDefaultWallet());
         if (Channel.WEB.equals(Utility.getChannel(request))) {
             log.info("inside the channel");
-            MaintenanceDto maintenanceDto = findCustomerAssociateByFcCustomerId(profile.getCustomerId(), request);
+            MaintenanceResponseDto maintenanceDto = findCustomerAssociateByFcCustomerId(profile.getCustomerId(), request);
             //log.info("maintenanceDto {}",maintenanceDto);
 
             //if ((responseDto.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) && responseDto.getData() != null) {
 
                 ///MaintenanceDto maintenanceDto = (MaintenanceDto) responseDto.getData();
                 log.info("MaintenanceDto {}",maintenanceDto);
-            log.info("maintenanceDto.getAccountAlias() {}",maintenanceDto.getAccountAlias());
+            log.info("maintenanceDto.getAccountAlias() {}",maintenanceDto.getQmpAlias());
             log.info("profileUpdateDTO.getAccountAlias() {}",profileUpdateDTO.getAccountAlias());
 
-                if ((maintenanceDto.getDefaultWallet() != profileUpdateDTO.getDefaultWallet()) && !maintenanceDto.getAccountAlias()
+                if ((maintenanceDto.getIsDefault() != profileUpdateDTO.getDefaultWallet()) && !maintenanceDto.getQmpAlias()
                                                                                                                  .equalsIgnoreCase(profileUpdateDTO.getAccountAlias())) {
                     log.info("updating the alias to QCB");
                     responseDto = updateCustomerDefaultAccount(profileUpdateDTO,
@@ -310,7 +310,7 @@ public class ProfileUpdateService {
         }
     }
 
-    private MaintenanceDto findCustomerAssociateByFcCustomerId(Long customerId, HttpServletRequest request) {
+    private MaintenanceResponseDto findCustomerAssociateByFcCustomerId(Long customerId, HttpServletRequest request) {
         try {
             log.info("findCustomerAssociateByFcCustomerId customerId{}",customerId);
             MaintenanceDto dto = MaintenanceDto.builder()
@@ -318,7 +318,7 @@ public class ProfileUpdateService {
                                                .build();
             log.info("Created MaintenanceDto {}",dto);
              ResponseDTO responseDTO = customerWalletMaintenanceRepository.findCustomerAssociateByFcCustomerId(request, dto);
-            return webClient.getFirstInstance(responseDTO, MaintenanceDto.class);
+            return webClient.getFirstInstance(responseDTO, MaintenanceResponseDto.class);
         } catch (Exception e) {
             log.info("updateCustomerDefaultAccount() fails, reason: {}", e.getLocalizedMessage());
             throw new WebClientException(e.getMessage());
