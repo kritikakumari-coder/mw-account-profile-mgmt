@@ -48,18 +48,12 @@ spec:
 
         volumeMounts:
 
-#        - name: "keystore-mw-pfx"
-#          mountPath: "/etc/cert/Keystore_iPayProd.jks"
-#          subPath: "Keystore_iPayProd.jks"
         - name: "keystore-mw-pfx"
-          mountPath: "/etc/cert/Keystore.jks"
-          subPath: "Keystore.jks"
+          mountPath: "/etc/cert/Keystore_iPayProd.jks"
+          subPath: "Keystore_iPayProd.jks"
         - name: keystore-mw-public-pfx
-          mountPath: "/etc/cert/Keystore_iPayTest.jks"
-          subPath: "Keystore_iPayTest.jks"
-#        - name: keystore-mw-public-pfx
-#          mountPath: "/etc/cert/Keystore_mpc_pub.jks"
-#          subPath: "Keystore_mpc_pub.jks"
+          mountPath: "/etc/cert/Keystore_mpc_pub.jks"
+          subPath: "Keystore_mpc_pub.jks"
 
 
 
@@ -67,14 +61,8 @@ spec:
 
       - name: keystore-mw-pfx
         secret:
-          secretName: keystore-mw-pfx
-#      - name: keystore-mw-pfx
-#        secret:
-#          secretName: keystore-ipayprod
+          secretName: keystore-ipayprod
       - name: keystore-mw-public-pfx
         secret:
-          secretName: keystore-mw-public-pfx
-#      - name: keystore-mw-public-pfx
-#        secret:
-#          secretName: keystore-mpc-pub
+          secretName: keystore-mpc-pub
       
