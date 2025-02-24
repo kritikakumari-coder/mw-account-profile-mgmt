@@ -156,7 +156,7 @@ public class ProfileUpdateService {
                     MaintenanceResponseDto maintenanceResponseDto = updateCustomerDefaultAccount(profileUpdateDTO,
                                                                profile.getCustomerId(), request);
                     log.info("before set default account Fails {}",maintenanceResponseDto);
-                    if ("RJT".equalsIgnoreCase(maintenanceResponseDto.getResponseStatus())) {
+                    if ("RJCT".equalsIgnoreCase(maintenanceResponseDto.getResponseStatus())) {
                         log.info("set default account Fails");
                         return responseDtoBuilder.build(ResponseCodeConstant.FAILURE_CODE,maintenanceResponseDto.getOriginalMessageNarration());
                     }
