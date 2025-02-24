@@ -147,6 +147,9 @@ public class ProfileUpdateService {
 
                 ///MaintenanceDto maintenanceDto = (MaintenanceDto) responseDto.getData();
                 log.info("MaintenanceDto {}",maintenanceDto);
+            log.info("maintenanceDto.getAccountAlias() {}",maintenanceDto.getAccountAlias());
+            log.info("profileUpdateDTO.getAccountAlias() {}",profileUpdateDTO.getAccountAlias());
+
                 if ((maintenanceDto.getDefaultWallet() != profileUpdateDTO.getDefaultWallet()) && !maintenanceDto.getAccountAlias()
                                                                                                                  .equalsIgnoreCase(profileUpdateDTO.getAccountAlias())) {
                     log.info("updating the alias to QCB");
