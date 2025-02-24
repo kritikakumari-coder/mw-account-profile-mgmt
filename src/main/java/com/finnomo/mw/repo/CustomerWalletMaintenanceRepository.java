@@ -25,8 +25,8 @@ public class CustomerWalletMaintenanceRepository {
     @Autowired
     private WebClientUtility webClient;
 
-    public static final String SET_DEFAULT_WALLET = "/set-default-wallet";
-    public static final String GET_PROFILE = "/get-profile";
+    public static final String SET_DEFAULT_WALLET = "/customer-profile-association/set-default-wallet";
+    public static final String GET_PROFILE = "/customer-profile-association/get-profile";
 
     public ResponseDTO save(HttpServletRequest request, MaintenanceDto dto) {
         try {
