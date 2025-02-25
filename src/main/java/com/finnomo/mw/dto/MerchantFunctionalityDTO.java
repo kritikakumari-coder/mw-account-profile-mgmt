@@ -43,4 +43,12 @@ public class MerchantFunctionalityDTO {
 	@Schema(description = "This is customer payment POS field")
 	private Boolean customerPaymentPOS;
 
+	@ApiModelProperty(value = "fundTransferBoCapabilities enabled true/false")
+	@Schema(description = "This is fundTransferBoCapabilities  field")
+	private Boolean fundTransferBoCapabilities;
+
+	@ApiModelProperty(value = "fundTransferApiCapabilities enabled true/false")
+	@Schema(description = "This is fundTransferApiCapabilities  field")
+	private Boolean fundTransferApiCapabilities;
+
 }
