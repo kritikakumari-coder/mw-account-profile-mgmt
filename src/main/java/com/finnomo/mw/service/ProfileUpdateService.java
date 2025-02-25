@@ -7,11 +7,7 @@ import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED;
 import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED_TIME;
 
 import java.sql.Timestamp;
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
@@ -141,17 +137,13 @@ public class ProfileUpdateService {
         if (Channel.WEB.equals(Utility.getChannel(request))) {
             log.info("inside the channel");
             MaintenanceResponseDto maintenanceDto = findCustomerAssociateByFcCustomerId(profile.getCustomerId(), request);
-            //log.info("maintenanceDto {}",maintenanceDto);
-
-            //if ((responseDto.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE) && responseDto.getData() != null) {
-
-                ///MaintenanceDto maintenanceDto = (MaintenanceDto) responseDto.getData();
                 log.info("MaintenanceDto {}",maintenanceDto);
                 log.info("maintenanceDto.getAccountAlias() {}",maintenanceDto.getQmpAlias());
                 log.info("profileUpdateDTO.getAccountAlias() {}",profileUpdateDTO.getAccountAlias());
-
-                if ((maintenanceDto.getIsDefault() != profileUpdateDTO.getDefaultWallet()) || !maintenanceDto.getQmpAlias()
-                                                                                                                 .equalsIgnoreCase(profileUpdateDTO.getAccountAlias())) {
+                log.info("Objects.isNull(maintenanceDto.getQmpAlias()) {}",Objects.isNull(maintenanceDto.getQmpAlias()));
+                log.info("!Objects.isNull(profileUpdateDTO.getAccountAlias()) is not null = {}",!Objects.isNull(profileUpdateDTO.getAccountAlias()));
+            if ((Objects.isNull(maintenanceDto.getQmpAlias()) && !Objects.isNull(profileUpdateDTO.getAccountAlias())) ||(maintenanceDto.getIsDefault() != profileUpdateDTO.getDefaultWallet()) ||!maintenanceDto.getQmpAlias()
+                                                                                                                                                                       .equalsIgnoreCase(profileUpdateDTO.getAccountAlias())) {
                     log.info("updating the alias to QCB");
                     MaintenanceResponseDto maintenanceResponseDto = updateCustomerDefaultAccount(profileUpdateDTO,
                                                                profile.getCustomerId(), request);
@@ -161,7 +153,6 @@ public class ProfileUpdateService {
                         return responseDtoBuilder.build(ResponseCodeConstant.FAILURE_CODE,maintenanceResponseDto.getOriginalMessageNarration());
                     }
                 }
-            //}
         }
 
 		Map<String, Object> map = new HashMap<>();
