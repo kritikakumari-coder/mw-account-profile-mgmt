@@ -7,16 +7,16 @@ import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED;
 import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED_TIME;
 
 import java.sql.Timestamp;
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import com.finnomo.mw.dto.*;
+import com.finnomo.mw.exception.WebClientException;
+import com.finnomo.mw.model.*;
+import com.finnomo.mw.repo.*;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,15 +31,6 @@ import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.AddressDTO;
-import com.finnomo.mw.dto.CustomerAddressDTO;
-import com.finnomo.mw.dto.EmailDto;
-import com.finnomo.mw.dto.EmailVerifyRequestDTO;
-import com.finnomo.mw.dto.EnableDisableBioDTO;
-import com.finnomo.mw.dto.OauthAccessToken;
-import com.finnomo.mw.dto.ProfileUpdateDTO;
-import com.finnomo.mw.dto.QueueDTO;
-import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.enums.Channel;
@@ -47,18 +38,8 @@ import com.finnomo.mw.enums.Language;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
-import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
-import com.finnomo.mw.model.CustomerAuth;
-import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields.RFIField;
-import com.finnomo.mw.model.UserDetail;
-import com.finnomo.mw.repo.AddressRepository;
-import com.finnomo.mw.repo.CustomerAuthRepository;
-import com.finnomo.mw.repo.CustomerProfileRepository;
-import com.finnomo.mw.repo.EmailVerifyRequestRepository;
-import com.finnomo.mw.repo.OauthAccessTokenRepository;
-import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -100,6 +81,15 @@ public class ProfileUpdateService {
 	@Autowired
 	private AddressRepository addressRepository;
 
+    @Autowired
+    private CustomerWalletMaintenanceRepository customerWalletMaintenanceRepository;
+
+    @Autowired
+    AgentDetailRepository agentDetailRepository;
+
+    @Autowired
+    DefaultAccessRightsRepository defaultAccessRightsRepository;
+
 	@Autowired
 	private RfiService rfiService;
 	@Autowired
@@ -124,6 +114,7 @@ public class ProfileUpdateService {
 	private String customerCareHelp;
 
 	public ResponseDTO update(HttpServletRequest request, ProfileUpdateDTO profileUpdateDTO) {
+        log.info("Initialize customer update profile ProfileUpdateService.update() channel {}",Utility.getChannel(request));
 		if (profileUpdateDTO == null) {
 			log.info("update() fails, Invalid Request, language is null");
 			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
@@ -138,15 +129,45 @@ public class ProfileUpdateService {
 			return responseDtoBuilder.build(ResponseCodeConstant.MOBILE_NUMBER_ALREADY_REGISTERED);
 		
 		CustomerProfile profile = validateProfile(customerId);
+        ResponseDTO responseDto;
+        // set default wallet request from BO Web portal
+        log.info("Agent detail email= {}, access role = {}, check default = {}",
+                 profileUpdateDTO.getEmail(), profileUpdateDTO.getAccessRoleName(),
+                 profileUpdateDTO.getDefaultWallet());
+        if (Channel.WEB.equals(Utility.getChannel(request))) {
+            log.info("inside the channel");
+            MaintenanceResponseDto maintenanceDto = findCustomerAssociateByFcCustomerId(profile.getCustomerId(), request);
+                log.info("MaintenanceDto {}",maintenanceDto);
+                log.info("maintenanceDto.getAccountAlias() {}",maintenanceDto.getQmpAlias());
+                log.info("profileUpdateDTO.getAccountAlias() {}",profileUpdateDTO.getAccountAlias());
+                log.info("Objects.isNull(maintenanceDto.getQmpAlias()) {}",Objects.isNull(maintenanceDto.getQmpAlias()));
+                log.info("!Objects.isNull(profileUpdateDTO.getAccountAlias()) is not null = {}",!Objects.isNull(profileUpdateDTO.getAccountAlias()));
+            if ((Objects.isNull(maintenanceDto.getQmpAlias()) && !Objects.isNull(profileUpdateDTO.getAccountAlias())) ||(maintenanceDto.getIsDefault() != profileUpdateDTO.getDefaultWallet()) ||!maintenanceDto.getQmpAlias()
+                                                                                                                                                                       .equalsIgnoreCase(profileUpdateDTO.getAccountAlias())) {
+                    log.info("updating the alias to QCB");
+                    MaintenanceResponseDto maintenanceResponseDto = updateCustomerDefaultAccount(profileUpdateDTO,
+                                                               profile.getCustomerId(), request);
+                    log.info("before set default account Fails {}",maintenanceResponseDto);
+                    if ("RJCT".equalsIgnoreCase(maintenanceResponseDto.getResponseStatus())) {
+                        log.info("set default account Fails");
+                        return responseDtoBuilder.build(ResponseCodeConstant.FAILURE_CODE,maintenanceResponseDto.getOriginalMessageNarration());
+                    }
+                }
+        }
+
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.OLD_MOBILE, profile.getMobile());
 		map.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
 		map.put(EngagementConstants.CC_DETAILS, customerCareHelp);
-		ResponseDTO responseDto = updateProfile(profileUpdateDTO, profile);
+		//ResponseDTO responseDto = updateProfile(profileUpdateDTO, profile);
+        responseDto = updateProfile(profileUpdateDTO, profile);
 		if (responseDto.getStatusCode() < ResponseCodeConstant.SUCCESS_CODE) {
 			log.info("Customer Profile Update Fails");
 			return responseDto;
 		}
+
+
+
 		if (profileUpdateDTO.getMobile() != null) {
 			QueueDTO queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.SUCCESS_ORGANIZATION_MOBILE_UPDATE)
 					.customerId(customerId).additionalFields(map).build();
@@ -212,6 +233,14 @@ public class ProfileUpdateService {
 			map.remove("customerAddress");
 		if (map.containsKey("isRfiUpdate"))
 			map.remove("isRfiUpdate");
+        if(map.containsKey("defaultWallet"))
+            map.remove("defaultWallet");
+        if(map.containsKey("accountAlias"))
+            map.remove("accountAlias");
+        if(map.containsKey("email"))
+            map.remove("email");
+        if(map.containsKey("accessRoleName"))
+            map.remove("accessRoleName");
 
 		if (map.isEmpty()) {
 			log.info("No Profile Update");
@@ -256,6 +285,38 @@ public class ProfileUpdateService {
 		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
 
 	}
+
+    private MaintenanceResponseDto updateCustomerDefaultAccount(ProfileUpdateDTO profileUpdateDTO, Long customerId, HttpServletRequest request) {
+        try {
+            log.info("updateCustomerDefaultAccount profileUpdateDTO {} customerId {} ",profileUpdateDTO,customerId);
+            MaintenanceDto dto = MaintenanceDto.builder()
+                                               .customerId(customerId)
+                                               .defaultWallet(profileUpdateDTO.getDefaultWallet())
+                                               .accountAlias(profileUpdateDTO.getAccountAlias())
+                                               .build();
+            log.info("Created MaintenanceDto {}",dto);
+               ResponseDTO responseDTO = customerWalletMaintenanceRepository.save(request, dto);
+            return webClient.getFirstInstance(responseDTO, MaintenanceResponseDto.class);
+        } catch (Exception e) {
+            log.info("updateCustomerDefaultAccount() fails, reason: {}", e.getLocalizedMessage());
+            throw new WebClientException(e.getMessage());
+        }
+    }
+
+    private MaintenanceResponseDto findCustomerAssociateByFcCustomerId(Long customerId, HttpServletRequest request) {
+        try {
+            log.info("findCustomerAssociateByFcCustomerId customerId{}",customerId);
+            MaintenanceDto dto = MaintenanceDto.builder()
+                                               .customerId(customerId)
+                                               .build();
+            log.info("Created MaintenanceDto {}",dto);
+             ResponseDTO responseDTO = customerWalletMaintenanceRepository.findCustomerAssociateByFcCustomerId(request, dto);
+            return webClient.getFirstInstance(responseDTO, MaintenanceResponseDto.class);
+        } catch (Exception e) {
+            log.info("updateCustomerDefaultAccount() fails, reason: {}", e.getLocalizedMessage());
+            throw new WebClientException(e.getMessage());
+        }
+    }
 
 	private void setAddressfields(Map<String, Object> addressMap, CustomerAddressDTO address) {
 		if (!StringUtils.isBlank(address.getCountry())) {

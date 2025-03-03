@@ -124,5 +124,6 @@ public final class APIConstants {
 	public static final String DOWNLOAD = "/download";
 	//rekyc
 	public static final String REKYC_CHECK = "/v1/reKycCheck";
+    public static final String MAINTENANCE = "/maintenance";
 
 }
