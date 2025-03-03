@@ -126,4 +126,7 @@ public final class APIConstants {
 	public static final String REKYC_CHECK = "/v1/reKycCheck";
     public static final String MAINTENANCE = "/maintenance";
 
+    public static final String GENERATE_R2P_PAYMENT_LINK = "/generate-r2p-payment-link";
+
+
 }
