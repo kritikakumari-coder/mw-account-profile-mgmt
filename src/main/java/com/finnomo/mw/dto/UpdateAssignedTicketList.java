@@ -12,7 +12,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UpdateAssignedTicketList {
-
+	
+	private Long techUserId;
 	private List<UpdateAssignedTicket> updateAgentList;
 
 }
