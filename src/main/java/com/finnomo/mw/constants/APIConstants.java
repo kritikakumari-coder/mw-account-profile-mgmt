@@ -127,6 +127,9 @@ public final class APIConstants {
     public static final String MAINTENANCE = "/maintenance";
 
     public static final String GENERATE_R2P_PAYMENT_LINK = "/generate-r2p-payment-link";
+    public static final String TRANSACTION_CONFIGURATION_GET_BY_ID = "/transaction-configuration-get-by-id";
+    public static final String TRANSACTION_CONFIGURATION_GET_BY_TYPE = "/transaction-configuration-get-by-type";
+    public static final String TRANSACTION_CONFIGURATION_UPDATE_BY_TYPE = "/transaction-configuration-update-by-type";
 
 
 }
