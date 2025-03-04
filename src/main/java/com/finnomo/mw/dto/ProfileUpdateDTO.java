@@ -79,4 +79,16 @@ public class ProfileUpdateDTO {
 	// consumed via diff api
 	private String mobile;
 
+    @Schema(description = "This is defaultWallet field", required = false)
+    private Boolean defaultWallet;
+
+    @Schema(description = "This is accountAlias field", required = false)
+    private String accountAlias;
+
+    @Schema(description = "This is agent email field", required = false)
+    private String email;
+
+    @Schema(description = "This is agent access role name field", required = false)
+    private String accessRoleName;
+
 }
