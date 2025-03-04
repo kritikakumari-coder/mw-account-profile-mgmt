@@ -1,0 +1,32 @@
+package com.finnomo.mw.dto;
+
+import lombok.*;
+
+import java.sql.Timestamp;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Getter
+@Setter
+public class R2PPaymentLinkDTO {
+
+	private Long id;
+	private Long agentId; //requester
+	private Long requesteeId;
+	private String paymentLink;
+	private String shortPaymentLink;
+	private String paymentUniqueCode;
+	private String linkUrlUniqueCode;
+	private Double amount;
+	private String merchantComment;
+	private String requestMethod;
+	private String apiName;
+	private Boolean isFavourite;
+	private Boolean isActive;
+	private Timestamp createdTime;
+	private Timestamp updatedTime;
+	private String requestBody;
+	private Boolean expired;
+
+}
