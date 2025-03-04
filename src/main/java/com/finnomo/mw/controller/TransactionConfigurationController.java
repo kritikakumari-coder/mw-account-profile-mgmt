@@ -2,6 +2,7 @@ package com.finnomo.mw.controller;
 
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.TransactionConfigurationDTO;
 import com.finnomo.mw.service.ITransactionConfigurationService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,11 +34,11 @@ public class TransactionConfigurationController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @PatchMapping(APIConstants.TRANSACTION_CONFIGURATION_UPDATE_BY_TYPE)
-    public ResponseEntity<Object> updateByType(@RequestParam("transactionType") String transactionType, @RequestParam("isActive") boolean isActive) {
+    @PutMapping(APIConstants.TRANSACTION_CONFIGURATION_UPDATE_BY_TYPE)
+    public ResponseEntity<Object> updateByType(@RequestBody TransactionConfigurationDTO transactionConfigurationDTO) {
         String api = APIConstants.TRANSACTION_CONFIGURATION_UPDATE_BY_TYPE;
         log.info("calling updateByType() api: {} ", api);
-        ResponseDTO response = transactionConfigurationService.updateTransactionConfigurationsByType(transactionType, isActive);
+        ResponseDTO response = transactionConfigurationService.updateTransactionConfigurationsByType(transactionConfigurationDTO);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 

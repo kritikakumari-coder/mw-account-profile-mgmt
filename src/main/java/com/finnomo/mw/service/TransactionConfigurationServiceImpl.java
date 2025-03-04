@@ -7,11 +7,7 @@ import com.finnomo.mw.repo.TransactionConfigurationRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.webjars.NotFoundException;
-
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
 
 @Slf4j
 @Service
@@ -20,9 +16,6 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
 
     @Autowired
     TransactionConfigurationRepository transactionConfigurationRepository;
-
-    @PersistenceContext
-    private EntityManager entityManager;
 
     /**
      * This method finds transaction configuration by type. It will be used in BO portal.
@@ -56,32 +49,29 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
     /**
      * This method updates transaction configuration by type. It will be used in BO portal to enable or disable the feature
      *
-     * @param transactionType
+     * @param transactionConfigurationDTO
      * @return
      * @author: Faizan Salamat
      */
     @Override
-    @Transactional
-    public ResponseDTO updateTransactionConfigurationsByType(String transactionType, boolean isActive) {
+    public ResponseDTO updateTransactionConfigurationsByType(TransactionConfigurationDTO transactionConfigurationDTO) {
         // checking if transaction exists in DB
-        findTransactionByTransactionType(transactionType);
-        int result = transactionConfigurationRepository.updateIsActiveByTransactionType(isActive, transactionType);
-        entityManager.flush();  // Ensures changes are immediately flushed to the database
-        log.info("Updating Transaction configuration for {} in DB : {}", transactionType, result);
+        TransactionConfiguration transactionConfiguration = findTransactionByTransactionType(transactionConfigurationDTO.getTransactionType());
+
+        transactionConfiguration.toBuilder()
+                .expiryDays(transactionConfigurationDTO.getExpiryDays())
+                .transactionType(transactionConfigurationDTO.getTransactionType())
+                .isActive(transactionConfigurationDTO.getIsActive())
+                .build();
+        TransactionConfiguration updatedTransactionConfiguration = transactionConfigurationRepository.save(transactionConfiguration);
+        log.info("Updating Transaction configuration for {} in DB : {}", updatedTransactionConfiguration.getTransactionType(), updatedTransactionConfiguration);
         ResponseDTO responseDTO = new ResponseDTO();
 
         // when record is updated
-        if (result > 0) {
-            responseDTO.setMessage("Success!");
-            responseDTO.setStatusCode(200);
-            log.info("ResponseDto returned if successfully updated transaction configuration : {}", responseDTO);
-            return responseDTO;
-        }
-        // in case no result is modified.
-        responseDTO.setMessage("Record not updated!");
+        responseDTO.setMessage("Success!");
         responseDTO.setStatusCode(200);
-        log.info("ResponseDto returned if no transaction found : {}", responseDTO);
-
+        responseDTO.setData(updatedTransactionConfiguration);
+        log.info("ResponseDto returned if successfully updated transaction configuration : {}", responseDTO);
         return responseDTO;
     }
 

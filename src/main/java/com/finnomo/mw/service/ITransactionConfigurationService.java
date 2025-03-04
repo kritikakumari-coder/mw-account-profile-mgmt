@@ -1,15 +1,13 @@
 package com.finnomo.mw.service;
 
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.model.TransactionConfiguration;
-import org.springframework.transaction.annotation.Transactional;
+import com.finnomo.mw.dto.TransactionConfigurationDTO;
 
 public interface ITransactionConfigurationService {
 
     ResponseDTO findTransactionConfigurationsByType(String transactionType);
 
-    @Transactional
-    ResponseDTO updateTransactionConfigurationsByType(String transactionType, boolean isActive);
+    ResponseDTO updateTransactionConfigurationsByType(TransactionConfigurationDTO transactionConfigurationDTO);
 
     ResponseDTO findById(Long id);
 }

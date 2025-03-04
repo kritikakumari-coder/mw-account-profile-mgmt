@@ -15,6 +15,7 @@ public class TransactionConfigurationDTO {
     private Long id;
     private String transactionType; //transactionType
     private Boolean isActive;
+    private Long expiryDays; //expiryDays
     private Timestamp createdTime;
     private Timestamp updateTimestamp;
 }
