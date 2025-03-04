@@ -271,4 +271,10 @@ public class AgentDetailRepository {
 		return webClient.getInstances(responseDto, AgentDetail.class);
 	}
 
+	public List<AgentDetail> getAgentDetails(Long agentDetailId, String requiredRights) {
+		String url = CoreAPIConstants.AGENT_DETAIL_WITH_ACCESS;
+		ResponseDTO responseDTO = webClient.getAgentDetails(url, String.valueOf(agentDetailId), requiredRights);
+		return responseDTO == null ? new ArrayList<>() : webClient.getInstances(responseDTO, AgentDetail.class);
+	}
+
 }
