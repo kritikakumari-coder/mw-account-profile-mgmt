@@ -115,7 +115,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
      * @return
      * @author: Faizan Salamat
      */
-    private TransactionConfiguration findTransactionByTransactionType(String transactionType) {
+    public TransactionConfiguration findTransactionByTransactionType(String transactionType) {
         // fetching transaction from DB
         TransactionConfiguration transactionConfiguration = transactionConfigurationRepository.findByTransactionType(transactionType)
                 .orElseThrow(() -> new NotFoundException("Transaction Not Found"));
@@ -130,7 +130,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
      * @return
      * @author: Faizan Salamat
      */
-    private TransactionConfiguration findTransactionById(Long id) {
+    public TransactionConfiguration findTransactionById(Long id) {
         // fetching transaction from DB
         TransactionConfiguration transactionConfiguration = transactionConfigurationRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Transaction Not Found"));

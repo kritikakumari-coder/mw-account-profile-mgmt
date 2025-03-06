@@ -6,12 +6,10 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.IR2PTransferService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -28,6 +26,14 @@ public class RequestToPayController {
         String api = APIConstants.GENERATE_R2P_PAYMENT_LINK;
         log.info("create r2p payment link");
         ResponseDTO response = r2PTransferService.createPaymentLink(api, request, requestMoneyDto);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @PatchMapping(APIConstants.UPDATE_R2P_PAYMENT_LINK_STATUS)
+    public ResponseEntity<Object> updatePaymentLinkStatus(@RequestParam("status") String status, @Param("paymentUniqueCode") String paymentUniqueCode) {
+        String api = APIConstants.UPDATE_R2P_PAYMENT_LINK_STATUS;
+        log.info("update r2p payment link status");
+        ResponseDTO response = r2PTransferService.updatePaymentLinkStatus(status, paymentUniqueCode);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 

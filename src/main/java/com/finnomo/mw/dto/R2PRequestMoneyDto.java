@@ -11,7 +11,7 @@ public class R2PRequestMoneyDto {
     private String requesteeMobileNumber;
     private Double amount;
     // optional fields
-    private List<MultipartFile> files;
+    private String fileIds;
     private String remarks;
     private String paymentLink;
     private String shortPaymentLink;

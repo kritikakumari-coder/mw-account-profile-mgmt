@@ -4,7 +4,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.R2PRequestMoneyDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.model.R2PPaymentLink;
-import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.model.TransactionConfiguration;
 import com.finnomo.mw.repo.R2PRepository;
 import com.finnomo.mw.util.*;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
 import javax.servlet.http.HttpServletRequest;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -32,9 +34,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     @Value("${merchant.payment.link}")
     private String paymentLink;
 
-    @Value("${merchant.payment.link.expiry.days}")
-    private Integer days;
-
     @Autowired
     WebClientUtility webClientUtility;
 
@@ -42,10 +41,13 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     R2PRepository r2PRepository;
 
     @Autowired
-    private CustomerProfileRepository customerProfileRepository;
+    private MerchantPaymentLinkUtil merchantPaymentLinkUtil;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Autowired
-    private MerchantPaymentLinkUtil merchantPaymentLinkUtil;
+    TransactionConfigurationServiceImpl transactionConfigurationService;
 
     /**
      * This method generated a payment link for R2P transfer using existing merhcnatPaymentLink Util
@@ -82,11 +84,12 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .shortPaymentLink(shortPaymentLink)
                     .linkUrlUniqueCode(urlUniqueCode)
                     .agentComment(r2PRequestMoneyDto.getRemarks())
-                    .expired(false)
+                    .status(R2PPaymentLink.Status.PENDING)
                     .isActive(true)
                     .requestMethod(request.getMethod())
                     .createdTime(DateUtility.getCurrentTimeStamp())
                     .updateTimestamp(DateUtility.getCurrentTimeStamp())
+                    .param1(r2PRequestMoneyDto.getFileIds()) // Param1 will be used to store the comma separated fileIds coming from the FE
                     .build();
             log.info("payment link entity builder : {}", r2PPaymentLink.toString());
             R2PPaymentLink savedPaymentLink = r2PRepository.save(r2PPaymentLink);
@@ -108,6 +111,52 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     }
 
     /**
+     * This method updates the payment link status from pending to success, expire etc based on the transaction status.
+     *
+     * @param status
+     * @param paymentUniqueCode
+     * @return
+     * @author: Faizan Salamat
+     */
+
+    @Transactional
+    @Override
+    public ResponseDTO updatePaymentLinkStatus(String status, String paymentUniqueCode) {
+        ResponseDTO responseDTO = new ResponseDTO();
+        if (isValidStatus(status)) {
+            int result = r2PRepository.updatePaymentLinkStatus(status, paymentUniqueCode);
+            entityManager.flush();
+            if (result > 0) {
+                responseDTO.setMessage("Payment Link Status Updated!");
+                responseDTO.setStatus("Success");
+                responseDTO.setStatusCode(200);
+                return responseDTO;
+            }
+            responseDTO.setMessage("Unable to Update Payment Link Status!");
+            responseDTO.setStatus("Error");
+            responseDTO.setStatusCode(200);
+            return responseDTO;
+        }
+        return responseDTO;
+    }
+
+    /**
+     * This method validates the status from the frontend.
+     *
+     * @param status
+     * @return
+     * @author: Faizan Salamat
+     */
+    public boolean isValidStatus(String status) {
+        try {
+            R2PPaymentLink.Status.valueOf(status);  // This will throw an exception if the status is invalid
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;  // Status is not part of the enum
+        }
+    }
+
+    /**
      * This method expires existing inActive payment links
      *
      * @author: Faizan Salamat
@@ -120,17 +169,18 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         DateTimeFormatter dtFormat = DateTimeFormatter.ofPattern(pattern);
         String systemDate = now.format(dtFormat);
         try {
+            TransactionConfiguration transactionConfiguration = transactionConfigurationService.findTransactionByTransactionType("REQUEST_MONEY");
             Calendar cal = Calendar.getInstance();
             cal.setTime(obj.parse(systemDate));
-            cal.add(Calendar.DAY_OF_MONTH, -days);
+            cal.add(Calendar.DAY_OF_MONTH, (int) -transactionConfiguration.getExpiryDays());
             String dateBefore = obj.format(cal.getTime());
             log.info("Deactivating payment links generated before : {}", dateBefore);
-            List<R2PPaymentLink> listLink = r2PRepository.findByCreatedTime(new SimpleDateFormat("dd-MM-yy").parse(dateBefore), false);
+            List<R2PPaymentLink> listLink = r2PRepository.findByCreatedTime(new SimpleDateFormat("dd-MM-yy").parse(dateBefore));
             if (!listLink.isEmpty()) {
                 log.info("Records fetched : {}", listLink.size());
                 for (R2PPaymentLink link : listLink) {
                     log.info("Expiring link with payment link : {}", link.getPaymentLink());
-                    link.setExpired(true);
+                    link.setStatus(R2PPaymentLink.Status.EXPIRED);
                     r2PRepository.save(link);
                     log.info("Expired link with payment link : {}", link.getPaymentLink());
                 }
