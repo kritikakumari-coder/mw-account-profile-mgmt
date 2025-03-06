@@ -24,6 +24,8 @@ public class TransactionConfiguration {
 	private Long id;
 	@Column(name = "TRANSACTION_TYPE")
 	private String transactionType; //transactionType
+	@Column(name = "PARAM1")
+	private String param1; //disable popup text
 	@Column(name = "EXPIRY_DAYS")
 	private Long expiryDays; //expiryDays
 	@Column(name = "IS_ACTIVE")
