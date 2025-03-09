@@ -2,6 +2,7 @@ package com.finnomo.mw.service;
 
 import com.finnomo.mw.dto.R2PRequestMoneyDto;
 import com.finnomo.mw.dto.ResponseDTO;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.servlet.http.HttpServletRequest;
@@ -14,4 +15,8 @@ public interface IR2PTransferService {
     ResponseDTO updatePaymentLinkStatus(String status, String paymentUniqueCode);
 
     void expirePaymentLink();
+
+    ResponseEntity<Object> decodePaymentCode(HttpServletRequest request, String paymentCode);
+
+    ResponseDTO getAllPaymentLinksByRequesteeId(HttpServletRequest request);
 }

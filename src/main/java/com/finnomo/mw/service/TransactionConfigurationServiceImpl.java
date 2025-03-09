@@ -33,6 +33,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
                 .id(transactionConfiguration.getId())
                 .updateTimestamp(transactionConfiguration.getUpdateTimestamp())
                 .createdTime(transactionConfiguration.getCreatedTime())
+                .param1(transactionConfiguration.getParam1())
                 .transactionType(transactionConfiguration.getTransactionType())
                 .isActive(transactionConfiguration.getIsActive())
                 .build();
@@ -61,6 +62,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
         transactionConfiguration.toBuilder()
                 .expiryDays(transactionConfigurationDTO.getExpiryDays())
                 .transactionType(transactionConfigurationDTO.getTransactionType())
+                .param1(transactionConfigurationDTO.getParam1())
                 .isActive(transactionConfigurationDTO.getIsActive())
                 .build();
         TransactionConfiguration updatedTransactionConfiguration = transactionConfigurationRepository.save(transactionConfiguration);
@@ -94,6 +96,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
                 .transactionType(transactionConfiguration.getTransactionType())
                 .id(transactionConfiguration.getId())
                 .createdTime(transactionConfiguration.getCreatedTime())
+                .param1(transactionConfiguration.getParam1())
                 .updateTimestamp(transactionConfiguration.getUpdateTimestamp())
                 .build();
         log.info("Transaction Dto when finding transaction configuration by id {} in DB : {}", id, transactionConfigurationDTO);

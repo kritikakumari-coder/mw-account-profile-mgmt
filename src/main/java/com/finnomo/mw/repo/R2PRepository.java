@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import javax.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
@@ -20,6 +21,14 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
 
     @Query("SELECT e FROM R2PPaymentLink e WHERE e.createdTime <= :createdTime")
     List<R2PPaymentLink> findByCreatedTime(@Param("createdTime") Date createdTime);
+
+    @Query("SELECT e FROM R2PPaymentLink e WHERE e.requesteeId = :requesteeId")
+    List<R2PPaymentLink> findByRequesteeId(@Param("requesteeId") Long requesteeId);
+
+    @Query("SELECT e FROM R2PPaymentLink e WHERE e.isActive = :isActive AND e.status != :status AND e.paymentUniqueCode = :paymentUniqueCode")
+    Optional<R2PPaymentLink> findByIsActiveAndNotIsExpiredAndPaymentUniqueCode(@Param("isActive") Boolean isActive,
+                                                                            @Param("status") String status,
+                                                                            @Param("paymentUniqueCode") String paymentUniqueCode);
 
     @Modifying
     @Transactional

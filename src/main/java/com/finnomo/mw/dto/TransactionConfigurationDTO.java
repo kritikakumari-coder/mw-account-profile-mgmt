@@ -16,6 +16,8 @@ public class TransactionConfigurationDTO {
     private String transactionType; //transactionType
     private Boolean isActive;
     private Long expiryDays; //expiryDays
+    private String param1; // This field contains the disabled pop-up text
     private Timestamp createdTime;
     private Timestamp updateTimestamp;
+    private Long requestPerDay;
 }

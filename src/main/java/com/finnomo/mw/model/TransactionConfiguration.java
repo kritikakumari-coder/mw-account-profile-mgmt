@@ -24,8 +24,12 @@ public class TransactionConfiguration {
 	private Long id;
 	@Column(name = "TRANSACTION_TYPE")
 	private String transactionType; //transactionType
+	@Column(name = "PARAM1")
+	private String param1; //disable popup text
 	@Column(name = "EXPIRY_DAYS")
 	private Long expiryDays; //expiryDays
+	@Column(name = "REQUEST_PER_DAY")
+	private Long requestPerDay; // number of requests allowed per day
 	@Column(name = "IS_ACTIVE")
 	private Boolean isActive;
 	@JsonIgnore
