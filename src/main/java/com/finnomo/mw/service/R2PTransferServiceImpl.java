@@ -1,8 +1,10 @@
 package com.finnomo.mw.service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.*;
+import com.finnomo.mw.enums.NotificationChannels;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.R2PPaymentLink;
 import com.finnomo.mw.model.TransactionConfiguration;
@@ -22,14 +24,12 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.servlet.http.HttpServletRequest;
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -40,6 +40,19 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 
     @Value("${merchant.payment.link}")
     private String paymentLink;
+
+    @Value("${call.center.help.details}")
+    private String customerCareHelp;
+
+    @Value("${sms.call.center.help.details}")
+    private String smscustomerCareHelp;
+
+    @Value("${qcb.message.id.prefix}")
+    private String qcbMessageIdPrefix;
+
+    @Value("${appLink.ipay}")
+    private String appLink;
+
 
     @Autowired
     WebClientUtility webClientUtility;
@@ -62,6 +75,10 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     @Autowired
     private ResponseDTOBuilder responseDTOBuilder;
 
+    @Autowired
+    private Producer producer;
+
+    public static final String DD_MM_YYYY_HH_MM_SS_AA = "dd-MM-yyyy hh:mm:ss aa";
     /**
      * This method generated a payment link for R2P transfer using existing merhcnatPaymentLink Util
      *
@@ -112,6 +129,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             r2PRequestMoneyDto.setShortPaymentLink(shortPaymentLink);
             // initiate transaction is being called from mw-payment service.
             log.info("r2PRequestMoneyDto final object to be send to mw-payment service : {}", r2PRequestMoneyDto);
+            // generate notifications
+            sendPaymentLinkNotificationToRequestee(request, r2PRequestMoneyDto);
             transactionResponse = webClientUtility
                     .initiateR2PTransfer(request, r2PRequestMoneyDto, api);
 
@@ -287,5 +306,36 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         responseDTO.setMessage("Success!");
         responseDTO.setStatusCode(200);
         return responseDTO;
+    }
+
+    public void sendPaymentLinkNotificationToRequestee(HttpServletRequest request, R2PRequestMoneyDto moneyRequestDto) {
+        // fetch sender profile
+        CustomerProfile senderProfile = customerProfileRepository.findByMobile(moneyRequestDto.getRequesteeMobileNumber());
+        // fetch the receiver profile
+        CustomerProfile receiverProfile = customerProfileRepository.findByCustomerId(Utility.getCustomerIdFromRequest(request));
+
+        String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
+                DD_MM_YYYY_HH_MM_SS_AA);
+        // For Payer
+        Map<String, Object> payerMap = new HashMap<>();
+        payerMap.put(EngagementConstants.CUST_NAME, senderProfile.getFirstName());
+        payerMap.put(EngagementConstants.RECEIVER_NAME, receiverProfile.getFirstName());
+        payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
+        payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
+        payerMap.put(EngagementConstants.RECEIVER_NUMBER, receiverProfile.getMobileNumber());
+        payerMap.put(EngagementConstants.TRANSACTION_REFERENCE_ID, Utility.getRequestId(request));
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
+        payerMap.put(EngagementConstants.APP_LINK, moneyRequestDto.getPaymentLink());
+        payerMap.put(EngagementConstants.AMOUNT, String.valueOf(moneyRequestDto.getAmount()));
+        // sending payment link in notification to the sender
+        QueueDTO queueDTO = QueueDTO.builder().customerId(senderProfile.getCustomerId())
+                .lang(senderProfile.getAppLanguage()).requestId(Utility.getRequestId(request))
+                .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
+        // send email, sms and in app notification to customer
+        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_SUCCESS);
+        producer.sendEmailAndSmsToTopic(queueDTO);
+        producer.sendInAppNotificationToTopic(queueDTO);
+
     }
 }
