@@ -12,7 +12,7 @@ import java.sql.Timestamp;
 public class R2PPaymentLinkDTO {
 
 	private Long id;
-	private Long agentId; //requester
+	private Long requesterId;
 	private Long requesteeId;
 	private String paymentLink;
 	private String shortPaymentLink;
@@ -27,6 +27,11 @@ public class R2PPaymentLinkDTO {
 	private Timestamp createdTime;
 	private Timestamp updatedTime;
 	private String requestBody;
-	private Boolean expired;
+	private String status;
+	private String requesteeMobile;
+	private String requesteeName;
+	private String requesterMobile;
+	private String requesterName;
+
 
 }

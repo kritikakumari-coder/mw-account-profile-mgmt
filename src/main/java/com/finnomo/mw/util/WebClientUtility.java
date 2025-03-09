@@ -84,7 +84,6 @@ public class WebClientUtility {
 	@Value("${core.report.download.url}")
 	private String coreReportBaseUrl;
 
-	//TODO: define this in mw_properties Table (middleware schema)
 	@Value("${mw.payment.base.url}")
 	private String mwPaymentBaseUrl;
 

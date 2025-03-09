@@ -7,18 +7,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.config.CronConfig;
 import com.finnomo.mw.constants.ResponseConstant;
 import com.finnomo.mw.dto.CronStatusMessage;
+import com.finnomo.mw.service.R2PTransferServiceImpl;
 import com.finnomo.mw.util.DateUtility;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.messaging.handler.annotation.Header;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -36,6 +34,9 @@ public class MerchantPaymentLinkCron {
 
     @Autowired
     private MerchantPaymentLinkCronService merchantPaymentLinkCronService;
+
+    @Autowired
+    private R2PTransferServiceImpl r2PTransferService;
 
     public static final String X_CORRELATION_ID = "X-CorrelationID";
     private static final String ALREADY_RUNNING_CRON_LOG = "{} : is already running so rejecting this execution ::: At {}";
@@ -60,6 +61,8 @@ public class MerchantPaymentLinkCron {
             CronConfig.markCronRunning(cronName);
             log.info(cronName + STARTED_AT_LOG, LocalDateTime.now());
             merchantPaymentLinkCronService.expirePaymentLink();
+            //TODO: expiring r2p payment link
+            r2PTransferService.expirePaymentLink();
 
         } catch (Exception e) {
             log.error(ERROR, cronName, e.getMessage(), ExceptionUtils.getStackTrace(e));

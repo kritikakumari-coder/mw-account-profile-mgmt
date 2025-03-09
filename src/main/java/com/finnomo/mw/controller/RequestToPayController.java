@@ -37,4 +37,19 @@ public class RequestToPayController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @GetMapping(APIConstants.R2P_DECODE_PAYMENT_LINK)
+    public ResponseEntity<Object> decodePaymentLink(HttpServletRequest request, @Param("paymentUniqueCode") String paymentUniqueCode) {
+        String api = APIConstants.R2P_DECODE_PAYMENT_LINK;
+        log.info("decode r2p payment link");
+        return r2PTransferService.decodePaymentCode(request, paymentUniqueCode);
+    }
+
+    @GetMapping(APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID)
+    public ResponseEntity<Object> getAllPaymentLinksByCustomerId(HttpServletRequest request) {
+        String api = APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID;
+        log.info("get r2p payment links by customer ID with statuses");
+        ResponseDTO response = r2PTransferService.getAllPaymentLinksByRequesteeId(request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
 }

@@ -1,16 +1,21 @@
 package com.finnomo.mw.service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.dto.R2PRequestMoneyDto;
-import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.*;
+import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.R2PPaymentLink;
 import com.finnomo.mw.model.TransactionConfiguration;
+import com.finnomo.mw.repo.CustomerProfileRepository;
 import com.finnomo.mw.repo.R2PRepository;
 import com.finnomo.mw.util.*;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,8 +26,10 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -48,6 +55,12 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 
     @Autowired
     TransactionConfigurationServiceImpl transactionConfigurationService;
+
+    @Autowired
+    CustomerProfileRepository customerProfileRepository;
+
+    @Autowired
+    private ResponseDTOBuilder responseDTOBuilder;
 
     /**
      * This method generated a payment link for R2P transfer using existing merhcnatPaymentLink Util
@@ -189,5 +202,90 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             log.error("Error occurred while expiring payment links ", ExceptionUtils.getStackTrace(e));
         }
         log.info("R2P payment link expiry successful");
+    }
+
+    /**
+     * This method decodes the payment link by unique payment
+     * code and returns all the information related to the payment link
+     *
+     * @param request
+     * @param paymentCode
+     * @return
+     * @author: Faizan Salamat
+     */
+    @Override
+    public ResponseEntity<Object> decodePaymentCode(HttpServletRequest request, String paymentCode) {
+        Long requestId = 0L;
+        ResponseDTO responseDTO = null;
+        try {
+            requestId = Utility.getRequestId(request);
+            log.info("Checking payment code : {} for request id : {}", paymentCode, requestId);
+            // JPQL checks if the status is not equal to EXPIRED.
+            Optional<R2PPaymentLink> paymentModel = r2PRepository.findByIsActiveAndNotIsExpiredAndPaymentUniqueCode(true, String.valueOf(R2PPaymentLink.Status.EXPIRED), paymentCode);
+            if (!paymentModel.isPresent()) {
+                log.info("No data available for payment code : {}", paymentCode);
+                responseDTO = responseDTOBuilder.build(ResponseCodeConstant.INVALID_PAYMENT_LINK);
+                return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+            }
+            CustomerProfile customerRequesteeProfile = customerProfileRepository.findByCustomerId(paymentModel.get().getRequesteeId());
+            CustomerProfile customerRequesterProfile = customerProfileRepository.findByCustomerId(paymentModel.get().getRequesterId());
+            if (ObjectUtils.isEmpty(customerRequesteeProfile) || ObjectUtils.isEmpty(customerRequesterProfile)) {
+                log.info("No Customer profile found");
+                responseDTO = responseDTOBuilder.build(ResponseCodeConstant.PROFILE_DOES_NOT_EXIST_CODE);
+                return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+            }
+            R2PPaymentLinkDTO response = R2PPaymentLinkDTO.builder()
+                    .requesteeId(paymentModel.get().getRequesteeId())
+                    .requesteeId(paymentModel.get().getRequesteeId())
+                    .paymentUniqueCode(paymentModel.get().getPaymentUniqueCode())
+                    .shortPaymentLink(paymentModel.get().getShortPaymentLink())
+                    .createdTime(paymentModel.get().getCreatedTime())
+                    .isActive(paymentModel.get().getIsActive()).isFavourite(paymentModel.get().getIsFavourite())
+                    .paymentUniqueCode(paymentModel.get().getLinkUrlUniqueCode())
+                    .linkUrlUniqueCode(paymentModel.get().getLinkUrlUniqueCode())
+                    .requesterName(customerRequesterProfile.getFirstName())
+                    .requesterMobile(customerRequesterProfile.getMobile())
+                    .requesteeName(customerRequesteeProfile.getFirstName())
+                    .requesteeMobile(customerRequesteeProfile.getMobile())
+                    .build();
+            log.info("Successfully decoded payment code : {} ", paymentCode);
+            responseDTO = responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, response);
+            return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+        } catch (Exception e) {
+            log.error("error while decoding payment code : {}", paymentCode);
+            responseDTO = responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+            return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+        }
+    }
+
+    /**
+     * This method fetches all the payment links along with their statuses to
+     * show in the transaction list screen on app side
+     *
+     * @param request
+     * @return
+     * @author: Faizan Salamat
+     */
+    @Override
+    public ResponseDTO getAllPaymentLinksByRequesteeId(HttpServletRequest request) {
+        ResponseDTO responseDTO = new ResponseDTO();
+        String customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
+        List<R2PPaymentLink> requesteeList = r2PRepository.findByRequesteeId(Long.valueOf(customerId));
+        List<R2PPaymentLinkDTO> r2PPaymentLinkDTOList = new ArrayList<>();
+        if (!requesteeList.isEmpty()) {
+            for (R2PPaymentLink requestee : requesteeList) {
+                R2PPaymentLinkDTO r2PPaymentLinkDTO = R2PPaymentLinkDTO.builder()
+                        .requesteeMobile(requestee.getPaymentLink())
+                        .linkUrlUniqueCode(requestee.getLinkUrlUniqueCode())
+                        .shortPaymentLink(requestee.getShortPaymentLink())
+                        .status(requestee.getStatus().toString())
+                        .build();
+                r2PPaymentLinkDTOList.add(r2PPaymentLinkDTO);
+            }
+        }
+        responseDTO.setData(r2PPaymentLinkDTOList);
+        responseDTO.setMessage("Success!");
+        responseDTO.setStatusCode(200);
+        return responseDTO;
     }
 }

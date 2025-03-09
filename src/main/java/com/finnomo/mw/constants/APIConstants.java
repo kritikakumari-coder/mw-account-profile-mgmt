@@ -131,6 +131,8 @@ public final class APIConstants {
     public static final String TRANSACTION_CONFIGURATION_GET_BY_ID = "/transaction-configuration-get-by-id";
     public static final String TRANSACTION_CONFIGURATION_GET_BY_TYPE = "/transaction-configuration-get-by-type";
     public static final String TRANSACTION_CONFIGURATION_UPDATE_BY_TYPE = "/transaction-configuration-update-by-type";
+    public static final String R2P_DECODE_PAYMENT_LINK = "/r2p-decode-payment-link";
+    public static final String R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID = "/r2p-payment-link-by-customer-id";
 
 
 }
