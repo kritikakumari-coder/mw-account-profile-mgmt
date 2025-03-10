@@ -49,4 +49,9 @@ public class Producer {
 		queueRecord.setNotificationChannel(NotificationChannels.MESSAGE);
 		sendMsgToTopic(queueRecord);
 	}
+
+	public void sendInAppNotificationToTopic(QueueDTO queueRecord) {
+		queueRecord.setNotificationChannel(NotificationChannels.INAPP);
+		sendMsgToTopic(queueRecord);
+	}
 }
