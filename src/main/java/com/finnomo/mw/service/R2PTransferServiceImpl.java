@@ -118,7 +118,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .isActive(true)
                     .requestMethod(request.getMethod())
                     .createdTime(DateUtility.getCurrentTimeStamp())
-                    .updateTimestamp(DateUtility.getCurrentTimeStamp())
+                    .updateTimeStamp(DateUtility.getCurrentTimeStamp())
                     .param1(r2PRequestMoneyDto.getFileIds()) // Param1 will be used to store the comma separated fileIds coming from the FE
                     .build();
             log.info("payment link entity builder : {}", r2PPaymentLink.toString());
@@ -213,6 +213,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 for (R2PPaymentLink link : listLink) {
                     log.info("Expiring link with payment link : {}", link.getPaymentLink());
                     link.setStatus(R2PPaymentLink.Status.EXPIRED);
+                    link.setExpiryTimeStamp(DateUtility.getCurrentTimeStamp());
                     r2PRepository.save(link);
                     log.info("Expired link with payment link : {}", link.getPaymentLink());
                 }
