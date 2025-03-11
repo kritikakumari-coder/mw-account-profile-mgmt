@@ -27,6 +27,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.MSConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.FetchDto;
+import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.QrCoreDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
@@ -558,6 +559,31 @@ public class WebClientUtility {
 		checkCoreException(responseDTO);
 		return responseDTO;
 
+	}
+
+	public List<OrgCC> getActiveCCDetails(OrgCC orgCC) {
+
+		try {
+			String uri = mwRegBaseUrl + ApplicationConstants.ORG_CC;
+			log.info("Inside getActiveCCDetails, calling reg with url : {}", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(orgCC).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			if (ResponseCodeConstant.SUCCESS_CODE != responseDTO.getStatusCode()) {
+				log.info("Inside getActiveCCDetails, no active CC found.");
+				return null;
+			}
+			List<OrgCC> orgCCList = getInstances(responseDTO, OrgCC.class);
+			if (CollectionUtils.isEmpty(orgCCList)) {
+				log.info("Inside getActiveCCDetails, no active CC found.");
+				return null;
+			}
+
+			return orgCCList;
+
+		} catch (Exception e) {
+			log.error("Exception caught in getActiveCCDetails(), exception: {}", e.getMessage());
+			return null;
+		}
 	}
 
 }
