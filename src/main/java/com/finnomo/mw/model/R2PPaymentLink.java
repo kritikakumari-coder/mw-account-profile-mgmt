@@ -54,7 +54,12 @@ public class R2PPaymentLink {
     @JsonIgnore
     @UpdateTimestamp
     @Column(name = "UPDATE_TIMESTAMP", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
-    Timestamp updateTimestamp;
+    Timestamp updateTimeStamp;
+
+    @UpdateTimestamp
+    @Column(name = "EXPIRY_TIMESTAMP", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
+    Timestamp expiryTimeStamp;
+
     @Column(name = "REQUEST_BODY")
     private String requestBody;
 
