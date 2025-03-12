@@ -131,10 +131,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             log.info("r2PRequestMoneyDto final object to be send to mw-payment service : {}", r2PRequestMoneyDto);
             // generate notifications
             sendPaymentLinkNotificationToRequestee(request, r2PRequestMoneyDto);
-            transactionResponse = webClientUtility
-                    .initiateR2PTransfer(request, r2PRequestMoneyDto, api);
 
-            log.info("response from mw-payment service : {}", transactionResponse.toString());
         } catch (Exception exception) {
             log.info(" error occurred while creating payment link! : {}", exception.getMessage());
         }
