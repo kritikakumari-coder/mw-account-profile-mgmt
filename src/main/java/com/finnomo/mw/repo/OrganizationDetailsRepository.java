@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.finnomo.mw.constants.CoreAPIConstants;
+import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.util.SearchCriteria;
@@ -81,6 +82,10 @@ public class OrganizationDetailsRepository {
 
 		return webClient.getFirstInstance(responseDto, OrganizationDetails.class);
 
+	}
+
+	public List<OrgCC> findOrgCCsByOrgId(OrgCC orgCCRequest) {
+		return webClient.getActiveCCDetails(orgCCRequest);
 	}
 
 }
