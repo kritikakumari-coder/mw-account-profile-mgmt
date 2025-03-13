@@ -81,22 +81,22 @@ public class SearchUserOrganizationDetails implements SearchUserService {
 			searchOrganizationDetailDto.setCutoffBalance(null);
 
 		}
-		setOrgCCDetails(searchOrganizationDetailDto,profile.getCustomerId());
-				organizationSearchMasterDataObject.setOrgDetails(searchOrganizationDetailDto);
-				log.info("Org Details setted for customerId: {}", profile.getCustomerId());
+		setOrgCCDetails(searchOrganizationDetailDto, profile.getCustomerId());
+		organizationSearchMasterDataObject.setOrgDetails(searchOrganizationDetailDto);
+		log.info("Org Details setted for customerId: {}", profile.getCustomerId());
+	}
+
+	private void setOrgCCDetails(SearchOrganizationDetailDto searchOrganizationDetailDto, Long customerId) {
+		try {
+			log.info("searching org CC Details for customerId: {}", customerId);
+			OrgCC orgCCRequest = OrgCC.builder().orgId(customerId).build();
+			List<OrgCC> orgCCs = organisationDetailsRepository.findOrgCCsByOrgId(orgCCRequest);
+			if (orgCCs != null && !orgCCs.isEmpty()) {
+				searchOrganizationDetailDto.setOrgCC(orgCCs);
 			}
-		
-			private void setOrgCCDetails(SearchOrganizationDetailDto searchOrganizationDetailDto, Long customerId) {
-				try {
-					log.info("searching org CC Details for customerId: {}", customerId);
-					OrgCC orgCCRequest = OrgCC.builder().orgId(customerId).build();
-					List<OrgCC> orgCCs = organisationDetailsRepository.findOrgCCsByOrgId(orgCCRequest);
-					if (orgCCs != null && !orgCCs.isEmpty()) {
-						searchOrganizationDetailDto.setOrgCC(orgCCs);
-					}
-				} catch (Exception e) {
-					log.error("Error in setOrgCCDetails for customerId: {}", customerId, ExceptionUtils.getMessage(e));
-				}
-			}
+		} catch (Exception e) {
+			log.error("Error in setOrgCCDetails for customerId: {}", customerId, ExceptionUtils.getMessage(e));
+		}
+	}
 
 }
