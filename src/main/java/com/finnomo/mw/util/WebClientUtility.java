@@ -32,6 +32,7 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.TicketDTO;
+import com.finnomo.mw.dto.UpdateAssignedTicketList;
 import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.MWBaseUrlType;
@@ -83,10 +84,8 @@ public class WebClientUtility {
 	
 	@Value("${core.report.download.url}")
 	private String coreReportBaseUrl;
-
-	@Value("${mw.payment.base.url}")
-	private String mwPaymentBaseUrl;
-
+	
+	
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 
@@ -349,6 +348,21 @@ public class WebClientUtility {
 			throw new WebClientException(e.getMessage());
 		}
 	}
+
+	//@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO reassignTickets(String url, UpdateAssignedTicketList agentUpdateDto) {
+		try {
+			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(agentUpdateDto).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+
+		} catch (Exception e) {
+			log.info("Exception caught in updateTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
 	
 	@SuppressWarnings("rawtypes")
 	private URI buildCoreUrl(String baseUrl, String url, Map<String, Object> queryParams) {
@@ -560,6 +574,24 @@ public class WebClientUtility {
 		checkCoreException(responseDTO);
 		return responseDTO;
 
+	}
+
+	public ResponseDTO getAgentDetails(String url, String agentDetailId, String requiredRights) {
+		log.info("Url: {}, agentDetailId: {}, requiredRights: {}", url, agentDetailId, requiredRights);
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url)
+					.queryParam(ApplicationConstants.AGENT_DETAIL_ID, agentDetailId)
+					.queryParam(ApplicationConstants.RIGHT_NAME, requiredRights)
+					.build();
+			log.info("Final uri: {}", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
+					.block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caught in getTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
 	}
 
 	public ResponseDTO initiateR2PTransfer(HttpServletRequest request, Object r2PRequestDto,  String url) {
