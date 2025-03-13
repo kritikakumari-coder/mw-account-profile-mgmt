@@ -31,6 +31,9 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+import static com.finnomo.mw.constants.ResponseCodeConstant.FAILURE_CODE;
+import static com.finnomo.mw.constants.ResponseCodeConstant.SUCCESS_CODE;
+
 @Slf4j
 @Service
 public class R2PTransferServiceImpl implements IR2PTransferService {
@@ -134,7 +137,10 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 
         } catch (Exception exception) {
             log.info(" error occurred while creating payment link! : {}", exception.getMessage());
+            transactionResponse = responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+            return transactionResponse;
         }
+        transactionResponse = responseDTOBuilder.build(SUCCESS_CODE,r2PRequestMoneyDto);
         return transactionResponse;
 
     }
@@ -158,12 +164,12 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             if (result > 0) {
                 responseDTO.setMessage("Payment Link Status Updated!");
                 responseDTO.setStatus("Success");
-                responseDTO.setStatusCode(200);
+                responseDTO.setStatusCode(SUCCESS_CODE);
                 return responseDTO;
             }
             responseDTO.setMessage("Unable to Update Payment Link Status!");
             responseDTO.setStatus("Error");
-            responseDTO.setStatusCode(200);
+            responseDTO.setStatusCode(FAILURE_CODE);
             return responseDTO;
         }
         return responseDTO;
@@ -266,11 +272,11 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .requesteeMobile(customerRequesteeProfile.getMobile())
                     .build();
             log.info("Successfully decoded payment code : {} ", paymentCode);
-            responseDTO = responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, response);
+            responseDTO = responseDTOBuilder.build(SUCCESS_CODE, response);
             return new ResponseEntity<>(responseDTO, HttpStatus.OK);
         } catch (Exception e) {
             log.error("error while decoding payment code : {}", paymentCode);
-            responseDTO = responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+            responseDTO = responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
             return new ResponseEntity<>(responseDTO, HttpStatus.OK);
         }
     }
@@ -308,7 +314,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         }
         responseDTO.setData(r2PPaymentLinkDTOList);
         responseDTO.setMessage("Success!");
-        responseDTO.setStatusCode(200);
+        responseDTO.setStatusCode(SUCCESS_CODE);
         return responseDTO;
     }
 
