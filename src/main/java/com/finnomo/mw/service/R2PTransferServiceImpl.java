@@ -286,16 +286,22 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     @Override
     public ResponseDTO getAllPaymentLinksByRequesteeId(HttpServletRequest request) {
         ResponseDTO responseDTO = new ResponseDTO();
-        String customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
-        List<R2PPaymentLink> requesteeList = r2PRepository.findByRequesteeId(Long.valueOf(customerId));
+        Long customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
+        List<R2PPaymentLink> requesteeList = r2PRepository.findByRequesteeAndRequesterId(customerId);
         List<R2PPaymentLinkDTO> r2PPaymentLinkDTOList = new ArrayList<>();
         if (!requesteeList.isEmpty()) {
             for (R2PPaymentLink requestee : requesteeList) {
+                String paymentLinkTypeIdentifier = "To Receive";
+                // if customerId is equal to requesteeId then the status will be 'To Pay' else the status would be 'To Receive'
+                if (customerId.equals(requestee.getRequesteeId())) {
+                    paymentLinkTypeIdentifier = "To Pay";
+                }
                 R2PPaymentLinkDTO r2PPaymentLinkDTO = R2PPaymentLinkDTO.builder()
                         .requesteeMobile(requestee.getPaymentLink())
                         .linkUrlUniqueCode(requestee.getLinkUrlUniqueCode())
                         .shortPaymentLink(requestee.getShortPaymentLink())
                         .status(requestee.getStatus().toString())
+                        .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
                         .build();
                 r2PPaymentLinkDTOList.add(r2PPaymentLinkDTO);
             }
