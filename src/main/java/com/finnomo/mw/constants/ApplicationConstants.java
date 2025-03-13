@@ -272,4 +272,6 @@ public class ApplicationConstants {
 	public static final String TOTAL_PAGES = "totalPages";
 	public static final String PAGE_DATA = "pageData";
 	public static final String SIGNATORY_SHAREHOLDER_ADDITION = "SIGNATORY_SHAREHOLDER_ADDITION";
+    public static final String AGENT_DETAIL_ID = "agentDetailId";
+    public static final String RIGHT_NAME = "rightName";
 }

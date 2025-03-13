@@ -26,6 +26,7 @@ public enum TicketCategoryMapping {
     PERMANENT_UNLOCK("change_account_status"),
     ORG_FRAUD_LOCK("change_account_status"),
     ORG_FRAUD_UNLOCK("change_account_status"),
+    TRANSACTION_LOCK("change_account_status"),
     ORG_TRANSACTION_LOCK("change_account_status"),
     ORG_TRANSACTION_UNLOCK("change_account_status"),
     ORG_TRANSACTION_AND_PROFILE_LOCK("change_account_status"),
