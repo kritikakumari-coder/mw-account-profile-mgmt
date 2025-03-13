@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.webjars.NotFoundException;
 
+import static com.finnomo.mw.constants.ResponseCodeConstant.SUCCESS_CODE;
+
 @Slf4j
 @Service
 public class TransactionConfigurationServiceImpl implements ITransactionConfigurationService {
@@ -42,7 +44,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
         ResponseDTO responseDTO = new ResponseDTO();
         responseDTO.setData(transactionConfigurationDTO);
         responseDTO.setMessage("Success!");
-        responseDTO.setStatusCode(200);
+        responseDTO.setStatusCode(SUCCESS_CODE);
 
         return responseDTO;
     }
@@ -71,7 +73,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
 
         // when record is updated
         responseDTO.setMessage("Success!");
-        responseDTO.setStatusCode(200);
+        responseDTO.setStatusCode(SUCCESS_CODE);
         responseDTO.setData(updatedTransactionConfiguration);
         log.info("ResponseDto returned if successfully updated transaction configuration : {}", responseDTO);
         return responseDTO;
@@ -105,7 +107,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
         ResponseDTO responseDTO = new ResponseDTO();
         responseDTO.setData(transactionConfigurationDTO);
         responseDTO.setMessage("Success!");
-        responseDTO.setStatusCode(200);
+        responseDTO.setStatusCode(SUCCESS_CODE);
         log.info("ResponseDto transaction configuration get by id : {}", responseDTO);
 
         return responseDTO;
