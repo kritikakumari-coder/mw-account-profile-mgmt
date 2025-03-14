@@ -38,6 +38,8 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
                 .param1(transactionConfiguration.getParam1())
                 .transactionType(transactionConfiguration.getTransactionType())
                 .isActive(transactionConfiguration.getIsActive())
+                .expiryDays(transactionConfiguration.getExpiryDays())
+                .requestPerDay(transactionConfiguration.getRequestPerDay())
                 .build();
         log.info("Transaction Dto when finding transaction configuration by type {} in DB : {}", transactionType, transactionConfigurationDTO);
         // Setting Transaction response
@@ -66,6 +68,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
                 .transactionType(transactionConfigurationDTO.getTransactionType())
                 .param1(transactionConfigurationDTO.getParam1())
                 .isActive(transactionConfigurationDTO.getIsActive())
+                .requestPerDay(transactionConfigurationDTO.getRequestPerDay())
                 .build();
         TransactionConfiguration updatedTransactionConfiguration = transactionConfigurationRepository.save(transactionConfiguration);
         log.info("Updating Transaction configuration for {} in DB : {}", updatedTransactionConfiguration.getTransactionType(), updatedTransactionConfiguration);
@@ -100,6 +103,8 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
                 .createdTime(transactionConfiguration.getCreatedTime())
                 .param1(transactionConfiguration.getParam1())
                 .updateTimestamp(transactionConfiguration.getUpdateTimestamp())
+                .expiryDays(transactionConfiguration.getExpiryDays())
+                .requestPerDay(transactionConfiguration.getRequestPerDay())
                 .build();
         log.info("Transaction Dto when finding transaction configuration by id {} in DB : {}", id, transactionConfigurationDTO);
 
