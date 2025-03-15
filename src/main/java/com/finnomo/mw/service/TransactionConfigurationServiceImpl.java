@@ -33,8 +33,6 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
         // Building Transaction DTO
         TransactionConfigurationDTO transactionConfigurationDTO = TransactionConfigurationDTO.builder()
                 .id(transactionConfiguration.getId())
-                .updateTimestamp(transactionConfiguration.getUpdateTimestamp())
-                .createdTime(transactionConfiguration.getCreatedTime())
                 .param1(transactionConfiguration.getParam1())
                 .transactionType(transactionConfiguration.getTransactionType())
                 .isActive(transactionConfiguration.getIsActive())
@@ -100,9 +98,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
                 .isActive(transactionConfiguration.getIsActive())
                 .transactionType(transactionConfiguration.getTransactionType())
                 .id(transactionConfiguration.getId())
-                .createdTime(transactionConfiguration.getCreatedTime())
                 .param1(transactionConfiguration.getParam1())
-                .updateTimestamp(transactionConfiguration.getUpdateTimestamp())
                 .expiryDays(transactionConfiguration.getExpiryDays())
                 .requestPerDay(transactionConfiguration.getRequestPerDay())
                 .build();
