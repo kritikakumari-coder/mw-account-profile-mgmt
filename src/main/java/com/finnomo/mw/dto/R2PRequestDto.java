@@ -1,8 +1,13 @@
 package com.finnomo.mw.dto;
 
-import lombok.Data;
+import lombok.*;
 
-@Data
+@Setter
+@Getter
+@ToString
+@Builder(toBuilder = true)
+@NoArgsConstructor
+@AllArgsConstructor
 public class R2PRequestDto {
 
     private Long id;

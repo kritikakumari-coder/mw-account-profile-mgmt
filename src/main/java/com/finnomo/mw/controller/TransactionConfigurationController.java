@@ -11,6 +11,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
+
 @Slf4j
 @RestController
 @RequestMapping(APIConstants.API_VERSIONING)
@@ -20,7 +23,7 @@ public class TransactionConfigurationController {
     ITransactionConfigurationService transactionConfigurationService;
 
     @PostMapping(APIConstants.TRANSACTION_CONFIGURATION_GET_BY_TYPE)
-    public ResponseEntity<Object> findByTransactionType(@RequestBody R2PRequestDto r2PRequestDto) {
+    public ResponseEntity<Object> findByTransactionType(@Valid @RequestBody R2PRequestDto r2PRequestDto, HttpServletRequest request) {
         String api = APIConstants.TRANSACTION_CONFIGURATION_GET_BY_TYPE;
         log.info("calling findByTransactionType() api: {} ", api);
         ResponseDTO response = transactionConfigurationService.findTransactionConfigurationsByType(r2PRequestDto.getTransactionType());
@@ -28,7 +31,7 @@ public class TransactionConfigurationController {
     }
 
     @PostMapping(APIConstants.TRANSACTION_CONFIGURATION_GET_BY_ID)
-    public ResponseEntity<Object> findById(@RequestBody R2PRequestDto r2PRequestDto) {
+    public ResponseEntity<Object> findById(@Valid @RequestBody R2PRequestDto r2PRequestDto, HttpServletRequest request) {
         String api = APIConstants.TRANSACTION_CONFIGURATION_GET_BY_ID;
         log.info("calling findById() api: {} ", api);
         ResponseDTO response = transactionConfigurationService.findById(r2PRequestDto.getId());
@@ -36,7 +39,7 @@ public class TransactionConfigurationController {
     }
 
     @PutMapping(APIConstants.TRANSACTION_CONFIGURATION_UPDATE_BY_TYPE)
-    public ResponseEntity<Object> updateByType(@RequestBody TransactionConfigurationDTO transactionConfigurationDTO) {
+    public ResponseEntity<Object> updateByType(@Valid @RequestBody TransactionConfigurationDTO transactionConfigurationDTO) {
         String api = APIConstants.TRANSACTION_CONFIGURATION_UPDATE_BY_TYPE;
         log.info("calling updateByType() api: {} ", api);
         ResponseDTO response = transactionConfigurationService.updateTransactionConfigurationsByType(transactionConfigurationDTO);
