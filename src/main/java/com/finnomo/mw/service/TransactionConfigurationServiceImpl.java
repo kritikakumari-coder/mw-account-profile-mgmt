@@ -61,7 +61,9 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
         // checking if transaction exists in DB
         TransactionConfiguration transactionConfiguration = findTransactionByTransactionType(transactionConfigurationDTO.getTransactionType());
 
-        transactionConfiguration.toBuilder()
+        // Ensure the ID from the original object is retained when creating the updated object
+        transactionConfiguration = transactionConfiguration.toBuilder()
+                .id(transactionConfiguration.getId())  // Retaining the existing ID
                 .expiryDays(transactionConfigurationDTO.getExpiryDays())
                 .transactionType(transactionConfigurationDTO.getTransactionType())
                 .param1(transactionConfigurationDTO.getParam1())
