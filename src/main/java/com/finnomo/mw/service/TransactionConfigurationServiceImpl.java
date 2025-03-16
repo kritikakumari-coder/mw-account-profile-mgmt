@@ -33,8 +33,6 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
         // Building Transaction DTO
         TransactionConfigurationDTO transactionConfigurationDTO = TransactionConfigurationDTO.builder()
                 .id(transactionConfiguration.getId())
-                .updateTimestamp(transactionConfiguration.getUpdateTimestamp())
-                .createdTime(transactionConfiguration.getCreatedTime())
                 .param1(transactionConfiguration.getParam1())
                 .transactionType(transactionConfiguration.getTransactionType())
                 .isActive(transactionConfiguration.getIsActive())
@@ -63,7 +61,9 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
         // checking if transaction exists in DB
         TransactionConfiguration transactionConfiguration = findTransactionByTransactionType(transactionConfigurationDTO.getTransactionType());
 
-        transactionConfiguration.toBuilder()
+        // Ensure the ID from the original object is retained when creating the updated object
+        transactionConfiguration = transactionConfiguration.toBuilder()
+                .id(transactionConfiguration.getId())  // Retaining the existing ID
                 .expiryDays(transactionConfigurationDTO.getExpiryDays())
                 .transactionType(transactionConfigurationDTO.getTransactionType())
                 .param1(transactionConfigurationDTO.getParam1())
@@ -100,9 +100,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
                 .isActive(transactionConfiguration.getIsActive())
                 .transactionType(transactionConfiguration.getTransactionType())
                 .id(transactionConfiguration.getId())
-                .createdTime(transactionConfiguration.getCreatedTime())
                 .param1(transactionConfiguration.getParam1())
-                .updateTimestamp(transactionConfiguration.getUpdateTimestamp())
                 .expiryDays(transactionConfiguration.getExpiryDays())
                 .requestPerDay(transactionConfiguration.getRequestPerDay())
                 .build();

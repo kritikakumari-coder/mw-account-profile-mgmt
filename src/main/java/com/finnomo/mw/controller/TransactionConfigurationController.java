@@ -23,7 +23,7 @@ public class TransactionConfigurationController {
     ITransactionConfigurationService transactionConfigurationService;
 
     @PostMapping(APIConstants.TRANSACTION_CONFIGURATION_GET_BY_TYPE)
-    public ResponseEntity<Object> findByTransactionType(@Valid @RequestBody R2PRequestDto r2PRequestDto, HttpServletRequest request) {
+    public ResponseEntity<Object> findByTransactionType(@Valid @RequestBody R2PRequestDto r2PRequestDto) {
         String api = APIConstants.TRANSACTION_CONFIGURATION_GET_BY_TYPE;
         log.info("calling findByTransactionType() api: {} ", api);
         ResponseDTO response = transactionConfigurationService.findTransactionConfigurationsByType(r2PRequestDto.getTransactionType());
@@ -31,7 +31,7 @@ public class TransactionConfigurationController {
     }
 
     @PostMapping(APIConstants.TRANSACTION_CONFIGURATION_GET_BY_ID)
-    public ResponseEntity<Object> findById(@Valid @RequestBody R2PRequestDto r2PRequestDto, HttpServletRequest request) {
+    public ResponseEntity<Object> findById(@Valid @RequestBody R2PRequestDto r2PRequestDto) {
         String api = APIConstants.TRANSACTION_CONFIGURATION_GET_BY_ID;
         log.info("calling findById() api: {} ", api);
         ResponseDTO response = transactionConfigurationService.findById(r2PRequestDto.getId());
