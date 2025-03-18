@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: account-profile-mgmt
+  #namespace: dev-middleware
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: account-profile-mgmt
+  template:
+    metadata:
+      labels:
+        app: account-profile-mgmt
+    spec:
+      containers:
+      - name: account-profile-mgmt
+        image: acripaydev.azurecr.io/mw-account-profile-mgmt
+        resources:
+          requests:
+            cpu: "400m"
+            memory: "3200Mi"
+          limits:
+            cpu: "1"
+            memory: "4000Mi"
+     
+        
+        
+        imagePullPolicy: Always
+       
+        ports:
+        - containerPort: 8080
+        - containerPort: 8081
+        - containerPort: 8082
+        - containerPort: 9060
+        env:
+        - name: DB_DRIVER
+          value: oracle.jdbc.driver.OracleDriver
+        - name: JDBC_URL
+          valueFrom:
+            configMapKeyRef:
+              name: db-config
+              key: JDBC_URL
+        envFrom:
+        - secretRef:
+            name: middleware-config-server
+
+        
+        volumeMounts:
+        
+        - name: "keystore-mw-pfx"
+          mountPath: "/etc/cert/Keystore.jks"
+          subPath: "Keystore.jks"
+        - name: keystore-mw-public-pfx
+          mountPath: "/etc/cert/Keystore_iPayTest.jks"
+          subPath: "Keystore_iPayTest.jks"
+        livenessProbe:
+          httpGet:
+            path: /account-profile-mgmt/actuator/health
+            port: 8080
+          initialDelaySeconds: 70
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /account-profile-mgmt/actuator/health
+            port: 8080
+          initialDelaySeconds: 90
+          periodSeconds: 5
+        
+         
+        
+      volumes:
+      
+      - name: keystore-mw-pfx
+        secret:
+          secretName: keystore-mw-pfx
+      - name: keystore-mw-public-pfx
+        secret:
+          secretName: keystore-mw-public-pfx
+      
