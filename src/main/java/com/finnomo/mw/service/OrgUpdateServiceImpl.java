@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -31,6 +32,7 @@ import com.finnomo.mw.dto.ImageDTO;
 import com.finnomo.mw.dto.ImageResponseDTO;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.OldNewValueDto;
+import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.OrgUpdateBankDto;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateDto;
@@ -47,6 +49,7 @@ import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.ImageType;
 import com.finnomo.mw.enums.KycStatus;
+import com.finnomo.mw.enums.OrgWpsStatus;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
@@ -155,6 +158,76 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		log.info("boRequest validated, requestType: {}", orgUpdateDto.getRequestType());
 
 		Long agentId = Utility.getAgentId(request);
+		
+		//wps pdd changes
+		log.info("checking for duplicate and primary CC.");
+		List<OrgCC> orgCCList;
+		OrgUpdateDetailDto orgUpdateDetailDto = (OrgUpdateDetailDto)orgUpdateDto;
+		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
+		if(updateDetails!=null && !CollectionUtils.isEmpty(updateDetails.getCcList()))
+		{
+			orgCCList=updateDetails.getCcList();
+			log.info("adding cc details. size : {}",updateDetails.getCcList().size());
+			log.info("ccList : {}",orgCCList);
+			log.info("checking for duplicate and primary cc.");
+			Set<String> uniqueCcNos = new HashSet<>();
+	        Set<String> duplicateCcNos = orgCCList.stream()
+	                .map(OrgCC::getCcNo)
+	                .filter(ccNo -> !uniqueCcNos.add(ccNo)) 
+	                .collect(Collectors.toSet());
+	        if (!duplicateCcNos.isEmpty()) {
+	        	log.info("duplicte cc no in request.");
+	        	return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+	        }
+	        Optional<OrgCC> primaryCC = orgCCList.stream()
+	        	    .filter(orgCC -> Boolean.TRUE.equals(orgCC.getIsPrimary())) 
+	        	    .findFirst();
+			if(!primaryCC.isPresent())
+			{
+				log.info("no primary cc found.");
+				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+			}
+			log.info("primary cc found.");
+			orgCCList.forEach(cc -> {
+				cc.setPrimaryCCNo(primaryCC.get().getCcNo()); // Set primary CC No
+				cc.setOrgId(orgUpdateDto.getCustomerId()); // Set Org ID
+				if (!cc.getCcNo().startsWith("ipay-")) { // Append "ipay-" if not already present
+					cc.setCcNo("ipay-" + cc.getCcNo());
+				}
+			});
+			log.info("PrimaryCCNo, OrgId, and ipay- prefix updated for all CCs.");
+			OrgCC searchCriteria=OrgCC.builder().orgId(orgUpdateDto.getCustomerId()).isDelinked(false).build();
+			List<OrgCC> existingOrgCCList=webClient.getActiveCCDetails(searchCriteria);
+			log.info("existingOrgCCList : {}",existingOrgCCList);
+			log.info("going to check if a new CC already exists : {}",existingOrgCCList);
+			List<String> newCCList=new ArrayList<>();
+			for(OrgCC orgCC : orgCCList)
+			{
+				if(orgCC.getId()==null)
+				{
+					log.info("its a new CC.");
+					newCCList.add(orgCC.getCcNo());
+					orgCC.setWpsStatus(OrgWpsStatus.PENDING);
+					orgCC.setM2pEntityId(orgCC.getCcNo());
+				}
+			}
+			log.info("newCCList : {}",newCCList);
+			List<OrgCC> duplicateCCList=webClient.checkForDuplicateCC(newCCList);
+			if(duplicateCCList==null)
+			{
+				log.info("could not fetch duplicateCCList.");
+				return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+			}
+			if(!CollectionUtils.isEmpty(duplicateCCList))
+			{
+				log.info("duplicate CC found.");
+				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+			}
+			log.info("request validated. no duplicate CC found.");
+			updateDetails.setCcList(orgCCList);
+			updateDetails.setExistingCcList(existingOrgCCList);
+			orgUpdateDetailDto.setUpdateDetails(updateDetails);
+		}
 
 		// for KYC document i.e; CR, dont update details without ticketing
 		if (isSelfAgent(agentId, channel, orgUpdateDto.getCustomerId())

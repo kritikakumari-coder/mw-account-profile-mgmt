@@ -3,6 +3,7 @@ package com.finnomo.mw.util;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -11,27 +12,36 @@ import java.util.Map.Entry;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.reactive.function.client.WebClient.Builder;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriBuilder;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.constants.MSConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.FetchDto;
+import com.finnomo.mw.dto.ManualWpsSubmitReqDTO;
+import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.QrCoreDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.TicketDTO;
+import com.finnomo.mw.dto.UpdateAndSaveCCDTO;
 import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.MWBaseUrlType;
@@ -293,15 +303,15 @@ public class WebClientUtility {
 
 	@Async
 	public void revokeToken() {
-		try {
-			HeadersConsumer headersConsumer = new HeadersConsumer();
-			webClientBuilder.build().post().uri(authBaseUrl.concat(MSConstants.REVOKE_TOKEN)).headers(headersConsumer)
-					.retrieve().bodyToMono(ResponseDTO.class).toFuture();
-
-		} catch (Exception e) {
-			log.info("Exception caught in getDataFromCoreAsList(), exception: {}", e.getMessage());
-			throw new WebClientException(e.getMessage());
-		}
+//		try {
+//			HeadersConsumer headersConsumer = new HeadersConsumer();
+//			webClientBuilder.build().post().uri(authBaseUrl.concat(MSConstants.REVOKE_TOKEN)).headers(headersConsumer)
+//					.retrieve().bodyToMono(ResponseDTO.class).toFuture();
+//
+//		} catch (Exception e) {
+//			log.info("Exception caught in getDataFromCoreAsList(), exception: {}", e.getMessage());
+//			throw new WebClientException(e.getMessage());
+//		}
 	}
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
@@ -557,6 +567,127 @@ public class WebClientUtility {
 				.bodyToMono(ResponseDTO.class).block();
 		checkCoreException(responseDTO);
 		return responseDTO;
+
+	}
+
+	public List<OrgCC> getActiveCCDetails(OrgCC orgCC) {
+
+		try {
+			String uri=mwRegBaseUrl+"/v1/orgCC";
+			log.info("Inside getActiveCCDetails, calling reg with url : {}",uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(orgCC).retrieve().bodyToMono(ResponseDTO.class).block();
+			if(ResponseCodeConstant.SUCCESS_CODE!=responseDTO.getStatusCode())
+			{
+				log.info("Inside getActiveCCDetails, no active CC found.");
+				return null;
+			}
+			List<OrgCC> orgCCList = objectMapper.convertValue(responseDTO.getData(), new TypeReference<List<OrgCC>>() {});
+			if(CollectionUtils.isEmpty(orgCCList))
+			{
+				log.info("Inside getActiveCCDetails, no active CC found.");
+				return null;
+			}
+			log.info("Inside getActiveCCDetails, active CC found : {}",orgCCList);
+			return orgCCList;
+
+		} catch (Exception e) {
+			log.error("Exception caught in getActiveCCDetails(), exception: {}", ExceptionUtils.getStackTrace(e));
+			return null;
+		}
+	}
+	
+	public List<OrgCC> checkForDuplicateCC(List<String> ccNos) {
+
+		try {
+			String uri=mwRegBaseUrl+"/v1/checkForDuplicateCC";
+			log.info("Inside checkForDuplicateCC, calling reg with url : {}",uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(ccNos).retrieve().bodyToMono(ResponseDTO.class).block();
+			if(ResponseCodeConstant.SUCCESS_CODE!=responseDTO.getStatusCode())
+			{
+				log.info("Inside checkForDuplicateCC, no active CC found.");
+				return null;
+			}
+			List<OrgCC> orgCCList = objectMapper.convertValue(responseDTO.getData(), new TypeReference<List<OrgCC>>() {});
+			log.info("orgCCList : {}",orgCCList);
+			return orgCCList;
+
+		} catch (Exception e) {
+			log.error("Exception caught in checkForDuplicateCC(), exception: {}", ExceptionUtils.getStackTrace(e));
+			return null;
+		}
+	}
+
+	public ResponseDTO updateAndSaveCC(List<OrgCC> orgCCListToUpdate, List<OrgCC> existingOrgCCList) {
+		try {
+			UpdateAndSaveCCDTO updateAndSaveCCDTO=UpdateAndSaveCCDTO.builder()
+					.existingOrgCCList(existingOrgCCList)
+					.orgCCListToUpdate(orgCCListToUpdate)
+					.build();
+			String uri=mwRegBaseUrl+"/v1/updateAndSaveCC";
+			log.info("Inside updateAndSaveCC, calling reg with url : {}",uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(updateAndSaveCCDTO).retrieve().bodyToMono(ResponseDTO.class).block();
+			log.info("responseDTO : {}",responseDTO);
+			if(ResponseCodeConstant.SUCCESS_CODE!=responseDTO.getStatusCode())
+			{
+				log.info("unable to updateAndSaveCC.");
+				return responseDTO;
+			}
+			log.info("update successfull.");
+			return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+
+		} catch (Exception e) {
+			log.error("Exception caught in updateAndSaveCC(), exception: {}", ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
+	}
+	
+	@Async
+	public void manualWpsSubmit(HttpServletRequest request, OrgCC orgCC) {
+		Long requestId=Utility.getRequestId(request);
+		try
+		{
+			ManualWpsSubmitReqDTO manualWpsSubmitReqDTO = ManualWpsSubmitReqDTO.builder().ccNo(orgCC.getCcNo()).build();
+			log.info("Inside WpsUtility's manualWpsSubmit with requestId : {} and ManualWpsSubmitReqDTO : {]",requestId,manualWpsSubmitReqDTO);
+			RestTemplate restTemplate = new RestTemplate();
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+			headers.add("Channel", "WEB");
+			HttpEntity<Object> entity = new HttpEntity<>(manualWpsSubmitReqDTO, headers);
+			String url = mwRegBaseUrl + APIConstants.API_VERSIONING +  APIConstants.API_WEB_VERSIONING + APIConstants.MANUAL_WPS_SUBMIT ;
+			log.info("Hitting registration's manualWpsSubmit with url : {} and request : {}", url,entity);
+			ResponseEntity<ResponseDTO> responseEntity = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+			log.info("response from registration's manualWpsSubmit : {}", responseEntity);
+		}
+		catch(Exception e)
+		{
+			log.error("Inside WpsUtility's manualWpsSubmit with requestId : {} . Exception occurred : {}",requestId,ExceptionUtils.getStackTrace(e));
+
+		}
+
+	}
+
+	@Async
+	public void checkAndUpdateM2PEntities(HttpServletRequest request, Long customerId) {
+		try
+		{
+			ManualWpsSubmitReqDTO manualWpsSubmitReqDTO = ManualWpsSubmitReqDTO.builder().orgId(customerId).build();
+			log.info("Inside WpsUtility's checkAndUpdateM2PEntities with ManualWpsSubmitReqDTO : {}",manualWpsSubmitReqDTO);
+			RestTemplate restTemplate = new RestTemplate();
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+			headers.add("Channel", "WEB");
+			HttpEntity<Object> entity = new HttpEntity<>(manualWpsSubmitReqDTO, headers);
+			String url = mwRegBaseUrl + APIConstants.API_VERSIONING + APIConstants.UPDATE_M2P_ENTITIES;
+			log.info("Hitting registration's checkAndUpdateM2PEntities with url : {} and request : {}", url,entity);
+			ResponseEntity<ResponseDTO> responseEntity = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+			log.info("response from registration's checkAndUpdateM2PEntities : {}", responseEntity);
+		}
+		catch(Exception e)
+		{
+			log.error("Inside WpsUtility's checkAndUpdateM2PEntities, Exception occurred : {}",ExceptionUtils.getStackTrace(e));
+		}
 
 	}
 

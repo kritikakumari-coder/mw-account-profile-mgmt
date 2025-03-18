@@ -124,5 +124,9 @@ public final class APIConstants {
 	public static final String DOWNLOAD = "/download";
 	//rekyc
 	public static final String REKYC_CHECK = "/v1/reKycCheck";
+	public static final String MANUAL_WPS_SUBMIT = "/manualWpsSubmit";
+	public static final String API_WEB_VERSIONING = "/bo";
+	public static final String UPDATE_M2P_ENTITIES = "/checkAndUpdateM2PEntities";
+	
 
 }
