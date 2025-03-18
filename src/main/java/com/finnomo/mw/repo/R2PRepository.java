@@ -35,12 +35,15 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
     @Query("UPDATE R2PPaymentLink e SET e.isActive = :isActive WHERE e.id = :id")
     int updateIsActiveById(@Param("isActive") boolean isActive, @Param("id") Long id);
 
+    // COALESCE(:txnId, e.param2) will update e.param2 with :txnId only if txnId is not null
     @Modifying
     @Transactional
-    @Query("UPDATE R2PPaymentLink e SET e.status = :paymentLinkStatus WHERE " +
-            "e.paymentUniqueCode = :paymentUniqueCode")
+    @Query("UPDATE R2PPaymentLink e SET e.status = :paymentLinkStatus, " +
+            "e.param2 = COALESCE(:txnId, e.param2) " +
+            "WHERE e.paymentUniqueCode = :paymentUniqueCode")
     int updatePaymentLinkStatus(@Param("paymentLinkStatus") String paymentLinkStatus,
-                                @Param("paymentUniqueCode") String paymentUniqueCode);
+                                @Param("paymentUniqueCode") String paymentUniqueCode,
+                                @Param("txnId") String txnId);
 
 
 }

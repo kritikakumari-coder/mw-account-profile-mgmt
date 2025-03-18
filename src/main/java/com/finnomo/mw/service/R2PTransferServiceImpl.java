@@ -82,6 +82,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     private Producer producer;
 
     public static final String DD_MM_YYYY_HH_MM_SS_AA = "dd-MM-yyyy hh:mm:ss aa";
+
     /**
      * This method generated a payment link for R2P transfer using existing merhcnatPaymentLink Util
      *
@@ -140,7 +141,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             transactionResponse = responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
             return transactionResponse;
         }
-        transactionResponse = responseDTOBuilder.build(SUCCESS_CODE,r2PRequestMoneyDto);
+        transactionResponse = responseDTOBuilder.build(SUCCESS_CODE, r2PRequestMoneyDto);
         return transactionResponse;
 
     }
@@ -148,18 +149,17 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     /**
      * This method updates the payment link status from pending to success, expire etc based on the transaction status.
      *
-     * @param status
-     * @param paymentUniqueCode
+     * @param r2PRequestDto
      * @return
      * @author: Faizan Salamat
      */
 
     @Transactional
     @Override
-    public ResponseDTO updatePaymentLinkStatus(String status, String paymentUniqueCode) {
+    public ResponseDTO updatePaymentLinkStatus(R2PRequestDto r2PRequestDto) {
         ResponseDTO responseDTO = new ResponseDTO();
-        if (isValidStatus(status)) {
-            int result = r2PRepository.updatePaymentLinkStatus(status, paymentUniqueCode);
+        if (isValidStatus(r2PRequestDto.getStatus())) {
+            int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus(), r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getTxnId());
             entityManager.flush();
             if (result > 0) {
                 responseDTO.setMessage("Payment Link Status Updated!");
@@ -298,16 +298,25 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         if (!requesteeList.isEmpty()) {
             for (R2PPaymentLink requestee : requesteeList) {
                 String paymentLinkTypeIdentifier = "To Receive";
+                String requestText = "Request Sent";
                 // if customerId is equal to requesteeId then the status will be 'To Pay' else the status would be 'To Receive'
                 if (customerId.equals(requestee.getRequesteeId())) {
                     paymentLinkTypeIdentifier = "To Pay";
+                    requestText = "Request Received";
                 }
+                CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
                 R2PPaymentLinkDTO r2PPaymentLinkDTO = R2PPaymentLinkDTO.builder()
                         .requesteeMobile(requestee.getPaymentLink())
                         .linkUrlUniqueCode(requestee.getLinkUrlUniqueCode())
                         .shortPaymentLink(requestee.getShortPaymentLink())
                         .status(requestee.getStatus().toString())
                         .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
+                        .customerName(customerProfile.getFirstName())
+                        .createdTime(requestee.getCreatedTime())
+                        .requestText(requestText)
+                        .amount(requestee.getAmount())
+                        .param1(requestee.getParam1()) // param1 contains fileIds of uploaded attachments
+                        .param2(requestee.getParam2()) // param2 contains txnId. for the case of paid and partial paid only
                         .build();
                 r2PPaymentLinkDTOList.add(r2PPaymentLinkDTO);
             }

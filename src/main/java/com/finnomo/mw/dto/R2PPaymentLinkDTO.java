@@ -33,6 +33,10 @@ public class R2PPaymentLinkDTO {
 	private String requesterMobile;
 	private String requesterName;
 	private String paymentLinkTypeIdentifier;
+	private String customerName;
+	private String requestText;
+	private String param1;
+	private String param2;
 
 
 }

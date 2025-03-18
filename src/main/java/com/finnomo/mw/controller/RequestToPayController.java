@@ -1,17 +1,19 @@
 package com.finnomo.mw.controller;
 
 import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.dto.R2PRequestDto;
 import com.finnomo.mw.dto.R2PRequestMoneyDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.IR2PTransferService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 
 @Slf4j
 @RestController
@@ -30,23 +32,26 @@ public class RequestToPayController {
     }
 
     @PatchMapping(APIConstants.UPDATE_R2P_PAYMENT_LINK_STATUS)
-    public ResponseEntity<Object> updatePaymentLinkStatus(@RequestParam("status") String status, @Param("paymentUniqueCode") String paymentUniqueCode) {
+    public ResponseEntity<Object> updatePaymentLinkStatus(@Valid @RequestBody R2PRequestDto r2PRequestDto) {
         String api = APIConstants.UPDATE_R2P_PAYMENT_LINK_STATUS;
+        log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
         log.info("update r2p payment link status");
-        ResponseDTO response = r2PTransferService.updatePaymentLinkStatus(status, paymentUniqueCode);
+        ResponseDTO response = r2PTransferService.updatePaymentLinkStatus(r2PRequestDto);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @GetMapping(APIConstants.R2P_DECODE_PAYMENT_LINK)
-    public ResponseEntity<Object> decodePaymentLink(HttpServletRequest request, @Param("paymentUniqueCode") String paymentUniqueCode) {
+    @PostMapping(APIConstants.R2P_DECODE_PAYMENT_LINK)
+    public ResponseEntity<Object> decodePaymentLink(HttpServletRequest request, @Valid @RequestBody R2PRequestDto r2PRequestDto) {
         String api = APIConstants.R2P_DECODE_PAYMENT_LINK;
+        log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
         log.info("decode r2p payment link");
-        return r2PTransferService.decodePaymentCode(request, paymentUniqueCode);
+        return r2PTransferService.decodePaymentCode(request, r2PRequestDto.getPaymentUniqueCode());
     }
 
-    @GetMapping(APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID)
+    @PostMapping(APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID)
     public ResponseEntity<Object> getAllPaymentLinksByCustomerId(HttpServletRequest request) {
         String api = APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID;
+        log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
         log.info("get r2p payment links by customer ID with statuses");
         ResponseDTO response = r2PTransferService.getAllPaymentLinksByRequesteeId(request);
         return new ResponseEntity<>(response, HttpStatus.OK);
