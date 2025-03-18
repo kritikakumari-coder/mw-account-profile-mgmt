@@ -58,7 +58,8 @@ public enum TicketCategoryMapping {
     PROFILE("change_ticket_status"),
     ATN_CORRECTION("ATN Narration View& Correction"),
     TECHNICAL_REGISTRATION("qcb_rejection_registration_view_and_approve"),
-    COMMISSION_SETTLEMENT("view_and_approve_reversal_completion_and_commision_settlement")
+    COMMISSION_SETTLEMENT("view_and_approve_reversal_completion_and_commision_settlement"),
+    Manual_Adjustment("manual_adjustment_request_creation")
     //PERIODIC_REJECTED_TRANSFER("")
     ;
 	
