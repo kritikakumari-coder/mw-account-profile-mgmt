@@ -109,8 +109,10 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             originalUrl.append(paymentLink);
             originalUrl.append("s=" + paymentCode);
             log.info("payment link : {}", originalUrl);
+            CustomerProfile customerProfile = customerProfileRepository.findByMobile(r2PRequestMoneyDto.getRequesteeMobileNumber());
             R2PPaymentLink r2PPaymentLink = R2PPaymentLink.builder()
                     .requesterId(Utility.getCustomerIdFromRequest(request))
+                    .requesteeId(customerProfile.getCustomerId())
                     .requestBody(r2PRequestMoneyDto.toString())
                     .amount(r2PRequestMoneyDto.getAmount())
                     .apiName(api)
