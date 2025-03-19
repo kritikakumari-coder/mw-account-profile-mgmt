@@ -19,7 +19,7 @@ public class R2PPaymentLinkDTO {
 	private String paymentUniqueCode;
 	private String linkUrlUniqueCode;
 	private Double amount;
-	private String merchantComment;
+	private String remarks;
 	private String requestMethod;
 	private String apiName;
 	private Boolean isFavourite;

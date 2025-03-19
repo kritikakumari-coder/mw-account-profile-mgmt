@@ -119,7 +119,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .paymentLink(originalUrl.toString())
                     .shortPaymentLink(shortPaymentLink)
                     .linkUrlUniqueCode(urlUniqueCode)
-                    .agentComment(r2PRequestMoneyDto.getRemarks())
+                    .remarks(r2PRequestMoneyDto.getRemarks())
                     .status(R2PPaymentLink.Status.PENDING)
                     .isActive(true)
                     .requestMethod(request.getMethod())
@@ -131,12 +131,18 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             R2PPaymentLink savedPaymentLink = r2PRepository.save(r2PPaymentLink);
             log.info("payment link entity saved successfully! : {}", savedPaymentLink);
 
-            r2PRequestMoneyDto.setPaymentLink(originalUrl.toString());
-            r2PRequestMoneyDto.setShortPaymentLink(shortPaymentLink);
-            // initiate transaction is being called from mw-payment service.
-            log.info("r2PRequestMoneyDto final object to be send to mw-payment service : {}", r2PRequestMoneyDto);
+            R2PPaymentLinkDTO paymentLinkDTO = R2PPaymentLinkDTO.builder()
+                    .requesteeName(customerProfile.getFirstName())
+                    .requesteeMobile(customerProfile.getMobileNumber())
+                    .amount(r2PRequestMoneyDto.getAmount())
+                    .paymentLink(originalUrl.toString())
+                    .shortPaymentLink(shortPaymentLink)
+                    .build();
+
+            log.info("payment link entity saved successfully! : {}", paymentLinkDTO);
+
             // generate notifications
-            sendPaymentLinkNotificationToRequestee(request, r2PRequestMoneyDto);
+            sendPaymentLinkNotificationToRequestee(request, paymentLinkDTO);
 
         } catch (Exception exception) {
             log.info(" error occurred while creating payment link! : {}", exception.getMessage());
@@ -295,30 +301,31 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     public ResponseDTO getAllPaymentLinksByRequesteeId(HttpServletRequest request) {
         ResponseDTO responseDTO = new ResponseDTO();
         Long customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
-        List<R2PPaymentLink> requesteeList = r2PRepository.findByRequesteeAndRequesterId(customerId);
+        List<R2PPaymentLink> r2PPaymentLinkList = r2PRepository.findByRequesteeAndRequesterId(customerId);
         List<R2PPaymentLinkDTO> r2PPaymentLinkDTOList = new ArrayList<>();
-        if (!requesteeList.isEmpty()) {
-            for (R2PPaymentLink requestee : requesteeList) {
+        if (!r2PPaymentLinkList.isEmpty()) {
+            for (R2PPaymentLink r2PPaymentLink : r2PPaymentLinkList) {
                 String paymentLinkTypeIdentifier = "To Receive";
                 String requestText = "Request Sent";
                 // if customerId is equal to requesteeId then the status will be 'To Pay' else the status would be 'To Receive'
-                if (customerId.equals(requestee.getRequesteeId())) {
+                if (customerId.equals(r2PPaymentLink.getRequesteeId())) {
                     paymentLinkTypeIdentifier = "To Pay";
                     requestText = "Request Received";
                 }
                 CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
                 R2PPaymentLinkDTO r2PPaymentLinkDTO = R2PPaymentLinkDTO.builder()
-                        .requesteeMobile(requestee.getPaymentLink())
-                        .linkUrlUniqueCode(requestee.getLinkUrlUniqueCode())
-                        .shortPaymentLink(requestee.getShortPaymentLink())
-                        .status(requestee.getStatus().toString())
+                        .requesteeMobile(r2PPaymentLink.getPaymentLink())
+                        .linkUrlUniqueCode(r2PPaymentLink.getLinkUrlUniqueCode())
+                        .shortPaymentLink(r2PPaymentLink.getShortPaymentLink())
+                        .status(r2PPaymentLink.getStatus().toString())
                         .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
                         .customerName(customerProfile.getFirstName())
-                        .createdTime(requestee.getCreatedTime())
+                        .createdTime(r2PPaymentLink.getCreatedTime())
                         .requestText(requestText)
-                        .amount(requestee.getAmount())
-                        .param1(requestee.getParam1()) // param1 contains fileIds of uploaded attachments
-                        .param2(requestee.getParam2()) // param2 contains txnId. for the case of paid and partial paid only
+                        .amount(r2PPaymentLink.getAmount())
+                        .param1(r2PPaymentLink.getParam1()) // param1 contains fileIds of uploaded attachments
+                        .param2(r2PPaymentLink.getParam2()) // param2 contains txnId. for the case of paid and partial paid only
+                        .remarks(r2PPaymentLink.getRemarks())
                         .build();
                 r2PPaymentLinkDTOList.add(r2PPaymentLinkDTO);
             }
@@ -329,9 +336,9 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         return responseDTO;
     }
 
-    public void sendPaymentLinkNotificationToRequestee(HttpServletRequest request, R2PRequestMoneyDto moneyRequestDto) {
+    public void sendPaymentLinkNotificationToRequestee(HttpServletRequest request, R2PPaymentLinkDTO paymentLinkDTO) {
         // fetch sender profile
-        CustomerProfile senderProfile = customerProfileRepository.findByMobile(moneyRequestDto.getRequesteeMobileNumber());
+        CustomerProfile senderProfile = customerProfileRepository.findByMobile(paymentLinkDTO.getRequesteeMobile());
         // fetch the receiver profile
         CustomerProfile receiverProfile = customerProfileRepository.findByCustomerId(Utility.getCustomerIdFromRequest(request));
 
@@ -347,8 +354,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         payerMap.put(EngagementConstants.TRANSACTION_REFERENCE_ID, Utility.getRequestId(request));
         payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
         payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
-        payerMap.put(EngagementConstants.APP_LINK, moneyRequestDto.getPaymentLink());
-        payerMap.put(EngagementConstants.AMOUNT, String.valueOf(moneyRequestDto.getAmount()));
+        payerMap.put(EngagementConstants.APP_LINK, paymentLinkDTO.getPaymentLink());
+        payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLinkDTO.getAmount()));
         // sending payment link in notification to the sender
         QueueDTO queueDTO = QueueDTO.builder().customerId(senderProfile.getCustomerId())
                 .lang(senderProfile.getAppLanguage()).requestId(Utility.getRequestId(request))

@@ -37,7 +37,7 @@ public class R2PPaymentLink {
     @Column(name = "AMOUNT")
     private Double amount;
     @Column(name = "AGENT_COMMENT")
-    private String agentComment;
+    private String remarks;
     @Column(name = "REQUEST_METHOD")
     private String requestMethod;
     @Column(name = "API_NAME")
