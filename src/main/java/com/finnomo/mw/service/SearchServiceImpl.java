@@ -565,12 +565,18 @@ public class SearchServiceImpl implements SearchService {
 			OrgCC orgCCRequest = OrgCC.builder().ccName(searchDto.getName()).build();
 			List<OrgCC> orgCCList = webClient.getActiveCCDetails(orgCCRequest);
 			log.info("orgCCList : {}", orgCCList);
-			if (CollectionUtils.isEmpty(orgCCList)) {
+			if (!CollectionUtils.isEmpty(orgCCList)) {
 				List<Long> orgIds = orgCCList.stream().map(OrgCC::getOrgId).distinct().collect(Collectors.toList());
-				ResponseDTO responseDto = customerProfileRepository.findAllByUserTypeAndCustomerIdsOrName(UserType.ORGANIZATION,
-						orgIds,searchDto.getName(),pageable);
+				ResponseDTO responseDto = customerProfileRepository.findAllByUserTypeAndCustomerIdsOrName(
+						UserType.ORGANIZATION,
+						orgIds, searchDto.getName(), pageable);
 				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
 				customerProfilePagingDTO.setPageData(responseDto.getPageData());
+			} else {
+				ResponseDTO responseDto = customerProfileRepository
+						.findAllByUserTypeAndFirstName(searchDto.getUserType(), searchDto.getName(), pageable);
+				customerProfilePagingDTO.setPageData(responseDto.getPageData());
+				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
 			}
 		} catch (Exception e) {
 			log.error("checkComputerCardAndOrgWithName error : {}", ExceptionUtils.getMessage(e));
