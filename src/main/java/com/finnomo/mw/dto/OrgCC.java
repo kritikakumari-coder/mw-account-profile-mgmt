@@ -44,5 +44,7 @@ public class OrgCC {
     private Timestamp updatedTimestamp;
 
     private String primaryCCNo;
+    
+    private Timestamp m2pRegDateTime;
 
 }
