@@ -116,6 +116,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .requestBody(r2PRequestMoneyDto.toString())
                     .amount(r2PRequestMoneyDto.getAmount())
                     .apiName(api)
+                    .paymentUniqueCode(paymentCode)
                     .paymentLink(originalUrl.toString())
                     .shortPaymentLink(shortPaymentLink)
                     .linkUrlUniqueCode(urlUniqueCode)
@@ -137,6 +138,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .amount(r2PRequestMoneyDto.getAmount())
                     .paymentLink(originalUrl.toString())
                     .shortPaymentLink(shortPaymentLink)
+                    .paymentUniqueCode(r2PPaymentLink.getPaymentUniqueCode())
                     .build();
 
             log.info("payment link entity saved successfully! : {}", paymentLinkDTO);
@@ -272,7 +274,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .shortPaymentLink(paymentModel.get().getShortPaymentLink())
                     .createdTime(paymentModel.get().getCreatedTime())
                     .isActive(paymentModel.get().getIsActive()).isFavourite(paymentModel.get().getIsFavourite())
-                    .paymentUniqueCode(paymentModel.get().getLinkUrlUniqueCode())
                     .linkUrlUniqueCode(paymentModel.get().getLinkUrlUniqueCode())
                     .requesterName(customerRequesterProfile.getFirstName())
                     .requesterMobile(customerRequesterProfile.getMobile())
