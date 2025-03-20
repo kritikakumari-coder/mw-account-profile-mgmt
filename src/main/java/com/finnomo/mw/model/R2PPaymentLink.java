@@ -36,7 +36,7 @@ public class R2PPaymentLink {
     private String linkUrlUniqueCode;
     @Column(name = "AMOUNT")
     private Double amount;
-    @Column(name = "AGENT_COMMENT")
+    @Column(name = "REQUESTER_COMMENT")
     private String remarks;
     @Column(name = "REQUEST_METHOD")
     private String requestMethod;
