@@ -564,7 +564,8 @@ public class SearchServiceImpl implements SearchService {
 		try {
 			OrgCC orgCCRequest = OrgCC.builder().ccName(searchDto.getName()).build();
 			List<OrgCC> orgCCList = webClient.getActiveCCDetails(orgCCRequest);
-			if (orgCCList != null && !orgCCList.isEmpty()) {
+			log.info("orgCCList : {}", orgCCList);
+			if (CollectionUtils.isEmpty(orgCCList)) {
 				List<Long> orgIds = orgCCList.stream().map(OrgCC::getOrgId).distinct().collect(Collectors.toList());
 				ResponseDTO responseDto = customerProfileRepository.findAllByUserTypeAndCustomerIdsOrName(UserType.ORGANIZATION,
 						orgIds,searchDto.getName(),pageable);

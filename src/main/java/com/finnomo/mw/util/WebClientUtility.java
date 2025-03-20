@@ -582,7 +582,8 @@ public class WebClientUtility {
         try {
             String uri = mwRegBaseUrl + "/v1/orgCC";
             log.info("Inside getActiveCCDetails, calling reg with url : {}", uri);
-            ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(orgCC).retrieve().bodyToMono(ResponseDTO.class).block();
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(orgCC).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
             if (ResponseCodeConstant.SUCCESS_CODE != responseDTO.getStatusCode()) {
                 log.info("Inside getActiveCCDetails, no active CC found.");
                 return null;
