@@ -98,7 +98,10 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     @Override
     public ResponseDTO createPaymentLink(String api, HttpServletRequest request, R2PRequestMoneyDto r2PRequestMoneyDto) {
         log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
-        log.info("customer Id from request : {}", Utility.getCustomerIdFromRequest(request));
+        String customerIdFromHeader = request.getHeader("customerId");
+
+        log.info("customer Id from header : {}", customerIdFromHeader);
+        log.info("customer Id from request : {}", r2PRequestMoneyDto.getRequesterId());
 
         ResponseDTO transactionResponse = new ResponseDTO();
         try {
@@ -118,7 +121,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             log.info("fetched customer to by mobile for payment link : {}", customerProfile);
 
             R2PPaymentLink r2PPaymentLink = R2PPaymentLink.builder()
-                    .requesterId(Long.valueOf(Objects.requireNonNull(Utility.getCustomerIdFromRequest(request))))
+                    .requesterId(r2PRequestMoneyDto.getRequesterId())
                     .requesteeId(customerProfile.getCustomerId())
                     .requestBody(r2PRequestMoneyDto.toString())
                     .amount(r2PRequestMoneyDto.getAmount())
