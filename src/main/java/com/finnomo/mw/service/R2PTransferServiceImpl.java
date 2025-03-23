@@ -98,6 +98,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     @Override
     public ResponseDTO createPaymentLink(String api, HttpServletRequest request, R2PRequestMoneyDto r2PRequestMoneyDto) {
         log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
+        log.info("customer Id from request : {}", Utility.getCustomerIdFromRequest(request));
+
         ResponseDTO transactionResponse = new ResponseDTO();
         try {
             //Payment link is generated same as it is generated for merchant.
