@@ -114,14 +114,10 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             CustomerProfile customerProfile = customerProfileRepository
                     .findFirstByMobileAndUserTypeAndUserSubType(r2PRequestMoneyDto.getRequesteeMobileNumber(), UserType.CUSTOMER, UserSubType.SELF);
             log.info("fetched customer to by mobile for payment link : {}", customerProfile);
-         //TODO: setting customer Id here for testing purposes
-           Long customerId = customerProfile.getCustomerId();
-            if(null == customerProfile) {
-                customerId = 322277266L;
-            }
+
             R2PPaymentLink r2PPaymentLink = R2PPaymentLink.builder()
                     .requesterId(Utility.getCustomerIdFromRequest(request))
-                    .requesteeId(customerId)
+                    .requesteeId(customerProfile.getCustomerId())
                     .requestBody(r2PRequestMoneyDto.toString())
                     .amount(r2PRequestMoneyDto.getAmount())
                     .apiName(api)
@@ -144,7 +140,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             log.info("payment short url : {} ", shortPaymentLink);
             R2PPaymentLinkDTO paymentLinkDTO = R2PPaymentLinkDTO.builder()
                     .requesteeName(customerProfile.getFirstName())
-                    .requesteeMobile(customerProfile.getMobileNumber())
+                    .requesteeMobile(customerProfile.getMobile())
                     .amount(r2PRequestMoneyDto.getAmount())
                     .paymentLink(originalUrl.toString())
                     .shortPaymentLink(shortPaymentLink)
@@ -315,6 +311,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         List<R2PPaymentLink> r2PPaymentLinkList = r2PRepository.findByRequesteeAndRequesterId(customerId);
         List<R2PPaymentLinkDTO> r2PPaymentLinkDTOList = new ArrayList<>();
         if (!r2PPaymentLinkList.isEmpty()) {
+            log.info("r2PPaymentLinkList  : {} ", r2PPaymentLinkList);
             for (R2PPaymentLink r2PPaymentLink : r2PPaymentLinkList) {
                 String paymentLinkTypeIdentifier = "To Receive";
                 String requestText = "Request Sent";
@@ -323,7 +320,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     paymentLinkTypeIdentifier = "To Pay";
                     requestText = "Request Received";
                 }
-                CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
+                CustomerProfile customerProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(customerId, UserType.CUSTOMER, UserSubType.SELF);
                 R2PPaymentLinkDTO r2PPaymentLinkDTO = R2PPaymentLinkDTO.builder()
                         .requesteeMobile(r2PPaymentLink.getPaymentLink())
                         .linkUrlUniqueCode(r2PPaymentLink.getLinkUrlUniqueCode())
@@ -341,6 +338,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 r2PPaymentLinkDTOList.add(r2PPaymentLinkDTO);
             }
         }
+        log.info("r2PPaymentLinkListDto   : {} ", r2PPaymentLinkDTOList);
         responseDTO.setData(r2PPaymentLinkDTOList);
         responseDTO.setMessage("Success!");
         responseDTO.setStatusCode(SUCCESS_CODE);
@@ -349,9 +347,15 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 
     public void sendPaymentLinkNotificationToRequestee(HttpServletRequest request, R2PPaymentLinkDTO paymentLinkDTO) {
         // fetch sender profile
-        CustomerProfile senderProfile = customerProfileRepository.findByMobile(paymentLinkDTO.getRequesteeMobile());
+        CustomerProfile senderProfile = customerProfileRepository
+                .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
+        log.info("sender profile - notification method()   : {} ", senderProfile);
+
         // fetch the receiver profile
-        CustomerProfile receiverProfile = customerProfileRepository.findByCustomerId(Utility.getCustomerIdFromRequest(request));
+        CustomerProfile receiverProfile = customerProfileRepository
+                .findByCustomerIdAndUserTypeAndUserSubType(Long.valueOf(Objects.requireNonNull(Utility.getCustomerIdFromRequest(request))), UserType.CUSTOMER, UserSubType.SELF);
+
+        log.info("receiver profile - notification method()   : {} ", receiverProfile);
 
         String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
                 DD_MM_YYYY_HH_MM_SS_AA);
@@ -361,20 +365,24 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         payerMap.put(EngagementConstants.RECEIVER_NAME, receiverProfile.getFirstName());
         payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
         payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
-        payerMap.put(EngagementConstants.RECEIVER_NUMBER, receiverProfile.getMobileNumber());
+        payerMap.put(EngagementConstants.RECEIVER_NUMBER, receiverProfile.getMobile());
         payerMap.put(EngagementConstants.TRANSACTION_REFERENCE_ID, Utility.getRequestId(request));
         payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
         payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
         payerMap.put(EngagementConstants.APP_LINK, paymentLinkDTO.getShortPaymentLink());
         payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLinkDTO.getAmount()));
+        log.info("payer map for notifications  - notification method()   : {} ", payerMap);
+
         // sending payment link in notification to the sender
         QueueDTO queueDTO = QueueDTO.builder().customerId(senderProfile.getCustomerId())
                 .lang(senderProfile.getAppLanguage()).requestId(Utility.getRequestId(request))
                 .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
+        log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
         // send email, sms and in app notification to customer
         queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_SUCCESS);
         producer.sendEmailAndSmsToTopic(queueDTO);
+        log.info("send email and sms notifications  - notification method()");
         producer.sendInAppNotificationToTopic(queueDTO);
-
+        log.info("send in app notifications  - notification method()");
     }
 }
