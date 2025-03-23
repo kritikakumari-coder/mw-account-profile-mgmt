@@ -23,7 +23,7 @@ public class R2PPaymentLink {
     @Column(name = "id")
     private Long id;
     @Column(name = "REQUESTER_ID")
-    private String requesterId; //requester
+    private Long requesterId; //requester
     @Column(name = "REQUESTEE_ID")
     private Long requesteeId;
     @Column(name = "PAYMENT_LINK")
