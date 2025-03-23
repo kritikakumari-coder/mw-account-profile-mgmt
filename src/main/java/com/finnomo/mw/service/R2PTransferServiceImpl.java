@@ -5,6 +5,8 @@ import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.*;
 import com.finnomo.mw.enums.NotificationChannels;
+import com.finnomo.mw.enums.UserSubType;
+import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.R2PPaymentLink;
 import com.finnomo.mw.model.TransactionConfiguration;
@@ -109,7 +111,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             originalUrl.append(paymentLink);
             originalUrl.append("s=" + paymentCode);
             log.info("payment link : {}", originalUrl);
-            CustomerProfile customerProfile = customerProfileRepository.findByMobile(r2PRequestMoneyDto.getRequesteeMobileNumber());
+            CustomerProfile customerProfile = customerProfileRepository
+                    .findFirstByMobileAndUserTypeAndUserSubType(r2PRequestMoneyDto.getRequesteeMobileNumber(), UserType.CUSTOMER, UserSubType.SELF);
             R2PPaymentLink r2PPaymentLink = R2PPaymentLink.builder()
                     .requesterId(Utility.getCustomerIdFromRequest(request))
                     .requesteeId(customerProfile.getCustomerId())
@@ -132,6 +135,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             R2PPaymentLink savedPaymentLink = r2PRepository.save(r2PPaymentLink);
             log.info("payment link entity saved successfully! : {}", savedPaymentLink);
 
+            log.info("payment short url : {} ", shortPaymentLink);
             R2PPaymentLinkDTO paymentLinkDTO = R2PPaymentLinkDTO.builder()
                     .requesteeName(customerProfile.getFirstName())
                     .requesteeMobile(customerProfile.getMobileNumber())
@@ -355,7 +359,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         payerMap.put(EngagementConstants.TRANSACTION_REFERENCE_ID, Utility.getRequestId(request));
         payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
         payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
-        payerMap.put(EngagementConstants.APP_LINK, paymentLinkDTO.getPaymentLink());
+        payerMap.put(EngagementConstants.APP_LINK, paymentLinkDTO.getShortPaymentLink());
         payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLinkDTO.getAmount()));
         // sending payment link in notification to the sender
         QueueDTO queueDTO = QueueDTO.builder().customerId(senderProfile.getCustomerId())
