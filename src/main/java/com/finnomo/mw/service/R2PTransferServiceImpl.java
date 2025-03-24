@@ -179,10 +179,9 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     @Override
     public ResponseDTO updatePaymentLinkStatus(R2PRequestDto r2PRequestDto) {
         ResponseDTO responseDTO = new ResponseDTO();
-        String cleanedStatus = r2PRequestDto.getStatus().replaceAll("[\\[\\]]", "").trim();  // Remove any brackets and trim
-        log.info("cleaned status value : {}", cleanedStatus);
-        if (isValidStatus(cleanedStatus)) {
-            int result = r2PRepository.updatePaymentLinkStatus(cleanedStatus, r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getTxnId());
+        log.info("cleaned status value : {}", r2PRequestDto.getStatus());
+        if (isValidStatus(r2PRequestDto.getStatus().name())) {
+            int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus().name(), r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getTxnId());
             entityManager.flush();
             if (result > 0) {
                 responseDTO.setMessage("Payment Link Status Updated!");
