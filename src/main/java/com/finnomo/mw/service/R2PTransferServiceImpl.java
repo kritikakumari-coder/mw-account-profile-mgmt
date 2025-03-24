@@ -180,8 +180,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     public ResponseDTO updatePaymentLinkStatus(R2PRequestDto r2PRequestDto) {
         ResponseDTO responseDTO = new ResponseDTO();
         String cleanedStatus = r2PRequestDto.getStatus().replaceAll("[\\[\\]]", "").trim();  // Remove any brackets and trim
-        if (isValidStatus(R2PPaymentLink.Status.valueOf(cleanedStatus))) {
-            int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus(), r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getTxnId());
+        if (isValidStatus(cleanedStatus)) {
+            int result = r2PRepository.updatePaymentLinkStatus(cleanedStatus, r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getTxnId());
             entityManager.flush();
             if (result > 0) {
                 responseDTO.setMessage("Payment Link Status Updated!");
@@ -204,14 +204,14 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
      * @return
      * @author: Faizan Salamat
      */
-    public boolean isValidStatus(R2PPaymentLink.Status status) {
+    public boolean isValidStatus(String status) {
         if (status == null) {
             return false; // Null check (optional, if you expect null values)
         }
         try {
             // Simply check if the status is part of the enum by calling the .name() method.
-            R2PPaymentLink.Status.valueOf(status.name()); // This will not throw an exception for valid enums
-            return true;
+          String statusFromEnum = R2PPaymentLink.Status.valueOf(status).toString(); // This will not throw an exception for valid enums
+            return !statusFromEnum.isEmpty();
         } catch (IllegalArgumentException e) {
             return false;  // Status is not part of the enum
         }
