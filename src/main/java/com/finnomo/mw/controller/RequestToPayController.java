@@ -36,6 +36,7 @@ public class RequestToPayController {
         String api = APIConstants.UPDATE_R2P_PAYMENT_LINK_STATUS;
         log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
         log.info("update r2p payment link status");
+        log.info("r2PRequestDto from controller : {}", r2PRequestDto);
         ResponseDTO response = r2PTransferService.updatePaymentLinkStatus(r2PRequestDto);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }

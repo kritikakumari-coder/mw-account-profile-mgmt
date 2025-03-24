@@ -41,7 +41,7 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
     @Query("UPDATE R2PPaymentLink e SET e.status = :paymentLinkStatus, " +
             "e.param2 = COALESCE(:txnId, e.param2) " +
             "WHERE e.paymentUniqueCode = :paymentUniqueCode")
-    int updatePaymentLinkStatus(@Param("paymentLinkStatus") String paymentLinkStatus,
+    int updatePaymentLinkStatus(@Param("paymentLinkStatus") R2PPaymentLink.Status paymentLinkStatus,
                                 @Param("paymentUniqueCode") String paymentUniqueCode,
                                 @Param("txnId") String txnId);
 
