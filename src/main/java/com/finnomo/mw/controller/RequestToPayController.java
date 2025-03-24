@@ -32,7 +32,7 @@ public class RequestToPayController {
     }
 
     @PatchMapping(APIConstants.UPDATE_R2P_PAYMENT_LINK_STATUS)
-    public ResponseEntity<Object> updatePaymentLinkStatus(@Valid @RequestBody R2PRequestDto r2PRequestDto) {
+    public ResponseEntity<Object> updatePaymentLinkStatus(@RequestBody R2PRequestDto r2PRequestDto) {
         String api = APIConstants.UPDATE_R2P_PAYMENT_LINK_STATUS;
         log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
         log.info("update r2p payment link status");
