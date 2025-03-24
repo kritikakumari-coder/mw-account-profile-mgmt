@@ -333,6 +333,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                         .shortPaymentLink(r2PPaymentLink.getShortPaymentLink())
                         .status(r2PPaymentLink.getStatus().toString())
                         .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
+                        .paymentUniqueCode(r2PPaymentLink.getPaymentUniqueCode())
                         .customerName(customerProfile.getFirstName() +" "+ customerProfile.getLastName())
                         .createdTime(r2PPaymentLink.getCreatedTime())
                         .requestText(requestText)
