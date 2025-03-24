@@ -327,12 +327,13 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 }
                 CustomerProfile customerProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(customerId, UserType.CUSTOMER, UserSubType.SELF);
                 R2PPaymentLinkDTO r2PPaymentLinkDTO = R2PPaymentLinkDTO.builder()
-                        .requesteeMobile(r2PPaymentLink.getPaymentLink())
+                        .requesteeMobile(customerProfile.getMobile())
+                        .paymentLink(r2PPaymentLink.getPaymentLink())
                         .linkUrlUniqueCode(r2PPaymentLink.getLinkUrlUniqueCode())
                         .shortPaymentLink(r2PPaymentLink.getShortPaymentLink())
                         .status(r2PPaymentLink.getStatus().toString())
                         .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
-                        .customerName(customerProfile.getFirstName())
+                        .customerName(customerProfile.getFirstName() +" "+ customerProfile.getLastName())
                         .createdTime(r2PPaymentLink.getCreatedTime())
                         .requestText(requestText)
                         .amount(r2PPaymentLink.getAmount())
