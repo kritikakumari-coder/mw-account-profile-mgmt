@@ -180,6 +180,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     public ResponseDTO updatePaymentLinkStatus(R2PRequestDto r2PRequestDto) {
         ResponseDTO responseDTO = new ResponseDTO();
         String cleanedStatus = r2PRequestDto.getStatus().replaceAll("[\\[\\]]", "").trim();  // Remove any brackets and trim
+        log.info("cleaned status value : {}", cleanedStatus);
         if (isValidStatus(cleanedStatus)) {
             int result = r2PRepository.updatePaymentLinkStatus(cleanedStatus, r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getTxnId());
             entityManager.flush();
@@ -211,6 +212,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         try {
             // Simply check if the status is part of the enum by calling the .name() method.
           String statusFromEnum = R2PPaymentLink.Status.valueOf(status).toString(); // This will not throw an exception for valid enums
+            log.info("status value returned from is validStatus() : {}", statusFromEnum);
+
             return !statusFromEnum.isEmpty();
         } catch (IllegalArgumentException e) {
             return false;  // Status is not part of the enum
