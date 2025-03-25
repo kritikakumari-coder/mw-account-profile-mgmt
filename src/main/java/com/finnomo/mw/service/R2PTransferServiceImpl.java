@@ -144,6 +144,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 
             log.info("payment short url : {} ", shortPaymentLink);
             paymentLinkDTO = R2PPaymentLinkDTO.builder()
+                    .requesteeId(senderCustomerProfile.getCustomerId())
+                    .status(savedPaymentLink.getStatus().name())
                     .requesteeName(senderCustomerProfile.getFirstName())
                     .requesteeMobile(senderCustomerProfile.getMobile())
                     .amount(savedPaymentLink.getAmount())
