@@ -42,11 +42,11 @@ public class RequestToPayController {
     }
 
     @PostMapping(APIConstants.R2P_DECODE_PAYMENT_LINK)
-    public ResponseEntity<Object> decodePaymentLink(HttpServletRequest request, @Valid @RequestBody R2PRequestDto r2PRequestDto) {
+    public ResponseEntity<Object> decodePaymentLink(HttpServletRequest request, @RequestBody R2PRequestDto r2PRequestDto) {
         String api = APIConstants.R2P_DECODE_PAYMENT_LINK;
         log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
         log.info("decode r2p payment link");
-        return r2PTransferService.decodePaymentCode(request, r2PRequestDto.getPaymentUniqueCode());
+        return r2PTransferService.decodePaymentCode(request, r2PRequestDto);
     }
 
     @PostMapping(APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID)
