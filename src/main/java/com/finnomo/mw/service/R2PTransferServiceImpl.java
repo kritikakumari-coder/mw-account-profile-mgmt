@@ -269,21 +269,21 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
      * code and returns all the information related to the payment link
      *
      * @param request
-     * @param paymentCode
+     * @param r2PRequestDto
      * @return
      * @author: Faizan Salamat
      */
     @Override
-    public ResponseEntity<Object> decodePaymentCode(HttpServletRequest request, String paymentCode) {
+    public ResponseEntity<Object> decodePaymentCode(HttpServletRequest request, R2PRequestDto r2PRequestDto) {
         Long requestId = 0L;
         ResponseDTO responseDTO = null;
         try {
             requestId = Utility.getRequestId(request);
-            log.info("Checking payment code : {} for request id : {}", paymentCode, requestId);
+            log.info("Checking payment code : {} for request id : {}", r2PRequestDto.getPaymentUniqueCode(), requestId);
             // JPQL checks if the status is not equal to EXPIRED.
-            Optional<R2PPaymentLink> paymentModel = r2PRepository.findByIsActiveAndNotIsExpiredAndPaymentUniqueCode(true, String.valueOf(R2PPaymentLink.Status.EXPIRED), paymentCode);
+            Optional<R2PPaymentLink> paymentModel = r2PRepository.findByIsActiveAndNotIsExpiredAndPaymentUniqueCode(true, String.valueOf(R2PPaymentLink.Status.EXPIRED), r2PRequestDto.getPaymentUniqueCode());
             if (!paymentModel.isPresent()) {
-                log.info("No data available for payment code : {}", paymentCode);
+                log.info("No data available for payment code : {}", r2PRequestDto.getPaymentUniqueCode());
                 responseDTO = responseDTOBuilder.build(ResponseCodeConstant.INVALID_PAYMENT_LINK);
                 return new ResponseEntity<>(responseDTO, HttpStatus.OK);
             }
@@ -310,11 +310,11 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .requesteeName(customerRequesteeProfile.getFirstName() +" "+ customerRequesteeProfile.getLastName())
                     .requesteeMobile(customerRequesteeProfile.getMobile())
                     .build();
-            log.info("Successfully decoded payment code : {} ", paymentCode);
+            log.info("Successfully decoded payment code : {} ", r2PRequestDto.getPaymentUniqueCode());
             responseDTO = responseDTOBuilder.build(SUCCESS_CODE, response);
             return new ResponseEntity<>(responseDTO, HttpStatus.OK);
         } catch (Exception e) {
-            log.error("error while decoding payment code : {}", paymentCode);
+            log.error("error while decoding payment code : {}", r2PRequestDto.getPaymentUniqueCode());
             responseDTO = responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
             return new ResponseEntity<>(responseDTO, HttpStatus.OK);
         }
