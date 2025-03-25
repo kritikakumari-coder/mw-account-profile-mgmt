@@ -393,8 +393,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 DD_MM_YYYY_HH_MM_SS_AA);
         // For Payer
         Map<String, Object> payerMap = new HashMap<>();
-        payerMap.put(EngagementConstants.CUST_NAME, senderProfile.getFirstName());
-        payerMap.put(EngagementConstants.RECEIVER_NAME, receiverProfile.getFirstName());
+        payerMap.put(EngagementConstants.CUST_NAME, senderProfile.getFirstName()+ " "+ senderProfile.getLastName());
+        payerMap.put(EngagementConstants.RECEIVER_NAME, receiverProfile.getFirstName()+" "+ receiverProfile.getLastName());
         payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
         payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
         payerMap.put(EngagementConstants.RECEIVER_NUMBER, receiverProfile.getMobile());
@@ -405,8 +405,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLinkDTO.getAmount()));
         log.info("payer map for notifications  - notification method()   : {} ", payerMap);
 
-        // sending payment link in notification to the sender
-        QueueDTO queueDTO = QueueDTO.builder().customerId(senderProfile.getCustomerId())
+        // sending payment link in notification to the receiver
+        QueueDTO queueDTO = QueueDTO.builder().customerId(receiverProfile.getCustomerId())
                 .lang(senderProfile.getAppLanguage()).requestId(Utility.getRequestId(request))
                 .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
         log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
