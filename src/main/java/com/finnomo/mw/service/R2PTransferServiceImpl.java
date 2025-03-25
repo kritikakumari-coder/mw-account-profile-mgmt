@@ -210,7 +210,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         }
         try {
             // Simply check if the status is part of the enum by calling the .name() method.
-          String statusFromEnum = R2PPaymentLink.Status.valueOf(status).toString(); // This will not throw an exception for valid enums
+            String statusFromEnum = R2PPaymentLink.Status.valueOf(status).toString(); // This will not throw an exception for valid enums
             log.info("status value returned from is validStatus() : {}", statusFromEnum);
 
             return !statusFromEnum.isEmpty();
@@ -342,7 +342,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                         .status(r2PPaymentLink.getStatus().toString())
                         .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
                         .paymentUniqueCode(r2PPaymentLink.getPaymentUniqueCode())
-                        .customerName(customerProfile.getFirstName() +" "+ customerProfile.getLastName())
+                        .customerName(customerProfile.getFirstName() + " " + customerProfile.getLastName())
                         .createdTime(r2PPaymentLink.getCreatedTime())
                         .requestText(requestText)
                         .amount(r2PPaymentLink.getAmount())
@@ -367,12 +367,11 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         log.info("sender profile - notification method()   : {} ", senderProfile);
 
         // fetch the receiver profile
-        String receiverCustomerIdFromHeader = request.getHeader("customerId");
+        Long receiverCustomerIdFromHeader = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
+        log.info("receiverCustomerIdFromHeader - notification method()   : {} ", receiverCustomerIdFromHeader);
         CustomerProfile receiverProfile = customerProfileRepository
-                .findByCustomerIdAndUserTypeAndUserSubType(Long.valueOf(receiverCustomerIdFromHeader), UserType.CUSTOMER, UserSubType.SELF);
-
+                .findByCustomerIdAndUserTypeAndUserSubType(receiverCustomerIdFromHeader, UserType.CUSTOMER, UserSubType.SELF);
         log.info("receiver profile - notification method()   : {} ", receiverProfile);
-
         String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
                 DD_MM_YYYY_HH_MM_SS_AA);
         // For Payer
