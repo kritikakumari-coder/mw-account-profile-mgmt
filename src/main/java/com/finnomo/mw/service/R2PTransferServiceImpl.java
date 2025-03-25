@@ -367,8 +367,9 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         log.info("sender profile - notification method()   : {} ", senderProfile);
 
         // fetch the receiver profile
+        String receiverCustomerIdFromHeader = request.getHeader("customerId");
         CustomerProfile receiverProfile = customerProfileRepository
-                .findByCustomerIdAndUserTypeAndUserSubType(Long.valueOf(Objects.requireNonNull(Utility.getCustomerIdFromRequest(request))), UserType.CUSTOMER, UserSubType.SELF);
+                .findByCustomerIdAndUserTypeAndUserSubType(Long.valueOf(receiverCustomerIdFromHeader), UserType.CUSTOMER, UserSubType.SELF);
 
         log.info("receiver profile - notification method()   : {} ", receiverProfile);
 
