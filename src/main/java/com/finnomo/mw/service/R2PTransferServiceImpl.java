@@ -98,12 +98,12 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     @Override
     public ResponseDTO createPaymentLink(String api, HttpServletRequest request, R2PRequestMoneyDto r2PRequestMoneyDto) {
         log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
-        String customerIdFromHeader = request.getHeader("customerId");
+        Long requesterCustomerIdFromHeader = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
 
-        log.info("customer Id from header : {}", customerIdFromHeader);
-        log.info("customer Id from request : {}", r2PRequestMoneyDto.getRequesterId());
+        log.info("customer Id from header : {}", requesterCustomerIdFromHeader);
 
         ResponseDTO transactionResponse = new ResponseDTO();
+        R2PPaymentLinkDTO paymentLinkDTO;
         try {
             //Payment link is generated same as it is generated for merchant.
             String paymentCode = merchantPaymentLinkUtil.generatePaymentCode();
@@ -116,13 +116,13 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             originalUrl.append(paymentLink);
             originalUrl.append("s=" + paymentCode);
             log.info("payment link : {}", originalUrl);
-            CustomerProfile customerProfile = customerProfileRepository
+            CustomerProfile senderCustomerProfile = customerProfileRepository
                     .findFirstByMobileAndUserTypeAndUserSubType(r2PRequestMoneyDto.getRequesteeMobileNumber(), UserType.CUSTOMER, UserSubType.SELF);
-            log.info("fetched customer to by mobile for payment link : {}", customerProfile);
+            log.info("fetched customer to by mobile for payment link : {}", senderCustomerProfile);
 
             R2PPaymentLink r2PPaymentLink = R2PPaymentLink.builder()
-                    .requesterId(r2PRequestMoneyDto.getRequesterId())
-                    .requesteeId(customerProfile.getCustomerId())
+                    .requesterId(requesterCustomerIdFromHeader)
+                    .requesteeId(senderCustomerProfile.getCustomerId())
                     .requestBody(r2PRequestMoneyDto.toString())
                     .amount(r2PRequestMoneyDto.getAmount())
                     .apiName(api)
@@ -143,13 +143,18 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             log.info("payment link entity saved successfully! : {}", savedPaymentLink);
 
             log.info("payment short url : {} ", shortPaymentLink);
-            R2PPaymentLinkDTO paymentLinkDTO = R2PPaymentLinkDTO.builder()
-                    .requesteeName(customerProfile.getFirstName())
-                    .requesteeMobile(customerProfile.getMobile())
-                    .amount(r2PRequestMoneyDto.getAmount())
-                    .paymentLink(originalUrl.toString())
-                    .shortPaymentLink(shortPaymentLink)
-                    .paymentUniqueCode(r2PPaymentLink.getPaymentUniqueCode())
+            paymentLinkDTO = R2PPaymentLinkDTO.builder()
+                    .requesteeName(senderCustomerProfile.getFirstName())
+                    .requesteeMobile(senderCustomerProfile.getMobile())
+                    .amount(savedPaymentLink.getAmount())
+                    .paymentLink(savedPaymentLink.getPaymentLink())
+                    .shortPaymentLink(savedPaymentLink.getShortPaymentLink())
+                    .paymentUniqueCode(savedPaymentLink.getPaymentUniqueCode())
+                    .param1(savedPaymentLink.getParam1())
+                    .param2(savedPaymentLink.getParam2())
+                    .requesteeName(senderCustomerProfile.getFirstName()+ " "+ senderCustomerProfile.getLastName())
+                    .requesteeMobile(senderCustomerProfile.getMobile())
+                    .remarks(savedPaymentLink.getRemarks())
                     .build();
 
             log.info("payment link entity saved successfully! : {}", paymentLinkDTO);
@@ -162,7 +167,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             transactionResponse = responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
             return transactionResponse;
         }
-        transactionResponse = responseDTOBuilder.build(SUCCESS_CODE, r2PRequestMoneyDto);
+        transactionResponse = responseDTOBuilder.build(SUCCESS_CODE, paymentLinkDTO);
         return transactionResponse;
 
     }
