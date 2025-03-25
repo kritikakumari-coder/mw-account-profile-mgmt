@@ -8,7 +8,6 @@ public class R2PRequestMoneyDto {
 
     private String requesteeMobileNumber;
     private Double amount;
-    private Long requesterId;
     // optional fields
     private String fileIds;
     private String remarks;
