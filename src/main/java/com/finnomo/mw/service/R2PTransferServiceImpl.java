@@ -155,7 +155,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             log.info("payment link entity saved successfully! : {}", paymentLinkDTO);
 
             // generate notifications
-            sendPaymentLinkNotificationToRequestee(request, paymentLinkDTO);
+            sendPaymentLinkNotificationToRequestee(customerIdFromHeader, paymentLinkDTO);
 
         } catch (Exception exception) {
             log.info(" error occurred while creating payment link! : {}", exception.getMessage());
@@ -360,7 +360,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         return responseDTO;
     }
 
-    public void sendPaymentLinkNotificationToRequestee(HttpServletRequest request, R2PPaymentLinkDTO paymentLinkDTO) {
+    public void sendPaymentLinkNotificationToRequestee(String receiverCustomerId, R2PPaymentLinkDTO paymentLinkDTO) {
         // fetch sender profile
         CustomerProfile senderProfile = customerProfileRepository
                 .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
@@ -368,7 +368,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 
         // fetch the receiver profile
         CustomerProfile receiverProfile = customerProfileRepository
-                .findByCustomerIdAndUserTypeAndUserSubType(Long.valueOf(Objects.requireNonNull(Utility.getCustomerIdFromRequest(request))), UserType.CUSTOMER, UserSubType.SELF);
+                .findByCustomerIdAndUserTypeAndUserSubType(Long.valueOf(receiverCustomerId), UserType.CUSTOMER, UserSubType.SELF);
 
         log.info("receiver profile - notification method()   : {} ", receiverProfile);
 
