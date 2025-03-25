@@ -144,6 +144,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 
             log.info("payment short url : {} ", shortPaymentLink);
             paymentLinkDTO = R2PPaymentLinkDTO.builder()
+                    .id(savedPaymentLink.getId())
                     .requesteeId(senderCustomerProfile.getCustomerId())
                     .status(savedPaymentLink.getStatus().name())
                     .requesteeName(senderCustomerProfile.getFirstName())
@@ -294,6 +295,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 return new ResponseEntity<>(responseDTO, HttpStatus.OK);
             }
             R2PPaymentLinkDTO response = R2PPaymentLinkDTO.builder()
+                    .id(paymentModel.get().getId())
                     .requesteeId(paymentModel.get().getRequesteeId())
                     .requesteeId(paymentModel.get().getRequesteeId())
                     .paymentUniqueCode(paymentModel.get().getPaymentUniqueCode())
@@ -345,6 +347,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 CustomerProfile receiverCustomerProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(customerId, UserType.CUSTOMER, UserSubType.SELF);
                 CustomerProfile senderCustomerProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(r2PPaymentLink.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
                 R2PPaymentLinkDTO r2PPaymentLinkDTO = R2PPaymentLinkDTO.builder()
+                        .id(r2PPaymentLink.getId())
                         .requesteeMobile(senderCustomerProfile.getMobile())
                         .requesteeId(senderCustomerProfile.getCustomerId())
                         .requesteeName(senderCustomerProfile.getFirstName() + " " + senderCustomerProfile.getLastName())
