@@ -282,13 +282,19 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             log.info("Checking payment code : {} for request id : {}", r2PRequestDto.getPaymentUniqueCode(), requestId);
             // JPQL checks if the status is not equal to EXPIRED.
             Optional<R2PPaymentLink> paymentModel = r2PRepository.findByIsActiveAndNotIsExpiredAndPaymentUniqueCode(true, String.valueOf(R2PPaymentLink.Status.EXPIRED), r2PRequestDto.getPaymentUniqueCode());
+            log.info("paymentModel returned from DB : {}", paymentModel);
+
             if (!paymentModel.isPresent()) {
                 log.info("No data available for payment code : {}", r2PRequestDto.getPaymentUniqueCode());
                 responseDTO = responseDTOBuilder.build(ResponseCodeConstant.INVALID_PAYMENT_LINK);
                 return new ResponseEntity<>(responseDTO, HttpStatus.OK);
             }
             CustomerProfile customerRequesteeProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(paymentModel.get().getRequesteeId(),UserType.CUSTOMER, UserSubType.SELF);
+            log.info("customerRequesteeProfile : {} ", customerRequesteeProfile);
+
             CustomerProfile customerRequesterProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(paymentModel.get().getRequesterId(),UserType.CUSTOMER, UserSubType.SELF);
+            log.info("customerRequesterProfile : {} ", customerRequesterProfile);
+
             if (ObjectUtils.isEmpty(customerRequesteeProfile) || ObjectUtils.isEmpty(customerRequesterProfile)) {
                 log.info("No Customer profile found");
                 responseDTO = responseDTOBuilder.build(ResponseCodeConstant.PROFILE_DOES_NOT_EXIST_CODE);
@@ -310,6 +316,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .requesteeName(customerRequesteeProfile.getFirstName() +" "+ customerRequesteeProfile.getLastName())
                     .requesteeMobile(customerRequesteeProfile.getMobile())
                     .build();
+            log.info("paymentLinkDto builder : {} ", response);
             log.info("Successfully decoded payment code : {} ", r2PRequestDto.getPaymentUniqueCode());
             responseDTO = responseDTOBuilder.build(SUCCESS_CODE, response);
             return new ResponseEntity<>(responseDTO, HttpStatus.OK);
