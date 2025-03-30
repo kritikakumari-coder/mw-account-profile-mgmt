@@ -51,6 +51,8 @@ public class OrganisationServiceChargeDTO implements Serializable{
 	@ApiModelProperty(value = "txnSubType", required = false)
 	private String txnSubType;
 	
-	private String txnType; 
+	private String txnType;
+
+	private String chargedOn;
 	
 }

@@ -38,4 +38,5 @@ public class OrgCommission implements Serializable {
 	private Double merchantCommissionValue;
 	private Double merchantCommissionValueFlat;
 	private String txnSubType;
+	private String chargedOn;
 }

@@ -314,6 +314,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 				.merchantCommissionValueFlat(orgServiceChargeDTO.getMerchantCommissionValueFlat())
 				.txnSubType(orgServiceChargeDTO.getTxnSubType())
 				.txnType(orgServiceChargeDTO.getTxnType())
+				.chargedOn(StringUtils.isEmpty(orgServiceChargeDTO.getChargedOn())?"TRANSACTION_AMOUNT" : orgServiceChargeDTO.getChargedOn())
 				.build()
 
 		).collect(Collectors.toList());
