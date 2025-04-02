@@ -196,7 +196,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			OrgCC searchCriteria=OrgCC.builder().orgId(orgUpdateDto.getCustomerId()).isDelinked(false).build();
 			List<OrgCC> existingOrgCCList=webClient.getActiveCCDetails(searchCriteria);
 			log.info("existingOrgCCList : {}",existingOrgCCList);
-			log.info("going to check if a new CC already exists : {}",existingOrgCCList);
+			log.info("going to check if a new CC already exists.");
 			List<String> newCCList=new ArrayList<>();
 			for(OrgCC orgCC : orgCCList)
 			{
