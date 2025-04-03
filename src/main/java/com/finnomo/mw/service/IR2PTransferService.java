@@ -1,5 +1,6 @@
 package com.finnomo.mw.service;
 
+import com.finnomo.mw.dto.PaymentLinkFilterRequest;
 import com.finnomo.mw.dto.R2PRequestDto;
 import com.finnomo.mw.dto.R2PRequestMoneyDto;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -20,4 +21,7 @@ public interface IR2PTransferService {
     ResponseEntity<Object> decodePaymentCode(HttpServletRequest request, R2PRequestDto r2PRequestDto);
 
     ResponseDTO getAllPaymentLinksByRequesteeId(HttpServletRequest request);
+
+
+    ResponseDTO getAllPaymentLinksByRequesteeIdFilter(HttpServletRequest request, PaymentLinkFilterRequest filterRequest);
 }

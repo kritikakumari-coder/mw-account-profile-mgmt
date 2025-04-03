@@ -2,6 +2,7 @@ package com.finnomo.mw.controller;
 
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.dto.PaymentLinkFilterRequest;
 import com.finnomo.mw.dto.R2PRequestDto;
 import com.finnomo.mw.dto.R2PRequestMoneyDto;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -55,6 +56,19 @@ public class RequestToPayController {
         log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
         log.info("get r2p payment links by customer ID with statuses");
         ResponseDTO response = r2PTransferService.getAllPaymentLinksByRequesteeId(request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+
+
+    @PostMapping(APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID_FILTER)
+    public ResponseEntity<Object> getAllPaymentLinksByCustomerIdFilter(HttpServletRequest request,
+                                                                 @Valid @RequestBody PaymentLinkFilterRequest filterRequest) {
+        String api = APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID_FILTER;
+        log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
+        log.info("Received PaymentLinkFilterRequest: {}", request);
+        log.info("get r2p payment links by customer ID with statuses");
+        ResponseDTO response = r2PTransferService.getAllPaymentLinksByRequesteeIdFilter(request,filterRequest);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
