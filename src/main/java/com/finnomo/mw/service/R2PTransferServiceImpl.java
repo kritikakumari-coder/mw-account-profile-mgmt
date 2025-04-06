@@ -425,54 +425,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     }
 
 
-    private boolean matchesStatus(R2PPaymentLink link, PaymentLinkFilterRequest filter) {
-        if (!filter.hasStatusFilter()) return true;
-        return filter.getStatus().equalsIgnoreCase(link.getStatus().name());
-    }
-
-//    private boolean matchesRequestType(R2PPaymentLink link, Long customerId, PaymentLinkFilterRequest filter) {
-//        if (!filter.hasRequestTypeFilter()) {
-//            return true;
-//        }
-//
-//        String rt = filter.getRequestType().trim();
-//
-//        // Validation check
-//        if (!rt.equalsIgnoreCase(REQUEST_SENT) && !rt.equalsIgnoreCase(REQUEST_RECEIVED)) {
-//            log.warn("Invalid request type: {}", rt);
-//            return false;
-//        }
-//
-//        // Normalize to title case for switch statement
-//        if (rt.equalsIgnoreCase(REQUEST_SENT)) {
-//            return customerId.equals(link.getRequesterId()); // "Sent" = user is the requester
-//        } else {
-//            return customerId.equals(link.getRequesteeId()); // "Received" = user is the requestee
-//        }
-//    }
-//
-//    private boolean matchesDateRange(R2PPaymentLink link, PaymentLinkFilterRequest filter) {
-//         if (!filter.hasDateFilter()) return true;
-//
-//        try {
-//            Timestamp created = link.getCreatedTime();
-//            Date startDate = filter.getStartDate();
-//            Date endDate = filter.getEndDateWithTime();
-//
-//            // Add null safety
-//            if (startDate == null || endDate == null) return true;
-//
-//
-//            return (created.equals(startDate) || (created.after(startDate)
-//                    && created.before(endDate)) || created.equals(endDate));
-//
-//        } catch (Exception e) {
-//            log.error("Date filtering error: {}", e.getMessage());
-//            return false;
-//        }
-//    }
-
-
     /**
      * This method fetches all the payment links along with their statuses to
      * show in the transaction list screen on app side
@@ -484,117 +436,145 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
      */
     @Override
     public ResponseDTO getAllPaymentLinksByRequesteeIdFilter(HttpServletRequest request, PaymentLinkFilterRequest filterRequest) {
-        ResponseDTO responseDTO = new ResponseDTO();
         final String logPrefix = "PaymentLinkFilter";
         try {
-            Long customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
-            log.info("{} Starting filtering process for customer: {}", logPrefix, customerId);
-            log.info("{} Raw filter request: {}", logPrefix, filterRequest.toString());
+            Long customerId = getCustomerIdFromHeader(request);
+            logStartProcess(logPrefix, customerId, filterRequest);
 
-            List<R2PPaymentLink> r2PPaymentLinkListByCustomerID = r2PRepository.findByRequesteeAndRequesterId(customerId);
-            log.info("{} Found {} base records for customer", logPrefix, r2PPaymentLinkListByCustomerID.size());
+            List<R2PPaymentLink> baseRecords = r2PRepository.findByRequesteeAndRequesterId(customerId);
+            log.info("{} Found {} base records for customer", logPrefix, baseRecords.size());
 
-            // Log filter parameters
-            if (filterRequest.hasStatusFilter()) {
-                log.info("{} Applying status filter: '{}'", logPrefix, filterRequest.getStatus());
-            }
-            if (filterRequest.hasRequestTypeFilter()) {
-                log.info("{} Applying request type filter: '{}'", logPrefix, filterRequest.getRequestType());
-            }
-            if (filterRequest.hasDateFilter()) {
-                log.info("{} Applying date range filter: {} to {}", logPrefix,
-                        filterRequest.getStartDate(), filterRequest.getEndDate());
-            }
+            List<R2PPaymentLink> filteredLinks = applyFilters(baseRecords, filterRequest, customerId, logPrefix);
+            log.info("{} Filtering complete. {} records remaining", logPrefix, filteredLinks.size());
+            logFilteredIds(filteredLinks, logPrefix);
 
-            // Filtering process
-            List<R2PPaymentLink> r2PPaymentLinkList = r2PPaymentLinkListByCustomerID.stream()
-                    .filter(link -> {
-                        boolean statusMatch = matchesStatus(link, filterRequest);
-                        if(!statusMatch) log.info("{} Filtered out ID {} due to status mismatch", logPrefix, link.getId());
-                        return statusMatch;
-                    })
-                    .filter(link -> {
-                        boolean requestTypeMatch = matchesRequestType(link, customerId, filterRequest);
-                        if(!requestTypeMatch) log.info("{} Filtered out ID {} due to request type mismatch", logPrefix, link.getId());
-                        return requestTypeMatch;
-                    })
-                    .filter(link -> {
-                        boolean dateMatch = matchesDateRange(link, filterRequest);
-                        if(!dateMatch) log.info("{} Filtered out ID {} due to date range mismatch", logPrefix, link.getId());
-                        return dateMatch;
-                    })
-                    .collect(Collectors.toList());
+            List<R2PPaymentLinkDTO> dtoList = convertToDTOs(filteredLinks, customerId, logPrefix);
 
-            log.info("{} Filtering complete. {} records remaining", logPrefix, r2PPaymentLinkList.size());
-            log.info("{} Filtered IDs: {}", logPrefix, r2PPaymentLinkList.stream().map(R2PPaymentLink::getId).collect(Collectors.toList()));
-
-            List<R2PPaymentLinkDTO> r2PPaymentLinkDTOList = new ArrayList<>();
-            if (!r2PPaymentLinkList.isEmpty()) {
-                log.info("{} Starting DTO conversion for {} records", logPrefix, r2PPaymentLinkList.size());
-                for (R2PPaymentLink r2PPaymentLink : r2PPaymentLinkList) {
-                    log.info("{} Processing payment link ID: {}", logPrefix, r2PPaymentLink.getId());
-
-                    String paymentLinkTypeIdentifier = "To Receive";
-                    String requestText = REQUEST_SENT;
-
-                    if (customerId.equals(r2PPaymentLink.getRequesteeId())) {
-                        paymentLinkTypeIdentifier = "To Pay";
-                        requestText = REQUEST_RECEIVED;
-                        log.info("{} ID {} classified as 'To Pay'", logPrefix, r2PPaymentLink.getId());
-                    } else {
-                        log.info("{} ID {} classified as 'To Receive'", logPrefix, r2PPaymentLink.getId());
-                    }
-
-                    // Profile lookup
-                    log.info("{} Looking up customer profiles for ID {}", logPrefix, r2PPaymentLink.getId());
-                    CustomerProfile receiverCustomerProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(customerId, UserType.CUSTOMER, UserSubType.SELF);
-                    CustomerProfile senderCustomerProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(r2PPaymentLink.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
-
-                    if(receiverCustomerProfile == null || senderCustomerProfile == null) {
-                        log.warn("{} Missing customer profile for ID {}. Receiver exists: {}, Sender exists: {}", logPrefix,
-                                r2PPaymentLink.getId(),
-                                receiverCustomerProfile != null,
-                                senderCustomerProfile != null);
-                    }
-
-                    R2PPaymentLinkDTO r2PPaymentLinkDTO = R2PPaymentLinkDTO.builder()
-                            .id(r2PPaymentLink.getId())
-                            .requesteeMobile(senderCustomerProfile.getMobile())
-                            .requesteeId(senderCustomerProfile.getCustomerId())
-                            .requesteeName(senderCustomerProfile.getFirstName() + " " + senderCustomerProfile.getLastName())
-                            .requesterName(receiverCustomerProfile.getFirstName() + " " + receiverCustomerProfile.getLastName())
-                            .requesterId(receiverCustomerProfile.getCustomerId())
-                            .requesterMobile(receiverCustomerProfile.getMobile())
-                            .paymentLink(r2PPaymentLink.getPaymentLink())
-                            .linkUrlUniqueCode(r2PPaymentLink.getLinkUrlUniqueCode())
-                            .shortPaymentLink(r2PPaymentLink.getShortPaymentLink())
-                            .status(r2PPaymentLink.getStatus().name())
-                            .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
-                            .paymentUniqueCode(r2PPaymentLink.getPaymentUniqueCode())
-                            .createdTime(r2PPaymentLink.getCreatedTime())
-                            .requestText(requestText)
-                            .amount(r2PPaymentLink.getAmount())
-                            .param1(r2PPaymentLink.getParam1()) // param1 contains fileIds of uploaded attachments
-                            .param2(r2PPaymentLink.getParam2()) // param2 contains txnId. for the case of paid and partial paid only
-                            .remarks(r2PPaymentLink.getRemarks())
-                            .build();
-
-                    log.info("{} Created DTO for ID {}: {}", logPrefix, r2PPaymentLink.getId(), r2PPaymentLinkDTO);
-                    r2PPaymentLinkDTOList.add(r2PPaymentLinkDTO);
-                }
-                log.info("{} Successfully converted {} records to DTOs", logPrefix, r2PPaymentLinkDTOList.size());
-            } else {
-                log.info("{} No records available after filtering", logPrefix);
-            }
-
-            return responseDTOBuilder.build(SUCCESS_CODE, r2PPaymentLinkDTOList);
+            return responseDTOBuilder.build(SUCCESS_CODE, dtoList);
         } catch (NumberFormatException e) {
-            log.error("{} Invalid customer ID format in header: {}", logPrefix, request.getHeader(ApplicationConstants.CUSTOMER_ID));
-            return responseDTOBuilder.build(EXCEPTION_CODE, "Invalid customer ID format");
+            log.error("{} for Customer Id {} Invalid start date and end date format: {} - {}", logPrefix,
+                    request.getHeader(ApplicationConstants.CUSTOMER_ID), filterRequest.getStartDate(),
+                    filterRequest.getEndDate());
+            return responseDTOBuilder.build(EXCEPTION_CODE, "Invalid start date and end date format");
         } catch (Exception e) {
             log.error("{} Unexpected error processing request for customer {}: {}", logPrefix, null, e.getMessage(), e);
-            return responseDTOBuilder.build(EXCEPTION_CODE, "Internal server error");
+            return responseDTOBuilder.build(EXCEPTION_CODE);
         }
+    }
+
+    private Long getCustomerIdFromHeader(HttpServletRequest request) {
+        return Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
+    }
+
+    private void logStartProcess(String logPrefix, Long customerId, PaymentLinkFilterRequest filterRequest) {
+        log.info("{} Starting filtering process for customer: {}", logPrefix, customerId);
+        log.info("{} Raw filter request: {}", logPrefix, filterRequest.toString());
+        if (filterRequest.hasStatusFilter()) {
+            log.info("{} Applying status filter: '{}'", logPrefix, filterRequest.getStatus());
+        }
+        if (filterRequest.hasRequestTypeFilter()) {
+            log.info("{} Applying request type filter: '{}'", logPrefix, filterRequest.getRequestType());
+        }
+        if (filterRequest.hasDateFilter()) {
+            log.info("{} Applying date range filter: {} to {}", logPrefix,
+                    filterRequest.getStartDate(), filterRequest.getEndDate());
+        }
+    }
+
+    private List<R2PPaymentLink> applyFilters(List<R2PPaymentLink> links, PaymentLinkFilterRequest filterRequest, Long customerId, String logPrefix) {
+        return links.stream()
+                .filter(link -> {
+                    boolean statusMatch = matchesStatus(link, filterRequest);
+                    if (!statusMatch) {
+                        log.info("{} Filtered out ID {} due to status mismatch", logPrefix, link.getId());
+                    }
+                    return statusMatch;
+                })
+                .filter(link -> {
+                    boolean requestTypeMatch = matchesRequestType(link, customerId, filterRequest);
+                    if (!requestTypeMatch) {
+                        log.info("{} Filtered out ID {} due to request type mismatch", logPrefix, link.getId());
+                    }
+                    return requestTypeMatch;
+                })
+                .filter(link -> {
+                    boolean dateMatch = matchesDateRange(link, filterRequest);
+                    if (!dateMatch) {
+                        log.info("{} Filtered out ID {} due to date range mismatch", logPrefix, link.getId());
+                    }
+                    return dateMatch;
+                })
+                .collect(Collectors.toList());
+    }
+
+    private void logFilteredIds(List<R2PPaymentLink> links, String logPrefix) {
+        List<Long> ids = links.stream().map(R2PPaymentLink::getId).collect(Collectors.toList());
+        log.info("{} Filtered IDs: {}", logPrefix, ids);
+    }
+
+    private List<R2PPaymentLinkDTO> convertToDTOs(List<R2PPaymentLink> links, Long customerId, String logPrefix) {
+        List<R2PPaymentLinkDTO> dtoList = new ArrayList<>();
+        if (links.isEmpty()) {
+            log.info("{} No records available after filtering", logPrefix);
+            return dtoList;
+        }
+
+        log.info("{} Starting DTO conversion for {} records", logPrefix, links.size());
+        for (R2PPaymentLink link : links) {
+            log.info("{} Processing payment link ID: {}", logPrefix, link.getId());
+
+            // Determine payment link type and corresponding request text
+            String paymentLinkTypeIdentifier = "To Receive";
+            String requestText = REQUEST_SENT;
+            if (customerId.equals(link.getRequesteeId())) {
+                paymentLinkTypeIdentifier = "To Pay";
+                requestText = REQUEST_RECEIVED;
+                log.info("{} ID {} classified as 'To Pay'", logPrefix, link.getId());
+            } else {
+                log.info("{} ID {} classified as 'To Receive'", logPrefix, link.getId());
+            }
+
+            log.info("{} Looking up customer profiles for ID {}", logPrefix, link.getId());
+            CustomerProfile receiverProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(customerId, UserType.CUSTOMER, UserSubType.SELF);
+            CustomerProfile senderProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
+
+            if (receiverProfile == null || senderProfile == null) {
+                log.warn("{} Missing customer profile for ID {}. Receiver exists: {}, Sender exists: {}",
+                        logPrefix, link.getId(), receiverProfile != null, senderProfile != null);
+            }
+
+            R2PPaymentLinkDTO dto = R2PPaymentLinkDTO.builder()
+                    .id(link.getId())
+                    .requesteeMobile(senderProfile.getMobile())
+                    .requesteeId(senderProfile.getCustomerId())
+                    .requesteeName(senderProfile.getFirstName() + " " + senderProfile.getLastName())
+                    .requesterName(receiverProfile.getFirstName() + " " + receiverProfile.getLastName())
+                    .requesterId(receiverProfile.getCustomerId())
+                    .requesterMobile(receiverProfile.getMobile())
+                    .paymentLink(link.getPaymentLink())
+                    .linkUrlUniqueCode(link.getLinkUrlUniqueCode())
+                    .shortPaymentLink(link.getShortPaymentLink())
+                    .status(link.getStatus().name())
+                    .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
+                    .paymentUniqueCode(link.getPaymentUniqueCode())
+                    .createdTime(link.getCreatedTime())
+                    .requestText(requestText)
+                    .amount(link.getAmount())
+                    .param1(link.getParam1())
+                    .param2(link.getParam2())
+                    .remarks(link.getRemarks())
+                    .build();
+
+            log.info("{} Created DTO for ID {}: {}", logPrefix, link.getId(), dto);
+            dtoList.add(dto);
+        }
+        log.info("{} Successfully converted {} records to DTOs", logPrefix, dtoList.size());
+        return dtoList;
+    }
+
+    private boolean matchesStatus(R2PPaymentLink link, PaymentLinkFilterRequest filter) {
+        if (!filter.hasStatusFilter()) return true;
+        return filter.getStatus().equalsIgnoreCase(link.getStatus().name());
     }
 
     private boolean matchesRequestType(R2PPaymentLink link, Long customerId, PaymentLinkFilterRequest filter) {
@@ -612,9 +592,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         }
 
         boolean isRequestSent = rt.equalsIgnoreCase(REQUEST_SENT);
-        boolean match = isRequestSent ?
-                customerId.equals(link.getRequesterId()) :
-                customerId.equals(link.getRequesteeId());
+        boolean match = isRequestSent ? customerId.equals(link.getRequesterId()) : customerId.equals(link.getRequesteeId());
 
         log.info("Request type match check - Link ID: {}, Expected: {}, Actual Requester: {}, Actual Requestee: {}, Match: {}",
                 link.getId(),
@@ -637,8 +615,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             Date startDate = filter.getStartDate();
             Date endDate = filter.getEndDateWithTime();
 
-            log.info("Date filter check - Link ID: {}, Created: {}, Start: {}, End: {}",
-                    link.getId(), created, startDate, endDate);
+            log.info("Date filter check - Link ID: {}, Created: {}, Start: {}, End: {}", link.getId(), created, startDate, endDate);
 
             if (created == null) {
                 log.warn("Link ID {} has null created time - excluding from results", link.getId());
