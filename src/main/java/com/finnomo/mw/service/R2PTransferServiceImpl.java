@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,10 +28,8 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.servlet.http.HttpServletRequest;
 import java.sql.Timestamp;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -232,39 +231,54 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 
     /**
      * This method expires existing inActive payment links
+     * Scheduled job to expire payment links that have been in PENDING status for longer than the configured expiry period.
+     * The job runs daily at midnight.
      *
-     * @author: Faizan Salamat
+     * @return
      */
-    @Override
-    public void expirePaymentLink() {
-        String pattern = "dd-MM-yy";
-        SimpleDateFormat obj = new SimpleDateFormat(pattern);
-        LocalDateTime now = LocalDateTime.now();
-        DateTimeFormatter dtFormat = DateTimeFormatter.ofPattern(pattern);
-        String systemDate = now.format(dtFormat);
+    @Transactional
+    @Scheduled(cron = "${payment.expiry.cron:0 0 0 * * ?}")
+    public ResponseDTO expirePaymentLink() {
         try {
-            TransactionConfiguration transactionConfiguration = transactionConfigurationService.findTransactionByTransactionType("REQUEST_MONEY");
-            Calendar cal = Calendar.getInstance();
-            cal.setTime(obj.parse(systemDate));
-            cal.add(Calendar.DAY_OF_MONTH, (int) -transactionConfiguration.getExpiryDays());
-            String dateBefore = obj.format(cal.getTime());
-            log.info("Deactivating payment links generated before : {}", dateBefore);
-            List<R2PPaymentLink> listLink = r2PRepository.findByCreatedTime(new SimpleDateFormat("dd-MM-yy").parse(dateBefore));
-            if (!listLink.isEmpty()) {
-                log.info("Records fetched : {}", listLink.size());
-                for (R2PPaymentLink link : listLink) {
-                    log.info("Expiring link with payment link : {}", link.getPaymentLink());
+            // Retrieve the configuration for REQUEST_MONEY transactions.
+            TransactionConfiguration config = transactionConfigurationService.findTransactionByTransactionType("REQUEST_MONEY");
+            log.info("Configuration found for REQUEST_MONEY: {}", config);
+
+            // Get the expiry days from configuration
+            Long expiryDays = config.getExpiryDays();
+            log.info("Configuration found for REQUEST_MONEY: expiryDays = {}", expiryDays);
+
+            // Calculate the threshold timestamp. Any payment link created before (now - expiryDays) should be expired.
+            LocalDateTime threshold = LocalDateTime.now().minusDays(expiryDays).truncatedTo(ChronoUnit.DAYS);
+            log.info("Expiring payment links created before: {}", threshold);
+
+            // Find all pending links with a createdTime before the threshold.
+            List<R2PPaymentLink> pendingLinks = r2PRepository.findByStatusAndCreatedTimeBefore(
+                    R2PPaymentLink.Status.PENDING, Timestamp.valueOf(threshold)
+            );
+
+            if (pendingLinks.isEmpty()) {
+                log.info("No payment links found for expiration");
+            } else {
+                log.info("Found {} Pending payment links to expire", pendingLinks.size());
+                pendingLinks.forEach(link -> {
+                    // Calculate new expiry timestamp: creation time + expiryDays
+                    LocalDateTime newExpiryDate = link.getCreatedTime().toLocalDateTime().plusDays(expiryDays);
+                    link.setExpiryTimeStamp(Timestamp.valueOf(newExpiryDate));
                     link.setStatus(R2PPaymentLink.Status.EXPIRED);
-                    link.setExpiryTimeStamp(DateUtility.getCurrentTimeStamp());
+                    // Save the updated link
                     r2PRepository.save(link);
-                    log.info("Expired link with payment link : {}", link.getPaymentLink());
-                }
+                    log.info("Expired link ID: {} with new expiry timestamp: {}", link.getId(), link.getExpiryTimeStamp());
+                });
             }
-        } catch (ParseException e) {
-            log.error("Error occurred while expiring payment links ", ExceptionUtils.getStackTrace(e));
+            log.info("Payment link expiration process completed successfully");
+        } catch (Exception e) {
+            log.error("Error in expiration job: {}", ExceptionUtils.getRootCauseMessage(e));
+            return responseDTOBuilder.build(EXCEPTION_CODE);
         }
-        log.info("R2P payment link expiry successful");
+        return responseDTOBuilder.build(SUCCESS_CODE, "Expire payment link job executed successfully.");
     }
+
 
     /**
      * This method decodes the payment link by unique payment

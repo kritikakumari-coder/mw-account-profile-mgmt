@@ -68,4 +68,13 @@ public class RequestToPayController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+
+    @GetMapping(APIConstants.R2P_EXPIRE_PAYMENT_LINK)
+    public ResponseEntity<Object> expirePaymentLinks() {
+        String api = APIConstants.R2P_EXPIRE_PAYMENT_LINK;
+        log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
+        ResponseDTO response = r2PTransferService.expirePaymentLink();
+        return new ResponseEntity<>(response, HttpStatus.OK);
+        // return ResponseEntity.ok("Expire payment link job executed.");
+    }
 }
