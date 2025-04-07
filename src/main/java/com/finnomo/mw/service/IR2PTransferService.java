@@ -16,7 +16,7 @@ public interface IR2PTransferService {
     @Transactional
     ResponseDTO updatePaymentLinkStatus(R2PRequestDto r2PRequestDto);
 
-    void expirePaymentLink();
+    ResponseDTO expirePaymentLink();
 
     ResponseEntity<Object> decodePaymentCode(HttpServletRequest request, R2PRequestDto r2PRequestDto);
 
