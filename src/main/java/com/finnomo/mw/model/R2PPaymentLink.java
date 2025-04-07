@@ -2,6 +2,7 @@ package com.finnomo.mw.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import javax.persistence.*;
@@ -47,8 +48,10 @@ public class R2PPaymentLink {
     @Column(name = "IS_ACTIVE")
     private Boolean isActive;
     @JsonIgnore
-    @UpdateTimestamp
-    @Column(name = "CREATION_TIMESTAMP", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
+    @CreationTimestamp
+    @Column(name = "CREATION_TIMESTAMP", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP",
+            updatable = false
+    )
     private Timestamp createdTime;
 
     @JsonIgnore
@@ -56,7 +59,7 @@ public class R2PPaymentLink {
     @Column(name = "UPDATE_TIMESTAMP", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
     Timestamp updateTimeStamp;
 
-    @UpdateTimestamp
+
     @Column(name = "EXPIRY_TIMESTAMP", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
     Timestamp expiryTimeStamp;
 
