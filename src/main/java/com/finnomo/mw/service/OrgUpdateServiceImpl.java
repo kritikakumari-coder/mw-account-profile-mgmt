@@ -191,15 +191,12 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			orgCCList.forEach(cc -> {
 				cc.setPrimaryCCNo(primaryCC.get().getCcNo()); // Set primary CC No
 				cc.setOrgId(orgUpdateDto.getCustomerId()); // Set Org ID
-				if (!cc.getCcNo().startsWith("ipay-")) { // Append "ipay-" if not already present
-					cc.setCcNo("ipay-" + cc.getCcNo());
-				}
 			});
-			log.info("PrimaryCCNo, OrgId, and ipay- prefix updated for all CCs.");
+			log.info("PrimaryCCN and OrgId updated for all CCs.");
 			OrgCC searchCriteria=OrgCC.builder().orgId(orgUpdateDto.getCustomerId()).isDelinked(false).build();
 			List<OrgCC> existingOrgCCList=webClient.getActiveCCDetails(searchCriteria);
 			log.info("existingOrgCCList : {}",existingOrgCCList);
-			log.info("going to check if a new CC already exists : {}",existingOrgCCList);
+			log.info("going to check if a new CC already exists.");
 			List<String> newCCList=new ArrayList<>();
 			for(OrgCC orgCC : orgCCList)
 			{

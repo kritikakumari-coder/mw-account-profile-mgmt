@@ -181,6 +181,8 @@ public class AgentUpdateServiceImpl implements AgentUpdateService {
 			engagementMasterService.sendEmailSmsAsync(Utility.getRequestId(request),
 					LanguagesEnum.valueOf(agentNotificationProfile.getAppLanguage()),
 					EngagementConstants.SUCCESS_AGENT_UPDATE, agentNotificationProfile, map, ClickAction.UPDATE_AGENT);
+			log.info("going to call registration to check and update entities at m2p.");
+			webClient.checkAndUpdateM2PEntities(request,Long.valueOf(profile.getOrganizationId()));
 			return responseDTOBuilder.build(ResponseCodeConstant.AGENT_UPDATE_SUCCESS,new Object[] {profile.getAgentName()});
 		}
 		return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
