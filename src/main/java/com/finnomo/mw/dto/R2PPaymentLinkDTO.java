@@ -18,6 +18,7 @@ public class R2PPaymentLinkDTO {
 	private String shortPaymentLink;
 	private String paymentUniqueCode;
 	private String linkUrlUniqueCode;
+	private String deepLink;
 	private Double amount;
 	private String remarks;
 	private String requestMethod;
