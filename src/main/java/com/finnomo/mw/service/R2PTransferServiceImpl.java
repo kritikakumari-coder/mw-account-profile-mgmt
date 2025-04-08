@@ -59,6 +59,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     @Value("${appLink.ipay}")
     private String appLink;
 
+    @Value("${r2p.deep.link}")
+    private String deepLink;
 
     @Autowired
     WebClientUtility webClientUtility;
@@ -131,6 +133,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .paymentLink(originalUrl.toString())
                     .shortPaymentLink(shortPaymentLink)
                     .linkUrlUniqueCode(urlUniqueCode)
+                    .deepLink(deepLink)
                     .remarks(r2PRequestMoneyDto.getRemarks())
                     .status(R2PPaymentLink.Status.PENDING)
                     .isActive(true)
@@ -150,6 +153,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .status(savedPaymentLink.getStatus().name())
                     .requesteeName(senderCustomerProfile.getFirstName())
                     .requesteeMobile(senderCustomerProfile.getMobile())
+                    .deepLink(deepLink)
                     .amount(savedPaymentLink.getAmount())
                     .paymentLink(savedPaymentLink.getPaymentLink())
                     .shortPaymentLink(savedPaymentLink.getShortPaymentLink())
@@ -355,7 +359,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     public ResponseDTO getAllPaymentLinksByRequesteeId(HttpServletRequest request) {
         ResponseDTO responseDTO = new ResponseDTO();
         Long customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
-        List<R2PPaymentLink> r2PPaymentLinkList = r2PRepository.findByRequesteeAndRequesterId(customerId);
+        List<R2PPaymentLink> r2PPaymentLinkList = r2PRepository.findActiveLinksByRequesteeAndRequesterId(customerId);
         List<R2PPaymentLinkDTO> r2PPaymentLinkDTOList = new ArrayList<>();
         if (!r2PPaymentLinkList.isEmpty()) {
             log.info("r2PPaymentLinkList  : {} ", r2PPaymentLinkList);
@@ -378,6 +382,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                         .requesterId(receiverCustomerProfile.getCustomerId())
                         .requesterMobile(receiverCustomerProfile.getMobile())
                         .paymentLink(r2PPaymentLink.getPaymentLink())
+                        .deepLink(deepLink)
                         .linkUrlUniqueCode(r2PPaymentLink.getLinkUrlUniqueCode())
                         .shortPaymentLink(r2PPaymentLink.getShortPaymentLink())
                         .status(r2PPaymentLink.getStatus().name())
@@ -421,7 +426,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         payerMap.put(EngagementConstants.TRANSACTION_REFERENCE_ID, Utility.getRequestId(request));
         payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
         payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
-        payerMap.put(EngagementConstants.APP_LINK, paymentLinkDTO.getShortPaymentLink());
+        payerMap.put(EngagementConstants.APP_LINK, paymentLinkDTO.getDeepLink());
         payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLinkDTO.getAmount()));
         log.info("payer map for notifications  - notification method()   : {} ", payerMap);
 
@@ -455,7 +460,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             Long customerId = getCustomerIdFromHeader(request);
             logStartProcess(logPrefix, customerId, filterRequest);
 
-            List<R2PPaymentLink> baseRecords = r2PRepository.findByRequesteeAndRequesterId(customerId);
+            List<R2PPaymentLink> baseRecords = r2PRepository.findActiveLinksByRequesteeAndRequesterId(customerId);
             log.info("{} Found {} base records for customer", logPrefix, baseRecords.size());
 
             List<R2PPaymentLink> filteredLinks = applyFilters(baseRecords, filterRequest, customerId, logPrefix);
@@ -566,6 +571,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .requesterId(receiverProfile.getCustomerId())
                     .requesterMobile(receiverProfile.getMobile())
                     .paymentLink(link.getPaymentLink())
+                    .deepLink(deepLink)
                     .linkUrlUniqueCode(link.getLinkUrlUniqueCode())
                     .shortPaymentLink(link.getShortPaymentLink())
                     .status(link.getStatus().name())
