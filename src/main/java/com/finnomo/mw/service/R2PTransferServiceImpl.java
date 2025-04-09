@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -262,8 +263,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
      *
      * @return
      */
-    @Transactional
-    @Scheduled(cron = "${payment.expiry.cron:0 0 0 * * ?}")
+
+    @Async
     public ResponseDTO expirePaymentLink() {
         try {
             // Retrieve the configuration for REQUEST_MONEY transactions.
@@ -293,7 +294,9 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     link.setExpiryTimeStamp(Timestamp.valueOf(newExpiryDate));
                     link.setStatus(R2PPaymentLink.Status.EXPIRED);
                     // Save the updated link
-                    r2PRepository.save(link);
+                    r2PRepository.saveAndFlush(link);
+                    // generate notifications
+                    sendPaymentLinkNotificationToRequestee(link);
                     log.info("Expired link ID: {} with new expiry timestamp: {}", link.getId(), link.getExpiryTimeStamp());
                 });
             }
@@ -446,6 +449,63 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         sendNotificationToPayer(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);
     }
 
+
+
+    public void sendPaymentLinkNotificationToRequestee(R2PPaymentLink paymentLink) {
+
+
+        log.info("linkCreatorCustomerIdFromHeader - notification method()   : {} ", paymentLink.getRequesterId());
+        CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
+                .findByCustomerIdAndUserTypeAndUserSubType(paymentLink.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
+        log.info("receiver profile - notification method()   : {} ", linkCreatorCustomerProfile);
+
+//
+//
+//
+//        // fetch sender profile
+//        CustomerProfile senderProfile = customerProfileRepository
+//                .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
+//        log.info("sender profile - notification method()   : {} ", senderProfile);
+
+        sendNotificationToLinkCreator(paymentLink,linkCreatorCustomerProfile);
+    }
+
+
+
+    private void sendNotificationToLinkCreator(R2PPaymentLink paymentLink, CustomerProfile linkCreatorCustomerProfile) {
+        // fetch the receiver profile
+
+        String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
+                DD_MM_YYYY_HH_MM_SS_AA);
+        // For Payer
+        Map<String, Object> payerMap = new HashMap<>();
+        payerMap.put(EngagementConstants.CUST_NAME, linkCreatorCustomerProfile.getFullName()); //
+        payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName()+" "+ linkCreatorCustomerProfile.getLastName());
+        payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
+        payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
+        payerMap.put(EngagementConstants.RECEIVER_NUMBER, linkCreatorCustomerProfile.getMobile());
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
+        payerMap.put(EngagementConstants.APP_LINK, paymentLink.getDeepLink());
+        payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLink.getAmount()));
+        log.info("payer map for notifications  - notification method()   : {} ", payerMap);
+
+        // sending payment link in notification to the receiver
+        QueueDTO queueDTO = QueueDTO.builder().customerId(linkCreatorCustomerProfile.getCustomerId())
+                .lang(linkCreatorCustomerProfile.getAppLanguage()).requestId(System.currentTimeMillis())
+                .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
+        log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
+        // send email, sms and in app notification to customer
+        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_EXPIRY);
+        producer.sendEmailAndSmsToTopic(queueDTO);
+        log.info("send email and sms notifications  - notification method()");
+
+        queueDTO.setActionType("R2P_PAYMENT");
+        producer.sendInAppNotificationToTopic(queueDTO);
+        log.info("send in app notifications  - notification method()");
+    }
+
+
     private void sendNotificationToLinkCreator(HttpServletRequest request, R2PPaymentLinkDTO paymentLinkDTO, CustomerProfile senderProfile, CustomerProfile linkCreatorCustomerProfile) {
         // fetch the receiver profile
 
@@ -471,7 +531,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
         log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
         // send email, sms and in app notification to customer
-        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_SUCCESS);
+        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_REQUESTER);
         producer.sendEmailAndSmsToTopic(queueDTO);
         log.info("send email and sms notifications  - notification method()");
 
@@ -512,7 +572,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
         log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
         // send email, sms and in app notification to customer
-        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_SUCCESS);
+        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_REQUESTEE);
         producer.sendEmailAndSmsToTopic(queueDTO);
         log.info("send email and sms notifications  - notification method()");
         queueDTO.setActionType("R2P_PAYMENT");

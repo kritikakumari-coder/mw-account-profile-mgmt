@@ -68,7 +68,9 @@ public class EngagementConstants {
 	public static final String TXN_TYPE = "txnType";
 	public static final String CALL_CENTRE_HELPLINE_SMS = "callCenterHelpDetailsSMS";
 	public static final String APP_LINK = "appLink";
-	public static final String REQUEST_MONEY_PAYMENT_LINK_SUCCESS = "4000444";
+	public static final String REQUEST_MONEY_PAYMENT_LINK_REQUESTER = "4000444";
+	public static final String REQUEST_MONEY_PAYMENT_LINK_REQUESTEE = "4000445";
+	public static final String REQUEST_MONEY_PAYMENT_LINK_EXPIRY = "4000446";
 
 
 	private EngagementConstants() {
