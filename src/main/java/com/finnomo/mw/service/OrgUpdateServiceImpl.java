@@ -18,6 +18,7 @@ import javax.validation.Valid;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -141,6 +142,9 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	@Autowired
 	private CustomerKycRepository customerKycRepository;
 	
+	@Value("${max.cc.limit}")
+	private Integer maxCCLimit;
+	
 
 	private static Set<String> signatoryIgnoreFields = new HashSet<>(Arrays.asList("idDetails", "currentAddress",
 			"permanentAddress", "isRfiRequired", "rfiFields", "signatoryId", "signatoryImageIds", "authSignId", "dob"));
@@ -168,6 +172,11 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		{
 			orgCCList=updateDetails.getCcList();
 			log.info("adding cc details. size : {}",updateDetails.getCcList().size());
+			if(orgCCList.size()>maxCCLimit)
+			{
+				log.info("max of {} CC allowed.",maxCCLimit);
+				return responseDTOBuilder.build(ResponseCodeConstant.MAX_CC_LIMIT_BREACHED,new Object[]{maxCCLimit});
+			}
 			log.info("ccList : {}",orgCCList);
 			log.info("checking for duplicate and primary cc.");
 			Set<String> uniqueCcNos = new HashSet<>();
