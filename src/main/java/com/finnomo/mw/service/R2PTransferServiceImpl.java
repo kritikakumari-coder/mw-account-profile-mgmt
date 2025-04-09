@@ -101,10 +101,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     @Override
     public ResponseDTO createPaymentLink(String api, HttpServletRequest request, R2PRequestMoneyDto r2PRequestMoneyDto) {
         log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
-        Long requesterCustomerIdFromHeader = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
-
-        log.info("customer Id from header : {}", requesterCustomerIdFromHeader);
-
+        Long linkCreatorCustomerID = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
+        log.info("customer Id from header : {}", linkCreatorCustomerID);
         ResponseDTO transactionResponse = new ResponseDTO();
         R2PPaymentLinkDTO paymentLinkDTO;
         try {
@@ -113,26 +111,34 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             while (r2PRepository.findByPaymentUniqueCodeAndIsActive(paymentCode, true) != null)
                 paymentCode = merchantPaymentLinkUtil.generatePaymentCode();
             log.info("payment code : {}", paymentCode);
-            String shortPaymentLink = merchantPaymentLinkUtil.generatePaymentLink(paymentCode, request);
+            /*String shortPaymentLink = merchantPaymentLinkUtil.generatePaymentLink(paymentCode, request);
             String urlUniqueCode = shortPaymentLink.replaceAll(uriPrefix + "/", "");
             StringBuilder originalUrl = new StringBuilder();
             originalUrl.append(paymentLink);
             originalUrl.append("s=" + paymentCode);
             log.info("payment link : {}", originalUrl);
-            CustomerProfile senderCustomerProfile = customerProfileRepository
-                    .findFirstByMobileAndUserTypeAndUserSubType(r2PRequestMoneyDto.getRequesteeMobileNumber(), UserType.CUSTOMER, UserSubType.SELF);
-            log.info("fetched customer to by mobile for payment link : {}", senderCustomerProfile);
+            */
+
+
+            CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
+                    .findByCustomerIdAndUserTypeAndUserSubType(linkCreatorCustomerID, UserType.CUSTOMER, UserSubType.SELF);
+
+
+            CustomerProfile payerCustomerProfile = customerProfileRepository
+                    .findFirstByMobileAndUserTypeAndUserSubType(r2PRequestMoneyDto.getRequesteeMobileNumber(), //payerDetails
+                            UserType.CUSTOMER, UserSubType.SELF);
+            log.info("fetched customer to by mobile for payment link : {}", payerCustomerProfile);
 
             R2PPaymentLink r2PPaymentLink = R2PPaymentLink.builder()
-                    .requesterId(requesterCustomerIdFromHeader)
-                    .requesteeId(senderCustomerProfile.getCustomerId())
+                    .requesterId(linkCreatorCustomerID) //who ask for Moneey --> Link creator
+                    .requesteeId(payerCustomerProfile.getCustomerId()) //who will pay the amount
                     .requestBody(r2PRequestMoneyDto.toString())
                     .amount(r2PRequestMoneyDto.getAmount())
                     .apiName(api)
                     .paymentUniqueCode(paymentCode)
-                    .paymentLink(originalUrl.toString())
-                    .shortPaymentLink(shortPaymentLink)
-                    .linkUrlUniqueCode(urlUniqueCode)
+                    .paymentLink("")
+                    .shortPaymentLink("")
+                    .linkUrlUniqueCode("")
                     .deepLink(deepLink)
                     .remarks(r2PRequestMoneyDto.getRemarks())
                     .status(R2PPaymentLink.Status.PENDING)
@@ -146,22 +152,22 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             R2PPaymentLink savedPaymentLink = r2PRepository.save(r2PPaymentLink);
             log.info("payment link entity saved successfully! : {}", savedPaymentLink);
 
-            log.info("payment short url : {} ", shortPaymentLink);
+//            log.info("payment short url : {} ", shortPaymentLink);
             paymentLinkDTO = R2PPaymentLinkDTO.builder()
                     .id(savedPaymentLink.getId())
-                    .requesteeId(senderCustomerProfile.getCustomerId())
+                    .requesteeId(payerCustomerProfile.getCustomerId()) //requesteeId  who will pay the amount
                     .status(savedPaymentLink.getStatus().name())
-                    .requesteeName(senderCustomerProfile.getFirstName())
-                    .requesteeMobile(senderCustomerProfile.getMobile())
+                    .requesteeName(payerCustomerProfile.getFirstName())
+                    .requesteeMobile(payerCustomerProfile.getMobile())
                     .deepLink(deepLink)
                     .amount(savedPaymentLink.getAmount())
-                    .paymentLink(savedPaymentLink.getPaymentLink())
-                    .shortPaymentLink(savedPaymentLink.getShortPaymentLink())
+                    .paymentLink("")
+                    .shortPaymentLink("")
                     .paymentUniqueCode(savedPaymentLink.getPaymentUniqueCode())
                     .param1(savedPaymentLink.getParam1())
                     .param2(savedPaymentLink.getParam2())
-                    .requesteeName(senderCustomerProfile.getFirstName() + " " + senderCustomerProfile.getLastName())
-                    .requesteeMobile(senderCustomerProfile.getMobile())
+                    .requesterName(linkCreatorCustomerProfile.getFirstName() + " " + linkCreatorCustomerProfile.getLastName())
+                    .requesterMobile(linkCreatorCustomerProfile.getMobile())
                     .remarks(savedPaymentLink.getRemarks())
                     .build();
 
@@ -464,19 +470,19 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
      * @param request
      * @param paymentLinkDTO
      * @param senderProfile
-     * @param receiverProfile
+     * @param linkCreatorCustomerProfile
      */
-    private void sendNotificationToPayer(HttpServletRequest request, R2PPaymentLinkDTO paymentLinkDTO, CustomerProfile senderProfile, CustomerProfile receiverProfile) {
+    private void sendNotificationToPayer(HttpServletRequest request, R2PPaymentLinkDTO paymentLinkDTO, CustomerProfile senderProfile, CustomerProfile linkCreatorCustomerProfile) {
 
         String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
                 DD_MM_YYYY_HH_MM_SS_AA);
         // For Payer
         Map<String, Object> payerMap = new HashMap<>();
         payerMap.put(EngagementConstants.CUST_NAME, senderProfile.getFirstName()+ " "+ senderProfile.getLastName());
-        payerMap.put(EngagementConstants.RECEIVER_NAME, receiverProfile.getFirstName()+" "+ receiverProfile.getLastName());
+        payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName()+" "+ linkCreatorCustomerProfile.getLastName());
         payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
         payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
-        payerMap.put(EngagementConstants.RECEIVER_NUMBER, receiverProfile.getMobile());
+        payerMap.put(EngagementConstants.RECEIVER_NUMBER, linkCreatorCustomerProfile.getMobile());
         payerMap.put(EngagementConstants.TRANSACTION_REFERENCE_ID, Utility.getRequestId(request));
         payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
         payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
@@ -510,17 +516,17 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     public ResponseDTO getAllPaymentLinksByRequesteeIdFilter(HttpServletRequest request, PaymentLinkFilterRequest filterRequest) {
         final String logPrefix = "PaymentLinkFilter";
         try {
-            Long customerId = getCustomerIdFromHeader(request);
-            logStartProcess(logPrefix, customerId, filterRequest);
+            Long loggedInCustomerId = getCustomerIdFromHeader(request);
+            logStartProcess(logPrefix, loggedInCustomerId, filterRequest);
 
-            List<R2PPaymentLink> baseRecords = r2PRepository.findActiveLinksByRequesteeAndRequesterId(customerId);
+            List<R2PPaymentLink> baseRecords = r2PRepository.findActiveLinksByRequesteeAndRequesterId(loggedInCustomerId);
             log.info("{} Found {} base records for customer", logPrefix, baseRecords.size());
 
-            List<R2PPaymentLink> filteredLinks = applyFilters(baseRecords, filterRequest, customerId, logPrefix);
+            List<R2PPaymentLink> filteredLinks = applyFilters(baseRecords, filterRequest, loggedInCustomerId, logPrefix);
             log.info("{} Filtering complete. {} records remaining", logPrefix, filteredLinks.size());
             logFilteredIds(filteredLinks, logPrefix);
 
-            List<R2PPaymentLinkDTO> dtoList = convertToDTOs(filteredLinks, customerId, logPrefix);
+            List<R2PPaymentLinkDTO> dtoList = convertToDTOs(filteredLinks, loggedInCustomerId, logPrefix);
 
             return responseDTOBuilder.build(SUCCESS_CODE, dtoList);
         } catch (NumberFormatException e) {
@@ -584,7 +590,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         log.info("{} Filtered IDs: {}", logPrefix, ids);
     }
 
-    private List<R2PPaymentLinkDTO> convertToDTOs(List<R2PPaymentLink> links, Long customerId, String logPrefix) {
+    private List<R2PPaymentLinkDTO> convertToDTOs(List<R2PPaymentLink> links, Long loggedInCustomerId, String logPrefix) {
         List<R2PPaymentLinkDTO> dtoList = new ArrayList<>();
         if (links.isEmpty()) {
             log.info("{} No records available after filtering", logPrefix);
@@ -594,11 +600,10 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         log.info("{} Starting DTO conversion for {} records", logPrefix, links.size());
         for (R2PPaymentLink link : links) {
             log.info("{} Processing payment link ID: {}", logPrefix, link.getId());
-
             // Determine payment link type and corresponding request text
             String paymentLinkTypeIdentifier = "To Receive";
             String requestText = REQUEST_SENT;
-            if (customerId.equals(link.getRequesteeId())) {
+            if (loggedInCustomerId.equals(link.getRequesteeId())) {
                 paymentLinkTypeIdentifier = "To Pay";
                 requestText = REQUEST_RECEIVED;
                 log.info("{} ID {} classified as 'To Pay'", logPrefix, link.getId());
@@ -607,31 +612,46 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             }
 
             log.info("{} Looking up customer profiles for ID {}", logPrefix, link.getId());
-            CustomerProfile receiverProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(customerId, UserType.CUSTOMER, UserSubType.SELF);
-            CustomerProfile senderProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
+//            CustomerProfile receiverProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(loggedInCustomerId, UserType.CUSTOMER, UserSubType.SELF);
+//            CustomerProfile senderProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
 
-            if (receiverProfile == null || senderProfile == null) {
+            CustomerProfile requesterProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
+            CustomerProfile requesteeProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
+
+            if (requesterProfile == null || requesteeProfile == null) {
                 log.warn("{} Missing customer profile for ID {}. Receiver exists: {}, Sender exists: {}",
-                        logPrefix, link.getId(), receiverProfile != null, senderProfile != null);
+                        logPrefix, link.getId(), requesterProfile != null, requesteeProfile != null);
             }
 
             R2PPaymentLinkDTO dto = R2PPaymentLinkDTO.builder()
                     .id(link.getId())
-                    .requesteeMobile(senderProfile.getMobile())
-                    .requesteeId(senderProfile.getCustomerId())
-                    .requesteeName(senderProfile.getFirstName() + " " + senderProfile.getLastName())
-                    .requesterName(receiverProfile.getFirstName() + " " + receiverProfile.getLastName())
-                    .requesterId(receiverProfile.getCustomerId())
-                    .requesterMobile(receiverProfile.getMobile())
-                    .paymentLink(link.getPaymentLink())
+
+//                    .requesterId(receiverProfile.getCustomerId())
+//                    .requesterName(receiverProfile.getFirstName() + " " + receiverProfile.getLastName())
+//                    .requesterMobile(receiverProfile.getMobile())
+//
+//                    .requesteeId(senderProfile.getCustomerId())
+//                    .requesteeName(senderProfile.getFirstName() + " " + senderProfile.getLastName())
+//                    .requesteeMobile(senderProfile.getMobile())
+
+                    .requesterId(requesterProfile.getCustomerId())
+                    .requesterName(requesterProfile.getFirstName() + " " + requesterProfile.getLastName())
+                    .requesterMobile(requesterProfile.getMobile())
+
+                    .requesteeId(requesteeProfile.getCustomerId())
+                    .requesteeName(requesteeProfile.getFirstName() + " " + requesteeProfile.getLastName())
+                    .requesteeMobile(requesteeProfile.getMobile())
+
+
                     .deepLink(deepLink)
-                    .linkUrlUniqueCode(link.getLinkUrlUniqueCode())
-                    .shortPaymentLink(link.getShortPaymentLink())
+                    .paymentLink("")
+                    .shortPaymentLink("")
+                    .linkUrlUniqueCode("")
                     .status(link.getStatus().name())
                     .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
+                    .requestText(requestText)
                     .paymentUniqueCode(link.getPaymentUniqueCode())
                     .createdTime(link.getCreatedTime())
-                    .requestText(requestText)
                     .amount(link.getAmount())
                     .param1(link.getParam1())
                     .param2(link.getParam2())
