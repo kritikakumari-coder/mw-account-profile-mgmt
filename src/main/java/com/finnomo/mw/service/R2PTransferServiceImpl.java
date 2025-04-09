@@ -110,12 +110,16 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         R2PPaymentLinkDTO paymentLinkDTO;
         try {
             Date currentDate = new Date();
+            log.info("Checking active R2P links for customer ID: {} on date: {}", linkCreatorCustomerID, currentDate);
             List<R2PPaymentLink> r2PPaymentLinks = r2PRepository.findActiveLinksByRequesterIdAndCreatedTime(linkCreatorCustomerID, currentDate);
+            log.info("Active R2P links for customer ID: {} on date: {} are: {}", linkCreatorCustomerID, currentDate, r2PPaymentLinks);
             transactionResponse = transactionConfigurationService.findTransactionConfigurationsByType(REQUEST_MONEY.name());
-
+            log.info("transactionResponse : {}", transactionResponse);
             if(!CollectionUtils.isEmpty(r2PPaymentLinks) && transactionResponse.getStatusCode() == SUCCESS_CODE){
                 TransactionConfiguration transactionConfiguration = (TransactionConfiguration) transactionResponse.getData();
+                log.info("transactionConfiguration : {}", transactionConfiguration);
                 if(transactionConfiguration != null && transactionConfiguration.getRequestPerDay() > r2PPaymentLinks.size())
+                    log.info("transactionConfiguration.getRequestPerDay() {} r2PPaymentLinks.size() {}", transactionConfiguration.getRequestPerDay(), r2PPaymentLinks.size());
                     return responseDTOBuilder.build(FAILURE_CODE, R2P_REQUESTS_EXCEEDED);
             }
             //Payment link is generated same as it is generated for merchant.
@@ -645,16 +649,12 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 //                    .requesteeId(senderProfile.getCustomerId())
 //                    .requesteeName(senderProfile.getFirstName() + " " + senderProfile.getLastName())
 //                    .requesteeMobile(senderProfile.getMobile())
-
                     .requesterId(requesterProfile.getCustomerId())
                     .requesterName(requesterProfile.getFirstName() + " " + requesterProfile.getLastName())
                     .requesterMobile(requesterProfile.getMobile())
-
                     .requesteeId(requesteeProfile.getCustomerId())
                     .requesteeName(requesteeProfile.getFirstName() + " " + requesteeProfile.getLastName())
                     .requesteeMobile(requesteeProfile.getMobile())
-
-
                     .deepLink(deepLink)
                     .paymentLink("")
                     .shortPaymentLink("")
