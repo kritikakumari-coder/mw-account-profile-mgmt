@@ -52,5 +52,7 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
                                 @Param("remarks") String remarks,
                                 @Param("txnId") String txnId);
 
-
+    @Query("SELECT e FROM R2PPaymentLink e WHERE e.requesterId = :customerId AND e.status <> 'PENDING' AND e.createdTime = :createdTime")
+    List<R2PPaymentLink> findActiveLinksByRequesterIdAndCreatedTime(@Param("customerId") Long customerId,
+                                                                    @Param("createdTime") Date createdTime);
 }
