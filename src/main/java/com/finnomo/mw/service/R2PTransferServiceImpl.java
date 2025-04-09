@@ -128,13 +128,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             while (r2PRepository.findByPaymentUniqueCodeAndIsActive(paymentCode, true) != null)
                 paymentCode = merchantPaymentLinkUtil.generatePaymentCode();
             log.info("payment code : {}", paymentCode);
-            /*String shortPaymentLink = merchantPaymentLinkUtil.generatePaymentLink(paymentCode, request);
-            String urlUniqueCode = shortPaymentLink.replaceAll(uriPrefix + "/", "");
-            StringBuilder originalUrl = new StringBuilder();
-            originalUrl.append(paymentLink);
-            originalUrl.append("s=" + paymentCode);
-            log.info("payment link : {}", originalUrl);
-            */
 
 
             CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
@@ -169,7 +162,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             R2PPaymentLink savedPaymentLink = r2PRepository.save(r2PPaymentLink);
             log.info("payment link entity saved successfully! : {}", savedPaymentLink);
 
-//            log.info("payment short url : {} ", shortPaymentLink);
             paymentLinkDTO = R2PPaymentLinkDTO.builder()
                     .id(savedPaymentLink.getId())
                     .requesteeId(payerCustomerProfile.getCustomerId()) //requesteeId  who will pay the amount
@@ -434,10 +426,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         log.info("linkCreatorCustomerIdFromHeader - notification method()   : {} ", linkCreatorCustomerIdFromHeader);
         CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
                 .findByCustomerIdAndUserTypeAndUserSubType(linkCreatorCustomerIdFromHeader, UserType.CUSTOMER, UserSubType.SELF);
-        log.info("receiver profile - notification method()   : {} ", linkCreatorCustomerProfile);
-        
-        
-
+        log.info("linkCreatorCustomerProfile profile - notification method()   : {} ", linkCreatorCustomerProfile);
 
         // fetch sender profile
         CustomerProfile senderProfile = customerProfileRepository
@@ -454,18 +443,17 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     public void sendPaymentLinkNotificationToRequestee(R2PPaymentLink paymentLink) {
 
 
-        log.info("linkCreatorCustomerIdFromHeader - notification method()   : {} ", paymentLink.getRequesterId());
+        log.info("paymentLink - sendPaymentLinkNotificationToRequestee method()   : {} ", paymentLink.getRequesterId());
         CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
                 .findByCustomerIdAndUserTypeAndUserSubType(paymentLink.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
         log.info("receiver profile - notification method()   : {} ", linkCreatorCustomerProfile);
 
-//
-//
-//
-//        // fetch sender profile
-//        CustomerProfile senderProfile = customerProfileRepository
-//                .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
-//        log.info("sender profile - notification method()   : {} ", senderProfile);
+
+        /// we might use this to send expiry notification to the Payer as well in future
+        //        // fetch sender profile
+        //        CustomerProfile senderProfile = customerProfileRepository
+        //                .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
+        //        log.info("sender profile - notification method()   : {} ", senderProfile);
 
         sendNotificationToLinkCreator(paymentLink,linkCreatorCustomerProfile);
     }
@@ -473,13 +461,12 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 
 
     private void sendNotificationToLinkCreator(R2PPaymentLink paymentLink, CustomerProfile linkCreatorCustomerProfile) {
-        // fetch the receiver profile
 
         String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
                 DD_MM_YYYY_HH_MM_SS_AA);
         // For Payer
         Map<String, Object> payerMap = new HashMap<>();
-        payerMap.put(EngagementConstants.CUST_NAME, linkCreatorCustomerProfile.getFullName()); //
+        payerMap.put(EngagementConstants.FIRST_NAME, linkCreatorCustomerProfile.getFullName()); //
         payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName()+" "+ linkCreatorCustomerProfile.getLastName());
         payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
         payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
@@ -507,13 +494,12 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 
 
     private void sendNotificationToLinkCreator(HttpServletRequest request, R2PPaymentLinkDTO paymentLinkDTO, CustomerProfile senderProfile, CustomerProfile linkCreatorCustomerProfile) {
-        // fetch the receiver profile
 
         String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
                 DD_MM_YYYY_HH_MM_SS_AA);
         // For Payer
         Map<String, Object> payerMap = new HashMap<>();
-        payerMap.put(EngagementConstants.CUST_NAME, senderProfile.getFullName()); //
+        payerMap.put(EngagementConstants.FIRST_NAME, senderProfile.getFullName());
         payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName()+" "+ linkCreatorCustomerProfile.getLastName());
         payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
         payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
@@ -554,7 +540,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 DD_MM_YYYY_HH_MM_SS_AA);
         // For Payer
         Map<String, Object> payerMap = new HashMap<>();
-        payerMap.put(EngagementConstants.CUST_NAME, senderProfile.getFirstName()+ " "+ senderProfile.getLastName());
+        payerMap.put(EngagementConstants.FIRST_NAME, senderProfile.getFirstName()+ " "+ senderProfile.getLastName());
         payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName()+" "+ linkCreatorCustomerProfile.getLastName());
         payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
         payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
@@ -688,9 +674,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             }
 
             log.info("{} Looking up customer profiles for ID {}", logPrefix, link.getId());
-//            CustomerProfile receiverProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(loggedInCustomerId, UserType.CUSTOMER, UserSubType.SELF);
-//            CustomerProfile senderProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
-
             CustomerProfile requesterProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
             CustomerProfile requesteeProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
 
@@ -701,14 +684,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 
             R2PPaymentLinkDTO dto = R2PPaymentLinkDTO.builder()
                     .id(link.getId())
-
-//                    .requesterId(receiverProfile.getCustomerId())
-//                    .requesterName(receiverProfile.getFirstName() + " " + receiverProfile.getLastName())
-//                    .requesterMobile(receiverProfile.getMobile())
-//
-//                    .requesteeId(senderProfile.getCustomerId())
-//                    .requesteeName(senderProfile.getFirstName() + " " + senderProfile.getLastName())
-//                    .requesteeMobile(senderProfile.getMobile())
                     .requesterId(requesterProfile.getCustomerId())
                     .requesterName(requesterProfile.getFirstName() + " " + requesterProfile.getLastName())
                     .requesterMobile(requesterProfile.getMobile())

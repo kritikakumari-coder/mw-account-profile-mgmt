@@ -75,6 +75,5 @@ public class RequestToPayController {
         log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
         ResponseDTO response = r2PTransferService.expirePaymentLink();
         return new ResponseEntity<>(response, HttpStatus.OK);
-        // return ResponseEntity.ok("Expire payment link job executed.");
     }
 }
