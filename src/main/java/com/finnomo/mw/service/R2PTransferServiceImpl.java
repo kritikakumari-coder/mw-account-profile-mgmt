@@ -23,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -34,6 +35,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.finnomo.mw.constants.ResponseCodeConstant.*;
+import static com.finnomo.mw.constants.ResponseConstant.R2P_REQUESTS_EXCEEDED;
+import static com.finnomo.mw.enums.TransactionType.REQUEST_MONEY;
 
 @Slf4j
 @Service
@@ -106,6 +109,15 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         ResponseDTO transactionResponse = new ResponseDTO();
         R2PPaymentLinkDTO paymentLinkDTO;
         try {
+            Date currentDate = new Date();
+            List<R2PPaymentLink> r2PPaymentLinks = r2PRepository.findActiveLinksByRequesterIdAndCreatedTime(linkCreatorCustomerID, currentDate);
+            transactionResponse = transactionConfigurationService.findTransactionConfigurationsByType(REQUEST_MONEY.name());
+
+            if(!CollectionUtils.isEmpty(r2PPaymentLinks) && transactionResponse.getStatusCode() == SUCCESS_CODE){
+                TransactionConfiguration transactionConfiguration = (TransactionConfiguration) transactionResponse.getData();
+                if(transactionConfiguration != null && transactionConfiguration.getRequestPerDay() > r2PPaymentLinks.size())
+                    return responseDTOBuilder.build(FAILURE_CODE, R2P_REQUESTS_EXCEEDED);
+            }
             //Payment link is generated same as it is generated for merchant.
             String paymentCode = merchantPaymentLinkUtil.generatePaymentCode();
             while (r2PRepository.findByPaymentUniqueCodeAndIsActive(paymentCode, true) != null)
