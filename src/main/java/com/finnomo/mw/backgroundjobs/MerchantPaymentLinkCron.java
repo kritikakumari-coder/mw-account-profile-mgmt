@@ -41,6 +41,7 @@ public class MerchantPaymentLinkCron {
     public static final String X_CORRELATION_ID = "X-CorrelationID";
     private static final String ALREADY_RUNNING_CRON_LOG = "{} : is already running so rejecting this execution ::: At {}";
     public static final String MERCHANT_PAYMENT_LINK_EXPIRY = "merchant.payment.link.expiry";
+    public static final String REQUEST_MONEY_LINK_EXPIRY = "request.money.link.expiry";
     public static final String ERROR = "Error {} : {}, {}";
     public static final String STARTED_AT_LOG = " Started At : {}";
     public static final String ENDED_AT_LOG = " Ended At : {}";
@@ -78,4 +79,34 @@ public class MerchantPaymentLinkCron {
             }
         }
     }
+
+
+
+    @KafkaListener(topics = "${request.money.link.expiry}", groupId = "${spring.kafka.consumer.group-id}")
+    public void expireR2PPaymentLink(@Header(X_CORRELATION_ID) String correlationID) throws JsonProcessingException {
+
+        CronStatusMessage cronStatusMessage = null;
+        MDC.put(X_CORRELATION_ID, correlationID);
+        String cronName = REQUEST_MONEY_LINK_EXPIRY;
+        try {
+            //expiring r2p payment link
+            r2PTransferService.expirePaymentLink();
+
+        } catch (Exception e) {
+            log.error(ERROR, cronName, e.getMessage(), ExceptionUtils.getStackTrace(e));
+            cronStatusMessage = new CronStatusMessage(ResponseConstant.FAILURE, e.getMessage(), correlationID);
+        } finally {
+            CronConfig.markCronCompleted(cronName);
+            log.info(cronName + ENDED_AT_LOG, LocalDateTime.now());
+
+            try {
+                kafkaTemplate.send(topic, objectMapper.writeValueAsString(cronStatusMessage));
+            } catch (JsonProcessingException e) {
+                log.error("Error processing JSON: {}", e.getMessage());
+            }
+        }
+    }
+
+
+
 }

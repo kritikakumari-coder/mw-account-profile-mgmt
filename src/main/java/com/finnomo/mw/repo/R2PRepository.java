@@ -23,7 +23,11 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
     @Query("SELECT e FROM R2PPaymentLink e WHERE e.createdTime <= :createdTime")
     List<R2PPaymentLink> findByCreatedTime(@Param("createdTime") Date createdTime);
 
-    @Query("SELECT e FROM R2PPaymentLink e WHERE (e.requesteeId = :customerId OR e.requesterId = :customerId) AND e.status <> 'EXPIRED'")
+
+    @Query("SELECT e FROM R2PPaymentLink e " +
+            "WHERE (e.requesteeId = :customerId OR e.requesterId = :customerId) " +
+            "AND e.status <> 'EXPIRED' " +
+            "ORDER BY e.createdTime DESC")
     List<R2PPaymentLink> findActiveLinksByRequesteeAndRequesterId(@Param("customerId") Long customerId);
 
     @Query("SELECT e FROM R2PPaymentLink e WHERE e.isActive = :isActive AND e.status != :status AND e.paymentUniqueCode = :paymentUniqueCode")
@@ -52,5 +56,7 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
                                 @Param("remarks") String remarks,
                                 @Param("txnId") String txnId);
 
-
+    @Query("SELECT e FROM R2PPaymentLink e WHERE e.requesterId = :customerId AND e.status <> 'PENDING' AND e.createdTime = :createdTime")
+    List<R2PPaymentLink> findActiveLinksByRequesterIdAndCreatedTime(@Param("customerId") Long customerId,
+                                                                    @Param("createdTime") Date createdTime);
 }
