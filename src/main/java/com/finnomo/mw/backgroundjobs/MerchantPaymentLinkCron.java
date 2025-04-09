@@ -62,8 +62,7 @@ public class MerchantPaymentLinkCron {
             CronConfig.markCronRunning(cronName);
             log.info(cronName + STARTED_AT_LOG, LocalDateTime.now());
             merchantPaymentLinkCronService.expirePaymentLink();
-            //TODO: expiring r2p payment link
-            //r2PTransferService.expirePaymentLink();
+
 
         } catch (Exception e) {
             log.error(ERROR, cronName, e.getMessage(), ExceptionUtils.getStackTrace(e));
