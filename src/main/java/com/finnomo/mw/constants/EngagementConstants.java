@@ -71,6 +71,7 @@ public class EngagementConstants {
 	public static final String REQUEST_MONEY_PAYMENT_LINK_REQUESTER = "4000444";
 	public static final String REQUEST_MONEY_PAYMENT_LINK_REQUESTEE = "4000445";
 	public static final String REQUEST_MONEY_PAYMENT_LINK_EXPIRY = "4000446";
+	public static final String REQUEST_MONEY_PAYMENT_LINK_REJECTED = "4000451";
 
 
 	private EngagementConstants() {

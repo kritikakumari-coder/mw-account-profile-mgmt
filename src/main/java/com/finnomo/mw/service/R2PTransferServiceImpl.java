@@ -21,7 +21,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -110,18 +109,19 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         ResponseDTO transactionResponse = new ResponseDTO();
         R2PPaymentLinkDTO paymentLinkDTO;
         try {
-            Date currentDate = new Date();
-            log.info("Checking active R2P links for customer ID: {} on date: {}", linkCreatorCustomerID, currentDate);
-            List<R2PPaymentLink> r2PPaymentLinks = r2PRepository.findActiveLinksByRequesterIdAndCreatedTime(linkCreatorCustomerID, currentDate);
-            log.info("Active R2P links for customer ID: {} on date: {} are: {}", linkCreatorCustomerID, currentDate, r2PPaymentLinks);
-            transactionResponse = transactionConfigurationService.findTransactionConfigurationsByType(REQUEST_MONEY.name());
-            log.info("transactionResponse : {}", transactionResponse);
-            if(!CollectionUtils.isEmpty(r2PPaymentLinks) && transactionResponse.getStatusCode() == SUCCESS_CODE){
-                TransactionConfiguration transactionConfiguration = (TransactionConfiguration) transactionResponse.getData();
-                log.info("transactionConfiguration : {}", transactionConfiguration);
-                if(transactionConfiguration != null && transactionConfiguration.getRequestPerDay() > r2PPaymentLinks.size())
-                    log.info("transactionConfiguration.getRequestPerDay() {} r2PPaymentLinks.size() {}", transactionConfiguration.getRequestPerDay(), r2PPaymentLinks.size());
+            log.info("Checking active R2P links for customer ID: {} on date: {}", linkCreatorCustomerID);
+            List<R2PPaymentLink> r2PPaymentLinks = r2PRepository.findActiveLinksTodayByRequesterId(linkCreatorCustomerID);
+            log.info("Active R2P links for customer ID: {} are: {}", linkCreatorCustomerID,r2PPaymentLinks);
+            TransactionConfiguration transactionConfiguration = transactionConfigurationService.findTransactionByTransactionType("REQUEST_MONEY");
+            log.info("Transaction Config: Req/Day={}, IsActive={}", transactionConfiguration.getRequestPerDay(), transactionConfiguration.getIsActive());
+            if (transactionConfiguration.getIsActive()) {
+                int allowedRequests = Math.toIntExact(transactionConfiguration.getRequestPerDay());
+                int currentRequests = r2PPaymentLinks.size();
+                log.info("Daily limit exceeded. Allowed: {}, Current: {}", allowedRequests, currentRequests);
+                if (currentRequests >= allowedRequests) {
+                    log.error("Daily limit exceeded. Allowed: {}, Current: {}", allowedRequests, currentRequests);
                     return responseDTOBuilder.build(FAILURE_CODE, R2P_REQUESTS_EXCEEDED);
+                }
             }
             //Payment link is generated same as it is generated for merchant.
             String paymentCode = merchantPaymentLinkUtil.generatePaymentCode();
@@ -212,6 +212,10 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus(), r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getRemarks(), r2PRequestDto.getTxnId());
             entityManager.flush();
             if (result > 0) {
+
+                //TODO-sendNotificationTORequester --> turn it on when the scrip are executed the DB
+                //sendPaymentLinkRejectNotificationToRequester(r2PRequestDto);
+
                 responseDTO.setMessage("Payment Link Status Updated!");
                 responseDTO.setStatus("Success");
                 responseDTO.setStatusCode(SUCCESS_CODE);
@@ -288,7 +292,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     // Save the updated link
                     r2PRepository.saveAndFlush(link);
                     // generate notifications
-                    sendPaymentLinkNotificationToRequestee(link);
+                    sendPaymentLinkExpiryNotificationToLinkCreator(link);
                     log.info("Expired link ID: {} with new expiry timestamp: {}", link.getId(), link.getExpiryTimeStamp());
                 });
             }
@@ -298,6 +302,51 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             return responseDTOBuilder.build(EXCEPTION_CODE);
         }
         return responseDTOBuilder.build(SUCCESS_CODE, "Expire payment link job executed successfully.");
+    }
+
+    public void sendPaymentLinkExpiryNotificationToLinkCreator(R2PPaymentLink paymentLink) {
+        log.info("paymentLink - sendPaymentLinkNotificationToRequestee method()   : {} ", paymentLink.getRequesterId());
+        CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
+                .findByCustomerIdAndUserTypeAndUserSubType(paymentLink.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
+        log.info("linkCreator profile - notification method()   : {} ", linkCreatorCustomerProfile);
+        /// we might use this to send expiry notification to the Payer as well in future
+        //        // fetch sender profile
+        //        CustomerProfile senderProfile = customerProfileRepository
+        //                .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
+        //        log.info("sender profile - notification method()   : {} ", senderProfile);
+
+        sendNotificationToLinkCreator(paymentLink,linkCreatorCustomerProfile);
+    }
+    private void sendNotificationToLinkCreator(R2PPaymentLink paymentLink, CustomerProfile linkCreatorCustomerProfile) {
+
+        String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
+                DD_MM_YYYY_HH_MM_SS_AA);
+        // For Payer
+        Map<String, Object> payerMap = new HashMap<>();
+        payerMap.put(EngagementConstants.FIRST_NAME, linkCreatorCustomerProfile.getFullName()); //
+        payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName()+" "+ linkCreatorCustomerProfile.getLastName());
+        payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
+        payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
+        payerMap.put(EngagementConstants.RECEIVER_NUMBER, linkCreatorCustomerProfile.getMobile());
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
+        payerMap.put(EngagementConstants.APP_LINK, paymentLink.getDeepLink());
+        payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLink.getAmount()));
+        log.info("payer map for notifications  - notification method()   : {} ", payerMap);
+
+        // sending payment link in notification to the receiver
+        QueueDTO queueDTO = QueueDTO.builder().customerId(linkCreatorCustomerProfile.getCustomerId())
+                .lang(linkCreatorCustomerProfile.getAppLanguage()).requestId(System.currentTimeMillis())
+                .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
+        log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
+        // send email, sms and in app notification to customer
+        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_EXPIRY);
+        //producer.sendEmailAndSmsToTopic(queueDTO); // TODO: Turned off By Business team
+        //log.info("send email and sms notifications  - notification method()");
+
+        queueDTO.setActionType("R2P_PAYMENT");
+        producer.sendInAppNotificationToTopic(queueDTO);
+        log.info("send in app notifications  - notification method()");
     }
 
 
@@ -433,34 +482,31 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
         log.info("sender profile - notification method()   : {} ", senderProfile);
 
-        sendNotificationToLinkCreator(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);
+        sendNotificationToLinkCreator(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);// TODO: we Need Content From Bussiness
 
         sendNotificationToPayer(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);
     }
 
+    public void sendPaymentLinkRejectNotificationToRequester(R2PRequestDto r2PRequestDto) {
+        R2PPaymentLink r2PPaymentLink= r2PRepository.findByPaymentUniqueCodeAndIsActive(r2PRequestDto.getPaymentUniqueCode(), true);
+        log.info("paymentLink - sendRejectPaymentLinkNotificationToRequester method()   : {} ", r2PPaymentLink.getRequesterId());
 
-
-    public void sendPaymentLinkNotificationToRequestee(R2PPaymentLink paymentLink) {
-
-
-        log.info("paymentLink - sendPaymentLinkNotificationToRequestee method()   : {} ", paymentLink.getRequesterId());
+        // Link Creator
         CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
-                .findByCustomerIdAndUserTypeAndUserSubType(paymentLink.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
-        log.info("receiver profile - notification method()   : {} ", linkCreatorCustomerProfile);
+                .findByCustomerIdAndUserTypeAndUserSubType(r2PPaymentLink.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
+        log.info("Requestor profile - notification method()   : {} ", linkCreatorCustomerProfile);
 
+        // Payer profile
+        CustomerProfile payerCustomerProfile = customerProfileRepository
+                .findByCustomerIdAndUserTypeAndUserSubType(r2PPaymentLink.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
+        log.info("Payer profile - notification method()   : {} ", payerCustomerProfile);
 
-        /// we might use this to send expiry notification to the Payer as well in future
-        //        // fetch sender profile
-        //        CustomerProfile senderProfile = customerProfileRepository
-        //                .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
-        //        log.info("sender profile - notification method()   : {} ", senderProfile);
+        sendNotificationToRequesterForRejection(r2PPaymentLink,linkCreatorCustomerProfile,payerCustomerProfile);
 
-        sendNotificationToLinkCreator(paymentLink,linkCreatorCustomerProfile);
     }
 
 
-
-    private void sendNotificationToLinkCreator(R2PPaymentLink paymentLink, CustomerProfile linkCreatorCustomerProfile) {
+    private void sendNotificationToRequesterForRejection(R2PPaymentLink paymentLink, CustomerProfile linkCreatorCustomerProfile, CustomerProfile payerCustomerProfile) {
 
         String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
                 DD_MM_YYYY_HH_MM_SS_AA);
@@ -483,7 +529,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
         log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
         // send email, sms and in app notification to customer
-        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_EXPIRY);
+        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_REJECTED);
         producer.sendEmailAndSmsToTopic(queueDTO);
         log.info("send email and sms notifications  - notification method()");
 
