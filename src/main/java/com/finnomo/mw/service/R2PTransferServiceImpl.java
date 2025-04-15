@@ -230,10 +230,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus(), r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getRemarks(), r2PRequestDto.getTxnId());
             entityManager.flush();
             if (result > 0) {
-
-                //TODO-sendNotificationTORequester --> turn it on when the scrip are executed the DB
-                //sendPaymentLinkRejectNotificationToRequester(r2PRequestDto);
-
+                sendPaymentLinkRejectNotificationToRequester(r2PRequestDto);
                 responseDTO.setMessage("Payment Link Status Updated!");
                 responseDTO.setStatus("Success");
                 responseDTO.setStatusCode(SUCCESS_CODE);
