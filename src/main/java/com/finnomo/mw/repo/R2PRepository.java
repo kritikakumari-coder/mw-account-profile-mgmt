@@ -49,7 +49,7 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
     @Modifying
     @Transactional
     @Query("UPDATE R2PPaymentLink e SET e.status = :paymentLinkStatus, " +
-            "e.param2 = COALESCE(:txnId, e.param2), e.remarks = :remarks " +
+            "e.param2 = COALESCE(:txnId, e.param2), e.requesteeRemarks = :remarks " +
             "WHERE e.paymentUniqueCode = :paymentUniqueCode")
     int updatePaymentLinkStatus(@Param("paymentLinkStatus") R2PPaymentLink.Status paymentLinkStatus,
                                 @Param("paymentUniqueCode") String paymentUniqueCode,

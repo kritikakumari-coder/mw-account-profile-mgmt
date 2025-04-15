@@ -39,8 +39,10 @@ public class R2PPaymentLink {
     private String deepLink;
     @Column(name = "AMOUNT")
     private Double amount;
-    @Column(name = "REQUESTER_COMMENT")
-    private String remarks;
+    @Column(name = "REQUESTER_REMARKS")
+    private String requesterRemarks;
+    @Column(name = "REQUESTEE_REMARKS")
+    private String requesteeRemarks;//payerRemarks
     @Column(name = "REQUEST_METHOD")
     private String requestMethod;
     @Column(name = "API_NAME")
