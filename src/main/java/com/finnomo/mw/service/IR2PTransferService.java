@@ -13,6 +13,9 @@ public interface IR2PTransferService {
     @Transactional
     ResponseDTO createPaymentLink(String api, HttpServletRequest request, R2PRequestMoneyDto r2PRequestMoneyDto);
 
+    //please create a methot that will check how many request a user can create
+    ResponseDTO isValidStatusForR2PRequestCreation(HttpServletRequest request);
+
     @Transactional
     ResponseDTO updatePaymentLinkStatus(R2PRequestDto r2PRequestDto);
 
