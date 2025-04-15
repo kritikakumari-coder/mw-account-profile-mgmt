@@ -17,5 +17,6 @@ public class ResponseConstant {
 	public static final String SUCCESS = "SUCCESS";
 	public static final String TICKET_CATEGORY_REGISTRATION = "REGISTRATION";
 	public static final String TICKET_CATEGORY_REGISTRATION_BO = "REGISTRATION BO";
-	public static final String R2P_REQUESTS_EXCEEDED = "You’ve Exceeded Your Daily Money Request Limit";
+	public static final String R2P_REQUESTS_EXCEEDED = "Your daily limit of request money is reached,Try next day";
+
 }

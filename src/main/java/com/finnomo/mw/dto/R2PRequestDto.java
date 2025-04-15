@@ -14,7 +14,7 @@ public class R2PRequestDto {
     private Long id;
     private String transactionType;
     private String paymentUniqueCode;
-    private String remarks;
+    private String remarks;//this will always have requestee(payer) remarks
     private R2PPaymentLink.Status status;
     private String txnId;
 

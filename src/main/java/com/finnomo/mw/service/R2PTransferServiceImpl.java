@@ -139,7 +139,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .shortPaymentLink("")
                     .linkUrlUniqueCode("")
                     .deepLink(deepLink)
-                    .remarks(r2PRequestMoneyDto.getRemarks())
+                    .requesterRemarks(r2PRequestMoneyDto.getRemarks())
                     .status(R2PPaymentLink.Status.PENDING)
                     .isActive(true)
                     .requestMethod(request.getMethod())
@@ -166,7 +166,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .param2(savedPaymentLink.getParam2())
                     .requesterName(linkCreatorCustomerProfile.getFirstName() + " " + linkCreatorCustomerProfile.getLastName())
                     .requesterMobile(linkCreatorCustomerProfile.getMobile())
-                    .remarks(savedPaymentLink.getRemarks())
+                    .requesterRemarks(savedPaymentLink.getRequesterRemarks())
+                    .requesteeRemarks(savedPaymentLink.getRequesteeRemarks())
                     .build();
 
             log.info("payment link entity saved successfully! : {}", paymentLinkDTO);
@@ -338,7 +339,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 DD_MM_YYYY_HH_MM_SS_AA);
         // For Payer
         Map<String, Object> payerMap = new HashMap<>();
-        payerMap.put(EngagementConstants.FIRST_NAME, linkCreatorCustomerProfile.getFullName()); //
+        payerMap.put(EngagementConstants.FIRST_NAME, linkCreatorCustomerProfile.getFullName());
         payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName()+" "+ linkCreatorCustomerProfile.getLastName());
         payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
         payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
@@ -474,7 +475,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                         .amount(r2PPaymentLink.getAmount())
                         .param1(r2PPaymentLink.getParam1()) // param1 contains fileIds of uploaded attachments
                         .param2(r2PPaymentLink.getParam2()) // param2 contains txnId. for the case of paid and partial paid only
-                        .remarks(r2PPaymentLink.getRemarks())
+                        .requesterRemarks(r2PPaymentLink.getRequesterRemarks())
+                        .requesteeRemarks(r2PPaymentLink.getRequesteeRemarks())
                         .build();
                 r2PPaymentLinkDTOList.add(r2PPaymentLinkDTO);
             }
@@ -763,7 +765,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .amount(link.getAmount())
                     .param1(link.getParam1())
                     .param2(link.getParam2())
-                    .remarks(link.getRemarks())
+                    .requesterRemarks(link.getRequesterRemarks())
+                    .requesteeRemarks(link.getRequesteeRemarks())
                     .build();
 
             log.info("{} Created DTO for ID {}: {}", logPrefix, link.getId(), dto);
