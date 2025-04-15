@@ -135,6 +135,7 @@ public final class APIConstants {
     public static final String R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID = "/r2p-payment-link-by-customer-id";
     public static final String R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID_FILTER = "/r2p-payment-link-by-customer-id-filter";
     public static final String R2P_EXPIRE_PAYMENT_LINK = "/r2p-expire-payment-link";
+    public static final String R2P_PAYMENT_LINK_CREATION_STATUS = "/r2p-payment-link-creation-status";
 
 
 }

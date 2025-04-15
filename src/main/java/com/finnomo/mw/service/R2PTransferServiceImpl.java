@@ -42,8 +42,6 @@ import static com.finnomo.mw.enums.TransactionType.REQUEST_MONEY;
 @Service
 public class R2PTransferServiceImpl implements IR2PTransferService {
 
-    public static final String REQUEST_SENT = "Request Sent";
-    public static final String REQUEST_RECEIVED = "Request Received";
     @Value("${merchant.domain.uri.prefix}")
     private String uriPrefix;
 
@@ -91,6 +89,10 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
 
     public static final String DD_MM_YYYY_HH_MM_SS_AA = "dd-MM-yyyy hh:mm:ss aa";
 
+    public static final String REQUEST_SENT = "Request Sent";
+
+    public static final String REQUEST_RECEIVED = "Request Received";
+
     /**
      * This method generated a payment link for R2P transfer using existing merhcnatPaymentLink Util
      *
@@ -109,20 +111,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         ResponseDTO transactionResponse = new ResponseDTO();
         R2PPaymentLinkDTO paymentLinkDTO;
         try {
-            log.info("Checking active R2P links for customer ID: {} on date: {}", linkCreatorCustomerID);
-            List<R2PPaymentLink> r2PPaymentLinks = r2PRepository.findActiveLinksTodayByRequesterId(linkCreatorCustomerID);
-            log.info("Active R2P links for customer ID: {} are: {}", linkCreatorCustomerID,r2PPaymentLinks);
-            TransactionConfiguration transactionConfiguration = transactionConfigurationService.findTransactionByTransactionType("REQUEST_MONEY");
-            log.info("Transaction Config: Req/Day={}, IsActive={}", transactionConfiguration.getRequestPerDay(), transactionConfiguration.getIsActive());
-            if (transactionConfiguration.getIsActive()) {
-                int allowedRequests = Math.toIntExact(transactionConfiguration.getRequestPerDay());
-                int currentRequests = r2PPaymentLinks.size();
-                log.info("Daily limit exceeded. Allowed: {}, Current: {}", allowedRequests, currentRequests);
-                if (currentRequests >= allowedRequests) {
-                    log.error("Daily limit exceeded. Allowed: {}, Current: {}", allowedRequests, currentRequests);
-                    return responseDTOBuilder.build(FAILURE_CODE, R2P_REQUESTS_EXCEEDED);
-                }
-            }
+
             //Payment link is generated same as it is generated for merchant.
             String paymentCode = merchantPaymentLinkUtil.generatePaymentCode();
             while (r2PRepository.findByPaymentUniqueCodeAndIsActive(paymentCode, true) != null)
@@ -193,6 +182,35 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         transactionResponse = responseDTOBuilder.build(SUCCESS_CODE, paymentLinkDTO);
         return transactionResponse;
 
+    }
+
+    @Override
+    public ResponseDTO isValidStatusForR2PRequestCreation(HttpServletRequest request) {
+
+        try{
+            Long linkCreatorCustomerID = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
+            log.info("Checking active R2P links for customer ID: {} on date: {}", linkCreatorCustomerID, new Date());
+            List<R2PPaymentLink> r2PPaymentLinks = r2PRepository.findActiveLinksTodayByRequesterId(linkCreatorCustomerID);
+            log.info("Active R2P links for customer ID: {} are: {}", linkCreatorCustomerID, r2PPaymentLinks);
+            TransactionConfiguration transactionConfiguration = transactionConfigurationService.findTransactionByTransactionType("REQUEST_MONEY");
+            log.info("Transaction Config: Req/Day={}, IsActive={}", transactionConfiguration.getRequestPerDay(), transactionConfiguration.getIsActive());
+            R2PPaymentStatusDTO r2PPaymentStatusDTO = new R2PPaymentStatusDTO();
+            int allowedRequests = Math.toIntExact(transactionConfiguration.getRequestPerDay());
+            int currentRequests = r2PPaymentLinks.size();
+            log.info("Daily limit exceeded. Allowed: {}, Current: {}", allowedRequests, currentRequests);
+            if (currentRequests > allowedRequests) {
+                log.error("Daily limit exceeded. Allowed: {}, Current: {}", allowedRequests, currentRequests);
+                r2PPaymentStatusDTO.setAllowed(false);
+                r2PPaymentStatusDTO.setMessage(R2P_REQUESTS_EXCEEDED);
+                return responseDTOBuilder.build(FAILURE_CODE, r2PPaymentStatusDTO);
+            }
+            r2PPaymentStatusDTO.setAllowed(true);
+            r2PPaymentStatusDTO.setMessage("You can proceed with the request money link creation");
+            return responseDTOBuilder.build(SUCCESS_CODE, r2PPaymentStatusDTO);
+        } catch (Exception exception) {
+            log.info("Error occurred while checking payment link creation status : {}", exception.getMessage());
+            return responseDTOBuilder.build(EXCEPTION_CODE);
+        }
     }
 
     /**

@@ -68,6 +68,13 @@ public class RequestToPayController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @GetMapping(APIConstants.R2P_PAYMENT_LINK_CREATION_STATUS)
+    public ResponseEntity<Object> r2pPaymentLinkCreationStatus(HttpServletRequest request) {
+        String api = APIConstants.R2P_PAYMENT_LINK_CREATION_STATUS;
+        log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
+        ResponseDTO response = r2PTransferService.isValidStatusForR2PRequestCreation(request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
 
     @GetMapping(APIConstants.R2P_EXPIRE_PAYMENT_LINK)
     public ResponseEntity<Object> expirePaymentLinks() {
