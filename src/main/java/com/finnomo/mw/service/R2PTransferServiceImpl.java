@@ -202,7 +202,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 log.error("Daily limit exceeded. Allowed: {}, Current: {}", allowedRequests, currentRequests);
                 r2PPaymentStatusDTO.setAllowed(false);
                 r2PPaymentStatusDTO.setMessage(R2P_REQUESTS_EXCEEDED);
-                return responseDTOBuilder.build(FAILURE_CODE, r2PPaymentStatusDTO);
+                return responseDTOBuilder.build(SUCCESS_CODE, r2PPaymentStatusDTO);
             }
             r2PPaymentStatusDTO.setAllowed(true);
             r2PPaymentStatusDTO.setMessage("You can proceed with the request money link creation");
