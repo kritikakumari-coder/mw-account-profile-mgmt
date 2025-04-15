@@ -37,6 +37,7 @@ import java.util.stream.Collectors;
 import static com.finnomo.mw.constants.ResponseCodeConstant.*;
 import static com.finnomo.mw.constants.ResponseConstant.R2P_REQUESTS_EXCEEDED;
 import static com.finnomo.mw.enums.TransactionType.REQUEST_MONEY;
+import static com.finnomo.mw.model.R2PPaymentLink.Status.REJECTED;
 
 @Slf4j
 @Service
@@ -229,9 +230,16 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         log.info("cleaned status value : {}", r2PRequestDto.getStatus());
         if (isValidStatus(r2PRequestDto.getStatus().name())) {
             int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus(), r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getRemarks(), r2PRequestDto.getTxnId());
+            log.info("Updated row status of payment link Status row status {}", result);
             entityManager.flush();
             if (result > 0) {
-                sendPaymentLinkRejectNotificationToRequester(r2PRequestDto);
+                if(r2PRequestDto.getStatus()== REJECTED){
+                    log.info("payment link rejected by the payer");
+                    sendPaymentLinkRejectNotificationToRequester(r2PRequestDto);
+                    log.info("payment link rejected notification sent to the requester {}",r2PRequestDto.getStatus());
+                }else{
+                  log.info("Payment link status updated successfully, but we dont have to send the Notification");
+                }
                 responseDTO.setMessage("Payment Link Status Updated!");
                 responseDTO.setStatus("Success");
                 responseDTO.setStatusCode(SUCCESS_CODE);
@@ -499,19 +507,19 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
         log.info("sender profile - notification method()   : {} ", senderProfile);
 
-        sendNotificationToLinkCreator(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);// TODO: we Need Content From Bussiness
+        ////sendNotificationToLinkCreator(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);// TODO: we Need Content From Bussiness
 
         sendNotificationToPayer(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);
     }
 
     public void sendPaymentLinkRejectNotificationToRequester(R2PRequestDto r2PRequestDto) {
         R2PPaymentLink r2PPaymentLink= r2PRepository.findByPaymentUniqueCodeAndIsActive(r2PRequestDto.getPaymentUniqueCode(), true);
-        log.info("paymentLink - sendRejectPaymentLinkNotificationToRequester method()   : {} ", r2PPaymentLink.getRequesterId());
+        log.info("paymentLink - sendRejectPaymentLinkNotificationToRequester method()   : {} ", r2PPaymentLink);
 
         // Link Creator
         CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
                 .findByCustomerIdAndUserTypeAndUserSubType(r2PPaymentLink.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
-        log.info("Requestor profile - notification method()   : {} ", linkCreatorCustomerProfile);
+        log.info("Requester profile - notification method()   : {} ", linkCreatorCustomerProfile);
 
         // Payer profile
         CustomerProfile payerCustomerProfile = customerProfileRepository
@@ -519,7 +527,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         log.info("Payer profile - notification method()   : {} ", payerCustomerProfile);
 
         sendNotificationToRequesterForRejection(r2PPaymentLink,linkCreatorCustomerProfile,payerCustomerProfile);
-
+        log.info("Payment link rejected notification sent to the requester {}",r2PRequestDto);
     }
 
 
@@ -538,7 +546,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
         payerMap.put(EngagementConstants.APP_LINK, paymentLink.getDeepLink());
         payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLink.getAmount()));
-        log.info("payer map for notifications  - notification method()   : {} ", payerMap);
+        log.info("Requester map for notifications  - notification method()   : {} ", payerMap);
 
         // sending payment link in notification to the receiver
         QueueDTO queueDTO = QueueDTO.builder().customerId(linkCreatorCustomerProfile.getCustomerId())
