@@ -507,7 +507,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
         log.info("sender profile - notification method()   : {} ", senderProfile);
 
-        sendNotificationToLinkCreator(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);// TODO: we Need Content From Bussiness
+        ////sendNotificationToLinkCreator(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);// TODO: we Need Content From Bussiness
 
         sendNotificationToPayer(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);
     }
