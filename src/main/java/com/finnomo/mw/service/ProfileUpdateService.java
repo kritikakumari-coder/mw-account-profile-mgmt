@@ -296,6 +296,9 @@ public class ProfileUpdateService {
                                                .build();
             log.info("Created MaintenanceDto {}",dto);
                ResponseDTO responseDTO = customerWalletMaintenanceRepository.save(request, dto);
+							 if(responseDTO!=null && responseDTO.getData()==null && responseDTO.getMessage()!=null){
+								return MaintenanceResponseDto.builder().responseStatus("RJCT").originalMessageNarration(responseDTO.getMessage()).build();
+							}
             return webClient.getFirstInstance(responseDTO, MaintenanceResponseDto.class);
         } catch (Exception e) {
             log.info("updateCustomerDefaultAccount() fails, reason: {}", e.getLocalizedMessage());
