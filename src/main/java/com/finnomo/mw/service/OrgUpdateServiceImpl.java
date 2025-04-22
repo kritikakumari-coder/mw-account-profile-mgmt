@@ -162,77 +162,67 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		log.info("boRequest validated, requestType: {}", orgUpdateDto.getRequestType());
 
 		Long agentId = Utility.getAgentId(request);
-		
-		//wps pdd changes
-		log.info("checking for duplicate and primary CC.");
-		List<OrgCC> orgCCList;
-		OrgUpdateDetailDto orgUpdateDetailDto = (OrgUpdateDetailDto)orgUpdateDto;
-		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
-		if(updateDetails!=null && !CollectionUtils.isEmpty(updateDetails.getCcList()))
-		{
-			orgCCList=updateDetails.getCcList();
-			log.info("adding cc details. size : {}",updateDetails.getCcList().size());
-			if(orgCCList.size()>maxCCLimit)
-			{
-				log.info("max of {} CC allowed.",maxCCLimit);
-				return responseDTOBuilder.build(ResponseCodeConstant.MAX_CC_LIMIT_BREACHED,new Object[]{maxCCLimit});
-			}
-			log.info("ccList : {}",orgCCList);
-			log.info("checking for duplicate and primary cc.");
-			Set<String> uniqueCcNos = new HashSet<>();
-	        Set<String> duplicateCcNos = orgCCList.stream()
-	                .map(OrgCC::getCcNo)
-	                .filter(ccNo -> !uniqueCcNos.add(ccNo)) 
-	                .collect(Collectors.toSet());
-	        if (!duplicateCcNos.isEmpty()) {
-	        	log.info("duplicte cc no in request.");
-	        	return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
-	        }
-	        Optional<OrgCC> primaryCC = orgCCList.stream()
-	        	    .filter(orgCC -> Boolean.TRUE.equals(orgCC.getIsPrimary())) 
-	        	    .findFirst();
-			if(!primaryCC.isPresent())
-			{
-				log.info("no primary cc found.");
-				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
-			}
-			log.info("primary cc found.");
-			orgCCList.forEach(cc -> {
-				cc.setPrimaryCCNo(primaryCC.get().getCcNo()); // Set primary CC No
-				cc.setOrgId(orgUpdateDto.getCustomerId()); // Set Org ID
-			});
-			log.info("PrimaryCCN and OrgId updated for all CCs.");
-			OrgCC searchCriteria=OrgCC.builder().orgId(orgUpdateDto.getCustomerId()).isDelinked(false).build();
-			List<OrgCC> existingOrgCCList=webClient.getActiveCCDetails(searchCriteria);
-			log.info("existingOrgCCList : {}",existingOrgCCList);
-			log.info("going to check if a new CC already exists.");
-			List<String> newCCList=new ArrayList<>();
-			for(OrgCC orgCC : orgCCList)
-			{
-				if(orgCC.getId()==null)
-				{
-					log.info("its a new CC.");
-					newCCList.add(orgCC.getCcNo());
-					orgCC.setWpsStatus(OrgWpsStatus.PENDING);
-					orgCC.setM2pEntityId(orgCC.getCcNo());
+		// wps pdd changes
+		if (BORequestType.ORGANIZATION_UPDATE.equals(orgUpdateDto.getRequestType())) {
+			log.info("checking for duplicate and primary CC.");
+			List<OrgCC> orgCCList;
+			OrgUpdateDetailDto orgUpdateDetailDto = (OrgUpdateDetailDto) orgUpdateDto;
+			OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
+			if (updateDetails != null && !CollectionUtils.isEmpty(updateDetails.getCcList())) {
+				orgCCList = updateDetails.getCcList();
+				log.info("adding cc details. size : {}", updateDetails.getCcList().size());
+				log.info("ccList : {}", orgCCList);
+				log.info("checking for duplicate and primary cc.");
+				Set<String> uniqueCcNos = new HashSet<>();
+				Set<String> duplicateCcNos = orgCCList.stream()
+						.map(OrgCC::getCcNo)
+						.filter(ccNo -> !uniqueCcNos.add(ccNo))
+						.collect(Collectors.toSet());
+				if (!duplicateCcNos.isEmpty()) {
+					log.info("duplicte cc no in request.");
+					return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
 				}
+				Optional<OrgCC> primaryCC = orgCCList.stream()
+						.filter(orgCC -> Boolean.TRUE.equals(orgCC.getIsPrimary()))
+						.findFirst();
+				if (!primaryCC.isPresent()) {
+					log.info("no primary cc found.");
+					return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+				}
+				log.info("primary cc found.");
+				orgCCList.forEach(cc -> {
+					cc.setPrimaryCCNo(primaryCC.get().getCcNo()); // Set primary CC No
+					cc.setOrgId(orgUpdateDto.getCustomerId()); // Set Org ID
+				});
+				log.info("PrimaryCCN and OrgId updated for all CCs.");
+				OrgCC searchCriteria = OrgCC.builder().orgId(orgUpdateDto.getCustomerId()).isDelinked(false).build();
+				List<OrgCC> existingOrgCCList = webClient.getActiveCCDetails(searchCriteria);
+				log.info("existingOrgCCList : {}", existingOrgCCList);
+				log.info("going to check if a new CC already exists.");
+				List<String> newCCList = new ArrayList<>();
+				for (OrgCC orgCC : orgCCList) {
+					if (orgCC.getId() == null) {
+						log.info("its a new CC.");
+						newCCList.add(orgCC.getCcNo());
+						orgCC.setWpsStatus(OrgWpsStatus.PENDING);
+						orgCC.setM2pEntityId(orgCC.getCcNo());
+					}
+				}
+				log.info("newCCList : {}", newCCList);
+				List<OrgCC> duplicateCCList = webClient.checkForDuplicateCC(newCCList);
+				if (duplicateCCList == null) {
+					log.info("could not fetch duplicateCCList.");
+					return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+				}
+				if (!CollectionUtils.isEmpty(duplicateCCList)) {
+					log.info("duplicate CC found.");
+					return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+				}
+				log.info("request validated. no duplicate CC found.");
+				updateDetails.setCcList(orgCCList);
+				updateDetails.setExistingCcList(existingOrgCCList);
+				orgUpdateDetailDto.setUpdateDetails(updateDetails);
 			}
-			log.info("newCCList : {}",newCCList);
-			List<OrgCC> duplicateCCList=webClient.checkForDuplicateCC(newCCList);
-			if(duplicateCCList==null)
-			{
-				log.info("could not fetch duplicateCCList.");
-				return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
-			}
-			if(!CollectionUtils.isEmpty(duplicateCCList))
-			{
-				log.info("duplicate CC found.");
-				return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
-			}
-			log.info("request validated. no duplicate CC found.");
-			updateDetails.setCcList(orgCCList);
-			updateDetails.setExistingCcList(existingOrgCCList);
-			orgUpdateDetailDto.setUpdateDetails(updateDetails);
 		}
 
 		// for KYC document i.e; CR, dont update details without ticketing
