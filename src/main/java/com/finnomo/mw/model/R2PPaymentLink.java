@@ -27,14 +27,8 @@ public class R2PPaymentLink {
     private Long requesterId; //requester
     @Column(name = "REQUESTEE_ID")
     private Long requesteeId;
-    @Column(name = "PAYMENT_LINK")
-    private String paymentLink;
-    @Column(name = "SHORT_PAYMENT_LINK")
-    private String shortPaymentLink;
     @Column(name = "PAYMENT_UNIQUE_CODE")
     private String paymentUniqueCode;
-    @Column(name = "LINK_URL_UNIQUE_CODE")
-    private String linkUrlUniqueCode;
     @Column(name = "DEEP_LINK")
     private String deepLink;
     @Column(name = "AMOUNT")

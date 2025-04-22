@@ -14,10 +14,7 @@ public class R2PPaymentLinkDTO {
 	private Long id;
 	private Long requesterId;
 	private Long requesteeId;
-	private String paymentLink;
-	private String shortPaymentLink;
 	private String paymentUniqueCode;
-	private String linkUrlUniqueCode;
 	private String deepLink;
 	private Double amount;
 	private String requesterRemarks;

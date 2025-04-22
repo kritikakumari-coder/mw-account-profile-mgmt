@@ -136,9 +136,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .amount(r2PRequestMoneyDto.getAmount())
                     .apiName(api)
                     .paymentUniqueCode(paymentCode)
-                    .paymentLink("")
-                    .shortPaymentLink("")
-                    .linkUrlUniqueCode("")
                     .deepLink(deepLink)
                     .requesterRemarks(r2PRequestMoneyDto.getRemarks())
                     .status(R2PPaymentLink.Status.PENDING)
@@ -160,8 +157,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .requesteeMobile(payerCustomerProfile.getMobile())
                     .deepLink(deepLink)
                     .amount(savedPaymentLink.getAmount())
-                    .paymentLink("")
-                    .shortPaymentLink("")
                     .paymentUniqueCode(savedPaymentLink.getPaymentUniqueCode())
                     .param1(savedPaymentLink.getParam1())
                     .param2(savedPaymentLink.getParam2())
@@ -227,7 +222,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     @Override
     public ResponseDTO updatePaymentLinkStatus(R2PRequestDto r2PRequestDto) {
         ResponseDTO responseDTO = new ResponseDTO();
-        log.info("cleaned status value : {}", r2PRequestDto.getStatus());
+        log.info("r2p request dto : {}", r2PRequestDto);
         if (isValidStatus(r2PRequestDto.getStatus().name())) {
             int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus(), r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getRemarks(), r2PRequestDto.getTxnId());
             log.info("Updated row status of payment link Status row status {}", result);
@@ -415,10 +410,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .requesteeId(paymentModel.get().getRequesteeId())
                     .requesteeId(paymentModel.get().getRequesteeId())
                     .paymentUniqueCode(paymentModel.get().getPaymentUniqueCode())
-                    .shortPaymentLink(paymentModel.get().getShortPaymentLink())
                     .createdTime(paymentModel.get().getCreatedTime())
                     .isActive(paymentModel.get().getIsActive()).isFavourite(paymentModel.get().getIsFavourite())
-                    .linkUrlUniqueCode(paymentModel.get().getLinkUrlUniqueCode())
                     .requesterId(customerRequesterProfile.getCustomerId())
                     .requesterName(customerRequesterProfile.getFirstName() +" "+ customerRequesterProfile.getLastName())
                     .requesterMobile(customerRequesterProfile.getMobile())
@@ -471,10 +464,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                         .requesterName(receiverCustomerProfile.getFirstName() + " " + receiverCustomerProfile.getLastName())
                         .requesterId(receiverCustomerProfile.getCustomerId())
                         .requesterMobile(receiverCustomerProfile.getMobile())
-                        .paymentLink(r2PPaymentLink.getPaymentLink())
                         .deepLink(deepLink)
-                        .linkUrlUniqueCode(r2PPaymentLink.getLinkUrlUniqueCode())
-                        .shortPaymentLink(r2PPaymentLink.getShortPaymentLink())
                         .status(r2PPaymentLink.getStatus().name())
                         .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
                         .paymentUniqueCode(r2PPaymentLink.getPaymentUniqueCode())
@@ -762,9 +752,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .requesteeName(requesteeProfile.getFirstName() + " " + requesteeProfile.getLastName())
                     .requesteeMobile(requesteeProfile.getMobile())
                     .deepLink(deepLink)
-                    .paymentLink("")
-                    .shortPaymentLink("")
-                    .linkUrlUniqueCode("")
                     .status(link.getStatus().name())
                     .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
                     .requestText(requestText)
