@@ -18,6 +18,7 @@ import javax.validation.Valid;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -140,6 +141,9 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	
 	@Autowired
 	private CustomerKycRepository customerKycRepository;
+	
+	@Value("${max.cc.limit}")
+	private Integer maxCCLimit;
 	
 
 	private static Set<String> signatoryIgnoreFields = new HashSet<>(Arrays.asList("idDetails", "currentAddress",
