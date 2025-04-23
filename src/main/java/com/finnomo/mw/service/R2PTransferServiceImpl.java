@@ -1,0 +1,842 @@
+package com.finnomo.mw.service;
+
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.EngagementConstants;
+import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.*;
+import com.finnomo.mw.enums.NotificationChannels;
+import com.finnomo.mw.enums.UserSubType;
+import com.finnomo.mw.enums.UserType;
+import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.R2PPaymentLink;
+import com.finnomo.mw.model.TransactionConfiguration;
+import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.R2PRepository;
+import com.finnomo.mw.util.*;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.servlet.http.HttpServletRequest;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static com.finnomo.mw.constants.ResponseCodeConstant.*;
+import static com.finnomo.mw.constants.ResponseConstant.R2P_REQUESTS_EXCEEDED;
+import static com.finnomo.mw.enums.TransactionType.REQUEST_MONEY;
+import static com.finnomo.mw.model.R2PPaymentLink.Status.REJECTED;
+
+@Slf4j
+@Service
+public class R2PTransferServiceImpl implements IR2PTransferService {
+
+    @Value("${merchant.domain.uri.prefix}")
+    private String uriPrefix;
+
+    @Value("${merchant.payment.link}")
+    private String paymentLink;
+
+    @Value("${call.center.help.details}")
+    private String customerCareHelp;
+
+    @Value("${sms.call.center.help.details}")
+    private String smscustomerCareHelp;
+
+    @Value("${qcb.message.id.prefix}")
+    private String qcbMessageIdPrefix;
+
+    @Value("${appLink.ipay}")
+    private String appLink;
+
+    @Value("${r2p.deep.link}")
+    private String deepLink;
+
+    @Autowired
+    WebClientUtility webClientUtility;
+
+    @Autowired
+    R2PRepository r2PRepository;
+
+    @Autowired
+    private MerchantPaymentLinkUtil merchantPaymentLinkUtil;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    @Autowired
+    TransactionConfigurationServiceImpl transactionConfigurationService;
+
+    @Autowired
+    CustomerProfileRepository customerProfileRepository;
+
+    @Autowired
+    private ResponseDTOBuilder responseDTOBuilder;
+
+    @Autowired
+    private Producer producer;
+
+    public static final String DD_MM_YYYY_HH_MM_SS_AA = "dd-MM-yyyy hh:mm:ss aa";
+
+    public static final String REQUEST_SENT = "Request Sent";
+
+    public static final String REQUEST_RECEIVED = "Request Received";
+
+    /**
+     * This method generated a payment link for R2P transfer using existing merhcnatPaymentLink Util
+     *
+     * @param api
+     * @param request
+     * @param r2PRequestMoneyDto
+     * @return
+     * @author: Faizan Salamat
+     */
+    @Transactional
+    @Override
+    public ResponseDTO createPaymentLink(String api, HttpServletRequest request, R2PRequestMoneyDto r2PRequestMoneyDto) {
+        log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
+        Long linkCreatorCustomerID = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
+        log.info("customer Id from header : {}", linkCreatorCustomerID);
+        ResponseDTO transactionResponse = new ResponseDTO();
+        R2PPaymentLinkDTO paymentLinkDTO;
+        try {
+
+            //Payment link is generated same as it is generated for merchant.
+            String paymentCode = merchantPaymentLinkUtil.generatePaymentCode();
+            while (r2PRepository.findByPaymentUniqueCodeAndIsActive(paymentCode, true) != null)
+                paymentCode = merchantPaymentLinkUtil.generatePaymentCode();
+            log.info("payment code : {}", paymentCode);
+
+
+            CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
+                    .findByCustomerIdAndUserTypeAndUserSubType(linkCreatorCustomerID, UserType.CUSTOMER, UserSubType.SELF);
+
+
+            CustomerProfile payerCustomerProfile = customerProfileRepository
+                    .findFirstByMobileAndUserTypeAndUserSubType(r2PRequestMoneyDto.getRequesteeMobileNumber(), //payerDetails
+                            UserType.CUSTOMER, UserSubType.SELF);
+            log.info("fetched customer to by mobile for payment link : {}", payerCustomerProfile);
+
+            R2PPaymentLink r2PPaymentLink = R2PPaymentLink.builder()
+                    .requesterId(linkCreatorCustomerID) //who ask for Moneey --> Link creator
+                    .requesteeId(payerCustomerProfile.getCustomerId()) //who will pay the amount
+                    .requestBody(r2PRequestMoneyDto.toString())
+                    .amount(r2PRequestMoneyDto.getAmount())
+                    .apiName(api)
+                    .paymentUniqueCode(paymentCode)
+                    .deepLink(deepLink)
+                    .requesterRemarks(r2PRequestMoneyDto.getRemarks())
+                    .status(R2PPaymentLink.Status.PENDING)
+                    .isActive(true)
+                    .requestMethod(request.getMethod())
+                    .createdTime(DateUtility.getCurrentTimeStamp())
+                    .updateTimeStamp(DateUtility.getCurrentTimeStamp())
+                    .param1(r2PRequestMoneyDto.getFileIds()) // Param1 will be used to store the comma separated fileIds coming from the FE
+                    .build();
+            log.info("payment link entity builder : {}", r2PPaymentLink.toString());
+            R2PPaymentLink savedPaymentLink = r2PRepository.save(r2PPaymentLink);
+            log.info("payment link entity saved successfully! : {}", savedPaymentLink);
+
+            paymentLinkDTO = R2PPaymentLinkDTO.builder()
+                    .id(savedPaymentLink.getId())
+                    .requesteeId(payerCustomerProfile.getCustomerId()) //requesteeId  who will pay the amount
+                    .status(savedPaymentLink.getStatus().name())
+                    .requesteeName(payerCustomerProfile.getFirstName())
+                    .requesteeMobile(payerCustomerProfile.getMobile())
+                    .deepLink(deepLink)
+                    .amount(savedPaymentLink.getAmount())
+                    .paymentUniqueCode(savedPaymentLink.getPaymentUniqueCode())
+                    .param1(savedPaymentLink.getParam1())
+                    .param2(savedPaymentLink.getParam2())
+                    .requesterName(linkCreatorCustomerProfile.getFirstName() + " " + linkCreatorCustomerProfile.getLastName())
+                    .requesterMobile(linkCreatorCustomerProfile.getMobile())
+                    .requesterRemarks(savedPaymentLink.getRequesterRemarks())
+                    .requesteeRemarks(savedPaymentLink.getRequesteeRemarks())
+                    .build();
+
+            log.info("payment link entity saved successfully! : {}", paymentLinkDTO);
+
+            // generate notifications
+            sendPaymentLinkNotificationToRequestee(request, paymentLinkDTO);
+
+        } catch (Exception exception) {
+            log.info(" error occurred while creating payment link! : {}", exception.getMessage());
+            transactionResponse = responseDTOBuilder.build(EXCEPTION_CODE);
+            return transactionResponse;
+        }
+        transactionResponse = responseDTOBuilder.build(SUCCESS_CODE, paymentLinkDTO);
+        return transactionResponse;
+
+    }
+
+    @Override
+    public ResponseDTO isValidStatusForR2PRequestCreation(HttpServletRequest request) {
+
+        try{
+            Long linkCreatorCustomerID = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
+            log.info("Checking active R2P links for customer ID: {} on date: {}", linkCreatorCustomerID, new Date());
+            List<R2PPaymentLink> r2PPaymentLinks = r2PRepository.findActiveLinksTodayByRequesterId(linkCreatorCustomerID);
+            log.info("Active R2P links for customer ID: {} are: {}", linkCreatorCustomerID, r2PPaymentLinks);
+            TransactionConfiguration transactionConfiguration = transactionConfigurationService.findTransactionByTransactionType("REQUEST_MONEY");
+            log.info("Transaction Config: Req/Day={}, IsActive={}", transactionConfiguration.getRequestPerDay(), transactionConfiguration.getIsActive());
+            R2PPaymentStatusDTO r2PPaymentStatusDTO = new R2PPaymentStatusDTO();
+            int allowedRequests = Math.toIntExact(transactionConfiguration.getRequestPerDay());
+            int currentRequests = r2PPaymentLinks.size();
+            log.info("Daily limit exceeded. Allowed: {}, Current: {}", allowedRequests, currentRequests);
+            if (currentRequests > allowedRequests) {
+                log.error("Daily limit exceeded. Allowed: {}, Current: {}", allowedRequests, currentRequests);
+                r2PPaymentStatusDTO.setAllowed(false);
+                r2PPaymentStatusDTO.setMessage(R2P_REQUESTS_EXCEEDED);
+                return responseDTOBuilder.build(SUCCESS_CODE, r2PPaymentStatusDTO);
+            }
+            r2PPaymentStatusDTO.setAllowed(true);
+            r2PPaymentStatusDTO.setMessage("You can proceed with the request money link creation");
+            return responseDTOBuilder.build(SUCCESS_CODE, r2PPaymentStatusDTO);
+        } catch (Exception exception) {
+            log.info("Error occurred while checking payment link creation status : {}", exception.getMessage());
+            return responseDTOBuilder.build(EXCEPTION_CODE);
+        }
+    }
+
+    /**
+     * This method updates the payment link status from pending to success, expire etc based on the transaction status.
+     *
+     * @param r2PRequestDto
+     * @return
+     * @author: Faizan Salamat
+     */
+
+    @Transactional
+    @Override
+    public ResponseDTO updatePaymentLinkStatus(R2PRequestDto r2PRequestDto) {
+        ResponseDTO responseDTO = new ResponseDTO();
+        log.info("r2p request dto : {}", r2PRequestDto);
+        if (isValidStatus(r2PRequestDto.getStatus().name())) {
+            int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus(), r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getRemarks(), r2PRequestDto.getTxnId());
+            log.info("Updated row status of payment link Status row status {}", result);
+            entityManager.flush();
+            if (result > 0) {
+                if(r2PRequestDto.getStatus()== REJECTED){
+                    log.info("payment link rejected by the payer");
+                    sendPaymentLinkRejectNotificationToRequester(r2PRequestDto);
+                    log.info("payment link rejected notification sent to the requester {}",r2PRequestDto.getStatus());
+                }else{
+                  log.info("Payment link status updated successfully, but we dont have to send the Notification");
+                }
+                responseDTO.setMessage("Payment Link Status Updated!");
+                responseDTO.setStatus("Success");
+                responseDTO.setStatusCode(SUCCESS_CODE);
+                return responseDTO;
+            }
+            responseDTO.setMessage("Unable to Update Payment Link Status!");
+            responseDTO.setStatus("Error");
+            responseDTO.setStatusCode(FAILURE_CODE);
+            return responseDTO;
+        }
+        return responseDTO;
+    }
+
+    /**
+     * This method validates the status from the frontend.
+     *
+     * @param status
+     * @return
+     * @author: Faizan Salamat
+     */
+    public boolean isValidStatus(String status) {
+        if (status == null) {
+            return false; // Null check (optional, if you expect null values)
+        }
+        try {
+            // Simply check if the status is part of the enum by calling the .name() method.
+            String statusFromEnum = R2PPaymentLink.Status.valueOf(status).toString(); // This will not throw an exception for valid enums
+            log.info("status value returned from is validStatus() : {}", statusFromEnum);
+
+            return !statusFromEnum.isEmpty();
+        } catch (IllegalArgumentException e) {
+            return false;  // Status is not part of the enum
+        }
+    }
+
+
+    /**
+     * This method expires existing inActive payment links
+     * Scheduled job to expire payment links that have been in PENDING status for longer than the configured expiry period.
+     * The job runs daily at midnight.
+     *
+     * @return
+     */
+
+    @Async
+    public ResponseDTO expirePaymentLink() {
+        try {
+            // Retrieve the configuration for REQUEST_MONEY transactions.
+            TransactionConfiguration config = transactionConfigurationService.findTransactionByTransactionType("REQUEST_MONEY");
+            log.info("Configuration found for REQUEST_MONEY: {}", config);
+
+            // Get the expiry days from configuration
+            Long expiryDays = config.getExpiryDays();
+            log.info("Configuration found for REQUEST_MONEY: expiryDays = {}", expiryDays);
+
+            // Calculate the threshold timestamp. Any payment link created before (now - expiryDays) should be expired.
+            LocalDateTime threshold = LocalDateTime.now().minusDays(expiryDays).truncatedTo(ChronoUnit.DAYS);
+            log.info("Expiring payment links created before: {}", threshold);
+
+            // Find all pending links with a createdTime before the threshold.
+            List<R2PPaymentLink> pendingLinks = r2PRepository.findByStatusAndCreatedTimeBefore(
+                    R2PPaymentLink.Status.PENDING, Timestamp.valueOf(threshold)
+            );
+
+            if (pendingLinks.isEmpty()) {
+                log.info("No payment links found for expiration");
+            } else {
+                log.info("Found {} Pending payment links to expire", pendingLinks.size());
+                pendingLinks.forEach(link -> {
+                    // Calculate new expiry timestamp: creation time + expiryDays
+                    LocalDateTime newExpiryDate = link.getCreatedTime().toLocalDateTime().plusDays(expiryDays);
+                    link.setExpiryTimeStamp(Timestamp.valueOf(newExpiryDate));
+                    link.setStatus(R2PPaymentLink.Status.EXPIRED);
+                    // Save the updated link
+                    r2PRepository.saveAndFlush(link);
+                    // generate notifications
+                    sendPaymentLinkExpiryNotificationToLinkCreator(link);
+                    log.info("Expired link ID: {} with new expiry timestamp: {}", link.getId(), link.getExpiryTimeStamp());
+                });
+            }
+            log.info("Payment link expiration process completed successfully");
+        } catch (Exception e) {
+            log.error("Error in expiration job: {}", ExceptionUtils.getRootCauseMessage(e));
+            return responseDTOBuilder.build(EXCEPTION_CODE);
+        }
+        return responseDTOBuilder.build(SUCCESS_CODE, "Expire payment link job executed successfully.");
+    }
+
+    public void sendPaymentLinkExpiryNotificationToLinkCreator(R2PPaymentLink paymentLink) {
+        log.info("paymentLink - sendPaymentLinkNotificationToRequestee method()   : {} ", paymentLink.getRequesterId());
+        CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
+                .findByCustomerIdAndUserTypeAndUserSubType(paymentLink.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
+        log.info("linkCreator profile - notification method()   : {} ", linkCreatorCustomerProfile);
+        /// we might use this to send expiry notification to the Payer as well in future
+        //        // fetch sender profile
+        //        CustomerProfile senderProfile = customerProfileRepository
+        //                .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
+        //        log.info("sender profile - notification method()   : {} ", senderProfile);
+
+        sendNotificationToLinkCreator(paymentLink,linkCreatorCustomerProfile);
+    }
+    private void sendNotificationToLinkCreator(R2PPaymentLink paymentLink, CustomerProfile linkCreatorCustomerProfile) {
+
+        String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
+                DD_MM_YYYY_HH_MM_SS_AA);
+        // For Payer
+        Map<String, Object> payerMap = new HashMap<>();
+        payerMap.put(EngagementConstants.FIRST_NAME, linkCreatorCustomerProfile.getFullName());
+        payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName()+" "+ linkCreatorCustomerProfile.getLastName());
+        payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
+        payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
+        payerMap.put(EngagementConstants.RECEIVER_NUMBER, linkCreatorCustomerProfile.getMobile());
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
+        payerMap.put(EngagementConstants.APP_LINK, paymentLink.getDeepLink());
+        payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLink.getAmount()));
+        log.info("payer map for notifications  - notification method()   : {} ", payerMap);
+
+        // sending payment link in notification to the receiver
+        QueueDTO queueDTO = QueueDTO.builder().customerId(linkCreatorCustomerProfile.getCustomerId())
+                .lang(linkCreatorCustomerProfile.getAppLanguage()).requestId(System.currentTimeMillis())
+                .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
+        log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
+        // send email, sms and in app notification to customer
+        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_EXPIRY);
+        //producer.sendEmailAndSmsToTopic(queueDTO); // TODO: Turned off By Business team
+        //log.info("send email and sms notifications  - notification method()");
+
+        queueDTO.setActionType("R2P_PAYMENT");
+        producer.sendInAppNotificationToTopic(queueDTO);
+        log.info("send in app notifications  - notification method()");
+    }
+
+
+    /**
+     * This method decodes the payment link by unique payment
+     * code and returns all the information related to the payment link
+     *
+     * @param request
+     * @param r2PRequestDto
+     * @return
+     * @author: Faizan Salamat
+     */
+    @Override
+    public ResponseEntity<Object> decodePaymentCode(HttpServletRequest request, R2PRequestDto r2PRequestDto) {
+        Long requestId = 0L;
+        ResponseDTO responseDTO = null;
+        try {
+            requestId = Utility.getRequestId(request);
+            log.info("Checking payment code : {} for request id : {}", r2PRequestDto.getPaymentUniqueCode(), requestId);
+            // JPQL checks if the status is not equal to EXPIRED.
+            Optional<R2PPaymentLink> paymentModel = r2PRepository.findByIsActiveAndNotIsExpiredAndPaymentUniqueCode(true, String.valueOf(R2PPaymentLink.Status.EXPIRED), r2PRequestDto.getPaymentUniqueCode());
+            log.info("paymentModel returned from DB : {}", paymentModel);
+
+            if (!paymentModel.isPresent()) {
+                log.info("No data available for payment code : {}", r2PRequestDto.getPaymentUniqueCode());
+                responseDTO = responseDTOBuilder.build(ResponseCodeConstant.INVALID_PAYMENT_LINK);
+                return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+            }
+            CustomerProfile customerRequesteeProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(paymentModel.get().getRequesteeId(),UserType.CUSTOMER, UserSubType.SELF);
+            log.info("customerRequesteeProfile : {} ", customerRequesteeProfile);
+
+            CustomerProfile customerRequesterProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(paymentModel.get().getRequesterId(),UserType.CUSTOMER, UserSubType.SELF);
+            log.info("customerRequesterProfile : {} ", customerRequesterProfile);
+
+            if (ObjectUtils.isEmpty(customerRequesteeProfile) || ObjectUtils.isEmpty(customerRequesterProfile)) {
+                log.info("No Customer profile found");
+                responseDTO = responseDTOBuilder.build(ResponseCodeConstant.PROFILE_DOES_NOT_EXIST_CODE);
+                return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+            }
+            R2PPaymentLinkDTO response = R2PPaymentLinkDTO.builder()
+                    .id(paymentModel.get().getId())
+                    .requesteeId(paymentModel.get().getRequesteeId())
+                    .requesteeId(paymentModel.get().getRequesteeId())
+                    .paymentUniqueCode(paymentModel.get().getPaymentUniqueCode())
+                    .createdTime(paymentModel.get().getCreatedTime())
+                    .isActive(paymentModel.get().getIsActive()).isFavourite(paymentModel.get().getIsFavourite())
+                    .requesterId(customerRequesterProfile.getCustomerId())
+                    .requesterName(customerRequesterProfile.getFirstName() +" "+ customerRequesterProfile.getLastName())
+                    .requesterMobile(customerRequesterProfile.getMobile())
+                    .requesteeId(customerRequesteeProfile.getCustomerId())
+                    .requesteeName(customerRequesteeProfile.getFirstName() +" "+ customerRequesteeProfile.getLastName())
+                    .requesteeMobile(customerRequesteeProfile.getMobile())
+                    .build();
+            log.info("paymentLinkDto builder : {} ", response);
+            log.info("Successfully decoded payment code : {} ", r2PRequestDto.getPaymentUniqueCode());
+            responseDTO = responseDTOBuilder.build(SUCCESS_CODE, response);
+            return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+        } catch (Exception e) {
+            log.error("error while decoding payment code : {}", r2PRequestDto.getPaymentUniqueCode());
+            responseDTO = responseDTOBuilder.build(EXCEPTION_CODE);
+            return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+        }
+    }
+
+    /**
+     * This method fetches all the payment links along with their statuses to
+     * show in the transaction list screen on app side
+     *
+     * @param request
+     * @return
+     * @author: Faizan Salamat
+     */
+    @Override
+    public ResponseDTO getAllPaymentLinksByRequesteeId(HttpServletRequest request) {
+        ResponseDTO responseDTO = new ResponseDTO();
+        Long customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
+        List<R2PPaymentLink> r2PPaymentLinkList = r2PRepository.findActiveLinksByRequesteeAndRequesterId(customerId);
+        List<R2PPaymentLinkDTO> r2PPaymentLinkDTOList = new ArrayList<>();
+        if (!r2PPaymentLinkList.isEmpty()) {
+            log.info("r2PPaymentLinkList  : {} ", r2PPaymentLinkList);
+            for (R2PPaymentLink r2PPaymentLink : r2PPaymentLinkList) {
+                String paymentLinkTypeIdentifier = "To Receive";
+                String requestText = "Request Sent";
+                // if customerId is equal to requesteeId then the status will be 'To Pay' else the status would be 'To Receive'
+                if (customerId.equals(r2PPaymentLink.getRequesteeId())) {
+                    paymentLinkTypeIdentifier = "To Pay";
+                    requestText = "Request Received";
+                }
+                CustomerProfile receiverCustomerProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(customerId, UserType.CUSTOMER, UserSubType.SELF);
+                CustomerProfile senderCustomerProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(r2PPaymentLink.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
+                R2PPaymentLinkDTO r2PPaymentLinkDTO = R2PPaymentLinkDTO.builder()
+                        .id(r2PPaymentLink.getId())
+                        .requesteeMobile(senderCustomerProfile.getMobile())
+                        .requesteeId(senderCustomerProfile.getCustomerId())
+                        .requesteeName(senderCustomerProfile.getFirstName() + " " + senderCustomerProfile.getLastName())
+                        .requesterName(receiverCustomerProfile.getFirstName() + " " + receiverCustomerProfile.getLastName())
+                        .requesterId(receiverCustomerProfile.getCustomerId())
+                        .requesterMobile(receiverCustomerProfile.getMobile())
+                        .deepLink(deepLink)
+                        .status(r2PPaymentLink.getStatus().name())
+                        .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
+                        .paymentUniqueCode(r2PPaymentLink.getPaymentUniqueCode())
+                        .createdTime(r2PPaymentLink.getCreatedTime())
+                        .requestText(requestText)
+                        .amount(r2PPaymentLink.getAmount())
+                        .param1(r2PPaymentLink.getParam1()) // param1 contains fileIds of uploaded attachments
+                        .param2(r2PPaymentLink.getParam2()) // param2 contains txnId. for the case of paid and partial paid only
+                        .requesterRemarks(r2PPaymentLink.getRequesterRemarks())
+                        .requesteeRemarks(r2PPaymentLink.getRequesteeRemarks())
+                        .build();
+                r2PPaymentLinkDTOList.add(r2PPaymentLinkDTO);
+            }
+        }
+        log.info("r2PPaymentLinkListDto   : {} ", r2PPaymentLinkDTOList);
+        return responseDTOBuilder.build(SUCCESS_CODE, r2PPaymentLinkDTOList);
+    }
+
+    public void sendPaymentLinkNotificationToRequestee(HttpServletRequest request, R2PPaymentLinkDTO paymentLinkDTO) {
+
+
+        Long linkCreatorCustomerIdFromHeader = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID)); //the Person who ceates the link (SENDER)
+        log.info("linkCreatorCustomerIdFromHeader - notification method()   : {} ", linkCreatorCustomerIdFromHeader);
+        CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
+                .findByCustomerIdAndUserTypeAndUserSubType(linkCreatorCustomerIdFromHeader, UserType.CUSTOMER, UserSubType.SELF);
+        log.info("linkCreatorCustomerProfile profile - notification method()   : {} ", linkCreatorCustomerProfile);
+
+        // fetch sender profile
+        CustomerProfile senderProfile = customerProfileRepository
+                .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
+        log.info("sender profile - notification method()   : {} ", senderProfile);
+
+        ////sendNotificationToLinkCreator(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);// TODO: we Need Content From Bussiness
+
+        sendNotificationToPayer(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);
+    }
+
+    public void sendPaymentLinkRejectNotificationToRequester(R2PRequestDto r2PRequestDto) {
+        R2PPaymentLink r2PPaymentLink= r2PRepository.findByPaymentUniqueCodeAndIsActive(r2PRequestDto.getPaymentUniqueCode(), true);
+        log.info("paymentLink - sendRejectPaymentLinkNotificationToRequester method()   : {} ", r2PPaymentLink);
+
+        // Link Creator
+        CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
+                .findByCustomerIdAndUserTypeAndUserSubType(r2PPaymentLink.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
+        log.info("Requester profile - notification method()   : {} ", linkCreatorCustomerProfile);
+
+        // Payer profile
+        CustomerProfile payerCustomerProfile = customerProfileRepository
+                .findByCustomerIdAndUserTypeAndUserSubType(r2PPaymentLink.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
+        log.info("Payer profile - notification method()   : {} ", payerCustomerProfile);
+
+        sendNotificationToRequesterForRejection(r2PPaymentLink,linkCreatorCustomerProfile,payerCustomerProfile);
+        log.info("Payment link rejected notification sent to the requester {}",r2PRequestDto);
+    }
+
+
+    private void sendNotificationToRequesterForRejection(R2PPaymentLink paymentLink, CustomerProfile linkCreatorCustomerProfile, CustomerProfile payerCustomerProfile) {
+
+        String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
+                DD_MM_YYYY_HH_MM_SS_AA);
+        // For Payer
+        Map<String, Object> payerMap = new HashMap<>();
+        payerMap.put(EngagementConstants.FIRST_NAME, linkCreatorCustomerProfile.getFullName()); //
+        payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName()+" "+ linkCreatorCustomerProfile.getLastName());
+        payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
+        payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
+        payerMap.put(EngagementConstants.RECEIVER_NUMBER, linkCreatorCustomerProfile.getMobile());
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
+        payerMap.put(EngagementConstants.APP_LINK, paymentLink.getDeepLink());
+        payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLink.getAmount()));
+        log.info("Requester map for notifications  - notification method()   : {} ", payerMap);
+
+        // sending payment link in notification to the receiver
+        QueueDTO queueDTO = QueueDTO.builder().customerId(linkCreatorCustomerProfile.getCustomerId())
+                .lang(linkCreatorCustomerProfile.getAppLanguage()).requestId(System.currentTimeMillis())
+                .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
+        log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
+        // send email, sms and in app notification to customer
+        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_REJECTED);
+        producer.sendEmailAndSmsToTopic(queueDTO);
+        log.info("send email and sms notifications  - notification method()");
+
+        queueDTO.setActionType("R2P_PAYMENT");
+        producer.sendInAppNotificationToTopic(queueDTO);
+        log.info("send in app notifications  - notification method()");
+    }
+
+
+    private void sendNotificationToLinkCreator(HttpServletRequest request, R2PPaymentLinkDTO paymentLinkDTO, CustomerProfile senderProfile, CustomerProfile linkCreatorCustomerProfile) {
+
+        String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
+                DD_MM_YYYY_HH_MM_SS_AA);
+        // For Payer
+        Map<String, Object> payerMap = new HashMap<>();
+        payerMap.put(EngagementConstants.FIRST_NAME, senderProfile.getFullName());
+        payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName()+" "+ linkCreatorCustomerProfile.getLastName());
+        payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
+        payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
+        payerMap.put(EngagementConstants.RECEIVER_NUMBER, linkCreatorCustomerProfile.getMobile());
+        payerMap.put(EngagementConstants.TRANSACTION_REFERENCE_ID, Utility.getRequestId(request));
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
+        payerMap.put(EngagementConstants.APP_LINK, paymentLinkDTO.getDeepLink());
+        payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLinkDTO.getAmount()));
+        log.info("payer map for notifications  - notification method()   : {} ", payerMap);
+
+        // sending payment link in notification to the receiver
+        QueueDTO queueDTO = QueueDTO.builder().customerId(linkCreatorCustomerProfile.getCustomerId())
+                .lang(linkCreatorCustomerProfile.getAppLanguage()).requestId(Utility.getRequestId(request))
+                .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
+        log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
+        // send email, sms and in app notification to customer
+        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_REQUESTER);
+        producer.sendEmailAndSmsToTopic(queueDTO);
+        log.info("send email and sms notifications  - notification method()");
+
+        queueDTO.setActionType("R2P_PAYMENT");
+        producer.sendInAppNotificationToTopic(queueDTO);
+        log.info("send in app notifications  - notification method()");
+    }
+
+    /**
+     * this method is used to send notifications to the PAyer who send money
+     *
+     * @param request
+     * @param paymentLinkDTO
+     * @param senderProfile
+     * @param linkCreatorCustomerProfile
+     */
+    private void sendNotificationToPayer(HttpServletRequest request, R2PPaymentLinkDTO paymentLinkDTO, CustomerProfile senderProfile, CustomerProfile linkCreatorCustomerProfile) {
+
+        String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
+                DD_MM_YYYY_HH_MM_SS_AA);
+        // For Payer
+        Map<String, Object> payerMap = new HashMap<>();
+        payerMap.put(EngagementConstants.FIRST_NAME, senderProfile.getFirstName()+ " "+ senderProfile.getLastName());
+        payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName()+" "+ linkCreatorCustomerProfile.getLastName());
+        payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
+        payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
+        payerMap.put(EngagementConstants.RECEIVER_NUMBER, linkCreatorCustomerProfile.getMobile());
+        payerMap.put(EngagementConstants.TRANSACTION_REFERENCE_ID, Utility.getRequestId(request));
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
+        payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
+        payerMap.put(EngagementConstants.APP_LINK, paymentLinkDTO.getDeepLink());
+        payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLinkDTO.getAmount()));
+        log.info("payer map for notifications  - notification method()   : {} ", payerMap);
+
+        // sending payment link in notification to the receiver
+        QueueDTO queueDTO = QueueDTO.builder().customerId(senderProfile.getCustomerId())
+                .lang(senderProfile.getAppLanguage()).requestId(Utility.getRequestId(request))
+                .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
+        log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
+        // send email, sms and in app notification to customer
+        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_REQUESTEE);
+        producer.sendEmailAndSmsToTopic(queueDTO);
+        log.info("send email and sms notifications  - notification method()");
+        queueDTO.setActionType("R2P_PAYMENT");
+        producer.sendInAppNotificationToTopic(queueDTO);
+        log.info("send in app notifications  - notification method()");
+    }
+    /**
+     * This method fetches all the payment links along with their statuses to
+     * show in the transaction list screen on app side
+     *
+     * @param request
+     * @param filterRequest
+     * @return
+     * @author: Faizan Salamat
+     */
+    @Override
+    public ResponseDTO getAllPaymentLinksByRequesteeIdFilter(HttpServletRequest request, PaymentLinkFilterRequest filterRequest) {
+        final String logPrefix = "PaymentLinkFilter";
+        try {
+            Long loggedInCustomerId = getCustomerIdFromHeader(request);
+            logStartProcess(logPrefix, loggedInCustomerId, filterRequest);
+
+            List<R2PPaymentLink> baseRecords = r2PRepository.findActiveLinksByRequesteeAndRequesterId(loggedInCustomerId);
+            log.info("{} Found {} base records for customer", logPrefix, baseRecords.size());
+
+            List<R2PPaymentLink> filteredLinks = applyFilters(baseRecords, filterRequest, loggedInCustomerId, logPrefix);
+            log.info("{} Filtering complete. {} records remaining", logPrefix, filteredLinks.size());
+            logFilteredIds(filteredLinks, logPrefix);
+
+            List<R2PPaymentLinkDTO> dtoList = convertToDTOs(filteredLinks, loggedInCustomerId, logPrefix);
+
+            return responseDTOBuilder.build(SUCCESS_CODE, dtoList);
+        } catch (NumberFormatException e) {
+            log.error("{} for Customer Id {} Invalid start date and end date format: {} - {}", logPrefix,
+                    request.getHeader(ApplicationConstants.CUSTOMER_ID), filterRequest.getStartDate(),
+                    filterRequest.getEndDate());
+            return responseDTOBuilder.build(EXCEPTION_CODE, "Invalid start date and end date format");
+        } catch (Exception e) {
+            log.error("{} Unexpected error processing request for customer {}: {}", logPrefix, null, e.getMessage(), e);
+            return responseDTOBuilder.build(EXCEPTION_CODE);
+        }
+    }
+
+    private Long getCustomerIdFromHeader(HttpServletRequest request) {
+        return Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
+    }
+
+    private void logStartProcess(String logPrefix, Long customerId, PaymentLinkFilterRequest filterRequest) {
+        log.info("{} Starting filtering process for customer: {}", logPrefix, customerId);
+        log.info("{} Raw filter request: {}", logPrefix, filterRequest.toString());
+        if (filterRequest.hasStatusFilter()) {
+            log.info("{} Applying status filter: '{}'", logPrefix, filterRequest.getStatus());
+        }
+        if (filterRequest.hasRequestTypeFilter()) {
+            log.info("{} Applying request type filter: '{}'", logPrefix, filterRequest.getRequestType());
+        }
+        if (filterRequest.hasDateFilter()) {
+            log.info("{} Applying date range filter: {} to {}", logPrefix,
+                    filterRequest.getStartDate(), filterRequest.getEndDate());
+        }
+    }
+
+    private List<R2PPaymentLink> applyFilters(List<R2PPaymentLink> links, PaymentLinkFilterRequest filterRequest, Long customerId, String logPrefix) {
+        return links.stream()
+                .filter(link -> {
+                    boolean statusMatch = matchesStatus(link, filterRequest);
+                    if (!statusMatch) {
+                        log.info("{} Filtered out ID {} due to status mismatch", logPrefix, link.getId());
+                    }
+                    return statusMatch;
+                })
+                .filter(link -> {
+                    boolean requestTypeMatch = matchesRequestType(link, customerId, filterRequest);
+                    if (!requestTypeMatch) {
+                        log.info("{} Filtered out ID {} due to request type mismatch", logPrefix, link.getId());
+                    }
+                    return requestTypeMatch;
+                })
+                .filter(link -> {
+                    boolean dateMatch = matchesDateRange(link, filterRequest);
+                    if (!dateMatch) {
+                        log.info("{} Filtered out ID {} due to date range mismatch", logPrefix, link.getId());
+                    }
+                    return dateMatch;
+                })
+                .collect(Collectors.toList());
+    }
+
+    private void logFilteredIds(List<R2PPaymentLink> links, String logPrefix) {
+        List<Long> ids = links.stream().map(R2PPaymentLink::getId).collect(Collectors.toList());
+        log.info("{} Filtered IDs: {}", logPrefix, ids);
+    }
+
+    private List<R2PPaymentLinkDTO> convertToDTOs(List<R2PPaymentLink> links, Long loggedInCustomerId, String logPrefix) {
+        List<R2PPaymentLinkDTO> dtoList = new ArrayList<>();
+        if (links.isEmpty()) {
+            log.info("{} No records available after filtering", logPrefix);
+            return dtoList;
+        }
+
+        log.info("{} Starting DTO conversion for {} records", logPrefix, links.size());
+        for (R2PPaymentLink link : links) {
+            log.info("{} Processing payment link ID: {}", logPrefix, link.getId());
+            // Determine payment link type and corresponding request text
+            String paymentLinkTypeIdentifier = "To Receive";
+            String requestText = REQUEST_SENT;
+            if (loggedInCustomerId.equals(link.getRequesteeId())) {
+                paymentLinkTypeIdentifier = "To Pay";
+                requestText = REQUEST_RECEIVED;
+                log.info("{} ID {} classified as 'To Pay'", logPrefix, link.getId());
+            } else {
+                log.info("{} ID {} classified as 'To Receive'", logPrefix, link.getId());
+            }
+
+            log.info("{} Looking up customer profiles for ID {}", logPrefix, link.getId());
+            CustomerProfile requesterProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
+            CustomerProfile requesteeProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
+
+            if (requesterProfile == null || requesteeProfile == null) {
+                log.warn("{} Missing customer profile for ID {}. Receiver exists: {}, Sender exists: {}",
+                        logPrefix, link.getId(), requesterProfile != null, requesteeProfile != null);
+            }
+
+            R2PPaymentLinkDTO dto = R2PPaymentLinkDTO.builder()
+                    .id(link.getId())
+                    .requesterId(requesterProfile.getCustomerId())
+                    .requesterName(requesterProfile.getFirstName() + " " + requesterProfile.getLastName())
+                    .requesterMobile(requesterProfile.getMobile())
+                    .requesteeId(requesteeProfile.getCustomerId())
+                    .requesteeName(requesteeProfile.getFirstName() + " " + requesteeProfile.getLastName())
+                    .requesteeMobile(requesteeProfile.getMobile())
+                    .deepLink(deepLink)
+                    .status(link.getStatus().name())
+                    .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
+                    .requestText(requestText)
+                    .paymentUniqueCode(link.getPaymentUniqueCode())
+                    .createdTime(link.getCreatedTime())
+                    .amount(link.getAmount())
+                    .param1(link.getParam1())
+                    .param2(link.getParam2())
+                    .requesterRemarks(link.getRequesterRemarks())
+                    .requesteeRemarks(link.getRequesteeRemarks())
+                    .build();
+
+            log.info("{} Created DTO for ID {}: {}", logPrefix, link.getId(), dto);
+            dtoList.add(dto);
+        }
+        log.info("{} Successfully converted {} records to DTOs", logPrefix, dtoList.size());
+        return dtoList;
+    }
+
+    private boolean matchesStatus(R2PPaymentLink link, PaymentLinkFilterRequest filter) {
+        if (!filter.hasStatusFilter()) return true;
+        return filter.getStatus().equalsIgnoreCase(link.getStatus().name());
+    }
+
+    private boolean matchesRequestType(R2PPaymentLink link, Long customerId, PaymentLinkFilterRequest filter) {
+        if (!filter.hasRequestTypeFilter()) {
+            log.info("No request type filter applied");
+            return true;
+        }
+
+        String rt = filter.getRequestType().trim();
+        log.info("Processing request type filter: {}", rt);
+
+        if (!rt.equalsIgnoreCase(REQUEST_SENT) && !rt.equalsIgnoreCase(REQUEST_RECEIVED)) {
+            log.warn("Invalid request type received: {}", rt);
+            return false;
+        }
+
+        boolean isRequestSent = rt.equalsIgnoreCase(REQUEST_SENT);
+        boolean match = isRequestSent ? customerId.equals(link.getRequesterId()) : customerId.equals(link.getRequesteeId());
+
+        log.info("Request type match check - Link ID: {}, Expected: {}, Actual Requester: {}, Actual Requestee: {}, Match: {}",
+                link.getId(),
+                isRequestSent ? "Requester" : "Requestee",
+                link.getRequesterId(),
+                link.getRequesteeId(),
+                match);
+
+        return match;
+    }
+
+    private boolean matchesDateRange(R2PPaymentLink link, PaymentLinkFilterRequest filter) {
+        if (!filter.hasDateFilter()) {
+            log.info("No date filter applied");
+            return true;
+        }
+
+        try {
+            Timestamp created = link.getCreatedTime();
+            Date startDate = filter.getStartDate();
+            Date endDate = filter.getEndDateWithTime();
+
+            log.info("Date filter check - Link ID: {}, Created: {}, Start: {}, End: {}", link.getId(), created, startDate, endDate);
+
+            if (created == null) {
+                log.warn("Link ID {} has null created time - excluding from results", link.getId());
+                return false;
+            }
+
+            if (startDate == null || endDate == null) {
+                log.warn("Invalid date filter parameters - start: {}, end: {}", startDate, endDate);
+                return true;
+            }
+
+            boolean matches = created.after(startDate) && created.before(endDate) ||
+                    created.equals(startDate) ||
+                    created.equals(endDate);
+
+            log.info("Date match result for ID {}: {}", link.getId(), matches);
+            return matches;
+
+        } catch (Exception e) {
+            log.error("Date filtering error for link ID {}: {}", link.getId(), e.getMessage(), e);
+            return false;
+        }
+    }
+
+}

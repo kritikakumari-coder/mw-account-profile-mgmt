@@ -84,8 +84,11 @@ public class WebClientUtility {
 	
 	@Value("${core.report.download.url}")
 	private String coreReportBaseUrl;
-	
-	
+
+	//TODO: no need for this url. remove it after testing
+//	@Value("${mw.payment.base.url}")
+//	private String mwPaymentBaseUrl;
+
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 
@@ -348,7 +351,7 @@ public class WebClientUtility {
 			throw new WebClientException(e.getMessage());
 		}
 	}
-	
+
 	//@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseDTO reassignTickets(String url, UpdateAssignedTicketList agentUpdateDto) {
 		try {
@@ -594,4 +597,13 @@ public class WebClientUtility {
 		}
 	}
 
+	//TODO: no need for this method. remove it after testing
+//	public ResponseDTO initiateR2PTransfer(HttpServletRequest request, Object r2PRequestDto,  String url) {
+//		// Call the r2PInitiateTransferRequest endpoint using WebClient
+//		URI uri = new DefaultUriBuilderFactory(mwPaymentBaseUrl).builder().path(url).build();
+//		log.info("initiateR2PTransfer(), uri: {}", uri);
+//		return webClientBuilder.build().post().uri(uri).bodyValue(r2PRequestDto)
+//				.headers( httpHeaders -> httpHeaders.addAll(getHeaders(request))).retrieve()
+//				.bodyToMono(ResponseDTO.class).block();
+//	}
 }
