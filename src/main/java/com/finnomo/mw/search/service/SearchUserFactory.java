@@ -1,5 +1,6 @@
 package com.finnomo.mw.search.service;
 
+import com.finnomo.mw.service.IR2PTransferService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -51,6 +52,9 @@ public class SearchUserFactory {
 	private SearchWpsDetails searchWpsDetails;
 	@Autowired
 	private SearchCardDetails searchCardDetails;
+
+	@Autowired
+	private IR2PTransferService r2PTransferService;
 
 	public SearchUserService getInstance(SearchUserEnum searchUserEnum) {
 		SearchUserService userService = null;
@@ -110,6 +114,9 @@ public class SearchUserFactory {
 		case CARD_DETAILS:
 			userService = searchCardDetails;
 			break;
+		case REQUEST_MONEY:
+				userService = r2PTransferService;
+				break;
 		default:
 			break;
 		}
