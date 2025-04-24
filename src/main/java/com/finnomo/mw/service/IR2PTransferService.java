@@ -1,15 +1,13 @@
 package com.finnomo.mw.service;
 
-import com.finnomo.mw.dto.PaymentLinkFilterRequest;
-import com.finnomo.mw.dto.R2PRequestDto;
-import com.finnomo.mw.dto.R2PRequestMoneyDto;
-import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.*;
+import com.finnomo.mw.search.service.SearchUserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.servlet.http.HttpServletRequest;
 
-public interface IR2PTransferService {
+public interface IR2PTransferService extends SearchUserService {
     @Transactional
     ResponseDTO createPaymentLink(String api, HttpServletRequest request, R2PRequestMoneyDto r2PRequestMoneyDto);
 
@@ -24,6 +22,8 @@ public interface IR2PTransferService {
     ResponseEntity<Object> decodePaymentCode(HttpServletRequest request, R2PRequestDto r2PRequestDto);
 
     ResponseDTO getAllPaymentLinksByRequesteeId(HttpServletRequest request);
+
+    ResponseDTO getPaymentLinksByPaymentUniqueCode(HttpServletRequest httpServletRequest, R2PRequestLinkInfo r2PRequestLinkInfo);
 
 
     ResponseDTO getAllPaymentLinksByRequesteeIdFilter(HttpServletRequest request, PaymentLinkFilterRequest filterRequest);

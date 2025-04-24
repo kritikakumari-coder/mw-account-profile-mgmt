@@ -68,4 +68,8 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
             "AND e.isActive = true " +
             "AND TRUNC(e.createdTime) = TRUNC(SYSDATE)")
     List<R2PPaymentLink> findActiveLinksTodayByRequesterId(@Param("customerId") Long customerId);
+
+
+    Optional<R2PPaymentLink> findFirstByRequesteeIdAndStatusOrderByCreatedTimeDesc(Long requesteeId,
+                                                                         R2PPaymentLink.Status status);
 }

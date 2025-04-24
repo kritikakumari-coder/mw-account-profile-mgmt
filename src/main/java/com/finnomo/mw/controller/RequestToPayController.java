@@ -2,10 +2,7 @@ package com.finnomo.mw.controller;
 
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.dto.PaymentLinkFilterRequest;
-import com.finnomo.mw.dto.R2PRequestDto;
-import com.finnomo.mw.dto.R2PRequestMoneyDto;
-import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.*;
 import com.finnomo.mw.service.IR2PTransferService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,6 +55,18 @@ public class RequestToPayController {
         ResponseDTO response = r2PTransferService.getAllPaymentLinksByRequesteeId(request);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
+
+
+    @PostMapping(APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_PAYMENT_UNIQUE_CODE)
+    public ResponseEntity<Object> getAllPaymentLinksByPaymentUniqueCode(HttpServletRequest request,
+                                                                        @RequestBody R2PRequestLinkInfo r2PRequestDto) {
+        String api = APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_PAYMENT_UNIQUE_CODE;
+        log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
+        log.info("get r2p payment links by Payment Unique Code with");
+        ResponseDTO response = r2PTransferService.getPaymentLinksByPaymentUniqueCode(request,r2PRequestDto);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
 
     @PostMapping(APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID_FILTER)
     public ResponseEntity<Object> getAllPaymentLinksByCustomerIdFilter(HttpServletRequest request,
