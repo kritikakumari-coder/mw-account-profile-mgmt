@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
 import static com.finnomo.mw.constants.ApplicationConstants.NO_DATA_FOUND;
 import static com.finnomo.mw.constants.ResponseCodeConstant.*;
 import static com.finnomo.mw.constants.ResponseConstant.R2P_REQUESTS_EXCEEDED;
+import static com.finnomo.mw.enums.TransactionType.REQUEST_MONEY;
 import static com.finnomo.mw.model.R2PPaymentLink.Status.REJECTED;
 
 @Slf4j
@@ -716,61 +717,66 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     }
 
     private List<R2PPaymentLinkDTO> convertToDTOs(List<R2PPaymentLink> links, Long loggedInCustomerId, String logPrefix) {
-        List<R2PPaymentLinkDTO> dtoList = new ArrayList<>();
+        List<R2PPaymentLinkDTO> r2PPaymentLinkDTOS = new ArrayList<>();
         if (links.isEmpty()) {
             log.info("{} No records available after filtering", logPrefix);
-            return dtoList;
+            return r2PPaymentLinkDTOS;
         }
-
         log.info("{} Starting DTO conversion for {} records", logPrefix, links.size());
         for (R2PPaymentLink link : links) {
-            log.info("{} Processing payment link ID: {}", logPrefix, link.getId());
-            // Determine payment link type and corresponding request text
-            String paymentLinkTypeIdentifier = "To Receive";
-            String requestText = REQUEST_SENT;
-            if (loggedInCustomerId.equals(link.getRequesteeId())) {
-                paymentLinkTypeIdentifier = "To Pay";
-                requestText = REQUEST_RECEIVED;
-                log.info("{} ID {} classified as 'To Pay'", logPrefix, link.getId());
-            } else {
-                log.info("{} ID {} classified as 'To Receive'", logPrefix, link.getId());
-            }
-
-            log.info("{} Looking up customer profiles for ID {}", logPrefix, link.getId());
-            CustomerProfile requesterProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
-            CustomerProfile requesteeProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
-
-            if (requesterProfile == null || requesteeProfile == null) {
-                log.warn("{} Missing customer profile for ID {}. Receiver exists: {}, Sender exists: {}",
-                        logPrefix, link.getId(), requesterProfile != null, requesteeProfile != null);
-            }
-
-            R2PPaymentLinkDTO dto = R2PPaymentLinkDTO.builder()
-                    .id(link.getId())
-                    .requesterId(requesterProfile.getCustomerId())
-                    .requesterName(requesterProfile.getFirstName() + " " + requesterProfile.getLastName())
-                    .requesterMobile(requesterProfile.getMobile())
-                    .requesteeId(requesteeProfile.getCustomerId())
-                    .requesteeName(requesteeProfile.getFirstName() + " " + requesteeProfile.getLastName())
-                    .requesteeMobile(requesteeProfile.getMobile())
-                    .deepLink(deepLink)
-                    .status(link.getStatus().name())
-                    .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
-                    .requestText(requestText)
-                    .paymentUniqueCode(link.getPaymentUniqueCode())
-                    .createdTime(link.getCreatedTime())
-                    .amount(link.getAmount())
-                    .param1(link.getParam1())
-                    .param2(link.getParam2())
-                    .requesterRemarks(link.getRequesterRemarks())
-                    .requesteeRemarks(link.getRequesteeRemarks())
-                    .build();
-
-            log.info("{} Created DTO for ID {}: {}", logPrefix, link.getId(), dto);
-            dtoList.add(dto);
+            R2PPaymentLinkDTO dto = addRequesterAndRequesteeMissingFieldsForPaymentLink(loggedInCustomerId, logPrefix, link);
+            r2PPaymentLinkDTOS.add(dto);
         }
-        log.info("{} Successfully converted {} records to DTOs", logPrefix, dtoList.size());
-        return dtoList;
+        log.info("{} Successfully converted {} Payment links to DTOs", logPrefix, r2PPaymentLinkDTOS.size());
+        return r2PPaymentLinkDTOS;
+    }
+
+
+    private R2PPaymentLinkDTO addRequesterAndRequesteeMissingFieldsForPaymentLink(Long loggedInCustomerId, String logPrefix, R2PPaymentLink link) {
+        log.info("{} Processing payment link ID: {}", logPrefix, link.getId());
+        // Determine payment link type and corresponding request text
+        String paymentLinkTypeIdentifier = "To Receive";
+        String requestText = REQUEST_SENT;
+        if (loggedInCustomerId.equals(link.getRequesteeId())) {
+            paymentLinkTypeIdentifier = "To Pay";
+            requestText = REQUEST_RECEIVED;
+            log.info("{} ID {} classified as 'To Pay'", logPrefix, link.getId());
+        } else {
+            log.info("{} ID {} classified as 'To Receive'", logPrefix, link.getId());
+        }
+
+        log.info("{} Looking up customer profiles for ID {}", logPrefix, link.getId());
+        CustomerProfile requesterProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
+        CustomerProfile requesteeProfile = customerProfileRepository.findByCustomerIdAndUserTypeAndUserSubType(link.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
+
+        if (requesterProfile == null || requesteeProfile == null) {
+            log.warn("{} Missing customer profile for ID {}. Receiver exists: {}, Sender exists: {}",
+                    logPrefix, link.getId(), requesterProfile != null, requesteeProfile != null);
+        }
+
+        R2PPaymentLinkDTO dto = R2PPaymentLinkDTO.builder()
+                .id(link.getId())
+                .requesterId(requesterProfile.getCustomerId())
+                .requesterName(requesterProfile.getFirstName() + " " + requesterProfile.getLastName())
+                .requesterMobile(requesterProfile.getMobile())
+                .requesteeId(requesteeProfile.getCustomerId())
+                .requesteeName(requesteeProfile.getFirstName() + " " + requesteeProfile.getLastName())
+                .requesteeMobile(requesteeProfile.getMobile())
+                .deepLink(deepLink)
+                .status(link.getStatus().name())
+                .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
+                .requestText(requestText)
+                .paymentUniqueCode(link.getPaymentUniqueCode())
+                .createdTime(link.getCreatedTime())
+                .amount(link.getAmount())
+                .param1(link.getParam1())
+                .param2(link.getParam2())
+                .requesterRemarks(link.getRequesterRemarks())
+                .requesteeRemarks(link.getRequesteeRemarks())
+                .build();
+
+        log.info("{} Created DTO for ID {}: {}", logPrefix, link.getId(), dto);
+        return dto;
     }
 
     private boolean matchesStatus(R2PPaymentLink link, PaymentLinkFilterRequest filter) {
@@ -859,8 +865,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             if (pendingRequestForLoggedInCustomer.isPresent()) {
                 r2PRequestLinkInfo.setPaymentUniqueCode(pendingRequestForLoggedInCustomer.get().getPaymentUniqueCode());
                 r2PRequestLinkInfo.setPendingPaymentLink(true);
+                r2PRequestLinkInfo.setTransactionType(String.valueOf(REQUEST_MONEY));
             } else {
-                r2PRequestLinkInfo.setPaymentUniqueCode(null);
                 r2PRequestLinkInfo.setPendingPaymentLink(false);
             }
             log.info("Pending r2PRequestLinkInfo for R2P bell icon on home Screen : {}", r2PRequestLinkInfo);
@@ -885,14 +891,15 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         log.info("Incoming Request {}", request);
         Long loggedInCustomerId = getCustomerIdFromHeader(request);
         log.info("Logged in customer ID - {} Payment Code - {}", loggedInCustomerId,r2PRequestLinkInfo.getPaymentUniqueCode());
-        R2PPaymentLink r2PPaymentLink = r2PRepository.findByPaymentUniqueCodeAndIsActive(
-                r2PRequestLinkInfo.getPaymentUniqueCode(), true);
+        R2PPaymentLink r2PPaymentLink = r2PRepository.findByPaymentUniqueCodeAndIsActive(r2PRequestLinkInfo.getPaymentUniqueCode(), true);
         log.info("R2P Payment Link : {}", r2PPaymentLink);
         if (r2PPaymentLink == null) {
             log.warn("No active R2P payment link found for code: {}", r2PRequestLinkInfo.getPaymentUniqueCode());
             return responseDTOBuilder.build(NO_DATA_FOUND_CODE,NO_DATA_FOUND);
         }
-        return responseDTOBuilder.build(SUCCESS_CODE, r2PPaymentLink);
+        R2PPaymentLinkDTO r2PPaymentLinkDTO = addRequesterAndRequesteeMissingFieldsForPaymentLink(loggedInCustomerId, REQUEST_MONEY.name(),r2PPaymentLink);
+        log.info("R2P Payment Link DTO : {}", r2PPaymentLinkDTO);
+        return responseDTOBuilder.build(SUCCESS_CODE, r2PPaymentLinkDTO);
     }
 
 }
