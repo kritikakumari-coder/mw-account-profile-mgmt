@@ -11,4 +11,6 @@ import lombok.*;
 public class R2PRequestLinkInfo {
     private boolean isPendingPaymentLink;
     private String paymentUniqueCode;
+    private String transactionType;
+
 }
