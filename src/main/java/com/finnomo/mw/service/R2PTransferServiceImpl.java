@@ -298,7 +298,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             List<R2PPaymentLink> pendingLinks = r2PRepository.findByStatusAndCreatedTimeBefore(
                     R2PPaymentLink.Status.PENDING, Timestamp.valueOf(threshold)
             );
-
+            log.info("Pending r2p payment Links {}",  pendingLinks);
             if (pendingLinks.isEmpty()) {
                 log.info("No payment links found for expiration");
             } else {
@@ -315,12 +315,12 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     log.info("Expired link ID: {} with new expiry timestamp: {}", link.getId(), link.getExpiryTimeStamp());
                 });
             }
-            log.info("Payment link expiration process completed successfully");
+            log.info("Payment link expiration process completed successfully for {} Link", pendingLinks.size());
+            return responseDTOBuilder.build(SUCCESS_CODE, "Expire payment link job Executed and " + pendingLinks.size() + " Links are Marked expired");
         } catch (Exception e) {
             log.error("Error in expiration job: {}", ExceptionUtils.getRootCauseMessage(e));
             return responseDTOBuilder.build(EXCEPTION_CODE);
         }
-        return responseDTOBuilder.build(SUCCESS_CODE, "Expire payment link job executed successfully.");
     }
 
     public void sendPaymentLinkExpiryNotificationToLinkCreator(R2PPaymentLink paymentLink) {

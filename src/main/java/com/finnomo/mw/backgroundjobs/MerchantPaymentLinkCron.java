@@ -87,22 +87,30 @@ public class MerchantPaymentLinkCron {
         CronStatusMessage cronStatusMessage = null;
         MDC.put(X_CORRELATION_ID, correlationID);
         String cronName = REQUEST_MONEY_LINK_EXPIRY;
+        log.info("[{}] Listener triggered. correlationID={}", cronName, correlationID);
+
         try {
             //expiring r2p payment link
+            log.info("[{}] Starting payment link expiration at {}", cronName, LocalDateTime.now());
             r2PTransferService.expirePaymentLink();
-
+            log.info("[{}] expirePaymentLink() completed successfully at {}", cronName, LocalDateTime.now());
         } catch (Exception e) {
             log.error(ERROR, cronName, e.getMessage(), ExceptionUtils.getStackTrace(e));
             cronStatusMessage = new CronStatusMessage(ResponseConstant.FAILURE, e.getMessage(), correlationID);
         } finally {
+            log.info("{} JOB Ended At : {}", cronName, LocalDateTime.now());
             CronConfig.markCronCompleted(cronName);
+            log.info("[{}] CronConfig.markCronCompleted() called", cronName);
             log.info(cronName + ENDED_AT_LOG, LocalDateTime.now());
 
             try {
+                log.info("Sending cron status message to Kafka topic: {}", topic);
                 kafkaTemplate.send(topic, objectMapper.writeValueAsString(cronStatusMessage));
+                log.info("Cron status message sent to Kafka topic: {}", topic);
             } catch (JsonProcessingException e) {
                 log.error("Error processing JSON: {}", e.getMessage());
             }
+            log.info("[{}] complete. correlationID={}", cronName, correlationID);
         }
     }
 

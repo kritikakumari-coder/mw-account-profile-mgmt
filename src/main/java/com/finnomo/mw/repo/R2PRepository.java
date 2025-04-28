@@ -35,7 +35,7 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
                                                                             @Param("status") String status,
                                                                             @Param("paymentUniqueCode") String paymentUniqueCode);
 
-    @Query("SELECT e FROM R2PPaymentLink e WHERE e.status = :status AND e.createdTime < :threshold")
+    @Query("SELECT e FROM R2PPaymentLink e WHERE e.status = :status AND e.createdTime <= :threshold")
     List<R2PPaymentLink> findByStatusAndCreatedTimeBefore(@Param("status") R2PPaymentLink.Status status,
                                                           @Param("threshold") Timestamp threshold);
 
