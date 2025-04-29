@@ -35,7 +35,9 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
                                                                             @Param("status") String status,
                                                                             @Param("paymentUniqueCode") String paymentUniqueCode);
 
-    @Query("SELECT e FROM R2PPaymentLink e WHERE e.status = :status AND e.createdTime <= :threshold")
+    @Query("SELECT e FROM R2PPaymentLink e WHERE e.status = :status " +
+            " AND e.createdTime <= :threshold" +
+            " AND (e.param2 IS NULL OR e.param2 = '')")
     List<R2PPaymentLink> findByStatusAndCreatedTimeBefore(@Param("status") R2PPaymentLink.Status status,
                                                           @Param("threshold") Timestamp threshold);
 
@@ -55,6 +57,21 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
                                 @Param("paymentUniqueCode") String paymentUniqueCode,
                                 @Param("remarks") String remarks,
                                 @Param("txnId") String txnId);
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE R2PPaymentLink e SET e.param3 = :r2pPaymentLinkPayload " +
+            "WHERE e.paymentUniqueCode = :paymentUniqueCode AND e.status = :paymentLinkStatus")
+    int updatePaymentDataIntoParam3(@Param("paymentLinkStatus") R2PPaymentLink.Status paymentLinkStatus,
+                                @Param("paymentUniqueCode") String paymentUniqueCode,
+                                @Param("r2pPaymentLinkPayload") String r2pPaymentLinkPayload);
+
+
+    @Query("Select e from R2PPaymentLink e Where " +
+            " e.status = :paymentLinkStatus AND " +
+            " e.paymentUniqueCode = :paymentUniqueCode")
+    Optional<R2PPaymentLink> findFirstByPaymentUniqueCodeAndStatus(@Param("paymentLinkStatus") R2PPaymentLink.Status paymentLinkStatus,
+                                                                   @Param("paymentUniqueCode") String paymentUniqueCode);
 
     @Query("SELECT e FROM R2PPaymentLink e WHERE e.requesterId = :customerId AND e.createdTime BETWEEN :startDate AND :endDate AND e.isActive = true")
     List<R2PPaymentLink> findActiveLinksByRequesterIdAndDateRange(
