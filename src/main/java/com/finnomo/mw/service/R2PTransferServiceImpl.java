@@ -146,7 +146,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .param1(r2PRequestMoneyDto.getFileIds()) // Param1 will be used to store the comma separated fileIds coming from the FE
                     .build();
             log.info("payment link entity builder : {}", r2PPaymentLink.toString());
-            R2PPaymentLink savedPaymentLink = r2PRepository.save(r2PPaymentLink);
+            R2PPaymentLink savedPaymentLink = r2PRepository.saveAndFlush(r2PPaymentLink);
             log.info("payment link entity saved successfully! : {}", savedPaymentLink);
 
             paymentLinkDTO = R2PPaymentLinkDTO.builder()
@@ -291,7 +291,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             log.info("Configuration found for REQUEST_MONEY: expiryDays = {}", expiryDays);
 
             // Calculate the threshold timestamp. Any payment link created before (now - expiryDays) should be expired.
-            LocalDateTime threshold = LocalDateTime.now().minusDays(expiryDays).truncatedTo(ChronoUnit.DAYS);
+            LocalDateTime threshold = LocalDateTime.now().minusDays(expiryDays);
             log.info("Expiring payment links created before: {}", threshold);
 
             // Find all pending links with a createdTime before the threshold.
