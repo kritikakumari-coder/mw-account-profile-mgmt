@@ -225,30 +225,17 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         ResponseDTO responseDTO = new ResponseDTO();
         log.info("r2p request dto : {}", r2PRequestDto);
         if (isValidStatus(r2PRequestDto.getStatus().name())) {
-            if(r2PRequestDto.getStatus() == PENDING){
-                Optional<R2PPaymentLink> r2PPaymentLinkWithPendingStatus=r2PRepository.findFirstByPaymentUniqueCodeAndStatus(r2PRequestDto.getStatus(), r2PRequestDto.getPaymentUniqueCode());
+            Optional<R2PPaymentLink> r2PPaymentLinkWithPendingStatus=r2PRepository.findFirstByPaymentUniqueCodeAndStatus(R2PPaymentLink.Status.PENDING, r2PRequestDto.getPaymentUniqueCode());
                 if (r2PPaymentLinkWithPendingStatus.isPresent()){
                     R2PPaymentLink r2pPendingPaymentLinkFromDB = r2PPaymentLinkWithPendingStatus.get();
                     log.info("R2P Payment Link with Pending status {}" , r2pPendingPaymentLinkFromDB);
                     if (r2pPendingPaymentLinkFromDB.getParam2() != null && !r2pPendingPaymentLinkFromDB.getParam2().isEmpty()){
-                        String concatinatedParam3 =null;
-                        if(r2pPendingPaymentLinkFromDB.getParam3()!=null &&  !r2pPendingPaymentLinkFromDB.getParam3().isEmpty()){
-                            log.info("Failed Payment Link Already Exist in param3 for this payment link {}", r2PRequestDto.getPaymentUniqueCode());
-                            concatinatedParam3 = r2pPendingPaymentLinkFromDB.getParam3() + ","+ r2pPendingPaymentLinkFromDB;
-                        }else{
-                            concatinatedParam3 =r2pPendingPaymentLinkFromDB.toString();
-                        }
+                        String concatinatedParam3 = r2pPendingPaymentLinkFromDB.getParam3() + ","+ r2pPendingPaymentLinkFromDB;
                         int updated = r2PRepository.updatePaymentDataIntoParam3(r2PRequestDto.getStatus(), r2PRequestDto.getPaymentUniqueCode(), concatinatedParam3);
-                        log.info("Payment is Already done but it failled Previosuly so we store R2P payment Link object in param3 updateStatus {} ",updated);
-                    }else{
-                        log.info("Payment is going to be first time for this payment code {}", r2PRequestDto.getPaymentUniqueCode());
+                        log.info("Payment is Already done but it failed Previously so we store R2P payment Link object in param3 updateStatus {} ",updated);
                     }
-                }else {
-                    log.info("No Such Payment Link Found with status Pending with PaymentUniqueCode {}",r2PRequestDto.getPaymentUniqueCode());
                 }
-            }else {
-                log.info("Rejected/PAID/PARTIAL_PAID Case -Payment Link Status is  - {}", r2PRequestDto.getStatus());
-            }
+            //for all other scnerio pending,partial/paid/reject
             int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus(), r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getRemarks(), r2PRequestDto.getTxnId());
             log.info("Updated row status of payment link Status row status {}", result);
             if (result > 0) {
