@@ -510,7 +510,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
         log.info("sender profile - notification method()   : {} ", senderProfile);
 
-        ////sendNotificationToLinkCreator(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);// TODO: we Need Content From Bussiness
+        sendNotificationToLinkCreator(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);// TODO: we Need Content From Bussiness
 
         sendNotificationToPayer(request, paymentLinkDTO, senderProfile, linkCreatorCustomerProfile);
     }
@@ -529,7 +529,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .findByCustomerIdAndUserTypeAndUserSubType(r2PPaymentLink.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
         log.info("Payer profile - notification method()   : {} ", payerCustomerProfile);
 
-        sendNotificationToRequesterForRejection(r2PPaymentLink, linkCreatorCustomerProfile, payerCustomerProfile);
+        //sendNotificationToRequesterForRejection(r2PPaymentLink, linkCreatorCustomerProfile, payerCustomerProfile);
+        sendNotificationToLinkCreator(r2PPaymentLink, linkCreatorCustomerProfile);
         log.info("Payment link rejected notification sent to the requester {}", r2PRequestDto);
     }
 
