@@ -29,15 +29,14 @@ import javax.persistence.PersistenceContext;
 import javax.servlet.http.HttpServletRequest;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.finnomo.mw.constants.ApplicationConstants.NO_DATA_FOUND;
+import static com.finnomo.mw.constants.EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_REJECTED;
 import static com.finnomo.mw.constants.ResponseCodeConstant.*;
 import static com.finnomo.mw.constants.ResponseConstant.R2P_REQUESTS_EXCEEDED;
 import static com.finnomo.mw.enums.TransactionType.REQUEST_MONEY;
-import static com.finnomo.mw.model.R2PPaymentLink.Status.PENDING;
 import static com.finnomo.mw.model.R2PPaymentLink.Status.REJECTED;
 
 @Slf4j
@@ -231,8 +230,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     log.info("R2P Payment Link with Pending status {}" , r2pPendingPaymentLinkFromDB);
                     if (r2pPendingPaymentLinkFromDB.getParam2() != null && !r2pPendingPaymentLinkFromDB.getParam2().isEmpty()){
                         String concatinatedParam3 = r2pPendingPaymentLinkFromDB.getParam3() + ","+ r2pPendingPaymentLinkFromDB;
-                        int updated = r2PRepository.updatePaymentDataIntoParam3(r2PRequestDto.getStatus(), r2PRequestDto.getPaymentUniqueCode(), concatinatedParam3);
-                        log.info("Payment is Already done but it failed Previously so we store R2P payment Link object in param3 updateStatus {} ",updated);
+                        int updated = r2PRepository.updatePaymentDataIntoParam3(R2PPaymentLink.Status.PENDING, r2PRequestDto.getPaymentUniqueCode(), concatinatedParam3);
+                        log.info("Payment is Already done but it failed Previously so we store R2P payment Link object in param3 updateStatus : {} ",updated);
                     }
                 }
             //for all other scnerio pending,partial/paid/reject
@@ -243,8 +242,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     log.info("payment link rejected by the payer");
                     sendPaymentLinkRejectNotificationToRequester(r2PRequestDto);
                     log.info("payment link rejected notification sent to the requester {}", r2PRequestDto.getStatus());
-                } else {
-                    log.info("Payment link status updated successfully, but we dont have to send the Notification");
                 }
                 responseDTO.setMessage("Payment Link Status Updated!");
                 responseDTO.setStatus("Success");
@@ -339,23 +336,24 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
                 .findByCustomerIdAndUserTypeAndUserSubType(paymentLink.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
         log.info("linkCreator profile - notification method()   : {} ", linkCreatorCustomerProfile);
-        /// we might use this to send expiry notification to the Payer as well in future
-        //        // fetch sender profile
-        //        CustomerProfile senderProfile = customerProfileRepository
-        //                .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
-        //        log.info("sender profile - notification method()   : {} ", senderProfile);
 
-        sendNotificationToLinkCreator(paymentLink, linkCreatorCustomerProfile);
+        /// we might use this to send expiry notification to the Payer as well in future
+
+        CustomerProfile payerProfile = customerProfileRepository
+                        .findByCustomerIdAndUserTypeAndUserSubType(paymentLink.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
+        log.info("payerProfile profile - notification method()   : {} ", payerProfile);
+
+        sendNotificationToLinkCreator(paymentLink, linkCreatorCustomerProfile,payerProfile);
     }
 
-    private void sendNotificationToLinkCreator(R2PPaymentLink paymentLink, CustomerProfile linkCreatorCustomerProfile) {
+    private void sendNotificationToLinkCreator(R2PPaymentLink paymentLink, CustomerProfile linkCreatorCustomerProfile, CustomerProfile payerProfile) {
 
         String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
                 DD_MM_YYYY_HH_MM_SS_AA);
         // For Payer
         Map<String, Object> payerMap = new HashMap<>();
         payerMap.put(EngagementConstants.FIRST_NAME, linkCreatorCustomerProfile.getFullName());
-        payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName() + " " + linkCreatorCustomerProfile.getLastName());
+        payerMap.put(EngagementConstants.RECEIVER_NAME, payerProfile.getFullName());
         payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
         payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
         payerMap.put(EngagementConstants.RECEIVER_NUMBER, linkCreatorCustomerProfile.getMobile());
@@ -510,7 +508,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
         log.info("sender profile - notification method()   : {} ", senderProfile);
 
-        sendNotificationToLinkCreator(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);// TODO: we Need Content From Bussiness
+        ////sendNotificationToLinkCreator(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);// TODO: we Need Content From Bussiness
 
         sendNotificationToPayer(request, paymentLinkDTO, senderProfile, linkCreatorCustomerProfile);
     }
@@ -529,8 +527,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .findByCustomerIdAndUserTypeAndUserSubType(r2PPaymentLink.getRequesteeId(), UserType.CUSTOMER, UserSubType.SELF);
         log.info("Payer profile - notification method()   : {} ", payerCustomerProfile);
 
-        //sendNotificationToRequesterForRejection(r2PPaymentLink, linkCreatorCustomerProfile, payerCustomerProfile);
-        sendNotificationToLinkCreator(r2PPaymentLink, linkCreatorCustomerProfile);
+        sendNotificationToRequesterForRejection(r2PPaymentLink, linkCreatorCustomerProfile, payerCustomerProfile);
         log.info("Payment link rejected notification sent to the requester {}", r2PRequestDto);
     }
 
@@ -541,8 +538,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 DD_MM_YYYY_HH_MM_SS_AA);
         // For Payer
         Map<String, Object> payerMap = new HashMap<>();
-        payerMap.put(EngagementConstants.FIRST_NAME, linkCreatorCustomerProfile.getFullName()); //
-        payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName() + " " + linkCreatorCustomerProfile.getLastName());
+        payerMap.put(EngagementConstants.FIRST_NAME, payerCustomerProfile.getFullName());
+        payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFullName());
         payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
         payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
         payerMap.put(EngagementConstants.RECEIVER_NUMBER, linkCreatorCustomerProfile.getMobile());
@@ -558,9 +555,9 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
         log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
         // send email, sms and in app notification to customer
-        queueDTO.setCodeConstant(EngagementConstants.REQUEST_MONEY_PAYMENT_LINK_REJECTED);
+        queueDTO.setCodeConstant(REQUEST_MONEY_PAYMENT_LINK_REJECTED);
         producer.sendEmailAndSmsToTopic(queueDTO);
-        log.info("send email and sms notifications  - notification method()");
+        log.info("send email and sms notifications  - notification method() {}", REQUEST_MONEY_PAYMENT_LINK_REJECTED);
 
         queueDTO.setActionType("R2P_PAYMENT");
         producer.sendInAppNotificationToTopic(queueDTO);
@@ -606,16 +603,16 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
      *
      * @param request
      * @param paymentLinkDTO
-     * @param senderProfile
+     * @param payerProfile
      * @param linkCreatorCustomerProfile
      */
-    private void sendNotificationToPayer(HttpServletRequest request, R2PPaymentLinkDTO paymentLinkDTO, CustomerProfile senderProfile, CustomerProfile linkCreatorCustomerProfile) {
+    private void sendNotificationToPayer(HttpServletRequest request, R2PPaymentLinkDTO paymentLinkDTO, CustomerProfile payerProfile, CustomerProfile linkCreatorCustomerProfile) {
 
         String linkCreationDateTime = DateUtility.getTimefromTimestamp(new Timestamp(System.currentTimeMillis()),
                 DD_MM_YYYY_HH_MM_SS_AA);
         // For Payer
         Map<String, Object> payerMap = new HashMap<>();
-        payerMap.put(EngagementConstants.FIRST_NAME, senderProfile.getFirstName() + " " + senderProfile.getLastName());
+        payerMap.put(EngagementConstants.FIRST_NAME,  payerProfile.getFirstName() + " " + payerProfile.getLastName());
         payerMap.put(EngagementConstants.RECEIVER_NAME, linkCreatorCustomerProfile.getFirstName() + " " + linkCreatorCustomerProfile.getLastName());
         payerMap.put(EngagementConstants.DATE_TIME, linkCreationDateTime);
         payerMap.put(EngagementConstants.BRAND_NAME, "iPay");
@@ -628,8 +625,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         log.info("payer map for notifications  - notification method()   : {} ", payerMap);
 
         // sending payment link in notification to the receiver
-        QueueDTO queueDTO = QueueDTO.builder().customerId(senderProfile.getCustomerId())
-                .lang(senderProfile.getAppLanguage()).requestId(Utility.getRequestId(request))
+        QueueDTO queueDTO = QueueDTO.builder().customerId(payerProfile.getCustomerId())
+                .lang(payerProfile.getAppLanguage()).requestId(Utility.getRequestId(request))
                 .notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap).build();
         log.info("Queue dto before pushing the notifications  - notification method()   : {} ", queueDTO);
         // send email, sms and in app notification to customer
