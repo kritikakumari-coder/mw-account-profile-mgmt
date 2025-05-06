@@ -51,7 +51,7 @@ public class R2PPaymentLink {
     )
     private Timestamp createdTime;
 
-    @Column(name = "UPDATE_TIMESTAMP", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
+    @Column(name = "UPDATE_TIMESTAMP", columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
     Timestamp updateTimeStamp;
 
 
