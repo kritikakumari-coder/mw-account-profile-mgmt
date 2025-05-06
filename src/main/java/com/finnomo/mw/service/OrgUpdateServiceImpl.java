@@ -411,6 +411,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 								.merchantCommissionValue(x.getMerchantCommissionValue())
 								.merchantCommissionValueFlat(x.getMerchantCommissionValueFlat())
 								.txnType(x.getTxnType())
+								.chargedOn(StringUtils.isEmpty(x.getChargedOn()) ? "TRANSACTION_AMOUNT" : x.getChargedOn())
 								.txnSubType(x.getTxnSubType()).build())
 						.collect(Collectors.toList());
 			}
