@@ -142,7 +142,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     .isActive(true)
                     .requestMethod(request.getMethod())
                     .createdTime(DateUtility.getCurrentTimeStamp())
-                    .updateTimeStamp(DateUtility.getCurrentTimeStamp())
                     .param1(r2PRequestMoneyDto.getFileIds()) // Param1 will be used to store the comma separated fileIds coming from the FE
                     .build();
             log.info("payment link entity builder : {}", r2PPaymentLink.toString());
@@ -235,7 +234,9 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     }
                 }
             //for all other scnerio pending,partial/paid/reject
-            int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus(), r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getRemarks(), r2PRequestDto.getTxnId());
+            int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus(),
+                    r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getRemarks(),
+                    r2PRequestDto.getTxnId(), DateUtility.getCurrentTimeStamp());
             log.info("Updated row status of payment link Status row status {}", result);
             if (result > 0) {
                 if (r2PRequestDto.getStatus() == REJECTED) {
