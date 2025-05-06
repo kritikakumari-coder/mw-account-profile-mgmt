@@ -57,7 +57,7 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
     int updatePaymentLinkStatus(@Param("paymentLinkStatus") R2PPaymentLink.Status paymentLinkStatus,
                                 @Param("paymentUniqueCode") String paymentUniqueCode,
                                 @Param("remarks") String remarks,
-                                @Param("currentTimeStamp") String txnId, Timestamp currentTimeStamp);
+                                @Param("txnId") String txnId,@Param("currentTimeStamp") Timestamp currentTimeStamp);
 
     @Modifying
     @Transactional
