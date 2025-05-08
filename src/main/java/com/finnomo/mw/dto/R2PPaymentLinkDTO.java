@@ -26,6 +26,7 @@ public class R2PPaymentLinkDTO {
 	private Boolean isActive;
 	private Timestamp createdTime;
 	private Timestamp updatedTime;
+	private Timestamp expiryTimeStamp;
 	private String requestBody;
 	private String status;
 	private String requesteeMobile;
