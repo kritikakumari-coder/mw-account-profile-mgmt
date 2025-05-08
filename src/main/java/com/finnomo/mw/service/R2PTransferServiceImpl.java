@@ -480,6 +480,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                         .paymentLinkTypeIdentifier(paymentLinkTypeIdentifier)
                         .paymentUniqueCode(r2PPaymentLink.getPaymentUniqueCode())
                         .createdTime(r2PPaymentLink.getCreatedTime())
+                        .updatedTime(r2PPaymentLink.getUpdateTimeStamp())
+                        .expiryTimeStamp(r2PPaymentLink.getExpiryTimeStamp())
                         .requestText(requestText)
                         .amount(r2PPaymentLink.getAmount())
                         .param1(r2PPaymentLink.getParam1()) // param1 contains fileIds of uploaded attachments
@@ -778,6 +780,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .requestText(requestText)
                 .paymentUniqueCode(link.getPaymentUniqueCode())
                 .createdTime(link.getCreatedTime())
+                .updatedTime(link.getUpdateTimeStamp())
+                .expiryTimeStamp(link.getExpiryTimeStamp())
                 .amount(link.getAmount())
                 .param1(link.getParam1())
                 .param2(link.getParam2())
