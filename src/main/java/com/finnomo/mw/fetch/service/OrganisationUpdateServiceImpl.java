@@ -8,6 +8,7 @@ import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.enums.ChargedOnType;
 import org.apache.commons.lang3.SerializationUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -684,7 +685,7 @@ public class OrganisationUpdateServiceImpl implements OrganisationUpdateService 
 						orgDTO.setMerchantCommissionValueFlat(orgService.getMerchantCommissionValueFlat());
 						orgDTO.setTxnSubType(orgService.getTxnSubType());
 						orgDTO.setTxnType(orgService.getTxnType());
-						orgDTO.setChargedOn(StringUtils.isEmpty(orgService.getChargedOn())?"TRANSACTION_AMOUNT": orgService.getChargedOn());
+						orgDTO.setChargedOn(orgService.getChargedOn()==null? ChargedOnType.TRANSACTION_AMOUNT : orgService.getChargedOn());
 						oldCommissionDetails.add(orgDTO);
 					}
 					for (OrganisationServiceChargeDTO orgServiceChargeDTO : orgUpdateDTO
