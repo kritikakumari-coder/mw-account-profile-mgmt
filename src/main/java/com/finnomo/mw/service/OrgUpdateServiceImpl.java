@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import com.finnomo.mw.enums.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -43,11 +44,6 @@ import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.SignatoryUpdateModel;
 import com.finnomo.mw.dto.TicketDTO;
-import com.finnomo.mw.enums.BORequestType;
-import com.finnomo.mw.enums.Channel;
-import com.finnomo.mw.enums.ImageType;
-import com.finnomo.mw.enums.KycStatus;
-import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
@@ -411,7 +407,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 								.merchantCommissionValue(x.getMerchantCommissionValue())
 								.merchantCommissionValueFlat(x.getMerchantCommissionValueFlat())
 								.txnType(x.getTxnType())
-								.chargedOn(StringUtils.isEmpty(x.getChargedOn()) ? "TRANSACTION_AMOUNT" : x.getChargedOn())
+								.chargedOn(x.getChargedOn()==null ? ChargedOnType.TRANSACTION_AMOUNT : x.getChargedOn())
 								.txnSubType(x.getTxnSubType()).build())
 						.collect(Collectors.toList());
 			}
