@@ -90,4 +90,9 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
 
     Optional<R2PPaymentLink> findFirstByRequesteeIdAndStatusOrderByCreatedTimeDesc(Long requesteeId,
                                                                          R2PPaymentLink.Status status);
+
+
+    @Query("SELECT e FROM R2PPaymentLink e WHERE e.param2 = :transactionID")
+    Optional<R2PPaymentLink> findFistByParam2TransactionID(@Param("transactionID") String transactionID);
+
 }

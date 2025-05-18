@@ -333,7 +333,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     }
 
     public void sendPaymentLinkExpiryNotificationToLinkCreator(R2PPaymentLink paymentLink) {
-        log.info("paymentLink - sendPaymentLinkNotificationToRequestee method()   : {} ", paymentLink.getRequesterId());
+        log.info("paymentLink - sendPaymentLinkExpiryNotificationToLinkCreator method()   : {} ", paymentLink.getRequesterId());
         CustomerProfile linkCreatorCustomerProfile = customerProfileRepository
                 .findByCustomerIdAndUserTypeAndUserSubType(paymentLink.getRequesterId(), UserType.CUSTOMER, UserSubType.SELF);
         log.info("linkCreator profile - notification method()   : {} ", linkCreatorCustomerProfile);
@@ -507,13 +507,13 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         log.info("linkCreatorCustomerProfile profile - notification method()   : {} ", linkCreatorCustomerProfile);
 
         // fetch sender profile
-        CustomerProfile senderProfile = customerProfileRepository
+        CustomerProfile payerProfile = customerProfileRepository
                 .findFirstByMobileAndUserTypeAndUserSubType(paymentLinkDTO.getRequesteeMobile(), UserType.CUSTOMER, UserSubType.SELF);
-        log.info("sender profile - notification method()   : {} ", senderProfile);
+        log.info("payerProfile profile - notification method()   : {} ", payerProfile);
 
-        ////sendNotificationToLinkCreator(request, paymentLinkDTO, senderProfile,linkCreatorCustomerProfile);// TODO: we Need Content From Bussiness
+        ////sendNotificationToLinkCreator(request, paymentLinkDTO, payerProfile,linkCreatorCustomerProfile);// TODO: we Need Content From Bussiness
 
-        sendNotificationToPayer(request, paymentLinkDTO, senderProfile, linkCreatorCustomerProfile);
+        sendNotificationToPayer(request, paymentLinkDTO, payerProfile, linkCreatorCustomerProfile);
     }
 
     public void sendPaymentLinkRejectNotificationToRequester(R2PRequestDto r2PRequestDto) {
@@ -916,4 +916,14 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         return responseDTOBuilder.build(SUCCESS_CODE, r2PPaymentLinkDTO);
     }
 
+    @Override
+    public ResponseDTO findPaymentLinksByTransactionID(String transactionId) {
+        log.info("TransactionID : {} ", transactionId);
+        Optional<R2PPaymentLink> r2PPaymentLink = r2PRepository.findFistByParam2TransactionID(transactionId);
+        if(r2PPaymentLink.isPresent()){
+            log.info("R2P payment from DB : {} ", r2PPaymentLink.get());
+            return responseDTOBuilder.build(SUCCESS_CODE, r2PPaymentLink.get());
+        }
+        return responseDTOBuilder.build(NO_DATA_FOUND_CODE,NO_DATA_FOUND);
+    }
 }

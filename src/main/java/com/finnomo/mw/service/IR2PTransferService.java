@@ -25,6 +25,7 @@ public interface IR2PTransferService extends SearchUserService {
 
     ResponseDTO getPaymentLinksByPaymentUniqueCode(HttpServletRequest httpServletRequest, R2PRequestLinkInfo r2PRequestLinkInfo);
 
-
     ResponseDTO getAllPaymentLinksByRequesteeIdFilter(HttpServletRequest request, PaymentLinkFilterRequest filterRequest);
+
+    ResponseDTO findPaymentLinksByTransactionID(String transactionId);
 }
