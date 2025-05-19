@@ -71,8 +71,6 @@ public class R2PPaymentLink {
     private String param1; // fileIds received from the FE will be stored in param1
     @Column(name = "PARAM2")
     private String param2; // param2 will contain the txnId if txn is Paid or partial paid
-
-    @Lob
     @Column(name = "PARAM3")
     private String param3;
     @Column(name = "PARAM4")
