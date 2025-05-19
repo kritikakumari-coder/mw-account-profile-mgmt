@@ -223,26 +223,30 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         ResponseDTO responseDTO = new ResponseDTO();
         log.info("r2p request dto : {}", r2PRequestDto);
         if (isValidStatus(r2PRequestDto.getStatus().name())) {
-            Optional<R2PPaymentLink> r2PPaymentLinkWithPendingStatus=r2PRepository.findFirstByPaymentUniqueCodeAndStatus(R2PPaymentLink.Status.PENDING, r2PRequestDto.getPaymentUniqueCode());
-                if (r2PPaymentLinkWithPendingStatus.isPresent()){
+            try{
+                Optional<R2PPaymentLink> r2PPaymentLinkWithPendingStatus = r2PRepository.findFirstByPaymentUniqueCodeAndStatus(R2PPaymentLink.Status.PENDING, r2PRequestDto.getPaymentUniqueCode());
+                if (r2PPaymentLinkWithPendingStatus.isPresent()) {
                     R2PPaymentLink r2pPendingPaymentLinkFromDB = r2PPaymentLinkWithPendingStatus.get();
-                    log.info("R2P Payment Link with Pending status {}" , r2pPendingPaymentLinkFromDB);
-                    if (r2pPendingPaymentLinkFromDB.getParam2() != null && !r2pPendingPaymentLinkFromDB.getParam2().isEmpty()){
-                        String concatinatedParam3 = r2pPendingPaymentLinkFromDB.getParam3() + ","+ r2pPendingPaymentLinkFromDB;
+                    log.info("R2P PaymentLink with Pending status from DB {}", r2pPendingPaymentLinkFromDB);
+                    if (r2pPendingPaymentLinkFromDB.getParam2() != null && !r2pPendingPaymentLinkFromDB.getParam2().isEmpty()) {
+                        String concatinatedParam3 = r2pPendingPaymentLinkFromDB.getParam3() + "," + r2pPendingPaymentLinkFromDB;
                         int updated = r2PRepository.updatePaymentDataIntoParam3(R2PPaymentLink.Status.PENDING, r2PRequestDto.getPaymentUniqueCode(), concatinatedParam3);
-                        log.info("Payment is Already done but it failed Previously so we store R2P payment Link object in param3 updateStatus : {} ",updated);
+                        log.info("Payment is Already done but it failed Previously so we store R2PpaymentLink object in param3 : {} ", updated);
                     }
                 }
+            } catch (Exception e){
+                log.error("Param3 containing R2PLinkDataHistory is too large for PaymentUniqueCode {} Exception",r2PRequestDto.getPaymentUniqueCode(), e);
+            }
             //for all other scnerio pending,partial/paid/reject
             int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus(),
                     r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getRemarks(),
                     r2PRequestDto.getTxnId(), DateUtility.getCurrentTimeStamp());
-            log.info("Updated row status of payment link Status row status {}", result);
+            log.info("Updated Payment Link Row count : {}", result);
             if (result > 0) {
                 if (r2PRequestDto.getStatus() == REJECTED) {
-                    log.info("payment link rejected by the payer");
+                    log.info("Payment link rejected by the payer");
                     sendPaymentLinkRejectNotificationToRequester(r2PRequestDto);
-                    log.info("payment link rejected notification sent to the requester {}", r2PRequestDto.getStatus());
+                    log.info("Payment link rejected notification sent to the requester {}", r2PRequestDto.getStatus());
                 }
                 responseDTO.setMessage("Payment Link Status Updated!");
                 responseDTO.setStatus("Success");
