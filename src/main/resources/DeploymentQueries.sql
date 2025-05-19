@@ -90,3 +90,7 @@ Insert into IPAYCOREUSER.FC_MODULE_DROPDOWN (ID,CREATE_TIME_STAMP,DROPDOWN_CODE,
 ((select max(ID)+1 from IPAYCOREUSER.FC_MODULE_DROPDOWN),current_timestamp,'DIGITAL_PAYMENT','DIGITAL_PAYMENT','DIGITAL_PAYMENT','DIGITAL_PAYMENT','DIGITAL_PAYMENT','डिजिटल_भुगतान','MERCHANT_TRANSACTION',1,'SYSTEM',0,current_timestamp);
 -- agent deletion message
 Insert into IPAYACCTPFLMGMTUSER.MW_MESSAGES (CODE,MESSAGE_EN,MESSAGE_HI,MESSAGE_AR) values ('45001','Your request for deleting agent has been successfully received and is being processed.','एजेंट को हटाने का आपका अनुरोध सफलतापूर्वक प्राप्त हो गया है और उस पर कार्रवाई की जा रही है।','لقد تم استلام طلبك لحذف الوكيل بنجاح وجارٍ معالجته.');
+
+
+alter table ipaycoreuser.fc_roles_access_mapping
+add  international_remittance NUMBER(3,0) DEFAULT 0; 
