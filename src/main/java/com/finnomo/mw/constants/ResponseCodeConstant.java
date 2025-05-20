@@ -171,4 +171,5 @@ public final class ResponseCodeConstant {
 	public static final int SHAREHOLDER_LIMIT_EXCEEDED = 10000;
 	public static final String REKYC_MESSAGE = "9997";
 	public static final int MAX_CC_LIMIT_BREACHED = 1225;
+    public static final int AGENT_DELETE_IN_PROCESS = 45001;
 }

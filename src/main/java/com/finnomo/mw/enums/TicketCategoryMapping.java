@@ -26,6 +26,7 @@ public enum TicketCategoryMapping {
     PERMANENT_UNLOCK("change_account_status"),
     ORG_FRAUD_LOCK("change_account_status"),
     ORG_FRAUD_UNLOCK("change_account_status"),
+    TRANSACTION_LOCK("change_account_status"),
     ORG_TRANSACTION_LOCK("change_account_status"),
     ORG_TRANSACTION_UNLOCK("change_account_status"),
     ORG_TRANSACTION_AND_PROFILE_LOCK("change_account_status"),
@@ -57,7 +58,8 @@ public enum TicketCategoryMapping {
     PROFILE("change_ticket_status"),
     ATN_CORRECTION("ATN Narration View& Correction"),
     TECHNICAL_REGISTRATION("qcb_rejection_registration_view_and_approve"),
-    COMMISSION_SETTLEMENT("view_and_approve_reversal_completion_and_commision_settlement")
+    COMMISSION_SETTLEMENT("view_and_approve_reversal_completion_and_commision_settlement"),
+    MANUAL_ADJUSTMENT("manual_adjustment_request_creation")
     //PERIODIC_REJECTED_TRANSFER("")
     ;
 	
