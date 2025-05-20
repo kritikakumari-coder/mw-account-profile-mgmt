@@ -155,7 +155,6 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 		log.info("boRequest validated, requestType: {}", orgUpdateDto.getRequestType());
 
 		Long agentId = Utility.getAgentId(request);
-
 		// for KYC document i.e; CR, dont update details without ticketing
 		if (isSelfAgent(agentId, channel, orgUpdateDto.getCustomerId())
 				&& StringUtils.isNotEmpty(orgUpdateDto.getOrgDetails().getCrNo())
@@ -189,6 +188,13 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			log.info("No pending ticket for {} for {}", orgUpdateDto.getCustomerId(), orgUpdateDto.getRequestType());
 
 			log.info("creating ticket");
+			if(orgUpdateDto instanceof OrgUpdateDetailDto){
+				OrgUpdateDetailDto orgUpdateDetailDto = (OrgUpdateDetailDto) orgUpdateDto;
+				log.info("Charged ON {}",orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getChargedOn() );
+				log.info("Txn sub type {}",orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getTxnSubType());
+				orgUpdateDto.setChargedOn(orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getChargedOn());
+				orgUpdateDto.setTxnSubType(orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getChargedOn());
+			}
 			SaveCistDTO cistDTO = createTicket(request, orgUpdateDto, orgUpdateDto.getCustomerProfile());
 			SaveTicketResponse saveTicketResponse = ticketDetailsRepository.saveTicket(cistDTO);
 			log.info("TicketId generated is:{},techUserId:{}",saveTicketResponse.getTicketId(),saveTicketResponse.getTechUserId());
@@ -272,7 +278,6 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			agentLevelData = agentLevelDataRepository.save(agentLevelData);
 			cistDTO.setAgentLevelDataId(Utility.valueOf(agentLevelData.getAgentLevelId()));
 		}
-
 		return cistDTO;
 	}
 
