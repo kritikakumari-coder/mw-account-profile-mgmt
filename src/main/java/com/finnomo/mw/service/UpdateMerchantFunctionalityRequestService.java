@@ -107,7 +107,14 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 					orgUpdateFunctionalityDto.getCustomerId());
 			rolesAccessMapping.setFundTransferCapabilitiesBO(orgUpdateFunctionalityDto
 					.getFunctionality().getFundTransferBoCapabilities());
-}		
+		}
+		if (orgUpdateFunctionalityDto.getFunctionality() != null
+				&& orgUpdateFunctionalityDto.getFunctionality().getInternationalRemittance() != null) {
+			log.info("InternationalRemittance BO Capabilities for Roles AccessMapping for org ID: {}",
+					orgUpdateFunctionalityDto.getCustomerId());
+			rolesAccessMapping.setInternationalRemittance(orgUpdateFunctionalityDto
+					.getFunctionality().getInternationalRemittance());
+		}
 		rolesAccessMappingRepository.save(rolesAccessMapping);
 		if(functionality.getDigitalCapabilities()!=null) {
 			Map<String, Object> map = new HashMap<>();
