@@ -44,7 +44,7 @@ public class R2PPaymentLink {
     private Boolean isFavourite;
     @Column(name = "IS_ACTIVE")
     private Boolean isActive;
-    @JsonIgnore
+
     @CreationTimestamp
     @Column(name = "CREATION_TIMESTAMP", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP",
             updatable = false
