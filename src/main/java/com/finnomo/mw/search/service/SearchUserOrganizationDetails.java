@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ImageDTO;
+import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.OrganizationSearchMasterDataObject;
 import com.finnomo.mw.dto.SearchMasterDataObject;
 import com.finnomo.mw.dto.SearchOrganizationDetailDto;
@@ -21,6 +23,7 @@ import com.finnomo.mw.model.OrganizationDetails;
 import com.finnomo.mw.repo.ImageRepository;
 import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.util.ValidatorUtility;
+import com.finnomo.mw.util.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -37,6 +40,7 @@ public class SearchUserOrganizationDetails implements SearchUserService {
 
 	@Autowired
 	ImageRepository imageRepository;
+
 
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
@@ -77,9 +81,22 @@ public class SearchUserOrganizationDetails implements SearchUserService {
 			searchOrganizationDetailDto.setCutoffBalance(null);
 
 		}
-
+		setOrgCCDetails(searchOrganizationDetailDto, profile.getCustomerId());
 		organizationSearchMasterDataObject.setOrgDetails(searchOrganizationDetailDto);
 		log.info("Org Details setted for customerId: {}", profile.getCustomerId());
+	}
+
+	private void setOrgCCDetails(SearchOrganizationDetailDto searchOrganizationDetailDto, Long customerId) {
+		try {
+			log.info("searching org CC Details for customerId: {}", customerId);
+			OrgCC orgCCRequest = OrgCC.builder().orgId(customerId).build();
+			List<OrgCC> orgCCs = organisationDetailsRepository.findOrgCCsByOrgId(orgCCRequest);
+			if (orgCCs != null && !orgCCs.isEmpty()) {
+				searchOrganizationDetailDto.setOrgCC(orgCCs);
+			}
+		} catch (Exception e) {
+			log.error("Error in setOrgCCDetails for customerId: {}", customerId, ExceptionUtils.getMessage(e));
+		}
 	}
 
 }

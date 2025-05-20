@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import com.finnomo.mw.enums.AccountType;
 import com.finnomo.mw.model.OrganizationDetails.SettlementOption;
 
@@ -69,10 +71,8 @@ public class OrgUpdateRequestDto {
 	private String crNo;
 	@Schema(description = "This is cr expiry field, format: dd-MM-yyyy")
 	private String crExpiry;
-	@Schema(description = "This is cc Expiry field")
-	private String ccExpiry;
-	@Schema(description = "This is cc Establishment number field")
-	private String ccEstablishmentNumber;
+	@Schema(description = "This is ccList field")
+	private List<OrgCC> ccList;
 	@Schema(description = "This is account type field")
 	private AccountType accountType;
 	@Schema(description = "This is store clearance frequency field")
@@ -95,5 +95,8 @@ public class OrgUpdateRequestDto {
 	
 	@Schema(description = "This is adminAgent email field")
 	private String adminAgentEmail;
+	
+	//internal use
+	private List<OrgCC> existingCcList;
 
 }
