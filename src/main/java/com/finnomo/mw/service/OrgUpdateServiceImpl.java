@@ -184,13 +184,6 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 			log.info("No pending ticket for {} for {}", orgUpdateDto.getCustomerId(), orgUpdateDto.getRequestType());
 
 			log.info("creating ticket");
-			if(orgUpdateDto instanceof OrgUpdateDetailDto){
-				OrgUpdateDetailDto orgUpdateDetailDto = (OrgUpdateDetailDto) orgUpdateDto;
-				log.info("Charged ON {}",orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getChargedOn() );
-				log.info("Txn sub type {}",orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getTxnSubType());
-				orgUpdateDto.setChargedOn(orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getChargedOn().toString());
-				orgUpdateDto.setTxnSubType(orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getChargedOn().toString());
-			}
 			SaveCistDTO cistDTO = createTicket(request, orgUpdateDto, orgUpdateDto.getCustomerProfile());
 			SaveTicketResponse saveTicketResponse = ticketDetailsRepository.saveTicket(cistDTO);
 			log.info("TicketId generated is:{},techUserId:{}",saveTicketResponse.getTicketId(),saveTicketResponse.getTechUserId());
