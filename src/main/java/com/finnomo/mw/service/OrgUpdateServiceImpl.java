@@ -188,8 +188,8 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 				OrgUpdateDetailDto orgUpdateDetailDto = (OrgUpdateDetailDto) orgUpdateDto;
 				log.info("Charged ON {}",orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getChargedOn() );
 				log.info("Txn sub type {}",orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getTxnSubType());
-				orgUpdateDto.setChargedOn(orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getChargedOn());
-				orgUpdateDto.setTxnSubType(orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getChargedOn());
+				orgUpdateDto.setChargedOn(orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getChargedOn().toString());
+				orgUpdateDto.setTxnSubType(orgUpdateDetailDto.getOrganisationServiceCharge().get(0).getChargedOn().toString());
 			}
 			SaveCistDTO cistDTO = createTicket(request, orgUpdateDto, orgUpdateDto.getCustomerProfile());
 			SaveTicketResponse saveTicketResponse = ticketDetailsRepository.saveTicket(cistDTO);
