@@ -3,6 +3,8 @@
  */
 package com.finnomo.mw.repo;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -58,6 +60,14 @@ public class TicketDetailsRepository {
 	}
 
 	public SaveTicketResponse saveTicket(SaveCistDTO saveCistDTO) {
+		ObjectMapper mapper = new ObjectMapper();
+    String json = null;
+    try {
+      json = mapper.writeValueAsString(saveCistDTO);
+    } catch (JsonProcessingException e) {
+      throw new RuntimeException(e);
+    }
+		log.info("Ticket creation being sent to core {}",json);
 		ResponseDTO responseDTO = webClient.saveTicket(CoreAPIConstants.SAVE_TICKET, saveCistDTO);
 		return webClient.getFirstInstance(responseDTO, SaveTicketResponse.class);
 	}
