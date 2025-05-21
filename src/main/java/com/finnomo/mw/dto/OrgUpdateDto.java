@@ -33,8 +33,4 @@ public class OrgUpdateDto {
   @Schema(description = "Check when Cr Expiry request is updated")
   private Boolean isCrExpiryResubmit;
 
-  private String chargedOn;
-
-  private String txnSubType;
-
 }
