@@ -26,13 +26,12 @@ public class FetchAvailableCardsDTO {
     private Boolean isSdkUnlocked;
     private String tutorialUrl;
 	private Timestamp updatedTimstamp;
-
-	public FetchAvailableCardsDTO(String maskedCardNo, String kitNo, CardActivationStatus activationStatus,
-			WpsCardType cardType, CardStatus status) {
-		this.maskedCardNo = maskedCardNo;
-		this.kitNo = kitNo;
-		this.cardType = cardType;
-		this.status = status;
-		this.activationStatus = activationStatus;
-	}
+	private String requestStatus;
+	private String statusDesc;
+	private String storeId;
+	private String cardDeliveryAddress;
+	private String cardRequestStatus;
+	private String collectionReference;
+	private String batchNo;
+	private Timestamp collectionDate;
 }
