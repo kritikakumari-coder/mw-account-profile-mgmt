@@ -34,4 +34,9 @@ public class FetchAvailableCardsDTO {
 	private String collectionReference;
 	private String batchNo;
 	private Timestamp collectionDate;
+	private Long customerId;
+	private String orgId;
+	private String orgName;
+	private String employerOrgId;
+	private String employerOrgName;
 }
