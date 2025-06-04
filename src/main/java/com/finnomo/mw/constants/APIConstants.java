@@ -138,6 +138,7 @@ public final class APIConstants {
     public static final String R2P_EXPIRE_PAYMENT_LINK = "/r2p-expire-payment-link";
     public static final String R2P_PAYMENT_LINK_CREATION_STATUS = "/r2p-payment-link-creation-status";
 	public static final String R2P_PAYMENT_LINK_BY_TRANSACTION_ID = "/r2p-payment-link-by-transaction-id";
+	public static final String R2P_PAYMENT_LINK_BY_REQUEST_ID = "/r2p-payment-link-by-request-id";
 
 
 }

@@ -28,4 +28,6 @@ public interface IR2PTransferService extends SearchUserService {
     ResponseDTO getAllPaymentLinksByRequesteeIdFilter(HttpServletRequest request, PaymentLinkFilterRequest filterRequest);
 
     ResponseDTO findPaymentLinksByTransactionID(String transactionId);
+
+    ResponseDTO findPaymentLinksByRequestId(Long requestId);
 }

@@ -94,4 +94,8 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
     @Query("SELECT e FROM R2PPaymentLink e WHERE e.param2 = :transactionID")
     Optional<R2PPaymentLink> findFistByParam2TransactionID(@Param("transactionID") String transactionID);
 
+
+    @Query("SELECT e FROM R2PPaymentLink e WHERE e.id = :requestId")
+    Optional<R2PPaymentLink> findFirstByRequestId(@Param("requestId") Long requestId);
+
 }
