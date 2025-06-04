@@ -366,7 +366,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         payerMap.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
         payerMap.put(EngagementConstants.APP_LINK, paymentLink.getDeepLink());
         payerMap.put(EngagementConstants.AMOUNT, String.valueOf(paymentLink.getAmount()));
-        log.info("payer map for notifications  - notification method()   : {} ", payerMap);
+        log.info("sendNotificationToLinkCreator  - notification method()   : {} ", payerMap);
 
         // sending payment link in notification to the receiver
         QueueDTO queueDTO = QueueDTO.builder().customerId(linkCreatorCustomerProfile.getCustomerId())
@@ -926,6 +926,16 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         Optional<R2PPaymentLink> r2PPaymentLink = r2PRepository.findFistByParam2TransactionID(transactionId);
         if(r2PPaymentLink.isPresent()){
             log.info("R2P payment from DB : {} ", r2PPaymentLink.get());
+            return responseDTOBuilder.build(SUCCESS_CODE, r2PPaymentLink.get());
+        }
+        return responseDTOBuilder.build(NO_DATA_FOUND_CODE,NO_DATA_FOUND);
+    }
+    @Override
+    public ResponseDTO findPaymentLinksByRequestId(Long requestId) {
+        log.info("requestId : {} ", requestId);
+        Optional<R2PPaymentLink> r2PPaymentLink = r2PRepository.findFirstByRequestId(requestId);
+        if(r2PPaymentLink.isPresent()){
+            log.info("R2P payment from DB findPaymentLinksByRequestId: {} ", r2PPaymentLink.get());
             return responseDTOBuilder.build(SUCCESS_CODE, r2PPaymentLink.get());
         }
         return responseDTOBuilder.build(NO_DATA_FOUND_CODE,NO_DATA_FOUND);
