@@ -94,10 +94,17 @@ public class RequestToPayController {
     }
 
     @GetMapping(APIConstants.R2P_PAYMENT_LINK_BY_TRANSACTION_ID)
-    public ResponseEntity<Object> r2pPaymentLinkByTransactionId(HttpServletRequest request, @RequestParam("transactionID") String transactionID) {
+    public ResponseEntity<Object> r2pPaymentLinkByTransactionId(HttpServletRequest request, @RequestParam("transactionId") String transactionID) {
         String api = APIConstants.R2P_PAYMENT_LINK_BY_TRANSACTION_ID;
         log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
         ResponseDTO response = r2PTransferService.findPaymentLinksByTransactionID(transactionID);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+    @GetMapping(APIConstants.R2P_PAYMENT_LINK_BY_REQUEST_ID)
+    public ResponseEntity<Object> r2pPaymentLinkByRequestId(HttpServletRequest request, @RequestParam("requestId") Long requestId) {
+        String api = APIConstants.R2P_PAYMENT_LINK_BY_REQUEST_ID;
+        log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
+        ResponseDTO response = r2PTransferService.findPaymentLinksByRequestId(requestId);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }
