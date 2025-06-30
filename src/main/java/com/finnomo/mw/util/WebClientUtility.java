@@ -11,6 +11,7 @@ import java.util.Map.Entry;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -26,14 +27,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.MSConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.FetchDto;
-import com.finnomo.mw.dto.QrCoreDTO;
-import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.SaveCistDTO;
-import com.finnomo.mw.dto.SearchUserTicketDTO;
-import com.finnomo.mw.dto.TicketDTO;
-import com.finnomo.mw.dto.UpdateAssignedTicketList;
-import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.MWBaseUrlType;
 import com.finnomo.mw.exception.BaseException;
@@ -605,5 +598,22 @@ public class WebClientUtility {
 //		return webClientBuilder.build().post().uri(uri).bodyValue(r2PRequestDto)
 //				.headers( httpHeaders -> httpHeaders.addAll(getHeaders(request))).retrieve()
 //				.bodyToMono(ResponseDTO.class).block();
+//	}
+
+
+//	public ResponseDTO getTransactionByIDFromMwPayment(String url, R2PRequestDto dto) {
+//		try {
+//			String uri = mwPaymentBaseUrl.concat(url);
+//			log.info("uri: {}", uri);
+//			ResponseDTO responseDto =  webClientBuilder.build().post().uri(uri).bodyValue(
+//							dto).retrieve()
+//					.bodyToMono(ResponseDTO.class).block();
+//			log.info("response from mw-payment service {}", responseDto);
+//			return responseDto;
+//		} catch (Exception e) {
+//			log.error("Exception caught in getTransactionByIDFromMwPayment(), exception: {}",
+//					e.getMessage());
+//			throw new WebClientException(e.getMessage());
+//		}
 //	}
 }
