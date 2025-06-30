@@ -764,8 +764,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         CustomerProfile payerProfile = getCustomerProfileByMobileNo(paymentLinkDTO.getRequesteeMobile());
         log.info("payerProfile profile : {} ", payerProfile);
 
-        // TODO: we Need Content From Bussiness
-        ////sendNotificationToLinkCreatorDuringLinkCreation(request, paymentLinkDTO, payerProfile,linkCreatorCustomerProfile);
+        sendNotificationToLinkCreatorDuringLinkCreation(request, paymentLinkDTO, payerProfile,linkCreatorCustomerProfile);
 
         sendNotificationToPayerDuringLinkCreation(request, paymentLinkDTO, payerProfile, linkCreatorCustomerProfile);
     }
