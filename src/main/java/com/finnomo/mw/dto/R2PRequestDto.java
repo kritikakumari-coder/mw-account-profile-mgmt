@@ -17,5 +17,5 @@ public class R2PRequestDto {
     private String remarks;//this will always have requestee(payer) remarks
     private R2PPaymentLink.Status status;
     private String txnId;
-
+    private String transactionStatus;
 }
