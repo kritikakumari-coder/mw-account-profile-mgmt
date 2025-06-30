@@ -63,9 +63,14 @@ public class R2PPaymentLink {
 
     //maintain an enum in this class which will contain the status
     // expired will be changed to status
+    //this field will store the status of the payment link
     @Enumerated(EnumType.STRING)
     @Column(name = "STATUS")
     private Status status;
+
+    //this field will be used to store the transaction status
+    @Column(name = "TRANSACTION_STATUS")
+    private String transactionStatus;
 
     @Column(name = "PARAM1")
     private String param1; // fileIds received from the FE will be stored in param1
