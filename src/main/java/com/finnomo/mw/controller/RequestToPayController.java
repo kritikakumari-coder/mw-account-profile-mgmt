@@ -33,9 +33,17 @@ public class RequestToPayController {
     public ResponseEntity<Object> updatePaymentLinkStatus(@RequestBody R2PRequestDto r2PRequestDto) {
         String api = APIConstants.UPDATE_R2P_PAYMENT_LINK_STATUS;
         log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
-        log.info("update r2p payment link status");
-        log.info("r2PRequestDto from controller : {}", r2PRequestDto);
+        log.info("update r2p payment link status, r2PRequestDto from controller : {}", r2PRequestDto);
         ResponseDTO response = r2PTransferService.updatePaymentLinkStatus(r2PRequestDto);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @PostMapping(APIConstants.UPDATE_TRANSACTION_STATUS_IN_R2P)
+    public ResponseEntity<Object> updateTransactionStatusInR2P(@RequestBody R2PRequestDto r2PRequestDto) {
+        String api = APIConstants.UPDATE_TRANSACTION_STATUS_IN_R2P;
+        log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
+        log.info("update transaction status in r2p payment link, RequestDto from controller : {}", r2PRequestDto);
+        ResponseDTO response = r2PTransferService.updateTransactionStatus(r2PRequestDto);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 

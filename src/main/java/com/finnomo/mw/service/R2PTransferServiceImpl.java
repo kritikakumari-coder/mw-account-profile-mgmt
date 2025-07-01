@@ -39,7 +39,6 @@ import static com.finnomo.mw.constants.EngagementConstants.REQUEST_MONEY_PAYMENT
 import static com.finnomo.mw.constants.ResponseCodeConstant.*;
 import static com.finnomo.mw.constants.ResponseConstant.R2P_REQUESTS_EXCEEDED;
 import static com.finnomo.mw.enums.TransactionType.REQUEST_MONEY;
-import static com.finnomo.mw.model.R2PPaymentLink.Status.PENDING;
 import static com.finnomo.mw.model.R2PPaymentLink.Status.REJECTED;
 
 @Slf4j
@@ -208,7 +207,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         ResponseDTO responseDTO = new ResponseDTO();
         log.info("r2p request dto : {}", r2PRequestDto);
         if (isValidStatus(r2PRequestDto.getStatus().name())) {
-            try{
+            try {
                 Optional<R2PPaymentLink> r2PPaymentLinkWithPendingStatus = r2PRepository.findFirstByPaymentUniqueCodeAndStatus(R2PPaymentLink.Status.PENDING, r2PRequestDto.getPaymentUniqueCode());
                 if (r2PPaymentLinkWithPendingStatus.isPresent()) {
                     R2PPaymentLink r2pPendingPaymentLinkFromDB = r2PPaymentLinkWithPendingStatus.get();
@@ -219,13 +218,16 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                         log.info("Payment is Already done but it failed Previously so we store R2PpaymentLink object in param3 : {} ", updated);
                     }
                 }
-            } catch (Exception e){
-                log.error("Param3 containing R2PLinkDataHistory is too large for PaymentUniqueCode {} Exception",r2PRequestDto.getPaymentUniqueCode(), e);
+            } catch (Exception e) {
+                log.error("Param3 containing R2PLinkDataHistory is too large for PaymentUniqueCode {} Exception", r2PRequestDto.getPaymentUniqueCode(), e);
             }
+            Timestamp currentTimeStamp = DateUtility.getCurrentTimeStamp();
             //for all other scnerio pending,partial/paid/reject
             int result = r2PRepository.updatePaymentLinkStatus(r2PRequestDto.getStatus(),
                     r2PRequestDto.getPaymentUniqueCode(), r2PRequestDto.getRemarks(),
-                    r2PRequestDto.getTxnId(), r2PRequestDto.getTransactionStatus(), DateUtility.getCurrentTimeStamp());
+                    r2PRequestDto.getTxnId(), r2PRequestDto.getTransactionStatus(),
+                    currentTimeStamp,
+                    currentTimeStamp);
             log.info("Updated Payment Link Row count : {}", result);
             if (result > 0) {
                 if (r2PRequestDto.getStatus() == REJECTED) {
@@ -233,17 +235,41 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                     sendPaymentLinkRejectNotificationToLinkCreator(r2PRequestDto);
                     log.info("Payment link rejected notification sent to the requester {}", r2PRequestDto.getStatus());
                 }
-                responseDTO.setMessage("Payment Link Status Updated!");
-                responseDTO.setStatus("Success");
-                responseDTO.setStatusCode(SUCCESS_CODE);
-                return responseDTO;
+
+                return responseDTOBuilder.build(SUCCESS_CODE, "Payment Link Status Updated");
             }
-            responseDTO.setMessage("Unable to Update Payment Link Status!");
-            responseDTO.setStatus("Error");
-            responseDTO.setStatusCode(FAILURE_CODE);
-            return responseDTO;
+            return responseDTOBuilder.build(FAILURE_CODE, "Unable to Update Payment Link Status");
         }
         return responseDTO;
+    }
+
+
+    /**
+     * This method updates the payment link status from pending to success, expire etc based on the transaction status.
+     *
+     * @param r2PRequestDto
+     * @return
+     * @author: Faizan Salamat
+     */
+
+    @Transactional
+    @Override
+    public ResponseDTO updateTransactionStatus(R2PRequestDto r2PRequestDto) {
+        log.info("r2p request dto : {}", r2PRequestDto);
+        try {
+
+            int result = r2PRepository.updateTransactionStatus(r2PRequestDto.getStatus(),
+                    r2PRequestDto.getTxnId(), r2PRequestDto.getTransactionStatus(), DateUtility.getCurrentTimeStamp());
+            log.info("Updated Payment Link Row count : {}", result);
+            if (result > 0) {
+                return responseDTOBuilder.build(SUCCESS_CODE, "Transaction Status is updated in R2P  Link Table");
+            }
+        } catch (Exception e) {
+            log.error("Unable to Update Transaction Status in R2P Link Table {} Exception", r2PRequestDto.getPaymentUniqueCode(), e);
+            return responseDTOBuilder.build(EXCEPTION_CODE);
+        }
+        return responseDTOBuilder.build(FAILURE_CODE, "Unable to update Transaction Status in R2P Table");
+
     }
 
     /**
@@ -296,7 +322,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             List<R2PPaymentLink> pendingLinks = r2PRepository.findByStatusAndCreatedTimeBefore(
                     R2PPaymentLink.Status.PENDING, Timestamp.valueOf(threshold)
             );
-            log.info("Pending r2p payment Links {}",  pendingLinks);
+            log.info("Pending r2p payment Links {}", pendingLinks);
             if (pendingLinks.isEmpty()) {
                 log.info("No payment links found for expiration");
             } else {

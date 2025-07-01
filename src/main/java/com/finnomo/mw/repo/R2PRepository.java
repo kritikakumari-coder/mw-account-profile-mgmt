@@ -51,12 +51,26 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
     @Transactional
     @Query("UPDATE R2PPaymentLink e SET e.status = :paymentLinkStatus, " +
             "e.param2 = COALESCE(:txnId, e.param2), e.requesteeRemarks = :remarks, e.transactionStatus = :transactionStatus, " +
-            "e.updateTimeStamp = :currentTimeStamp " +
+            "e.updateTimeStamp = :currentTimeStamp, " +
+            "e.transactionStatusDateTime = :transactionStatusDateTime " +
             "WHERE e.paymentUniqueCode = :paymentUniqueCode")
     int updatePaymentLinkStatus(@Param("paymentLinkStatus") R2PPaymentLink.Status paymentLinkStatus,
                                 @Param("paymentUniqueCode") String paymentUniqueCode,
                                 @Param("remarks") String remarks,
-                                @Param("txnId") String txnId,@Param("transactionStatus") String transactionStatus, @Param("currentTimeStamp") Timestamp currentTimeStamp);
+                                @Param("txnId") String txnId,@Param("transactionStatus") String transactionStatus,
+                                @Param("currentTimeStamp") Timestamp currentTimeStamp,
+                                @Param("transactionStatusDateTime") Timestamp transactionStatusDateTime);
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE R2PPaymentLink e SET e.transactionStatus = :transactionStatus, " +
+            "e.transactionStatusDateTime = :transactionStatusDateTime, " +
+            "e.status = :paymentLinkStatus " +
+            "WHERE e.param2 = :txnId")
+    int updateTransactionStatus(@Param("paymentLinkStatus") R2PPaymentLink.Status paymentLinkStatus,
+                                @Param("txnId") String txnId,
+                                @Param("transactionStatus") String transactionStatus,
+                                @Param("transactionStatusDateTime") Timestamp transactionStatusDateTime);
 
     @Modifying
     @Transactional
