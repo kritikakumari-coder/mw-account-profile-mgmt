@@ -144,4 +144,8 @@ public final class APIConstants {
 //	public static final String GET_TRANSACTION_BY_ID = "/transaction-by-id";
 
 
+	//used to update the latest transaction status
+	public static final String  UPDATE_TRANSACTION_STATUS_IN_R2P = "/r2p-update-transaction-status";
+
+
 }

@@ -17,6 +17,9 @@ public interface IR2PTransferService extends SearchUserService {
     @Transactional
     ResponseDTO updatePaymentLinkStatus(R2PRequestDto r2PRequestDto);
 
+    @Transactional
+    ResponseDTO updateTransactionStatus(R2PRequestDto r2PRequestDto);
+
     ResponseDTO expirePaymentLink();
 
     ResponseEntity<Object> decodePaymentCode(HttpServletRequest request, R2PRequestDto r2PRequestDto);
