@@ -31,6 +31,7 @@ import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.ObjectUtils;
 
 /**
  * @author sagar.kalra
@@ -78,12 +79,14 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		MerchantFunctionalityDTO functionality = orgUpdateFunctionalityDto.getFunctionality();
 		RolesAccessMapping rolesAccessMapping = orgUpdateFunctionalityDto.getRolesAccessMapping();
 		if (rolesAccessMapping == null) {
+			Long ticketId = ObjectUtils.isEmpty(orgUpdateDto.getSaveTicketResponse())?null : orgUpdateDto.getSaveTicketResponse().getTicketId();
+			log.debug("DEBUG : ticketID : {}",ticketId);
 			rolesAccessMapping = RolesAccessMapping.builder()
 					.organizationCode(orgUpdateFunctionalityDto.getCustomerId()).isActive(true).isAllowed(true)
 					.isAppLoginEnabled(true).channel(Utility.getChannel(request))
 					.userType(orgUpdateFunctionalityDto.getCustomerProfile().getUserType())
 					.orgSubType(Utility.valueOf(orgUpdateFunctionalityDto.getCustomerProfile().getUserSubType()))
-					.ticketId(orgUpdateDto.getSaveTicketResponse().getTicketId()).ticketStatus(TicketStatus.APPROVED)
+					.ticketId(ticketId).ticketStatus(TicketStatus.APPROVED)
 					.build();
 			log.info("roles access mapping not found for customerId: {}", orgUpdateFunctionalityDto.getCustomerId());
 		}
