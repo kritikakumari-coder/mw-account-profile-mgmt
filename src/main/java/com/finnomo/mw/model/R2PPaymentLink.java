@@ -72,6 +72,9 @@ public class R2PPaymentLink {
     @Column(name = "TRANSACTION_STATUS")
     private String transactionStatus;
 
+    @Column(name = "TRANSACTION_STATUS_DATETIME", columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
+    Timestamp transactionStatusDateTime;
+
     @Column(name = "PARAM1")
     private String param1; // fileIds received from the FE will be stored in param1
     @Column(name = "PARAM2")
