@@ -51,11 +51,21 @@ public class R2PPaymentLink {
     )
     private Timestamp createdTime;
 
-    @Column(name = "UPDATE_TIMESTAMP", columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
+    @Column(
+            name       = "UPDATE_TIMESTAMP",
+            nullable   = true,
+            updatable  = true,
+            insertable = true      // false to set it on insert
+    )
     Timestamp updateTimeStamp;
 
 
-    @Column(name = "EXPIRY_TIMESTAMP", nullable = false, columnDefinition = "timestamp DEFAULT SYSTIMESTAMP")
+    @Column(
+            name       = "EXPIRY_TIMESTAMP",
+            nullable   = true,
+            updatable  = true,
+            insertable = true      // false to set it on insert
+    )
     Timestamp expiryTimeStamp;
 
     @Column(name = "REQUEST_BODY")

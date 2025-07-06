@@ -319,7 +319,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             log.info("Expiring payment links created before: {}", threshold);
 
             // Find all pending links with a createdTime before the threshold.
-            List<R2PPaymentLink> pendingLinks = r2PRepository.findByStatusAndCreatedTimeBefore(
+            List<R2PPaymentLink> pendingLinks = r2PRepository.findByStatusAndCreatedTimeBeforeAndParam2IsNull(
                     R2PPaymentLink.Status.PENDING, Timestamp.valueOf(threshold)
             );
             log.info("Pending r2p payment Links {}", pendingLinks);
@@ -455,6 +455,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                         .amount(r2PPaymentLink.getAmount())
                         .param1(r2PPaymentLink.getParam1()) // param1 contains fileIds of uploaded attachments
                         .param2(r2PPaymentLink.getParam2()) // param2 contains txnId. for the case of paid and partial paid only
+                        .transactionStatus(r2PPaymentLink.getTransactionStatus())
                         .requesterRemarks(r2PPaymentLink.getRequesterRemarks())
                         .requesteeRemarks(r2PPaymentLink.getRequesteeRemarks())
                         .build();
@@ -702,6 +703,7 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
                 .amount(link.getAmount())
                 .param1(link.getParam1())
                 .param2(link.getParam2())
+                .transactionStatus(link.getTransactionStatus())
                 .requesterRemarks(link.getRequesterRemarks())
                 .requesteeRemarks(link.getRequesteeRemarks())
                 .build();
