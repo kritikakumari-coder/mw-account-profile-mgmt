@@ -37,7 +37,7 @@ public interface R2PRepository extends JpaRepository<R2PPaymentLink, Long> {
 
     @Query("SELECT e FROM R2PPaymentLink e WHERE e.status = :status " +
             " AND e.createdTime <= :threshold" +
-            " AND e.param2 IS NULL")
+            " AND (e.param2 IS NULL OR e.transactionStatus = 'FAILED')")
     List<R2PPaymentLink> findByStatusAndCreatedTimeBeforeAndParam2IsNull(@Param("status") R2PPaymentLink.Status status,
                                                           @Param("threshold") Timestamp threshold);
 
