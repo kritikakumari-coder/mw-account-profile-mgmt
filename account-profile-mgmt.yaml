@@ -54,13 +54,6 @@ spec:
         - name: keystore-mpc-pub
           mountPath: "/etc/cert/Keystore_mpc_pub.jks"
           subPath: "Keystore_mpc_pub.jks"
-        - name: keystore-mw-pfx
-          mountPath: "/etc/cert/Keystore.jks"
-          subPath: "Keystore.jks"
-        - name: keystore-mw-public-pfx
-          mountPath: "/etc/cert/Keystore_iPayTest.jks"
-          subPath: "Keystore_iPayTest.jks"
-
 
       volumes:
 
@@ -70,9 +63,3 @@ spec:
       - name: keystore-mpc-pub
         secret:
           secretName: keystore-mpc-pub
-      - name: keystore-mw-pfx
-        secret:
-          secretName: keystore-mw-pfx
-      - name: keystore-mw-public-pfx
-        secret:
-          secretName: keystore-mw-public-pfx
