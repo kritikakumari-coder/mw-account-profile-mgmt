@@ -589,31 +589,4 @@ public class WebClientUtility {
 			throw new WebClientException(e.getMessage());
 		}
 	}
-
-	//TODO: no need for this method. remove it after testing
-//	public ResponseDTO initiateR2PTransfer(HttpServletRequest request, Object r2PRequestDto,  String url) {
-//		// Call the r2PInitiateTransferRequest endpoint using WebClient
-//		URI uri = new DefaultUriBuilderFactory(mwPaymentBaseUrl).builder().path(url).build();
-//		log.info("initiateR2PTransfer(), uri: {}", uri);
-//		return webClientBuilder.build().post().uri(uri).bodyValue(r2PRequestDto)
-//				.headers( httpHeaders -> httpHeaders.addAll(getHeaders(request))).retrieve()
-//				.bodyToMono(ResponseDTO.class).block();
-//	}
-
-
-//	public ResponseDTO getTransactionByIDFromMwPayment(String url, R2PRequestDto dto) {
-//		try {
-//			String uri = mwPaymentBaseUrl.concat(url);
-//			log.info("uri: {}", uri);
-//			ResponseDTO responseDto =  webClientBuilder.build().post().uri(uri).bodyValue(
-//							dto).retrieve()
-//					.bodyToMono(ResponseDTO.class).block();
-//			log.info("response from mw-payment service {}", responseDto);
-//			return responseDto;
-//		} catch (Exception e) {
-//			log.error("Exception caught in getTransactionByIDFromMwPayment(), exception: {}",
-//					e.getMessage());
-//			throw new WebClientException(e.getMessage());
-//		}
-//	}
 }
