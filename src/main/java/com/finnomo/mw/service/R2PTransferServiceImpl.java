@@ -489,22 +489,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             log.info("{} Filtering complete. {} records remaining", logPrefix, filteredLinks.size());
             logFilteredIds(filteredLinks, logPrefix);
 
-//            filteredLinks.stream().forEach(pl -> {
-//                if (pl.getTransactionStatus().equalsIgnoreCase(PENDING.name())) {
-//                    if (pl.getParam2() != null && !pl.getParam2().isEmpty()) {
-//                        R2PRequestDto r2PRequestDto = new R2PRequestDto();
-//                        r2PRequestDto.setTxnId(pl.getParam2());
-//                        //fetch Current status of the transaction from mw-payment-core table
-//                        ResponseDTO transactionByIDFromPayment = mwPaymentRepository.getTransactionByIDFromPayment(r2PRequestDto);
-//                        pl.setTransactionStatus(transactionByIDFromPayment.getTransactionStatus());
-//                        r2PRepository.saveAndFlush(pl);
-//                    }else{
-//                        log.warn("Transaction Status is pending but we don't have any TransactionID saved in R2P table, payment Link : {}", pl);
-//                    }
-//                }
-//            });
-
-
             List<R2PPaymentLinkDTO> dtoList = convertToDTOs(filteredLinks, loggedInCustomerId, logPrefix);
 
             return responseDTOBuilder.build(SUCCESS_CODE, dtoList);
