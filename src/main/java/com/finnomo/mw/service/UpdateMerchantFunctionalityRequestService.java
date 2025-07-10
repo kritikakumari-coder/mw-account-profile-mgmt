@@ -80,7 +80,7 @@ public class UpdateMerchantFunctionalityRequestService extends BORequest {
 		RolesAccessMapping rolesAccessMapping = orgUpdateFunctionalityDto.getRolesAccessMapping();
 		if (rolesAccessMapping == null) {
 			Long ticketId = ObjectUtils.isEmpty(orgUpdateDto.getSaveTicketResponse())?null : orgUpdateDto.getSaveTicketResponse().getTicketId();
-			log.info("DEBUG : ticketID : {}",ticketId);
+			log.debug("DEBUG : ticketID : {}",ticketId);
 			rolesAccessMapping = RolesAccessMapping.builder()
 					.organizationCode(orgUpdateFunctionalityDto.getCustomerId()).isActive(true).isAllowed(true)
 					.isAppLoginEnabled(true).channel(Utility.getChannel(request))
