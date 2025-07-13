@@ -57,9 +57,6 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     @Autowired
     R2PRepository r2PRepository;
 
-//    @Autowired
-//    MWPaymentRepository mwPaymentRepository;
-
     @Autowired
     private MerchantPaymentLinkUtil merchantPaymentLinkUtil;
 
