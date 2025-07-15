@@ -13,6 +13,10 @@ spec:
       labels:
         app: account-profile-mgmt
     spec:
+      hostAliases:
+        - ip: "10.20.94.20"
+          hostnames:
+            - "app.ft4.ipay.vodafone.com.qa"
       containers:
       - name: account-profile-mgmt
         image: acripaydev.azurecr.io/mw-account-profile-mgmt
