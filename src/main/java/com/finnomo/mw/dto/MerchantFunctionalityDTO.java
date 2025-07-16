@@ -51,4 +51,8 @@ public class MerchantFunctionalityDTO {
 	@Schema(description = "This is fundTransferApiCapabilities  field")
 	private Boolean fundTransferApiCapabilities;
 
+	@ApiModelProperty(value = "internationalRemittance enabled true/false")
+	@Schema(description = "This is internationalRemittance  field")
+	private Boolean internationalRemittance;
+
 }
