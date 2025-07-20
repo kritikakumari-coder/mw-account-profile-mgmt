@@ -9,7 +9,9 @@ import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.enums.ChargedOnType;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -47,7 +49,8 @@ public class SearchUserCommission implements SearchUserService {
 							.commisionType(x.getCommissionType())
 							.vodafoneCommFlat(x.getCommissionValueFlat())
 							.commissionSource(x.getCommissionSource()).merchantCommissionValue(x.getMerchantCommissionValue()) 
-							.merchantCommissionValueFlat(x.getMerchantCommissionValueFlat()).txnSubType(x.getTxnSubType()).build())
+							.merchantCommissionValueFlat(x.getMerchantCommissionValueFlat()).txnSubType(x.getTxnSubType())
+							.chargedOn(x.getChargedOn()==null ? ChargedOnType.TRANSACTION_AMOUNT : x.getChargedOn()).build())
 					.collect(Collectors.toList());
 			
 		}
