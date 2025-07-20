@@ -16,6 +16,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.CustomerProfilePagingDTO;
 import com.finnomo.mw.dto.CustomerSearchWalletResponseDto;
+import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.OrgSearchWalletResponseDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchDto;
@@ -227,10 +229,14 @@ public class SearchServiceImpl implements SearchService {
 			} else if (StringUtils.isNotBlank(searchDto.getName())
 					&& CollectionUtils.isEmpty(searchDto.getUserSubTypes())) {
 				log.info("searching is based on name: {}", searchDto.getName());
-				ResponseDTO responseDto = customerProfileRepository
-						.findAllByUserTypeAndFirstName(searchDto.getUserType(), searchDto.getName(), pageable);
-				customerProfilePagingDTO.setPageData(responseDto.getPageData());
-				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+				if(UserType.ORGANIZATION.equals(searchDto.getUserType())){
+					checkComputerCardAndOrgWithName(searchDto,customerProfilePagingDTO,pageable); 
+				}else{
+					ResponseDTO responseDto = customerProfileRepository
+							.findAllByUserTypeAndFirstName(searchDto.getUserType(), searchDto.getName(), pageable);
+					customerProfilePagingDTO.setPageData(responseDto.getPageData());
+					customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+				}				
 			} else if (!CollectionUtils.isEmpty(searchDto.getUserSubTypes())
 					&& StringUtils.isBlank(searchDto.getName())) {
 				log.info("searching is based on userSubTypes: {}", searchDto.getUserSubTypes());
@@ -551,6 +557,30 @@ public class SearchServiceImpl implements SearchService {
 			return profiles;
 		}
 		
+	}
+
+	private void checkComputerCardAndOrgWithName(SearchDto searchDto,
+			CustomerProfilePagingDTO customerProfilePagingDTO, Pageable pageable) {
+		try {
+			OrgCC orgCCRequest = OrgCC.builder().ccName(searchDto.getName()).build();
+			List<OrgCC> orgCCList = webClient.getActiveCCDetails(orgCCRequest);
+			log.info("orgCCList : {}", orgCCList);
+			if (!CollectionUtils.isEmpty(orgCCList)) {
+				List<Long> orgIds = orgCCList.stream().map(OrgCC::getOrgId).distinct().collect(Collectors.toList());
+				ResponseDTO responseDto = customerProfileRepository.findAllByUserTypeAndCustomerIdsOrName(
+						UserType.ORGANIZATION,
+						orgIds, searchDto.getName(), pageable);
+				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+				customerProfilePagingDTO.setPageData(responseDto.getPageData());
+			} else {
+				ResponseDTO responseDto = customerProfileRepository
+						.findAllByUserTypeAndFirstName(searchDto.getUserType(), searchDto.getName(), pageable);
+				customerProfilePagingDTO.setPageData(responseDto.getPageData());
+				customerProfilePagingDTO.setProfiles(webClient.getInstances(responseDto, CustomerProfile.class));
+			}
+		} catch (Exception e) {
+			log.error("checkComputerCardAndOrgWithName error : {}", ExceptionUtils.getMessage(e));
+		}
 	}
 
 }
