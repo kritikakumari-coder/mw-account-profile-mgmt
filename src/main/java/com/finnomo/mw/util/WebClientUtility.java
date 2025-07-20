@@ -14,6 +14,7 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import com.finnomo.mw.dto.*;
+import com.finnomo.mw.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -71,24 +72,26 @@ public class WebClientUtility {
     @Value("${core.velocity.url}")
     private String coreVelocityBaseUrl;
 
-    @Value("${core.ticket.url}")
-    private String coreTicketBaseUrl;
-    @Value("${auth.base.url}")
-    private String authBaseUrl;
-    @Value("${core.ticket.url}")
-    private String ticketingSystemUrl;
-    @Value("${mw.wps.base.url}")
-    private String mwWpsBaseUrl;
-    @Value("${registration.url}")
-    private String mwRegBaseUrl;
+	@Value("${core.ticket.url}")
+	private String coreTicketBaseUrl;
+	@Value("${auth.base.url}")
+	private String authBaseUrl;
+	@Value("${core.ticket.url}")
+	private String ticketingSystemUrl;
+	@Value("${mw.wps.base.url}")
+	private String mwWpsBaseUrl;
+	@Value("${registration.url}")
+	private String mwRegBaseUrl;
 
-    @Value("${core.report.download.url}")
-    private String coreReportBaseUrl;
+	@Value("${core.report.download.url}")
+	private String coreReportBaseUrl;
 
-    //TODO: no need for this url. remove it after testing
+	//TODO: no need for this url. remove it after testing
 //	@Value("${mw.payment.base.url}")
-//	private String mwPaymentBaseUrl;@Autowired
-    private ResponseDTOBuilder responseDTOBuilder;
+//	private String mwPaymentBaseUrl;
+
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
 
     public static final String PAGE = "page";
     public static final String SIZE = "size";
