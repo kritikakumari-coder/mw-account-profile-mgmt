@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
@@ -25,6 +26,7 @@ import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
+import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateDto;
 import com.finnomo.mw.dto.OrgUpdateRequestDto;
@@ -121,7 +123,6 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		SignatoryUpdateModel powerOfAttorney = orgUpdateDetailDto.getPowerOfAttorney();
 		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
-		CustomerProfile orgProfile = orgUpdateDto.getCustomerProfile();
 		AgentDetail currAdminAgent = null;
 		boolean isAdminAgentUpdated = false;
 		boolean callSignatoryShareholderAmlCheck = false;
@@ -155,15 +156,26 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			if (updateDetails.getEstDate() != null)
 				orgDetails
 						.setDateOfEst(DateUtility.getDateFromLong(updateDetails.getEstDate(), DateUtility.DD_MM_YYYY));
-			if (updateDetails.getCcExpiry() != null && !updateDetails.getCcExpiry().contains("-") )
-				orgDetails
-						.setCcExpiry(DateUtility.getDateFromLong(Long.parseLong(updateDetails.getCcExpiry()), DateUtility.DD_MM_YYYY));
+//			if (updateDetails.getCcExpiry() != null && !updateDetails.getCcExpiry().contains("-") )
+//				orgDetails
+			//						.setCcExpiry(DateUtility.getDateFromLong(Long.parseLong(updateDetails.getCcExpiry()), DateUtility.DD_MM_YYYY));
+
 			if(StringUtils.isNotBlank(updateDetails.getAdminAgentEmail())) {
 				log.info("updated AdminAgent for org: {} started", orgUpdateDetailDto.getCustomerId());
 				currAdminAgent = agentDetailRepository.findAdminAgent(orgDetails.getOrgId());
 				isAdminAgentUpdated = updateAdminAgent(masterData,orgDetails,updateDetails.getAdminAgentEmail());
 				log.info("updated AdminAgent for org: {} completed", orgUpdateDetailDto.getCustomerId());
 
+			}
+			if(CollectionUtils.isNotEmpty(updateDetails.getCcList()))
+			{
+				log.info("setting primary cc details in orgDetails");
+				Optional<OrgCC> primaryCC = updateDetails.getCcList().stream()
+						.filter(orgCC -> Boolean.TRUE.equals(orgCC.getIsPrimary())) 
+						.findFirst();
+				orgDetails.setCcEstablishmentNumber(primaryCC.get().getCcNo());
+				orgDetails.setCcExpiry(primaryCC.get().getCcExpiry());
+				log.info("primary cc details set.");
 			}
 			masterData.setOrganizationDetails(orgDetails);
 		}
@@ -228,12 +240,42 @@ public class UpdateOrgDetailRequestService extends BORequest {
 						SignatoryUserType.SHAREHOLDER);
 			}
 		}
-		
+
 		ResponseDTO response = webClient.saveCore(CoreAPIConstants.SAVE_MERCHANT, masterData);
 		if(currAdminAgent!=null && isAdminAgentUpdated) {
 			log.info("update current admin agent");
 			currAdminAgent.setIsAdmin(Boolean.FALSE);
 			agentDetailRepository.save(currAdminAgent);
+		}
+		
+		//wps pdd changes
+		log.info("going for m2p call.");
+		List<OrgCC> orgCCListToUpdate;
+		List<OrgCC> existingOrgCCList;
+		if(CollectionUtils.isNotEmpty(updateDetails.getCcList()))
+		{
+			orgCCListToUpdate=updateDetails.getCcList();
+			existingOrgCCList=updateDetails.getExistingCcList();
+			log.info("orgCCListToUpdate : {} ---existingOrgCCList  : {}",orgCCListToUpdate,existingOrgCCList);
+			log.info("going to save update CC list.");
+			ResponseDTO updateAndSaveCCResp = webClient.updateAndSaveCC(orgCCListToUpdate,existingOrgCCList);
+			log.info("updateAndSaveCCResp : {}",updateAndSaveCCResp);
+			if(updateAndSaveCCResp==null || ResponseCodeConstant.SUCCESS_CODE!=updateAndSaveCCResp.getStatusCode())
+			{
+				log.info("unable to updateAndSaveCC.");
+				return updateAndSaveCCResp;
+			}
+			log.info("CCs updated successfully.");
+			for(OrgCC orgCC : orgCCListToUpdate)
+			{
+				if(orgCC.getId()==null)
+				{
+					log.info("its a new CC.");
+					webClient.manualWpsSubmit(request,orgCC);
+				}
+			}
+			log.info("going to call registration to check and update entities at m2p.");
+			webClient.checkAndUpdateM2PEntities(request,orgUpdateDto.getCustomerId());
 		}
 		amlCallForSignatoryShareHolderAddition(response,request, callSignatoryShareholderAmlCheck, orgDetails.getOrgId());
 		return response != null ? responseDTOBuilder.build(response.getStatusCode())
