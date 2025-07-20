@@ -275,4 +275,8 @@ public class ApplicationConstants {
     public static final String ORG_CC = "/v1/orgCC/";
     public static final String AGENT_DETAIL_ID = "agentDetailId";
     public static final String RIGHT_NAME = "rightName";
+
+	public static final String R2P_PAYMENT = "R2P_PAYMENT";
+
+
 }

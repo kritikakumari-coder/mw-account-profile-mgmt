@@ -1,24 +1,27 @@
 package com.finnomo.mw.enums;
 
+import lombok.ToString;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+
 /**
  * @author sagar.kalra
  */
-
+@ToString
 public enum SearchUserEnum {
 
 	PROFILE, KYC, ADDRESS, RFI, LOCK, ORGANIZATION_DETAIL, SUB_KYC, SIGNATORY, UPDATED_ORG_DTLS, UPDATED_ORG_BANK_DTLS,
-	AGENT_ACCESS_RIGHTS,ORG_COMMISSION, CARD_DETAILS,
+	AGENT_ACCESS_RIGHTS,ORG_COMMISSION, CARD_DETAILS,REQUEST_MONEY,
 
 	BALANCE, AML_RFI, ACCESS_ROLES, ORG_ACCESS_FUNC, WALLET, ORG_AGENT, CUSTOMER_ADDITIONAL_FIELDS, ORG_STORE, VENDOR,
 	ORG_ADDITIONAL_FIELDS, ORG_BANK, AGENT_CODE, AGENT_DETAIL, FUNCTIONALITY, TERMINAL, WPS_DETAILS;
 
 	// Dont change order of this list. Always add in end
 	private static List<SearchUserEnum> customerSearches = Arrays.asList(PROFILE, KYC, ADDRESS, RFI, LOCK, BALANCE,
-			AML_RFI, WALLET, CUSTOMER_ADDITIONAL_FIELDS, VENDOR,WPS_DETAILS, CARD_DETAILS);
+			AML_RFI, WALLET, CUSTOMER_ADDITIONAL_FIELDS, VENDOR,WPS_DETAILS, CARD_DETAILS,REQUEST_MONEY);
 
 	// Dont change order of this list. Always add in end
 	private static List<SearchUserEnum> organizationSearches = Arrays.asList(PROFILE, ORGANIZATION_DETAIL, KYC, ADDRESS,

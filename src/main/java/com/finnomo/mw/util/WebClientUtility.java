@@ -13,6 +13,7 @@ import java.util.Map.Entry;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import com.finnomo.mw.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -33,17 +34,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.FetchDto;
-import com.finnomo.mw.dto.OrgCC;
-import com.finnomo.mw.dto.ManualWpsSubmitReqDTO;
-import com.finnomo.mw.dto.QrCoreDTO;
-import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.SaveCistDTO;
-import com.finnomo.mw.dto.SearchUserTicketDTO;
-import com.finnomo.mw.dto.TicketDTO;
-import com.finnomo.mw.dto.UpdateAssignedTicketList;
-import com.finnomo.mw.dto.UpdateAndSaveCCDTO;
-import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.MWBaseUrlType;
 import com.finnomo.mw.exception.BaseException;
@@ -95,7 +85,9 @@ public class WebClientUtility {
     @Value("${core.report.download.url}")
     private String coreReportBaseUrl;
 
-    @Autowired
+    //TODO: no need for this url. remove it after testing
+//	@Value("${mw.payment.base.url}")
+//	private String mwPaymentBaseUrl;@Autowired
     private ResponseDTOBuilder responseDTOBuilder;
 
     public static final String PAGE = "page";
@@ -114,7 +106,7 @@ public class WebClientUtility {
         checkCoreException(responseDTO);
         return responseDTO;
 
-    }
+	}
 
     @HystrixCommand(fallbackMethod = "coreServiceFallback")
     public ResponseDTO saveCore(String url, Object data) {
@@ -213,7 +205,7 @@ public class WebClientUtility {
         }
         for (Entry<String, Object> queryParam : queryParams.entrySet()) {
             if (queryParam.getValue() instanceof Collection) {
-                uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue()); 
+                uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue());
             }else {
                 uriBuilder.queryParam(queryParam.getKey(), queryParam.getValue());
             }
@@ -366,7 +358,7 @@ public class WebClientUtility {
 			throw new WebClientException(e.getMessage());
 		}
 	}
-	
+
 	//@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseDTO reassignTickets(String url, UpdateAssignedTicketList agentUpdateDto) {
 		try {
@@ -390,7 +382,7 @@ public class WebClientUtility {
         }
         for (Entry<String, Object> queryParam : queryParams.entrySet()) {
             if (queryParam.getValue() instanceof Collection) {
-                uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue()); 
+                uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue());
             }else {
                 uriBuilder.queryParam(queryParam.getKey(), queryParam.getValue());
             }
@@ -724,5 +716,4 @@ public class WebClientUtility {
 			throw new WebClientException(e.getMessage());
 		}
 	}
-
 }
