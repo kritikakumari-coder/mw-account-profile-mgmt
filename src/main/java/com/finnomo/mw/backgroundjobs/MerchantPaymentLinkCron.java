@@ -113,7 +113,4 @@ public class MerchantPaymentLinkCron {
             log.info("[{}] complete. correlationID={}", cronName, correlationID);
         }
     }
-
-
-
 }

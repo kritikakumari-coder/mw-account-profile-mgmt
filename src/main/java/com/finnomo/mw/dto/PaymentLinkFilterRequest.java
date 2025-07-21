@@ -2,7 +2,6 @@ package com.finnomo.mw.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
-import lombok.ToString;
 
 import java.util.Calendar;
 import java.util.Date;
