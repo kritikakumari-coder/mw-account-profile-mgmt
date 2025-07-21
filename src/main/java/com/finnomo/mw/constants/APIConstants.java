@@ -146,29 +146,7 @@ public final class APIConstants {
 //	public static final String GET_TRANSACTION_BY_ID = "/transaction-by-id";
 
 
-	//used to update the latest transaction status
-	public static final String  UPDATE_TRANSACTION_STATUS_IN_R2P = "/r2p-update-transaction-status";
-
-
-    public static final String GENERATE_R2P_PAYMENT_LINK = "/generate-r2p-payment-link";
-    public static final String UPDATE_R2P_PAYMENT_LINK_STATUS = "/update-r2p-payment-link-status";
-    public static final String TRANSACTION_CONFIGURATION_GET_BY_ID = "/transaction-configuration-get-by-id";
-    public static final String TRANSACTION_CONFIGURATION_GET_BY_TYPE = "/transaction-configuration-get-by-type";
-    public static final String TRANSACTION_CONFIGURATION_UPDATE_BY_TYPE = "/transaction-configuration-update-by-type";
-    public static final String R2P_DECODE_PAYMENT_LINK = "/r2p-decode-payment-link";
-    public static final String R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID = "/r2p-payment-link-by-customer-id";
-    public static final String R2P_GET_ALL_PAYMENT_LINKS_BY_PAYMENT_UNIQUE_CODE = "/r2p-payment-link-by-payment-unique-code";
-    public static final String R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID_FILTER = "/r2p-payment-link-by-customer-id-filter";
-    public static final String R2P_EXPIRE_PAYMENT_LINK = "/r2p-expire-payment-link";
-    public static final String R2P_PAYMENT_LINK_CREATION_STATUS = "/r2p-payment-link-creation-status";
-	public static final String R2P_PAYMENT_LINK_BY_TRANSACTION_ID = "/r2p-payment-link-by-transaction-id";
-	public static final String R2P_PAYMENT_LINK_BY_REQUEST_ID = "/r2p-payment-link-by-request-id";
-
-	// this is in the core-payment
-//	public static final String GET_TRANSACTION_BY_ID = "/transaction-by-id";
-
-
-	//used to update the latest transaction status
+   //used to update the latest transaction status
 	public static final String  UPDATE_TRANSACTION_STATUS_IN_R2P = "/r2p-update-transaction-status";
 
 
