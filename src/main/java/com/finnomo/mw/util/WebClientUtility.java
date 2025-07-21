@@ -13,6 +13,7 @@ import java.util.Map.Entry;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import com.finnomo.mw.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -107,266 +108,257 @@ public class WebClientUtility {
     public ResponseDTO getDataFromCoreWithCriteria(String url, List<SearchCriteria> criteria,
             Map<String, Object> params) {
 
-        URI uri = buildCoreUrl(url, params);
-        log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
-        ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
-                .bodyToMono(ResponseDTO.class).block();
-        checkCoreException(responseDTO);
-        return responseDTO;
+		URI uri = buildCoreUrl(url, params);
+		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
 
-    }
+	}
 
-    @HystrixCommand(fallbackMethod = "coreServiceFallback")
-    public ResponseDTO saveCore(String url, Object data) {
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO saveCore(String url, Object data) {
 
-        URI uri = new DefaultUriBuilderFactory(coreOnboardBaseUrl).builder().path(url).build();
-        log.info("saveCore()  , uri: {}", uri);
+		URI uri = new DefaultUriBuilderFactory(coreOnboardBaseUrl).builder().path(url).build();
+		log.info("saveCore()  , uri: {}", uri);
 
-        ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
-                .bodyToMono(ResponseDTO.class).block();
-        checkCoreException(responseDTO);
-        return responseDTO;
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
 
-    }
+	}
 
-    @HystrixCommand(fallbackMethod = "coreServiceFallback")
-    @SuppressWarnings("unchecked")
-    public <T> T saveCore(String url, Object data, Class<T> elementClass) {
-        try {
-            URI uri = new DefaultUriBuilderFactory(coreOnboardBaseUrl).builder().path(url).build();
-            log.info("saveCore(), uri: {}", uri);
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@SuppressWarnings("unchecked")
+	public <T> T saveCore(String url, Object data, Class<T> elementClass) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreOnboardBaseUrl).builder().path(url).build();
+			log.info("saveCore(), uri: {}", uri);
 
-            ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
-                    .bodyToMono(ResponseDTO.class).block();
-            checkCoreException(responseDTO);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
 
-            if (responseDTO == null) {
-                throw new BaseException("CORE SERVICE is not working, uri: " + uri);
-            }
+			if (responseDTO == null)
+				throw new BaseException("CORE SERVICE is not working, uri: " + uri);
 
-            Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
-            return getAnInstance(map, elementClass);
-        } catch (Exception e) {
-            log.info("Exception caught in saveCore, exception: {}", e.getMessage());
-            throw new BaseException(e.getMessage());
-        }
-    }
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
+		} catch (Exception e) {
+			log.info("Exception caught in saveCore, exception: {}", e.getMessage());
+			throw new BaseException(e.getMessage());
+		}
+	}
 
-    @HystrixCommand(fallbackMethod = "coreServiceFallback")
-    public ResponseDTO updateCore(String url, Map<String, Object> map) {
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO updateCore(String url, Map<String, Object> map) {
 
-        URI uri = buildCoreUrl(url, null);
-        log.info("updateCore(), uri: {}", uri);
+		URI uri = buildCoreUrl(url, null);
+		log.info("updateCore(), uri: {}", uri);
 
-        ResponseDTO responseDTO = webClientBuilder.build().patch().uri(uri).bodyValue(map).retrieve()
-                .bodyToMono(ResponseDTO.class).block();
-        checkCoreException(responseDTO);
-        return responseDTO;
+		ResponseDTO responseDTO = webClientBuilder.build().patch().uri(uri).bodyValue(map).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
 
-    }
+	}
 
-    @HystrixCommand(fallbackMethod = "coreServiceFallback")
-    @SuppressWarnings("unchecked")
-    public <T> T updateCore(String url, Map<String, Object> updateParams, Class<T> elementClass) {
-        try {
-            URI uri = buildCoreUrl(url, null);
-            log.info("updateCore(), uri: {}", uri);
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@SuppressWarnings("unchecked")
+	public <T> T updateCore(String url, Map<String, Object> updateParams, Class<T> elementClass) {
+		try {
+			URI uri = buildCoreUrl(url, null);
+			log.info("updateCore(), uri: {}", uri);
 
-            ResponseDTO responseDTO = webClientBuilder.build().patch().uri(uri).bodyValue(updateParams).retrieve()
-                    .bodyToMono(ResponseDTO.class).block();
-            checkCoreException(responseDTO);
-            if (responseDTO == null) {
-                throw new BaseException("CORE SERVICE is not working, uri: " + uri);
-            }
-            if (responseDTO.getStatusCode() != ResponseCodeConstant.UPDATE_SUCCESS_CODE
-                    || responseDTO.getData() == null) {
-                return null;
-            }
+			ResponseDTO responseDTO = webClientBuilder.build().patch().uri(uri).bodyValue(updateParams).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			if (responseDTO == null)
+				throw new BaseException("CORE SERVICE is not working, uri: " + uri);
+			if (responseDTO.getStatusCode() != ResponseCodeConstant.UPDATE_SUCCESS_CODE
+					|| responseDTO.getData() == null)
+				return null;
 
-            Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
-            return getAnInstance(map, elementClass);
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
 
-        } catch (Exception e) {
-            log.info("Exception caught in updateCore(), exception: {}", e.getMessage());
-            throw new BaseException(e.getMessage());
-        }
-    }
+		} catch (Exception e) {
+			log.info("Exception caught in updateCore(), exception: {}", e.getMessage());
+			throw new BaseException(e.getMessage());
+		}
+	}
 
-    @HystrixCommand(fallbackMethod = "coreServiceFallback")
-    public ResponseDTO deleteCore(String url) {
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO deleteCore(String url) {
 
-        URI uri = buildCoreUrl(url, null);
-        log.info("deleteCore(), uri: {}", uri);
+		URI uri = buildCoreUrl(url, null);
+		log.info("deleteCore(), uri: {}", uri);
 
-        ResponseDTO responseDTO = webClientBuilder.build().delete().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
-                .block();
-        checkCoreException(responseDTO);
-        return responseDTO;
+		ResponseDTO responseDTO = webClientBuilder.build().delete().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
+				.block();
+		checkCoreException(responseDTO);
+		return responseDTO;
 
-    }
+	}
 
-    @SuppressWarnings("rawtypes")
-    private URI buildCoreUrl(String url, Map<String, Object> queryParams) {
-        UriBuilder uriBuilder = new DefaultUriBuilderFactory(coreProfileBaseUrl).builder().path(url);
-        if (queryParams == null) {
-            return uriBuilder.build();
-        }
-        for (Entry<String, Object> queryParam : queryParams.entrySet()) {
-            if (queryParam.getValue() instanceof Collection) {
-                uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue()); 
-            }else {
-                uriBuilder.queryParam(queryParam.getKey(), queryParam.getValue());
-            }
-        }
-        return uriBuilder.build();
-    }
+	@SuppressWarnings("rawtypes")
+	private URI buildCoreUrl(String url, Map<String, Object> queryParams) {
+		UriBuilder uriBuilder = new DefaultUriBuilderFactory(coreProfileBaseUrl).builder().path(url);
+		if (queryParams == null)
+			return uriBuilder.build();
+		for (Entry<String, Object> queryParam : queryParams.entrySet()) {
+			if (queryParam.getValue() instanceof Collection)
+				uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue());
+			else
+				uriBuilder.queryParam(queryParam.getKey(), queryParam.getValue());
+		}
+		return uriBuilder.build();
+	}
 
-    @HystrixCommand(fallbackMethod = "coreServiceFallback")
-    public ResponseDTO saveTicket(String url, SaveCistDTO data) {
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO saveTicket(String url, SaveCistDTO data) {
 
-        URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
+		URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
 
-        ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
-                .bodyToMono(ResponseDTO.class).block();
-        checkCoreException(responseDTO);
-        return responseDTO;
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
 
-    }
+	}
 
-    public <T> T getAnInstance(Map<String, Object> map, Class<T> elementClass)
-            throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
-            NoSuchMethodException, SecurityException, JsonMappingException {
-        T t = elementClass.getDeclaredConstructor().newInstance();
-        objectMapper.updateValue(t, map);
-        log.info("converting to class : {}", elementClass.getSimpleName());
-        return t;
-    }
+	public <T> T getAnInstance(Map<String, Object> map, Class<T> elementClass)
+			throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
+			NoSuchMethodException, SecurityException, JsonMappingException {
+		T t = elementClass.getDeclaredConstructor().newInstance();
+		objectMapper.updateValue(t, map);
+		log.info("converting to class : {}", elementClass.getSimpleName());
+		return t;
+	}
 
-    @SuppressWarnings("unchecked")
-    public <T> T getFirstInstance(ResponseDTO responseDTO, Class<T> elementClass) {
-        try {
-            if (responseDTO.getData() == null) {
-                return null;
-            }
-            if (responseDTO.getData() instanceof List) {
-                List<Map<String, Object>> list = (List<Map<String, Object>>) responseDTO.getData();
-                if (CollectionUtils.isEmpty(list)) {
-                    return null;
-                }
-                return getAnInstance(list.get(0), elementClass);
-            }
-            Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
-            return getAnInstance(map, elementClass);
-        } catch (Exception e) {
-            log.info("Exception caught in getInstance(), exception: {}", e.getMessage());
-            throw new BaseException(e.getMessage());
-        }
-    }
+	@SuppressWarnings("unchecked")
+	public <T> T getFirstInstance(ResponseDTO responseDTO, Class<T> elementClass) {
+		try {
+			if (responseDTO.getData() == null)
+				return null;
+			if (responseDTO.getData() instanceof List) {
+				List<Map<String, Object>> list = (List<Map<String, Object>>) responseDTO.getData();
+				if (CollectionUtils.isEmpty(list))
+					return null;
+				return getAnInstance(list.get(0), elementClass);
+			}
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
+		} catch (Exception e) {
+			log.info("Exception caught in getInstance(), exception: {}", e.getMessage());
+			throw new BaseException(e.getMessage());
+		}
+	}
 
-    @SuppressWarnings("unchecked")
-    public <T> List<T> getInstances(ResponseDTO responseDTO, Class<T> elementClass) {
-        try {
-            if (responseDTO.getData() == null) {
-                return Collections.emptyList();
-            }
-            if (responseDTO.getData() instanceof List) {
-                List<Map<String, Object>> list = (List<Map<String, Object>>) responseDTO.getData();
-                List<T> result = new ArrayList<>();
-                for (Map<String, Object> map : list) {
-                    result.add(getAnInstance(map, elementClass));
-                }
-                return result;
-            }
-        } catch (Exception e) {
-            log.info("Exception caught in getInstance(), exception: {}", e.getMessage());
-            throw new BaseException(e.getMessage());
-        }
-        log.info("CORE response is not in List");
-        throw new ValidationException(ResponseCodeConstant.EXCEPTION_CODE);
-    }
+	@SuppressWarnings("unchecked")
+	public <T> List<T> getInstances(ResponseDTO responseDTO, Class<T> elementClass) {
+		try {
+			if (responseDTO.getData() == null)
+				return Collections.emptyList();
+			if (responseDTO.getData() instanceof List) {
+				List<Map<String, Object>> list = (List<Map<String, Object>>) responseDTO.getData();
+				List<T> result = new ArrayList<>();
+				for (Map<String, Object> map : list)
+					result.add(getAnInstance(map, elementClass));
+				return result;
+			}
+		} catch (Exception e) {
+			log.info("Exception caught in getInstance(), exception: {}", e.getMessage());
+			throw new BaseException(e.getMessage());
+		}
+		log.info("CORE response is not in List");
+		throw new ValidationException(ResponseCodeConstant.EXCEPTION_CODE);
+	}
 
-    public void checkCoreException(ResponseDTO responseDTO) {
-        if (responseDTO != null && responseDTO.getStatusCode() != null
-                && (responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE
-                || responseDTO.getStatusCode() == 500)) {
-            log.info("Exception in CORE: {}", responseDTO.getMessage());
-            throw new BaseException(responseDTO.getMessage());
-        }
-    }
+	public void checkCoreException(ResponseDTO responseDTO) {
+		if (responseDTO != null && responseDTO.getStatusCode() != null
+				&& (responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE
+						|| responseDTO.getStatusCode() == 500)) {
+			log.info("Exception in CORE: {}", responseDTO.getMessage());
+			throw new BaseException(responseDTO.getMessage());
+		}
+	}
 
-    @HystrixCommand(fallbackMethod = "coreServiceFallback")
-    public ResponseDTO searchTicketDetailsFromCore(String url, SearchUserTicketDTO searchUserTicketDTO) {
-        try {
-            URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
-            log.info("searchTicketDetailsFromCore(), uri: {}", uri);
-            ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(searchUserTicketDTO).retrieve()
-                    .bodyToMono(ResponseDTO.class).block();
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO searchTicketDetailsFromCore(String url, SearchUserTicketDTO searchUserTicketDTO) {
+		try {
+		URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build();
+		log.info("searchTicketDetailsFromCore(), uri: {}", uri);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(searchUserTicketDTO).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
 
-            checkCoreException(responseDTO);
-            return responseDTO;
-        } catch (Exception e) {
-            return null;
-        }
-    }
+		checkCoreException(responseDTO);
+		return responseDTO;
+		}
+		catch(Exception e) {
+			return null;
+		}
+	}
 
-    @Async
-    public void revokeToken() {
-//		try {
-//			HeadersConsumer headersConsumer = new HeadersConsumer();
-//			webClientBuilder.build().post().uri(authBaseUrl.concat(MSConstants.REVOKE_TOKEN)).headers(headersConsumer)
-//					.retrieve().bodyToMono(ResponseDTO.class).toFuture();
-//
-//		} catch (Exception e) {
-//			log.info("Exception caught in getDataFromCoreAsList(), exception: {}", e.getMessage());
-//			throw new WebClientException(e.getMessage());
-//		}
-    }
+	@Async
+	public void revokeToken() {
+		try {
+			HeadersConsumer headersConsumer = new HeadersConsumer();
+			webClientBuilder.build().post().uri(authBaseUrl.concat(MSConstants.REVOKE_TOKEN)).headers(headersConsumer)
+					.retrieve().bodyToMono(ResponseDTO.class).toFuture();
 
-    @HystrixCommand(fallbackMethod = "coreServiceFallback")
-    public ResponseDTO saveTicket(String url, TicketDTO data) {
+		} catch (Exception e) {
+			log.info("Exception caught in getDataFromCoreAsList(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
 
-        ResponseDTO responseDTO = webClientBuilder.build().post().uri(coreTicketBaseUrl.concat(url)).bodyValue(data)
-                .retrieve().bodyToMono(ResponseDTO.class).block();
-        checkCoreException(responseDTO);
-        return responseDTO;
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO saveTicket(String url, TicketDTO data) {
 
-    }
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(coreTicketBaseUrl.concat(url)).bodyValue(data)
+				.retrieve().bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
 
-    @HystrixCommand(fallbackMethod = "coreServiceFallback")
-    @SuppressWarnings("unchecked")
-    public <T> T getTicketDetails(String url, Long ticketId, Class<T> elementClass) {
-        try {
-            URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build(ticketId);
-            ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
-                    .block();
-            checkCoreException(responseDTO);
-            if (responseDTO == null || responseDTO.getData() == null) {
-                return null;
-            }
-            Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
-            return getAnInstance(map, elementClass);
+	}
 
-        } catch (Exception e) {
-            log.info("Exception caught in getTicketDetails(), exception: {}", e.getMessage());
-            throw new WebClientException(e.getMessage());
-        }
-    }
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@SuppressWarnings("unchecked")
+	public <T> T getTicketDetails(String url, Long ticketId, Class<T> elementClass) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreTicketBaseUrl).builder().path(url).build(ticketId);
+			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
+					.block();
+			checkCoreException(responseDTO);
+			if (responseDTO == null || responseDTO.getData() == null)
+				return null;
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
 
-    @HystrixCommand(fallbackMethod = "coreServiceFallback")
-    public ResponseDTO updateBulkTicketDetails(String url, BulkUpdateTicketDTO ticket) {
-        try {
-            URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
-            ResponseDTO responseDTO = webClientBuilder.build().put().uri(uri).bodyValue(ticket).retrieve()
-                    .bodyToMono(ResponseDTO.class).block();
-            checkCoreException(responseDTO);
-            return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caught in getTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+	
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO updateBulkTicketDetails(String url, BulkUpdateTicketDTO ticket) {
+		try {
+			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
+			ResponseDTO responseDTO = webClientBuilder.build().put().uri(uri).bodyValue(ticket).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
 
 		} catch (Exception e) {
 			log.info("Exception caught in updateTicketDetails(), exception: {}", e.getMessage());
 			throw new WebClientException(e.getMessage());
 		}
 	}
-	
+
 	//@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseDTO reassignTickets(String url, UpdateAssignedTicketList agentUpdateDto) {
 		try {
@@ -376,213 +368,214 @@ public class WebClientUtility {
 			checkCoreException(responseDTO);
 			return responseDTO;
 
-        } catch (Exception e) {
-            log.info("Exception caught in updateTicketDetails(), exception: {}", e.getMessage());
-            throw new WebClientException(e.getMessage());
-        }
-    }
+		} catch (Exception e) {
+			log.info("Exception caught in updateTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+	
+	@SuppressWarnings("rawtypes")
+	private URI buildCoreUrl(String baseUrl, String url, Map<String, Object> queryParams) {
+		UriBuilder uriBuilder = new DefaultUriBuilderFactory(baseUrl).builder().path(url);
+		if (queryParams == null)
+			return uriBuilder.build();
+		for (Entry<String, Object> queryParam : queryParams.entrySet()) {
+			if (queryParam.getValue() instanceof Collection)
+				uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue());
+			else
+				uriBuilder.queryParam(queryParam.getKey(), queryParam.getValue());
+		}
+		return uriBuilder.build();
+	}
+	
+	public ResponseDTO getDataFromCoreWithCriteriaWebclient(String url, List<SearchCriteria> criteria,
+			Map<String, Object> params) {
 
-    @SuppressWarnings("rawtypes")
-    private URI buildCoreUrl(String baseUrl, String url, Map<String, Object> queryParams) {
-        UriBuilder uriBuilder = new DefaultUriBuilderFactory(baseUrl).builder().path(url);
-        if (queryParams == null) {
-            return uriBuilder.build();
-        }
-        for (Entry<String, Object> queryParam : queryParams.entrySet()) {
-            if (queryParam.getValue() instanceof Collection) {
-                uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue()); 
-            }else {
-                uriBuilder.queryParam(queryParam.getKey(), queryParam.getValue());
-            }
-        }
-        return uriBuilder.build();
-    }
+		URI uri = buildCoreUrl(url, params);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
+		checkCoreException(responseDTO);
+		return responseDTO;
+	}
 
-    public ResponseDTO getDataFromCoreWithCriteriaWebclient(String url, List<SearchCriteria> criteria,
-            Map<String, Object> params) {
 
-        URI uri = buildCoreUrl(url, params);
-        ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
-                .bodyToMono(ResponseDTO.class).block();
-        log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
-        checkCoreException(responseDTO);
-        return responseDTO;
-    }
+	public ResponseDTO coreServiceFallback(String url, BulkUpdateTicketDTO ticket) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "criteria: {}, params: {}", url, ticket);
+		return null;
 
-    public ResponseDTO coreServiceFallback(String url, BulkUpdateTicketDTO ticket) {
-        log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "criteria: {}, params: {}", url, ticket);
-        return null;
+	}
+	
+	public ResponseDTO coreServiceFallback(String url, List<SearchCriteria> criteria, Map<String, Object> params) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "criteria: {}, params: {}", url, criteria, params);
+		return null;
 
-    }
+	}
+	
+	public <T> T coreServiceFallback(String url, Long ticketId, Class<T> elementClass) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "ticketId : {}, element class: {}", url, ticketId, elementClass);
+		return null;
 
-    public ResponseDTO coreServiceFallback(String url, List<SearchCriteria> criteria, Map<String, Object> params) {
-        log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "criteria: {}, params: {}", url, criteria, params);
-        return null;
+	}
 
-    }
+	public ResponseDTO coreServiceFallback(String url, Object data) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "data : {}", url, data);
+		return null;
 
-    public <T> T coreServiceFallback(String url, Long ticketId, Class<T> elementClass) {
-        log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "ticketId : {}, element class: {}", url, ticketId, elementClass);
-        return null;
+	}
 
-    }
+	public <T> T coreServiceFallback(String url, Object data, Class<T> elementClass) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "data :{}, element class: {}", url, data, elementClass);
+		return null;
 
-    public ResponseDTO coreServiceFallback(String url, Object data) {
-        log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "data : {}", url, data);
-        return null;
+	}
 
-    }
+	public ResponseDTO coreServiceFallback(String url, Map<String, Object> map) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "map : {}", url, map);
+		return null;
 
-    public <T> T coreServiceFallback(String url, Object data, Class<T> elementClass) {
-        log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "data :{}, element class: {}", url, data, elementClass);
-        return null;
+	}
 
-    }
+	public <T> T coreServiceFallback(String url, Map<String, Object> updateParams, Class<T> elementClass) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "update params : {}, element class : {}", url, updateParams, elementClass);
+		return null;
 
-    public ResponseDTO coreServiceFallback(String url, Map<String, Object> map) {
-        log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "map : {}", url, map);
-        return null;
+	}
 
-    }
+	public ResponseDTO coreServiceFallback(String url) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER, url);
+		return null;
 
-    public <T> T coreServiceFallback(String url, Map<String, Object> updateParams, Class<T> elementClass) {
-        log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "update params : {}, element class : {}", url, updateParams, elementClass);
-        return null;
+	}
 
-    }
+	public ResponseDTO coreServiceFallback(String url, SaveCistDTO data) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "data : {}", url, data);
+		return null;
 
-    public ResponseDTO coreServiceFallback(String url) {
-        log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER, url);
-        return null;
+	}
 
-    }
+	public ResponseDTO coreServiceFallback(String url, SearchUserTicketDTO searchTicketDto) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "search ticket dto : {}", url, searchTicketDto);
+		return null;
 
-    public ResponseDTO coreServiceFallback(String url, SaveCistDTO data) {
-        log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "data : {}", url, data);
-        return null;
+	}
 
-    }
+	public ResponseDTO coreServiceFallback(String url, TicketDTO ticketDTO) {
+		log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "ticket dto : {}", url, ticketDTO);
+		return null;
 
-    public ResponseDTO coreServiceFallback(String url, SearchUserTicketDTO searchTicketDto) {
-        log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "search ticket dto : {}", url, searchTicketDto);
-        return null;
+	}
+	
+	public ResponseDTO validateUser(String url, VelocityDTO velocityDTO) {
 
-    }
+		URI uri = new DefaultUriBuilderFactory(coreVelocityBaseUrl).builder().path(url).build();
+		log.info("validateUser(), uri: {}", uri);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(velocityDTO).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
 
-    public ResponseDTO coreServiceFallback(String url, TicketDTO ticketDTO) {
-        log.info(ApplicationConstants.HYSTRIX_FALLBACK_LOGGER + "ticket dto : {}", url, ticketDTO);
-        return null;
+		checkCoreException(responseDTO);
+		return responseDTO;
 
-    }
+	}
 
-    public ResponseDTO validateUser(String url, VelocityDTO velocityDTO) {
+	public ResponseDTO saveQR(String url, QrCoreDTO qrCodeObject) {
 
-        URI uri = new DefaultUriBuilderFactory(coreVelocityBaseUrl).builder().path(url).build();
-        log.info("validateUser(), uri: {}", uri);
-        ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(velocityDTO).retrieve()
-                .bodyToMono(ResponseDTO.class).block();
+		URI uri = new DefaultUriBuilderFactory(coreProfileBaseUrl).builder().path(url).build();
+		log.info("saveCore(), uri: {}", uri);
 
-        checkCoreException(responseDTO);
-        return responseDTO;
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(qrCodeObject).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
 
-    }
+	}
+	
+	public ResponseDTO getDataFromCore(String url, Object data) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreProfileBaseUrl).builder().path(url).build();
+			log.info("viewReport(), uri: {}", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreReportException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.error("Exception cought in viewReport(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+	
+	private void checkCoreReportException(ResponseDTO responseDTO) {
+		if (responseDTO.getStatusCode() != null && responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE) {
+			log.error("Exception in CORE REPORT: {}", responseDTO.getMessage());
+			throw new WebClientException(responseDTO.getMessage());
+		}
+	}
+	
+	
+	public ResponseDTO callMwViaGetAPI(MWBaseUrlType urlType, String url, HttpHeaders allHeaders) {
+		try {
+			log.info("callMwViaGetAPI() with urlType :: {} and url :: {}", urlType, url);
+			URI uri = (new DefaultUriBuilderFactory(getMWWBaseUrl(urlType)).builder().path(url)).build();
+			log.info("callMwViaGetAPI() uri formed :: {}", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri)
+					.headers(httpHeaders -> httpHeaders.addAll(allHeaders == null ? new HttpHeaders() : allHeaders))
+					.retrieve().bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caught in callMwViaGetAPI() with urlType :: {} and url :: {}, exception: {}", urlType,
+					url, e.getMessage());
+		}
+		return null;
+	}
 
-    public ResponseDTO saveQR(String url, QrCoreDTO qrCodeObject) {
+	private String getMWWBaseUrl(MWBaseUrlType urlType) {
+		switch (urlType) {
+		case WPS:
+			return mwWpsBaseUrl;
+		case ACC_REG:
+			return mwRegBaseUrl;
+		default:
+			return null;
+		}
+	}
+	
 
-        URI uri = new DefaultUriBuilderFactory(coreProfileBaseUrl).builder().path(url).build();
-        log.info("saveCore(), uri: {}", uri);
-
-        ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(qrCodeObject).retrieve()
-                .bodyToMono(ResponseDTO.class).block();
-        checkCoreException(responseDTO);
-        return responseDTO;
-
-    }
-
-    public ResponseDTO getDataFromCore(String url, Object data) {
-        try {
-            URI uri = new DefaultUriBuilderFactory(coreProfileBaseUrl).builder().path(url).build();
-            log.info("viewReport(), uri: {}", uri);
-            ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
-                    .bodyToMono(ResponseDTO.class).block();
-            checkCoreReportException(responseDTO);
-            return responseDTO;
-        } catch (Exception e) {
-            log.error("Exception cought in viewReport(), exception: {}", e.getMessage());
-            throw new WebClientException(e.getMessage());
-        }
-    }
-
-    private void checkCoreReportException(ResponseDTO responseDTO) {
-        if (responseDTO.getStatusCode() != null && responseDTO.getStatusCode() == ResponseCodeConstant.EXCEPTION_CODE) {
-            log.error("Exception in CORE REPORT: {}", responseDTO.getMessage());
-            throw new WebClientException(responseDTO.getMessage());
-        }
-    }
-
-    public ResponseDTO callMwViaGetAPI(MWBaseUrlType urlType, String url, HttpHeaders allHeaders) {
-        try {
-            log.info("callMwViaGetAPI() with urlType :: {} and url :: {}", urlType, url);
-            URI uri = (new DefaultUriBuilderFactory(getMWWBaseUrl(urlType)).builder().path(url)).build();
-            log.info("callMwViaGetAPI() uri formed :: {}", uri);
-            ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri)
-                    .headers(httpHeaders -> httpHeaders.addAll(allHeaders == null ? new HttpHeaders() : allHeaders))
-                    .retrieve().bodyToMono(ResponseDTO.class).block();
-            checkCoreException(responseDTO);
-            return responseDTO;
-        } catch (Exception e) {
-            log.info("Exception caught in callMwViaGetAPI() with urlType :: {} and url :: {}, exception: {}", urlType,
-                    url, e.getMessage());
-        }
-        return null;
-    }
-
-    private String getMWWBaseUrl(MWBaseUrlType urlType) {
-        switch (urlType) {
-            case WPS:
-                return mwWpsBaseUrl;
-            case ACC_REG:
-                return mwRegBaseUrl;
-            default:
-                return null;
-        }
-    }
-
-    public ResponseDTO callMwViaPostAPI(MWBaseUrlType urlType, String url, Object requestBody,
-            HttpHeaders allHeaders) {
-        try {
-            log.info("callMwViaPostAPI() with urlType :: {}, url :: {} & requestBody :: {}", urlType, url, requestBody);
-            URI uri = (new DefaultUriBuilderFactory(getMWWBaseUrl(urlType)).builder().path(url)).build();
-            log.info("callMwViaPostAPI() uri formed :: {}", uri);
-            ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(requestBody)
-                    .headers(httpHeaders -> httpHeaders.addAll(allHeaders == null ? new HttpHeaders() : allHeaders))
-                    .retrieve().bodyToMono(ResponseDTO.class).block();
-            checkCoreException(responseDTO);
-            return responseDTO;
-        } catch (Exception e) {
-            log.info(
-                    "Exception caught in callMwViaGetAPI() with urlType :: {}, url :: {} & requestBody :: {}, exception: {}",
-                    urlType, url, requestBody, e.getMessage());
-            return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
-        }
-    }
-
-    public HttpHeaders getHeaders(HttpServletRequest request) {
-        try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.add(ApplicationConstants.REQUEST_ID, String.valueOf(Utility.getRequestId(request)));
-            headers.add(ApplicationConstants.CUSTOMER_ID, String.valueOf(Utility.getCustomerId(request)));
-            headers.add(ApplicationConstants.CHANNEL,
-                    Utility.getChannel(request) == null ? Channel.APP.name() : Utility.getChannel(request).name());
-            headers.add(ApplicationConstants.LANGUAGE_NAME, Utility.getRequestLang(request));
-            return headers;
-        } catch (Exception e) {
-            log.info("Exception caught in getHeaders(). Exception: {}", e.getMessage());
-            return null;
-        }
-    }
-
-    public ResponseDTO getAgentReportData(String url, FetchDto fetchDto) {
+	public ResponseDTO callMwViaPostAPI(MWBaseUrlType urlType, String url, Object requestBody,
+			HttpHeaders allHeaders) {
+		try {
+			log.info("callMwViaPostAPI() with urlType :: {}, url :: {} & requestBody :: {}", urlType, url, requestBody);
+			URI uri = (new DefaultUriBuilderFactory(getMWWBaseUrl(urlType)).builder().path(url)).build();
+			log.info("callMwViaPostAPI() uri formed :: {}", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(requestBody)
+					.headers(httpHeaders -> httpHeaders.addAll(allHeaders == null ? new HttpHeaders() : allHeaders))
+					.retrieve().bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info(
+					"Exception caught in callMwViaGetAPI() with urlType :: {}, url :: {} & requestBody :: {}, exception: {}",
+					urlType, url, requestBody, e.getMessage());
+			return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+		}
+	}
+	
+	public HttpHeaders getHeaders(HttpServletRequest request) {
+		try {
+			HttpHeaders headers = new HttpHeaders();
+			headers.add(ApplicationConstants.REQUEST_ID, String.valueOf(Utility.getRequestId(request)));
+			headers.add(ApplicationConstants.CUSTOMER_ID, String.valueOf(Utility.getCustomerId(request)));
+			headers.add(ApplicationConstants.CHANNEL,
+					Utility.getChannel(request) == null ? Channel.APP.name() : Utility.getChannel(request).name());
+			headers.add(ApplicationConstants.LANGUAGE_NAME, Utility.getRequestLang(request));
+			return headers;
+		}catch(Exception e) {
+			log.info("Exception caught in getHeaders(). Exception: {}", e.getMessage());
+			return null;
+		}
+	}
+	
+	public ResponseDTO getAgentReportData(String url, FetchDto fetchDto) {
 
         URI uri = new DefaultUriBuilderFactory(coreReportBaseUrl).builder().path(url).build();
         log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
