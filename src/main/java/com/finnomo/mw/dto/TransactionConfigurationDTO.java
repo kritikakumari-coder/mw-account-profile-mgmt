@@ -2,7 +2,6 @@ package com.finnomo.mw.dto;
 
 import lombok.*;
 
-import java.sql.Timestamp;
 
 @Setter
 @Getter

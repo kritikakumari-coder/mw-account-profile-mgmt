@@ -155,7 +155,6 @@ public class SearchServiceImpl implements SearchService {
 			}
 			masterDataList.add(masterData);
 		}
-
 		Map<String, Object> responseMap = new HashMap<>();
 		responseMap.put(SearchMasterDataObject.getResponseKey(userType), masterDataList);
 		responseDto.setData(responseMap);
