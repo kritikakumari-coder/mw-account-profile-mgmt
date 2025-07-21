@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: account-profile-mgmt
+  #namespace: dev-middleware
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: account-profile-mgmt
+  template:
+    metadata:
+      labels:
+        app: account-profile-mgmt
+    spec:
+      hostAliases:
+        - ip: "10.20.94.20"
+          hostnames:
+            - "app.ft4.ipay.vodafone.com.qa"
+      containers:
+      - name: account-profile-mgmt
+        image: acripaydev.azurecr.io/mw-account-profile-mgmt
+        resources:
+          requests:
+            cpu: "0.1"
+            memory: "800Mi"
+          limits:
+            cpu: "1"
+            memory: "2Gi"
+
+
+
+        imagePullPolicy: Always
+
+        ports:
+        - containerPort: 8080
+        - containerPort: 8081
+        - containerPort: 8082
+        - containerPort: 9060
+        env:
+        - name: DB_DRIVER
+          value: oracle.jdbc.driver.OracleDriver
+        - name: JDBC_URL
+          valueFrom:
+            configMapKeyRef:
+              name: db-config
+              key: JDBC_URL
+        envFrom:
+        - secretRef:
+            name: middleware-config-server
+
+
+        volumeMounts:
+
+        - name: "keystore-ipayprod"
+          mountPath: "/etc/cert/Keystore_iPayProd.jks"
+          subPath: "Keystore_iPayProd.jks"
+        - name: keystore-mpc-pub
+          mountPath: "/etc/cert/Keystore_mpc_pub.jks"
+          subPath: "Keystore_mpc_pub.jks"
+
+      volumes:
+
+      - name: keystore-ipayprod
+        secret:
+          secretName: keystore-ipayprod
+      - name: keystore-mpc-pub
+        secret:
+          secretName: keystore-mpc-pub
