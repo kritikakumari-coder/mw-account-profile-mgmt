@@ -419,7 +419,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     public ResponseDTO getAllPaymentLinksByRequesteeId(HttpServletRequest request) {
         ResponseDTO responseDTO = new ResponseDTO();
         Long customerId = Long.valueOf(request.getHeader(ApplicationConstants.CUSTOMER_ID));
-        List<R2PPaymentLink> r2PPaymentLinkList = r2PRepository.findActiveLinksByRequesteeAndRequesterId(customerId);
+        LocalDateTime threshold = LocalDateTime.now().minusMonths(6);
+        List<R2PPaymentLink> r2PPaymentLinkList = r2PRepository.findActiveLinksByRequesteeAndRequesterId(customerId, Timestamp.valueOf(threshold));
         List<R2PPaymentLinkDTO> r2PPaymentLinkDTOList = new ArrayList<>();
         if (!r2PPaymentLinkList.isEmpty()) {
             log.info("r2PPaymentLinkList  : {} ", r2PPaymentLinkList);
@@ -478,8 +479,8 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
         try {
             Long loggedInCustomerId = getCustomerIdFromHeader(request);
             logStartProcess(logPrefix, loggedInCustomerId, filterRequest);
-
-            List<R2PPaymentLink> baseRecords = r2PRepository.findActiveLinksByRequesteeAndRequesterId(loggedInCustomerId);
+            LocalDateTime threshold = LocalDateTime.now().minusMonths(6);
+            List<R2PPaymentLink> baseRecords = r2PRepository.findActiveLinksByRequesteeAndRequesterId(loggedInCustomerId, Timestamp.valueOf(threshold));
             log.info("{} Found {} base records for customer", logPrefix, baseRecords.size());
 
             List<R2PPaymentLink> filteredLinks = applyFilters(baseRecords, filterRequest, loggedInCustomerId, logPrefix);
