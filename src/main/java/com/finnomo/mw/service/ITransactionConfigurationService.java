@@ -10,4 +10,6 @@ public interface ITransactionConfigurationService {
     ResponseDTO updateTransactionConfigurationsByType(TransactionConfigurationDTO transactionConfigurationDTO);
 
     ResponseDTO findById(Long id);
+
+    ResponseDTO findTransactionsConfigurations();
 }

@@ -45,4 +45,11 @@ public class TransactionConfigurationController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @GetMapping(APIConstants.TRANSACTION_CONFIGURATION)
+    public ResponseEntity<Object> findByTransactionsConfiguration() {
+        String api = APIConstants.TRANSACTION_CONFIGURATION;
+        log.info("calling api: {} ", api);
+        ResponseDTO response = transactionConfigurationService.findTransactionsConfigurations();
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
 }
