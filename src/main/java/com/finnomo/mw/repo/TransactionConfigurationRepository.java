@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -26,5 +27,6 @@ public interface TransactionConfigurationRepository extends JpaRepository<Transa
     @Query("UPDATE TransactionConfiguration tc SET tc.isActive = :isActive WHERE tc.transactionType = :transactionType")
     int updateIsActiveByTransactionType(@Param("isActive") boolean isActive, @Param("transactionType") String transactionType);
 
-
+    @Query("SELECT tc FROM TransactionConfiguration tc")
+    List<TransactionConfiguration> findAllTransactionsConfigurations();
 }

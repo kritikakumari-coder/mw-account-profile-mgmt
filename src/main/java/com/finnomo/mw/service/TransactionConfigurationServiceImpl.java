@@ -1,13 +1,18 @@
 package com.finnomo.mw.service;
 
+import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.TransactionConfigurationDTO;
 import com.finnomo.mw.model.TransactionConfiguration;
 import com.finnomo.mw.repo.TransactionConfigurationRepository;
+import com.finnomo.mw.util.ResponseDTOBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.webjars.NotFoundException;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.finnomo.mw.constants.ResponseCodeConstant.SUCCESS_CODE;
 
@@ -18,6 +23,9 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
 
     @Autowired
     TransactionConfigurationRepository transactionConfigurationRepository;
+
+    @Autowired
+    private ResponseDTOBuilder responseDTOBuilder;
 
     /**
      * This method finds transaction configuration by type. It will be used in BO portal.
@@ -114,6 +122,31 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
         log.info("ResponseDto transaction configuration get by id : {}", responseDTO);
 
         return responseDTO;
+    }
+
+    @Override
+    public ResponseDTO findTransactionsConfigurations() {
+        // fetching transaction from DB
+        List<TransactionConfiguration> allTransactionsConfigurations = transactionConfigurationRepository.findAllTransactionsConfigurations();
+
+        if(allTransactionsConfigurations .isEmpty()){
+            return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+        }
+
+        List<TransactionConfigurationDTO> transactionConfigurationDTOList = new ArrayList<>();
+        allTransactionsConfigurations.forEach(transactionConfiguration -> {
+            // Building Transaction DTO
+            log.info("Transaction Dto when finding transaction configuration for {} in DB : ", transactionConfiguration.getTransactionType());
+            TransactionConfigurationDTO transactionConfigurationDTO = TransactionConfigurationDTO.builder()
+                    .transactionType(transactionConfiguration.getTransactionType())
+                    .isActive(transactionConfiguration.getIsActive())
+                    .expiryDays(transactionConfiguration.getExpiryDays())
+                    .requestPerDay(transactionConfiguration.getRequestPerDay())
+                    .build();
+            transactionConfigurationDTOList.add(transactionConfigurationDTO);
+        });
+
+        return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, transactionConfigurationDTOList);
     }
 
     /**
