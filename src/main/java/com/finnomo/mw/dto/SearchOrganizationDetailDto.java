@@ -50,8 +50,8 @@ public class SearchOrganizationDetailDto {
 	private String noOfBranches;
 	private String businessCategory;
 	//wps-pdd changes
-	//private String ccEstablishmentNumber;
-	//private String ccExpiry;
+	private String ccEstablishmentNumber;
+	private String ccExpiry;
 	private String tradeName;
 	private String merchantUrl;
 	private WalletConfiguration walletConfiguration;
