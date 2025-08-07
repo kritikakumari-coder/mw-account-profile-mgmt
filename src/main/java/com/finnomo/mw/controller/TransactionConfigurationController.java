@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 
+import static com.finnomo.mw.constants.ApplicationConstants.TRANSACTION_TYPE;
+
 @Slf4j
 @RestController
 @RequestMapping(APIConstants.API_VERSIONING)
@@ -46,10 +48,11 @@ public class TransactionConfigurationController {
     }
 
     @GetMapping(APIConstants.TRANSACTION_CONFIGURATION)
-    public ResponseEntity<Object> findByTransactionsConfiguration() {
+    public ResponseEntity<Object> findByTransactionsConfiguration(
+            @RequestParam(value = TRANSACTION_TYPE, required = false) String transactionType) {
         String api = APIConstants.TRANSACTION_CONFIGURATION;
         log.info("calling api: {} ", api);
-        ResponseDTO response = transactionConfigurationService.findTransactionsConfigurations();
+        ResponseDTO response = transactionConfigurationService.findTransactionsConfigurations(transactionType);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }
