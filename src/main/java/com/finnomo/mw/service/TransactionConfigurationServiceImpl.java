@@ -142,6 +142,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
                     .isActive(transactionConfiguration.getIsActive())
                     .expiryDays(transactionConfiguration.getExpiryDays())
                     .requestPerDay(transactionConfiguration.getRequestPerDay())
+                    .param1(transactionConfiguration.getParam1())
                     .build();
             transactionConfigurationDTOList.add(transactionConfigurationDTO);
         });

@@ -47,23 +47,6 @@ public class RequestToPayController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @PostMapping(APIConstants.R2P_DECODE_PAYMENT_LINK)
-    public ResponseEntity<Object> decodePaymentLink(HttpServletRequest request, @RequestBody R2PRequestDto r2PRequestDto) {
-        String api = APIConstants.R2P_DECODE_PAYMENT_LINK;
-        log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
-        log.info("decode r2p payment link");
-        return r2PTransferService.decodePaymentCode(request, r2PRequestDto);
-    }
-
-    @PostMapping(APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID)
-    public ResponseEntity<Object> getAllPaymentLinksByCustomerId(HttpServletRequest request) {
-        String api = APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_CUSTOMER_ID;
-        log.info(ApplicationConstants.LOG_PREFIX, api, null, null);
-        log.info("get r2p payment links by customer ID with statuses");
-        ResponseDTO response = r2PTransferService.getAllPaymentLinksByRequesteeId(request);
-        return new ResponseEntity<>(response, HttpStatus.OK);
-    }
-
 
     @PostMapping(APIConstants.R2P_GET_ALL_PAYMENT_LINKS_BY_PAYMENT_UNIQUE_CODE)
     public ResponseEntity<Object> getAllPaymentLinksByPaymentUniqueCode(HttpServletRequest request,
@@ -108,6 +91,7 @@ public class RequestToPayController {
         ResponseDTO response = r2PTransferService.findPaymentLinksByTransactionID(transactionID);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
+
     @GetMapping(APIConstants.R2P_PAYMENT_LINK_BY_REQUEST_ID)
     public ResponseEntity<Object> r2pPaymentLinkByRequestId(HttpServletRequest request, @RequestParam("requestId") Long requestId) {
         String api = APIConstants.R2P_PAYMENT_LINK_BY_REQUEST_ID;
