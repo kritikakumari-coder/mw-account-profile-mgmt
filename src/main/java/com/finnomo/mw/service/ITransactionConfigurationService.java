@@ -11,5 +11,5 @@ public interface ITransactionConfigurationService {
 
     ResponseDTO findById(Long id);
 
-    ResponseDTO findTransactionsConfigurations();
+    ResponseDTO findTransactionsConfigurations(String transactionType);
 }
