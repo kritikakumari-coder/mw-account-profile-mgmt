@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -118,7 +119,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
             }
             TransactionConfigurationDTO transactionConfigurationDTO = getTransactionConfigurationDTO(transactionByTransactionType.get());
             log.info("Transaction Dto when finding transaction configuration for {} in DB : {}", transactionType, transactionConfigurationDTO);
-            return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, transactionConfigurationDTO);
+            return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, Arrays.asList(transactionConfigurationDTO));
         }
 
         // fetching transaction from DB

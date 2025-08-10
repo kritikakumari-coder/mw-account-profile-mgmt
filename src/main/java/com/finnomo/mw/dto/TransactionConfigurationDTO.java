@@ -11,7 +11,6 @@ import lombok.*;
 @AllArgsConstructor
 public class TransactionConfigurationDTO {
 
-    private Long id;
     private String transactionType; //transactionType
     private Boolean isActive;
     private Long expiryDays; //expiryDays
