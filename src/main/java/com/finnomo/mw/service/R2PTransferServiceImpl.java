@@ -169,7 +169,13 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
             log.info("Checking active R2P links for customer ID: {} on date: {}", linkCreatorCustomerID, new Date());
             List<R2PPaymentLink> r2PPaymentLinks = r2PRepository.findActiveLinksTodayByRequesterId(linkCreatorCustomerID);
             log.info("Active R2P links for customer ID: {} are: {}", linkCreatorCustomerID, r2PPaymentLinks);
-            TransactionConfiguration transactionConfiguration = transactionConfigurationService.findTransactionByTransactionType(REQUEST_MONEY.name());
+            Optional<TransactionConfiguration> transactionByTransactionType = transactionConfigurationService.findTransactionByTransactionType(REQUEST_MONEY.name());
+            if (!transactionByTransactionType.isPresent()) {
+                log.error("Transaction configuration for type: {}", REQUEST_MONEY);
+                return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+            }
+            TransactionConfiguration transactionConfiguration = transactionByTransactionType.get();
+
             log.info("Transaction Config: Req/Day={}, IsActive={}", transactionConfiguration.getRequestPerDay(), transactionConfiguration.getIsActive());
             R2PPaymentStatusDTO r2PPaymentStatusDTO = new R2PPaymentStatusDTO();
             int allowedRequests = Math.toIntExact(transactionConfiguration.getRequestPerDay());
@@ -304,7 +310,12 @@ public class R2PTransferServiceImpl implements IR2PTransferService {
     public ResponseDTO expirePaymentLink() {
         try {
             // Retrieve the configuration for REQUEST_MONEY transactions.
-            TransactionConfiguration config = transactionConfigurationService.findTransactionByTransactionType(REQUEST_MONEY.name());
+            Optional<TransactionConfiguration> transactionConfiguration = transactionConfigurationService.findTransactionByTransactionType(REQUEST_MONEY.name());
+            if (!transactionConfiguration.isPresent()) {
+                log.error("Transaction configuration not found for : {}", REQUEST_MONEY);
+                return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+            }
+            TransactionConfiguration config = transactionConfiguration.get();
             log.info("Configuration found for REQUEST_MONEY: {}", config);
 
             // Get the expiry days from configuration
