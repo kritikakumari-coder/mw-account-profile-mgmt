@@ -29,7 +29,7 @@ public class TransactionConfigurationRepository {
             log.info("Checking fc_transaction_configuration for customerId: {}", customerId);
 
             // Build the URL for core-velocity service
-            String url = coreVelocityUrl + "/v1/transaction-configuration/customer/" + customerId;
+            String url = coreVelocityUrl + "/transaction-configuration/customer/" + customerId;
 
             // Make REST call to core-velocity service using RestTemplate as fallback
             RestTemplate restTemplate = new RestTemplate();
