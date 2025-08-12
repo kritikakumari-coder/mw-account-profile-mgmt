@@ -1,5 +1,7 @@
 package com.finnomo.mw.repo;
 
+import static com.finnomo.mw.constants.APIConstants.CUSTOMER;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -80,6 +82,7 @@ public class CustomerProfileRepository {
 	public static final String CREATED_BY = "createdBy";
 	private static final String CREATED_DATE_TIME = "createdTimestamp";
 	private static final String IS_ACTIVE = "isActive";
+	private static final String CUSTOMER_ID = "customerId";
 
 	public CustomerProfile findFirstByReferenceIdAndUserType(String referenceId, UserType userType) {
 		List<SearchCriteria> criterias = Arrays.asList(
@@ -470,6 +473,18 @@ public class CustomerProfileRepository {
 		return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
 				Utility.getPageableParams(pageable));
 
+	}
+
+	public ResponseDTO findAllByUserTypeAndCustomerIdsOrName(UserType userType, List<Long> orgIds, String name,
+			Pageable pageable) {
+				List<SearchCriteria> criterias = new ArrayList<>();
+				criterias.add(new SearchCriteria(true, FIRST_NAME, name, SearchOperation.MATCH_IGNORE_CASE));
+				criterias.add(new SearchCriteria(true, CUSTOMER_ID , orgIds, SearchOperation.IN));
+				criterias.add(new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL));
+
+				return webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_PROFILE, criterias,
+				Utility.getPageableParams(pageable));
+				
 	}
 
 }

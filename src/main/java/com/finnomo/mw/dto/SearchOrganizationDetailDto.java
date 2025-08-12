@@ -1,6 +1,7 @@
 package com.finnomo.mw.dto;
 
 import java.sql.Timestamp;
+import java.util.List;
 
 import com.finnomo.mw.enums.OrganizationType;
 import com.finnomo.mw.enums.UserSubType;
@@ -48,6 +49,7 @@ public class SearchOrganizationDetailDto {
 	private String landline;
 	private String noOfBranches;
 	private String businessCategory;
+	//wps-pdd changes
 	private String ccEstablishmentNumber;
 	private String ccExpiry;
 	private String tradeName;
@@ -66,5 +68,8 @@ public class SearchOrganizationDetailDto {
 	private String latitude;
 	private Boolean isNotificationEnabled;
 	private String appLanguage;
+	//wps-pdd
+	private List<OrgCC> orgCC;
+
 
 }
