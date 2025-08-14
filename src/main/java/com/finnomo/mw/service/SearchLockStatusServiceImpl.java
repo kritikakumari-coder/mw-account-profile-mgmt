@@ -491,7 +491,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 		lockStatusDetails.setMobile(profile.getMobile());
 		lockStatusDetails.setKycStatus(KYCLock.ACTIVE.toString());
 		lockStatusDetails.setAccountStatus(ProfileLock.ACTIVE.toString());
-		lockStatusDetails.setTransactionStatus(TransactionLock.UNLOCK.toString());
+		lockStatusDetails.setTransactionStatus(skipKycExpiry?TransactionLock.TEMP_UNLOCK.name():TransactionLock.UNLOCK.toString());
 		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 	}
 
