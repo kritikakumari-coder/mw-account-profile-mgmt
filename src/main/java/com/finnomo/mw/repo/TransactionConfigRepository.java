@@ -1,6 +1,6 @@
 package com.finnomo.mw.repo;
 
-import com.finnomo.mw.model.TransactionConfigurationEntity;
+import com.finnomo.mw.model.TransactionConfigEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -12,10 +12,10 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface TransactionConfigurationRepository extends JpaRepository<TransactionConfigurationEntity, Long>{
+public interface TransactionConfigRepository extends JpaRepository<TransactionConfigEntity, Long>{
 
     @Query("SELECT tc FROM TransactionConfiguration tc WHERE tc.transactionType = :transactionType")
-   Optional<TransactionConfigurationEntity> findByTransactionType(@Param("transactionType") String transactionType);
+   Optional<TransactionConfigEntity> findByTransactionType(@Param("transactionType") String transactionType);
 
     @Modifying
     @Transactional
@@ -28,5 +28,5 @@ public interface TransactionConfigurationRepository extends JpaRepository<Transa
     int updateIsActiveByTransactionType(@Param("isActive") boolean isActive, @Param("transactionType") String transactionType);
 
     @Query("SELECT tc FROM TransactionConfiguration tc")
-    List<TransactionConfigurationEntity> findAllTransactionsConfigurations();
+    List<TransactionConfigEntity> findAllTransactionsConfigurations();
 }
