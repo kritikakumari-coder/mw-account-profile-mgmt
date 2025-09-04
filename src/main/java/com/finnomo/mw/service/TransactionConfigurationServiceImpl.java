@@ -2,8 +2,8 @@ package com.finnomo.mw.service;
 
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.TransactionConfigurationDTO;
-import com.finnomo.mw.model.TransactionConfiguration;
+import com.finnomo.mw.dto.TransactionConfigDTO;
+import com.finnomo.mw.model.TransactionConfigurationEntity;
 import com.finnomo.mw.repo.TransactionConfigurationRepository;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import lombok.extern.slf4j.Slf4j;
@@ -40,47 +40,47 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
     @Override
     public ResponseDTO findTransactionConfigurationsByType(String transactionType) {
         // fetching transaction from DB
-        Optional<TransactionConfiguration> transactionByTransactionType = findTransactionByTransactionType(transactionType);
+        Optional<TransactionConfigurationEntity> transactionByTransactionType = findTransactionByTransactionType(transactionType);
         if (!transactionByTransactionType.isPresent()) {
             log.error(TRANSACTION_CONFIGURATION_NOT_FOUND, transactionType);
             return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
         }
         // Building Transaction DTO
-        TransactionConfigurationDTO transactionConfigurationDTO = getTransactionConfigurationDTO(transactionByTransactionType.get());
-        log.info("Transaction Dto when finding transaction configuration by type {} in DB : {}", transactionType, transactionConfigurationDTO);
-        return responseDTOBuilder.build(SUCCESS_CODE, transactionConfigurationDTO);
+        TransactionConfigDTO transactionConfigDTO = getTransactionConfigurationDTO(transactionByTransactionType.get());
+        log.info("Transaction Dto when finding transaction configuration by type {} in DB : {}", transactionType, transactionConfigDTO);
+        return responseDTOBuilder.build(SUCCESS_CODE, transactionConfigDTO);
     }
 
     /**
      * This method updates transaction configuration by type. It will be used in BO portal to enable or disable the feature
      *
-     * @param transactionConfigurationDTO
+     * @param transactionConfigDTO
      * @return
      * @author: Faizan Salamat
      */
     @Override
     @Transactional
-    public ResponseDTO updateTransactionConfigurationsByType(TransactionConfigurationDTO transactionConfigurationDTO) {
+    public ResponseDTO updateTransactionConfigurationsByType(TransactionConfigDTO transactionConfigDTO) {
         // checking if transaction exists in DB
-        Optional<TransactionConfiguration> transactionByTransactionTypeObj = findTransactionByTransactionType(transactionConfigurationDTO.getTransactionType());
+        Optional<TransactionConfigurationEntity> transactionByTransactionTypeObj = findTransactionByTransactionType(transactionConfigDTO.getTransactionType());
         if (!transactionByTransactionTypeObj.isPresent()) {
-            log.error(TRANSACTION_CONFIGURATION_NOT_FOUND, transactionConfigurationDTO.getTransactionType());
+            log.error(TRANSACTION_CONFIGURATION_NOT_FOUND, transactionConfigDTO.getTransactionType());
             return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
         }
 
-        TransactionConfiguration transactionConfiguration = transactionByTransactionTypeObj.get();
+        TransactionConfigurationEntity transactionConfigurationEntity = transactionByTransactionTypeObj.get();
         // Ensure the ID from the original object is retained when creating the updated object
-        transactionConfiguration = transactionConfiguration.toBuilder()
-                .id(transactionConfiguration.getId())  // Retaining the existing ID
-                .expiryDays(transactionConfigurationDTO.getExpiryDays())
-                .transactionType(transactionConfigurationDTO.getTransactionType())
-                .param1(transactionConfigurationDTO.getParam1())
-                .isActive(transactionConfigurationDTO.getIsActive())
-                .requestPerDay(transactionConfigurationDTO.getRequestPerDay())
+        transactionConfigurationEntity = transactionConfigurationEntity.toBuilder()
+                .id(transactionConfigurationEntity.getId())  // Retaining the existing ID
+                .expiryDays(transactionConfigDTO.getExpiryDays())
+                .transactionType(transactionConfigDTO.getTransactionType())
+                .param1(transactionConfigDTO.getParam1())
+                .isActive(transactionConfigDTO.getIsActive())
+                .requestPerDay(transactionConfigDTO.getRequestPerDay())
                 .build();
-        TransactionConfiguration updatedTransactionConfiguration = transactionConfigurationRepository.save(transactionConfiguration);
-        log.info("Updating Transaction configuration for {} in DB : {}", updatedTransactionConfiguration.getTransactionType(), updatedTransactionConfiguration);
-        return responseDTOBuilder.build(SUCCESS_CODE, getTransactionConfigurationDTO(updatedTransactionConfiguration));
+        TransactionConfigurationEntity updatedTransactionConfigurationEntity = transactionConfigurationRepository.save(transactionConfigurationEntity);
+        log.info("Updating Transaction configuration for {} in DB : {}", updatedTransactionConfigurationEntity.getTransactionType(), updatedTransactionConfigurationEntity);
+        return responseDTOBuilder.build(SUCCESS_CODE, getTransactionConfigurationDTO(updatedTransactionConfigurationEntity));
     }
 
 
@@ -95,16 +95,16 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
     @Override
     public ResponseDTO findById(Long id) {
         // fetching transaction from DB
-        Optional<TransactionConfiguration> transactionById = findTransactionById(id);
+        Optional<TransactionConfigurationEntity> transactionById = findTransactionById(id);
         if (!transactionById.isPresent()) {
             log.error("Transaction configuration not found for id: {}", id);
             return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
         }
 
         // Building Transaction DTO
-        TransactionConfigurationDTO transactionConfigurationDTO = getTransactionConfigurationDTO(transactionById.get());
-        log.info("Transaction Dto when finding transaction configuration by id {} in DB : {}", id, transactionConfigurationDTO);
-        return responseDTOBuilder.build(SUCCESS_CODE, transactionConfigurationDTO);
+        TransactionConfigDTO transactionConfigDTO = getTransactionConfigurationDTO(transactionById.get());
+        log.info("Transaction Dto when finding transaction configuration by id {} in DB : {}", id, transactionConfigDTO);
+        return responseDTOBuilder.build(SUCCESS_CODE, transactionConfigDTO);
     }
 
     @Override
@@ -112,42 +112,42 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
 
         if (transactionType != null && !transactionType.isEmpty()) {
             // fetching transaction from DB by type
-            Optional<TransactionConfiguration> transactionByTransactionType = findTransactionByTransactionType(transactionType);
+            Optional<TransactionConfigurationEntity> transactionByTransactionType = findTransactionByTransactionType(transactionType);
             if (!transactionByTransactionType.isPresent()) {
                 log.error(TRANSACTION_CONFIGURATION_NOT_FOUND, transactionType);
                 return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
             }
-            TransactionConfigurationDTO transactionConfigurationDTO = getTransactionConfigurationDTO(transactionByTransactionType.get());
-            log.info("Transaction Dto when finding transaction configuration for {} in DB : {}", transactionType, transactionConfigurationDTO);
-            return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, Arrays.asList(transactionConfigurationDTO));
+            TransactionConfigDTO transactionConfigDTO = getTransactionConfigurationDTO(transactionByTransactionType.get());
+            log.info("Transaction Dto when finding transaction configuration for {} in DB : {}", transactionType, transactionConfigDTO);
+            return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, Arrays.asList(transactionConfigDTO));
         }
 
         // fetching transaction from DB
-        List<TransactionConfiguration> allTransactionsConfigurations = transactionConfigurationRepository.findAllTransactionsConfigurations();
+        List<TransactionConfigurationEntity> allTransactionsConfigurations = transactionConfigurationRepository.findAllTransactionsConfigurations();
 
         if (allTransactionsConfigurations.isEmpty()) {
             return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
         }
 
-        List<TransactionConfigurationDTO> transactionConfigurationDTOList = new ArrayList<>();
-        allTransactionsConfigurations.forEach(transactionConfiguration -> {
+        List<TransactionConfigDTO> transactionConfigDTOList = new ArrayList<>();
+        allTransactionsConfigurations.forEach(transactionConfigurationEntity -> {
             // Building Transaction DTO
-            log.info("Transaction Dto when finding transaction configuration for {} in DB : ", transactionConfiguration.getTransactionType());
-            TransactionConfigurationDTO transactionConfigurationDTO = getTransactionConfigurationDTO(transactionConfiguration);
-            transactionConfigurationDTOList.add(transactionConfigurationDTO);
+            log.info("Transaction Dto when finding transaction configuration for {} in DB : ", transactionConfigurationEntity.getTransactionType());
+            TransactionConfigDTO transactionConfigDTO = getTransactionConfigurationDTO(transactionConfigurationEntity);
+            transactionConfigDTOList.add(transactionConfigDTO);
         });
 
-        return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, transactionConfigurationDTOList);
+        return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, transactionConfigDTOList);
     }
 
-    private static TransactionConfigurationDTO getTransactionConfigurationDTO(TransactionConfiguration transactionConfiguration) {
+    private static TransactionConfigDTO getTransactionConfigurationDTO(TransactionConfigurationEntity transactionConfigurationEntity) {
         // Building Transaction DTO
-        return TransactionConfigurationDTO.builder()
-                .transactionType(transactionConfiguration.getTransactionType())
-                .isActive(transactionConfiguration.getIsActive())
-                .expiryDays(transactionConfiguration.getExpiryDays())
-                .requestPerDay(transactionConfiguration.getRequestPerDay())
-                .param1(transactionConfiguration.getParam1())
+        return TransactionConfigDTO.builder()
+                .transactionType(transactionConfigurationEntity.getTransactionType())
+                .isActive(transactionConfigurationEntity.getIsActive())
+                .expiryDays(transactionConfigurationEntity.getExpiryDays())
+                .requestPerDay(transactionConfigurationEntity.getRequestPerDay())
+                .param1(transactionConfigurationEntity.getParam1())
                 .build();
     }
 
@@ -158,7 +158,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
      * @return
      * @author: Faizan Salamat
      */
-    public Optional<TransactionConfiguration> findTransactionByTransactionType(String transactionType) {
+    public Optional<TransactionConfigurationEntity> findTransactionByTransactionType(String transactionType) {
         return transactionConfigurationRepository.findByTransactionType(transactionType);
     }
 
@@ -169,7 +169,7 @@ public class TransactionConfigurationServiceImpl implements ITransactionConfigur
      * @return
      * @author: Faizan Salamat
      */
-    public Optional<TransactionConfiguration> findTransactionById(Long id) {
+    public Optional<TransactionConfigurationEntity> findTransactionById(Long id) {
         return transactionConfigurationRepository.findById(id);
     }
 }

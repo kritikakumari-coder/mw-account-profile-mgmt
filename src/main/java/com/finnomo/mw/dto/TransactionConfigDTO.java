@@ -9,7 +9,7 @@ import lombok.*;
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
-public class TransactionConfigurationDTO {
+public class TransactionConfigDTO {
 
     private String transactionType; //transactionType
     private Boolean isActive;
