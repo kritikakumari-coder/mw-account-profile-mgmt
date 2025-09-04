@@ -15,7 +15,7 @@ import java.sql.Timestamp;
 @AllArgsConstructor
 @Entity
 @Table(name = "MW_TRANSACTION_CONFIGURATION")
-public class TransactionConfiguration {
+public class TransactionConfigurationEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")

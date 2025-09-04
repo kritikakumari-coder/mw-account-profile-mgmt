@@ -3,7 +3,7 @@ package com.finnomo.mw.controller;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.dto.R2PRequestDto;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.TransactionConfigurationDTO;
+import com.finnomo.mw.dto.TransactionConfigDTO;
 import com.finnomo.mw.service.ITransactionConfigurationService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,10 +40,10 @@ public class TransactionConfigurationController {
     }
 
     @PutMapping(APIConstants.TRANSACTION_CONFIGURATION_UPDATE_BY_TYPE)
-    public ResponseEntity<Object> updateByType(@Valid @RequestBody TransactionConfigurationDTO transactionConfigurationDTO) {
+    public ResponseEntity<Object> updateByType(@Valid @RequestBody TransactionConfigDTO transactionConfigDTO) {
         String api = APIConstants.TRANSACTION_CONFIGURATION_UPDATE_BY_TYPE;
         log.info("calling updateByType() api: {} ", api);
-        ResponseDTO response = transactionConfigurationService.updateTransactionConfigurationsByType(transactionConfigurationDTO);
+        ResponseDTO response = transactionConfigurationService.updateTransactionConfigurationsByType(transactionConfigDTO);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
