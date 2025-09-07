@@ -1,0 +1,19 @@
+package com.finnomo.mw.dto;
+
+import lombok.*;
+
+
+@Setter
+@Getter
+@ToString
+@Builder(toBuilder = true)
+@NoArgsConstructor
+@AllArgsConstructor
+public class TransactionConfigDTO {
+
+    private String transactionType; //transactionType
+    private Boolean isActive;
+    private Long expiryDays; //expiryDays
+    private String param1; // This field contains the disabled pop-up text
+    private Long requestPerDay;
+}

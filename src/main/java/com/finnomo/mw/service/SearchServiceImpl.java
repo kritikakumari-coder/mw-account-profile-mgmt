@@ -137,6 +137,7 @@ public class SearchServiceImpl implements SearchService {
 		profiles = filterIncompleteProfiles(request,profiles);
 		log.info("customer ids to search data : {}",
 				profiles.stream().mapToLong(CustomerProfile::getCustomerId).toArray());
+		log.info("Searches List {}", searches);
 		List<SearchMasterDataObject> masterDataList = new ArrayList<>();
 		for (CustomerProfile profile : profiles) {
 			SearchMasterDataObject masterData = SearchMasterDataObject.getResponseMasterDataObject(userType);
