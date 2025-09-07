@@ -18,11 +18,11 @@ spec:
         image: acripaydev.azurecr.io/mw-account-profile-mgmt
         resources:
           requests:
-            cpu: "0.1"
-            memory: "800M"
+            cpu: "600m"
+            memory: "3700Mi"
           limits:
-            cpu: "1"
-            memory: "2Gi"
+            cpu: "1000m"
+            memory: "4800Mi"
 
 
 
