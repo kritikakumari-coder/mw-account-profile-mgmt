@@ -83,14 +83,8 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 	@Value("${brand.name}")
 	private String brandName;
 
-	@Value("${gccid.kyc.grace.period}")
-	private Integer gccidGracePeriod;
-
-	@Value("${qid.kyc.grace.period}")
-	private Integer qidGracePeriod;
-
-	@Value("${passport.kyc.grace.period}")
-	private Integer passportGracePeriod;
+	@Value("${kyc.expiry.alert.period}")
+	private Integer kycExpiryAlertPeriod;
 
 	@Value("${app.uri.ios}")
 	private String appUriIos;
@@ -234,7 +228,6 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	private void setExpiryStatus(CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
 		Long customerId = profile.getCustomerId();
-		Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
 		CustomerKyc customerKyc = customerKycRepository
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
 		if (customerKyc == null)
@@ -246,7 +239,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			additionalFieldsDTO.setIdExpiry(profile.getPassPortExpiryDate());
 			Long daysCount = DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
 
-			if (daysCount >= gracePeriod) {
+			if (daysCount >= kycExpiryAlertPeriod) {
 				additionalFieldsDTO.setRidExpiryStatus(0);
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_STATUS,
 						new Object[] { customerKyc.getKycStatus() }));
@@ -275,7 +268,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 				return;
 			additionalFieldsDTO.setIdExpiry(customerKyc.getRidExpiryDate());
 			Long daysCount = DateUtility.getidExpiringDays(customerKyc.getRidExpiryDate());
-			if (daysCount >= gracePeriod) {
+			if (daysCount >= kycExpiryAlertPeriod) {
 				additionalFieldsDTO.setRidExpiryStatus(0);
 				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_STATUS,
 						new Object[] { customerKyc.getKycStatus() }));
@@ -293,19 +286,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	}
 
-	private Integer getGracePeriod(ResidentIdType residentIdType) {
-		switch (residentIdType) {
-			case QID:
-				return qidGracePeriod;
-			case PASSPORT:
-				return passportGracePeriod;
-			case GCCID:
-				return gccidGracePeriod;
-			default:
-				return 0;
-		}
-
-	}
+	
 
 	private Integer getProfileCompletionDetails(HttpServletRequest request, String api, CustomerProfile profile,
 			List<Address> customerAddressLst) {
