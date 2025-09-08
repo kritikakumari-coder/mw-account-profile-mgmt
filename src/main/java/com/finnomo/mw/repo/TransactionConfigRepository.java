@@ -14,19 +14,19 @@ import java.util.Optional;
 @Repository
 public interface TransactionConfigRepository extends JpaRepository<TransactionConfigEntity, Long>{
 
-    @Query("SELECT tc FROM TransactionConfiguration tc WHERE tc.transactionType = :transactionType")
+    @Query("SELECT tc FROM TransactionConfigEntity tc WHERE tc.transactionType = :transactionType")
    Optional<TransactionConfigEntity> findByTransactionType(@Param("transactionType") String transactionType);
 
     @Modifying
     @Transactional
-    @Query("UPDATE TransactionConfiguration tc SET tc.isActive = :isActive WHERE tc.id = :id")
+    @Query("UPDATE TransactionConfigEntity tc SET tc.isActive = :isActive WHERE tc.id = :id")
     int updateIsActiveById(@Param("isActive") boolean isActive, @Param("id") Long id);
 
     @Modifying
     @Transactional
-    @Query("UPDATE TransactionConfiguration tc SET tc.isActive = :isActive WHERE tc.transactionType = :transactionType")
+    @Query("UPDATE TransactionConfigEntity tc SET tc.isActive = :isActive WHERE tc.transactionType = :transactionType")
     int updateIsActiveByTransactionType(@Param("isActive") boolean isActive, @Param("transactionType") String transactionType);
 
-    @Query("SELECT tc FROM TransactionConfiguration tc")
+    @Query("SELECT tc FROM TransactionConfigEntity tc")
     List<TransactionConfigEntity> findAllTransactionsConfigurations();
 }
