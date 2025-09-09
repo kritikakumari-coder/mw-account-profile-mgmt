@@ -34,15 +34,15 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.FetchDto;
-import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.ManualWpsSubmitReqDTO;
+import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.QrCoreDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SaveCistDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.TicketDTO;
-import com.finnomo.mw.dto.UpdateAssignedTicketList;
 import com.finnomo.mw.dto.UpdateAndSaveCCDTO;
+import com.finnomo.mw.dto.UpdateAssignedTicketList;
 import com.finnomo.mw.dto.VelocityDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.MWBaseUrlType;
@@ -719,10 +719,17 @@ public class WebClientUtility {
 					.block();
 			checkCoreException(responseDTO);
 			return responseDTO;
-		} catch (Exception e) {
-			log.info("Exception caught in getTicketDetails(), exception: {}", e.getMessage());
-			throw new WebClientException(e.getMessage());
-		}
-	}
+        } catch (Exception e) {
+            log.info("Exception caught in getTicketDetails(), exception: {}", e.getMessage());
+            throw new WebClientException(e.getMessage());
+        }
+    }
+
+    public ResponseDTO callNotificationService(String uri) {
+        ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri)
+                .retrieve().bodyToMono(ResponseDTO.class).block();
+        checkCoreException(responseDTO);
+        return responseDTO;
+    }
 
 }

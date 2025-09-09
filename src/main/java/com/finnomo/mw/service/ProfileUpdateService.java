@@ -566,6 +566,11 @@ public class ProfileUpdateService {
 			map.put(IS_EMAIL_VERIFIED, false);
 			map.put(EMAIL, profile.getEmail());
 			customerProfileRepository.update(map, profile);
+			// push transition event
+			log.info("Pushing transition event for User Details for CustomerId {}", profile.getCustomerId());
+			notificationService.pushTransitionEvent(ApplicationConstants.User_Details, profile, profile.getCustomerId(),
+					null);
+			log.info("Transition event pushed for User Details for CustomerId {}", profile.getCustomerId());
 		}
 		emailVerifyRequestRepository.save(newEmailVerifyRequest);
 		if (previousEmailVerifyRequest != null) {
