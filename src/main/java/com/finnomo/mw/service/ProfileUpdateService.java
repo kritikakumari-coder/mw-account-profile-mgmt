@@ -404,7 +404,7 @@ public class ProfileUpdateService {
 				customerAuthRepository.update(authMap, customerAuthInstance);
 				log.info("customerAuth updated : {}, going to revoke token for userdetailId : {}",customerAuthInstance,userDetail.getUserDetailId());
 
-				deleteToken(userDetail.getUserDetailId());
+				//deleteToken(userDetail.getUserDetailId());
 				
 				if (bio.getAction().equalsIgnoreCase(ApplicationConstants.BIO_ENABLE))
 					data = responseDtoBuilder.build(ResponseCodeConstant.BIOMETRIC_SUCCESS_CODE);
