@@ -54,6 +54,11 @@ public class SearchUserCommission implements SearchUserService {
 					.collect(Collectors.toList());
 			
 		}
+		log.info("Searching org service charge/commission. Total records: {}", orgServiceCharge.size());
+		for (OrganisationServiceChargeDTO dto : orgServiceCharge) {
+		    log.info("Org Service Charge DTO: {}", dto);
+		}
+		
 		OrganizationSearchMasterDataObject organizationSearchMasterDataObject = SearchMasterDataObject
 				.getOrganizationMasterDataObject(masterData);
 		log.info("Searching org service charge/commision for orgid : {} completed",customerId);
