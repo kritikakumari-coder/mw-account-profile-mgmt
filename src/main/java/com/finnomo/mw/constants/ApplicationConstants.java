@@ -275,6 +275,6 @@ public class ApplicationConstants {
     public static final String ORG_CC = "/v1/orgCC/";
     public static final String AGENT_DETAIL_ID = "agentDetailId";
     public static final String RIGHT_NAME = "rightName";
-	public static final long User_Details = 0;
+	public static final long User_PII_Details = 0;
     public static final String MOENGAGE_USER_TIMEZONE_OFFSET = "19800000";
 }
