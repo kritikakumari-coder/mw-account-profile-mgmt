@@ -12,6 +12,7 @@ import java.util.Map.Entry;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.constants.MSConstants;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -213,7 +214,7 @@ public class WebClientUtility {
         }
         for (Entry<String, Object> queryParam : queryParams.entrySet()) {
             if (queryParam.getValue() instanceof Collection) {
-                uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue()); 
+                uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue());
             }else {
                 uriBuilder.queryParam(queryParam.getKey(), queryParam.getValue());
             }
@@ -366,7 +367,7 @@ public class WebClientUtility {
 			throw new WebClientException(e.getMessage());
 		}
 	}
-	
+
 	//@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseDTO reassignTickets(String url, UpdateAssignedTicketList agentUpdateDto) {
 		try {
@@ -390,7 +391,7 @@ public class WebClientUtility {
         }
         for (Entry<String, Object> queryParam : queryParams.entrySet()) {
             if (queryParam.getValue() instanceof Collection) {
-                uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue()); 
+                uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue());
             }else {
                 uriBuilder.queryParam(queryParam.getKey(), queryParam.getValue());
             }
