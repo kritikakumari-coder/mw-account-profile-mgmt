@@ -40,5 +40,6 @@ public class CustomerSearchMasterDataObject extends SearchMasterDataObject {
 	
 	private List<FetchAvailableCardsDTO> cardDetails;
 
+	private R2PRequestLinkInfo r2PRequestLinkInfo;
 
 }

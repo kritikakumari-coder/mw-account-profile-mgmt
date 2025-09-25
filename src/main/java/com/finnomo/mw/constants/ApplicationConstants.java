@@ -277,4 +277,9 @@ public class ApplicationConstants {
     public static final String RIGHT_NAME = "rightName";
 	public static final long User_PII_Details = 0;
     public static final String MOENGAGE_USER_TIMEZONE_OFFSET = "19800000";
+
+	public static final String R2P_PAYMENT = "R2P_PAYMENT";
+	public static final String TRANSACTION_CONFIGURATION_NOT_FOUND = "Transaction configuration not found for type: {}";
+	public static final String TRANSACTION_TYPE = "transactionType";
+
 }

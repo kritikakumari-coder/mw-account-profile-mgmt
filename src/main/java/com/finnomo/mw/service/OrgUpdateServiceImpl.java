@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import com.finnomo.mw.enums.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -144,7 +145,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 	
 	@Value("${max.cc.limit}")
 	private Integer maxCCLimit;
-	
+
 
 	private static Set<String> signatoryIgnoreFields = new HashSet<>(Arrays.asList("idDetails", "currentAddress",
 			"permanentAddress", "isRfiRequired", "rfiFields", "signatoryId", "signatoryImageIds", "authSignId", "dob"));
@@ -480,6 +481,7 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 								.merchantCommissionValue(x.getMerchantCommissionValue())
 								.merchantCommissionValueFlat(x.getMerchantCommissionValueFlat())
 								.txnType(x.getTxnType())
+								.chargedOn(x.getChargedOn()==null ? ChargedOnType.TRANSACTION_AMOUNT : x.getChargedOn())
 								.txnSubType(x.getTxnSubType()).build())
 						.collect(Collectors.toList());
 			}
