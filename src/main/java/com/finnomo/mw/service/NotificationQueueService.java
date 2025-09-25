@@ -1,37 +1,26 @@
 package com.finnomo.mw.service;
 
-import java.io.StringWriter;
-import java.net.URI;
-import java.util.Date;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.support.KafkaHeaders;
-import org.springframework.messaging.Message;
-import org.springframework.messaging.support.MessageBuilder;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
+import com.finnomo.mw.dto.MoengagePIIRequestDTO;
 import com.finnomo.mw.dto.QueueDTO;
-import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.NotificationChannels;
 import com.finnomo.mw.model.CustomerProfile;
-import com.finnomo.mw.repo.CustomerProfileRepository;
-import com.finnomo.mw.util.DateUtility;
-import com.finnomo.mw.util.Utility;
-import com.finnomo.mw.util.WebClientUtility;
 
-import freemarker.template.Configuration;
-import freemarker.template.Template;
-import freemarker.template.TemplateExceptionHandler;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -41,29 +30,19 @@ public class NotificationQueueService {
 	@Autowired
 	private Producer producer;
 
-	@Autowired
-	private CustomerProfileRepository customerProfileRepository;
+	@Value("${moengage.pii.api.url}")
+	private String moengagePIIAPIURL;
 
-	@Autowired
-	private ObjectMapper objectMapper;
+	@Value("${moengage.api.username}")
+	private String moengageUsername;
 
-	@Autowired
-	private Utility utility;
+	@Value("${moengage.api.password}")
+	private String moengagePassword;
 
-	@Autowired
-	private KafkaTemplate<String, String> kafkaTemplate;
+	@Value("${external.routing.url}")
+	private String externalRoutingUrl;
 
-	@Autowired
-	private WebClientUtility webClient;
-
-	@Value("${notification.topic.name}")
-    private String notificationTopicName;
-
-    @Value("${mw.notification.url1}")
-    private String notificationServiceUrl;
-
-    @Value("${transition.event.consumer}")
-    private String transitionEventConsumer;
+    private WebClient webClientObj;
 
 	public void addNotificationToQueue(Long requestId, CustomerProfile profile, Integer emailTokenValidity) {
 		try {
@@ -84,105 +63,36 @@ public class NotificationQueueService {
 		}
 	}
 
-	public void pushTransitionEvent(Long eventId, CustomerProfile customerProfile,Long customerId, Map<String, String> dataMap) {
-		try {
-			// Get transaction event attributes using WebClient
-			log.info("pushing transition event for eventId: {} with dataMap: {} and customerId: {}", eventId, dataMap, customerId);
-			Map<String, String> eventAttributes = getTransactionEventAttributes(eventId);
-			if (eventAttributes == null) {
-				log.info("No event attributes found for eventId: {}", eventId);
-				return;
-			}
-			if (customerProfile == null) {
-				if (customerId != null) {
-					customerProfile = customerProfileRepository.findByCustomerId(customerId);
-				}
-			}
+	@Async
+	public void callMoengageCustomerPIIAPI(CustomerProfile profile, String correlationID) {
+		log.info("calling moengage customer PII API for profile: {},correlationID: {}", profile, correlationID);
+		MoengagePIIRequestDTO moengagePIIRequestDTO = MoengagePIIRequestDTO.builder()
+				.type("transition")
+				.elements(Arrays.asList(MoengagePIIRequestDTO.Element.builder()
+						.type("customer")
+						.customer_id(profile.getCustomerId().toString())
+						.attributes(MoengagePIIRequestDTO.Attributes.builder()
+								.email(profile.getEmail())
+								.mobile_number(profile.getMobileNumber())
+								.build())
+						.build()))
+				.build();
+		log.info("MoEngage PII requestDTO: {}", moengagePIIRequestDTO);
+		MDC.put(ApplicationConstants.CORRELATION_ID, correlationID);
+		// Create Basic Auth header
+		String credentials = moengageUsername + ":" + moengagePassword;
+		log.info("Sending transition request to MoEngage API asynchronously: {}", moengagePIIAPIURL);
+		// Make the API call using WebClient asynchronously
+		webClientObj.post()
+				.uri(externalRoutingUrl)
+				.header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+				.header(HttpHeaders.AUTHORIZATION,
+						"Basic " + java.util.Base64.getEncoder().encodeToString(credentials.getBytes()))
+				.header("extUrl", java.util.Base64.getEncoder().encodeToString(moengagePIIAPIURL.getBytes()))
+				.bodyValue(moengagePIIRequestDTO)
+				.retrieve()
+				.bodyToMono(String.class).block();
 
-			Map<String, Object> dataModel = new HashMap<>();
-			if (customerProfile != null) {
-				dataModel.put("c", customerProfile);
-			}
-			if (dataMap != null) {
-				dataModel.put("o", dataMap);
-			}
-			String eventAttributesString = getEventAttributes(eventAttributes.get("eventAttributes"), dataModel);
-			if (StringUtils.isBlank(eventAttributesString)) {
-				log.info("No event attributes string found for eventId: {}", eventId);
-				return;
-			}
-
-			// Build event data with all TransitionElement parameters
-            Map<String, Object> eventData = new HashMap<>();
-            eventData.put("transitionType", eventId == 0 ? "customer" : "event");
-			eventData.put("customerId", customerProfile != null ? customerProfile.getCustomerId() : null);
-			eventData.put("deviceId", customerProfile!=null && StringUtils.isNotEmpty(customerProfile.getCustomerTrustedDeviceid()) ? customerProfile.getCustomerTrustedDeviceid() : Utility.getRequest()!=null ? Utility.getDeviceId(Utility.getRequest()) : null);
-			eventData.put("action", eventAttributes.get("eventName"));
-			eventData.put("attributes", eventAttributesString);
-			eventData.put("platform", Utility.getRequest()!=null ? Utility.getRequest().getHeader(ApplicationConstants.DEVICE_TYPE) : null);
-			eventData.put("appVersion", Utility.getRequest()!=null ? Utility.getRequest().getHeader(ApplicationConstants.APP_VERSION) : null);
-			eventData.put("currentTime",
-					DateUtility.getDateTimeFromPattern(new Date(), DateUtility.YYYY_MM_DD_T_HHMMSS));
-			eventData.put("userTimezoneOffset", ApplicationConstants.MOENGAGE_USER_TIMEZONE_OFFSET);
-
-			// Create Kafka message
-			Message<String> kafkaMessage = MessageBuilder
-					.withPayload(objectMapper.writeValueAsString(eventData))
-					.setHeader(KafkaHeaders.TOPIC, transitionEventConsumer)
-					.setHeader(ApplicationConstants.CORRELATION_ID,
-							utility.getCorrelationIdForNextCall(ApplicationConstants.MW_ACCOUNT_PROFILE_MGMT ))
-					.build();
-
-			kafkaTemplate.send(kafkaMessage);
-			log.info("Transition event pushed successfully for eventId: {}", eventId);
-
-		} catch (Exception e) {
-			log.error("Error occurred in pushTransitionEvent -> {}", e.getLocalizedMessage());
-		}
 	}
-
-	@SuppressWarnings("unchecked")
-	private Map<String, String> getTransactionEventAttributes(Long eventId) {
-		try {
-			URI uri = new URI(notificationServiceUrl + "/findTransitionEventAttribute/" + eventId);
-			log.info("Calling notification service to get event attributes for eventId: {}, uri: {}", eventId, uri);
-
-			ResponseDTO responseDTO = webClient.callNotificationService(uri.toString());
-			log.info("response from notification service : {}", responseDTO);
-			if (responseDTO != null && responseDTO.getData() != null) {
-				log.info("Successfully retrieved event attributes for eventId: {}", eventId);
-				return (Map<String, String>) responseDTO.getData();
-			} else {
-				log.warn("No event attributes found for eventId: {}", eventId);
-				return null;
-			}
-
-		} catch (Exception e) {
-			log.error("Error getting transition event attributes for eventId: {} -> {}", eventId,
-					ExceptionUtils.getStackTrace(e));
-			return null;
-		}
-	}
-
-	private String getEventAttributes(String templateString, Map<String, Object> dataModel) {
-        try {
-            Configuration cfg = new Configuration(Configuration.VERSION_2_3_30);
-            cfg.setDefaultEncoding("UTF-8");
-            cfg.setTemplateExceptionHandler(TemplateExceptionHandler.IGNORE_HANDLER);
-    
-            //Create a template from the string
-            Template template = new Template("transactionTemplate", templateString, cfg);
-    
-            //Merge template with data model
-            StringWriter out = new StringWriter();
-            template.process(dataModel, out);
-            
-            return out.toString();
-
-        } catch (Exception e) {
-            log.error("Error getting event attributes for templateString: {} -> {}", templateString, e.getLocalizedMessage());
-            return null;
-        }
-    }
 
 }

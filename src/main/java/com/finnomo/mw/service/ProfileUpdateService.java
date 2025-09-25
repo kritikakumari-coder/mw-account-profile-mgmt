@@ -7,16 +7,17 @@ import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED;
 import static com.finnomo.mw.repo.EmailVerifyRequestRepository.LINK_EXPIRED_TIME;
 
 import java.sql.Timestamp;
-import java.util.*;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
-import com.finnomo.mw.dto.*;
-import com.finnomo.mw.exception.WebClientException;
-import com.finnomo.mw.model.*;
-import com.finnomo.mw.repo.*;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,17 @@ import com.finnomo.mw.constants.CoreAPIConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.AddressDTO;
+import com.finnomo.mw.dto.CustomerAddressDTO;
+import com.finnomo.mw.dto.EmailDto;
+import com.finnomo.mw.dto.EmailVerifyRequestDTO;
+import com.finnomo.mw.dto.EnableDisableBioDTO;
+import com.finnomo.mw.dto.MaintenanceDto;
+import com.finnomo.mw.dto.MaintenanceResponseDto;
+import com.finnomo.mw.dto.OauthAccessToken;
+import com.finnomo.mw.dto.ProfileUpdateDTO;
+import com.finnomo.mw.dto.QueueDTO;
+import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.enums.Channel;
@@ -38,8 +50,22 @@ import com.finnomo.mw.enums.Language;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.exception.WebClientException;
+import com.finnomo.mw.model.Address;
 import com.finnomo.mw.model.Address.AddressTypeEnum;
+import com.finnomo.mw.model.CustomerAuth;
+import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.CustomerRFIFields.RFIField;
+import com.finnomo.mw.model.UserDetail;
+import com.finnomo.mw.repo.AddressRepository;
+import com.finnomo.mw.repo.AgentDetailRepository;
+import com.finnomo.mw.repo.CustomerAuthRepository;
+import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.CustomerWalletMaintenanceRepository;
+import com.finnomo.mw.repo.DefaultAccessRightsRepository;
+import com.finnomo.mw.repo.EmailVerifyRequestRepository;
+import com.finnomo.mw.repo.OauthAccessTokenRepository;
+import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.NonNullBeanUtil;
 import com.finnomo.mw.util.ResponseDTOBuilder;
@@ -97,6 +123,9 @@ public class ProfileUpdateService {
 	
 	@Autowired
 	private OauthAccessTokenRepository oauthAccessTokenRepository;
+
+	@Autowired
+	private Utility utility;
 
 	@Value("${security.signing-key}")
 	private String secret;
@@ -566,11 +595,15 @@ public class ProfileUpdateService {
 			map.put(IS_EMAIL_VERIFIED, false);
 			map.put(EMAIL, profile.getEmail());
 			customerProfileRepository.update(map, profile);
-			// push transition event
-			log.info("Pushing transition event for User Details for CustomerId {}", profile.getCustomerId());
-			notificationService.pushTransitionEvent(ApplicationConstants.User_Details, profile, profile.getCustomerId(),
-					null);
-			log.info("Transition event pushed for User Details for CustomerId {}", profile.getCustomerId());
+			log.info("Customer nationality : {}", profile.getCustomerNationality());
+			if (!"QATAR".equalsIgnoreCase(profile.getCustomerNationality())) {
+				log.info("customer nationality is non Qatari, going to call moengage customer PII API");
+				notificationService.callMoengageCustomerPIIAPI(profile,
+						utility.getCorrelationIdForNextCall(ApplicationConstants.CUSTOMER_PROFILE_SERVICE));
+				log.info("moengage customer PII API called successfully");
+			}
+			notificationService.callMoengageCustomerPIIAPI(profile,
+					utility.getCorrelationIdForNextCall(ApplicationConstants.CUSTOMER_PROFILE_SERVICE));
 		}
 		emailVerifyRequestRepository.save(newEmailVerifyRequest);
 		if (previousEmailVerifyRequest != null) {
@@ -581,13 +614,15 @@ public class ProfileUpdateService {
 		}
 		log.info("CustomerId {} ,Email request saved successfully", newEmailVerifyRequest.getCustomerId());
 	}
-	
+
 	private boolean checkIfMobileAlreadyRegisteredWithOtherOrg(String mobile) {
-		Optional<List<CustomerProfile>> profile = Optional.ofNullable(customerProfileRepository.findAllByUserTypeAndMobile(UserType.ORGANIZATION, mobile));
-		if(profile.isPresent()) return CollectionUtils.isNotEmpty(profile.get());
+		Optional<List<CustomerProfile>> profile = Optional
+				.ofNullable(customerProfileRepository.findAllByUserTypeAndMobile(UserType.ORGANIZATION, mobile));
+		if (profile.isPresent())
+			return CollectionUtils.isNotEmpty(profile.get());
 		return false;
 	}
-	
+
 	private void deleteToken(Long userDetailId) {
 
 		List<OauthAccessToken> oauthAccessTokenList = oauthAccessTokenRepository.findAllByUserDetailId(userDetailId);
