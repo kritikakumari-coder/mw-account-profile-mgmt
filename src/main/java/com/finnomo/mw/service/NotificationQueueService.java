@@ -74,7 +74,7 @@ public class NotificationQueueService {
 						.customer_id(profile.getCustomerId().toString())
 						.attributes(MoengagePIIRequestDTO.Attributes.builder()
 								.email(profile.getEmail())
-								.mobile_number(profile.getMobileNumber())
+								.mobile_number(profile.getMobile())
 								.build())
 						.build()))
 				.build();
