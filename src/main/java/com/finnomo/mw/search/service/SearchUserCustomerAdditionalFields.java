@@ -2,6 +2,7 @@ package com.finnomo.mw.search.service;
 
 import java.lang.reflect.Field;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -76,21 +77,18 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	@Autowired
 	private WebClient webClient;
-	
+
 	@Autowired
 	private WebClientUtility webClientUtility;
 
 	@Value("${brand.name}")
 	private String brandName;
 
-	@Value("${gccid.kyc.grace.period}")
-	private Integer gccidGracePeriod;
+	@Value("${kyc.pre.expiry.inapp.period}")
+	private Integer kycPreExpiryPeriod;
 
-	@Value("${qid.kyc.grace.period}")
-	private Integer qidGracePeriod;
-
-	@Value("${passport.kyc.grace.period}")
-	private Integer passportGracePeriod;
+	@Value("${kyc.pre.grace.inapp.period}")
+	private Integer kycPreGracePeriod;
 
 	@Value("${app.uri.ios}")
 	private String appUriIos;
@@ -99,7 +97,16 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	@Value("${core.velocity.url}")
 	String coreVelocityUrl;
-	
+
+	@Value("${qid.kyc.grace.period}")
+	private Integer qidKycGracePeriod;
+
+	@Value("${passport.kyc.grace.period}")
+	private Integer passportKycGracePeriod;
+
+	@Value("${gccid.kyc.grace.period}")
+	private Integer gccidKycGracePeriod;
+
 	private static final ObjectMapper objectMapper = new ObjectMapper()
 			.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
@@ -155,12 +162,12 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 					.profileCompletionIndex(getProfileCompletionDetails(request, APIConstants.ADDITIONAL_FIELDS,
 							profile, customerAddressLst))
 					.rfiRequiredMessage(rfiMessage).dateOfBirth(dateOfBirth).build();
-				if(walletLimit!=null) {
-					log.info("customer wallet limit is search is : {}",walletLimit );
-					additionalFieldsDTO.setWalletLimit(walletLimit);	
-					}
+			if (walletLimit != null) {
+				log.info("customer wallet limit is search is : {}", walletLimit);
+				additionalFieldsDTO.setWalletLimit(walletLimit);
+			}
 
-			//check if customer is applicable for re-kyc
+			// check if customer is applicable for re-kyc
 			checkForReKyc(profile, additionalFieldsDTO);
 			setExpiryStatus(profile, additionalFieldsDTO);
 			setKycRejectionParams(request, profile, additionalFieldsDTO);
@@ -191,7 +198,8 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 					DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
 					DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-					String formattedDate = LocalDateTime.parse(reKycThresholdDate, inputFormatter).format(outputFormatter);
+					String formattedDate = LocalDateTime.parse(reKycThresholdDate, inputFormatter)
+							.format(outputFormatter);
 					System.out.println("Formatted Date: " + formattedDate);
 
 					log.info("customer with mobile : {} has to do re kyc", profile.getMobile());
@@ -221,9 +229,8 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			ResponseEntity<String> responseEntity = responseMono.block();
 
 			log.info("Response from core-velocity: {}", responseEntity);
-		
-			return responseEntity!=null? responseEntity.getBody():null;
-			
+
+			return responseEntity != null ? responseEntity.getBody() : null;
 
 		} catch (Exception e) {
 			log.error("Exception-occurred", e);
@@ -234,32 +241,26 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	private void setExpiryStatus(CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
 		Long customerId = profile.getCustomerId();
-		Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
 		CustomerKyc customerKyc = customerKycRepository
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
 		if (customerKyc == null)
 			return;
-		Object[] args = { profile.getResidentIdType() };
+
+		Object[] args = new Object[3];
+		args[0] = profile.getResidentIdType();
+		args[1] = customerKyc.getRidExpiryDate();
+		Date idExpiryDate;
+		Long daysCount;
+
 		if (profile.getResidentIdType().equals(ResidentIdType.PASSPORT)) {
 			if (profile.getQatarVisaExpiryDate() == null || profile.getPassPortExpiryDate() == null)
 				return;
-			additionalFieldsDTO.setIdExpiry(profile.getPassPortExpiryDate());
-			Long daysCount = DateUtility.getidExpiringDays(profile.getPassPortExpiryDate());
 
-			if (daysCount >= gracePeriod) {
-				additionalFieldsDTO.setRidExpiryStatus(0);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_STATUS,
-						new Object[] { customerKyc.getKycStatus() }));
-			} else if (daysCount > 0) {
-				additionalFieldsDTO.setRidExpiryStatus(1);
-				additionalFieldsDTO.setExpiryStatusMessage(
-						messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE, args));
+			idExpiryDate = profile.getPassPortExpiryDate();
+			additionalFieldsDTO.setIdExpiry(idExpiryDate);
+			daysCount = DateUtility.getidExpiringDays(idExpiryDate);
 
-			} else {
-				additionalFieldsDTO.setRidExpiryStatus(2);
-				additionalFieldsDTO
-						.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED, args));
-			}
+			// Passport-specific visa expiry check
 			if (DateUtility.getidExpiringDays(profile.getQatarVisaExpiryDate()) < 0) {
 				additionalFieldsDTO.setVisaExpiryStatus(2);
 				Object[] visa = { "VISA" };
@@ -269,42 +270,77 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			} else {
 				additionalFieldsDTO.setVisaExpiryStatus(0);
 			}
-
 		} else {
 			if (customerKyc.getRidExpiryDate() == null)
 				return;
-			additionalFieldsDTO.setIdExpiry(customerKyc.getRidExpiryDate());
-			Long daysCount = DateUtility.getidExpiringDays(customerKyc.getRidExpiryDate());
-			if (daysCount >= gracePeriod) {
-				additionalFieldsDTO.setRidExpiryStatus(0);
-				additionalFieldsDTO.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.KYC_STATUS,
-						new Object[] { customerKyc.getKycStatus() }));
-			} else if (daysCount > 0) {
-				additionalFieldsDTO.setRidExpiryStatus(1);
-				additionalFieldsDTO.setExpiryStatusMessage(
-						messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE, args));
 
-			} else {
-				additionalFieldsDTO.setRidExpiryStatus(2);
-				additionalFieldsDTO
-						.setExpiryStatusMessage(messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED, args));
-			}
+			idExpiryDate = customerKyc.getRidExpiryDate();
+			additionalFieldsDTO.setIdExpiry(idExpiryDate);
+			daysCount = DateUtility.getidExpiringDays(idExpiryDate);
 		}
 
+		log.info("daysCount: {}", daysCount);
+		handleExpiryStatus(profile, additionalFieldsDTO, args, customerKyc, daysCount);
+	}
+
+	private void handleExpiryStatus(CustomerProfile profile, AdditionalFieldsDTO dto, Object[] args,
+			CustomerKyc customerKyc, Long daysCount) {
+
+		if (daysCount >= kycPreExpiryPeriod) {
+			log.info("id is active.");
+			dto.setRidExpiryStatus(0);
+			dto.setExpiryStatusMessage(messageService.getMessage(
+					ResponseCodeConstant.KYC_STATUS, new Object[] { customerKyc.getKycStatus() }));
+
+		} else if (daysCount > 0) {
+			log.info("id is about to expire.");
+			dto.setRidExpiryStatus(1);
+			dto.setExpiryStatusMessage(
+					messageService.getMessage(ResponseCodeConstant.ID_IS_ABOUT_EXPIRE, args));
+
+		} else if (daysCount == 0) {
+			log.info("id is expired today.");
+			dto.setRidExpiryStatus(2);
+			dto.setExpiryStatusMessage(
+					messageService.getMessage(ResponseCodeConstant.ID_IS_EXPIRED, args));
+
+		} else {
+			log.info("id is expired.");
+			dto.setRidExpiryStatus(2);
+
+			long daysSinceExpiry = Math.abs(daysCount);
+			Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
+			Timestamp expiryWithGracePeriod = DateUtility.addDaysToTimeStamp(gracePeriod, new Timestamp(customerKyc.getRidExpiryDate().getTime()));
+			log.info("expiryWithGracePeriod: {}", expiryWithGracePeriod);
+			args[2] = expiryWithGracePeriod.toString();
+			long daysUntilGraceEnds = gracePeriod - daysSinceExpiry;
+
+			log.info("idType: {}, daysSinceExpiry: {}, gracePeriod: {}, daysUntilGraceEnds: {}",
+					profile.getResidentIdType(), daysSinceExpiry, gracePeriod, daysUntilGraceEnds);
+
+			if (daysUntilGraceEnds <= kycPreGracePeriod && daysUntilGraceEnds > 0) {
+				log.info("id is about to expire with grace period.");
+				dto.setExpiryStatusMessage(messageService.getMessage(
+						ResponseCodeConstant.ID_IS_ABOUT_EXPIRE_WITH_GRACE, args));
+			} else if (daysSinceExpiry >= gracePeriod) {
+				log.info("id is expired with grace period.");
+				dto.setExpiryStatusMessage(messageService.getMessage(
+						ResponseCodeConstant.ID_IS_EXPIRED_WITH_GRACE, args));
+			}
+		}
 	}
 
 	private Integer getGracePeriod(ResidentIdType residentIdType) {
 		switch (residentIdType) {
 			case QID:
-				return qidGracePeriod;
+				return qidKycGracePeriod;
 			case PASSPORT:
-				return passportGracePeriod;
+				return passportKycGracePeriod;
 			case GCCID:
-				return gccidGracePeriod;
+				return gccidKycGracePeriod;
 			default:
 				return 0;
 		}
-
 	}
 
 	private Integer getProfileCompletionDetails(HttpServletRequest request, String api, CustomerProfile profile,
