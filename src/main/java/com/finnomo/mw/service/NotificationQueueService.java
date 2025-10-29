@@ -33,16 +33,17 @@ public class NotificationQueueService {
 	@Value("${moengage.pii.api.url}")
 	private String moengagePIIAPIURL;
 
-	@Value("${moengage.api.username}")
+	@Value("${moengage.api.pii.username}")
 	private String moengageUsername;
 
-	@Value("${moengage.api.password}")
+	@Value("${moengage.api.pii.password}")
 	private String moengagePassword;
 
 	@Value("${external.routing.url}")
 	private String externalRoutingUrl;
 
-    private WebClient webClientObj;
+	@Autowired
+	private WebClient.Builder webClientBuilder;
 
 	public void addNotificationToQueue(Long requestId, CustomerProfile profile, Integer emailTokenValidity) {
 		try {
@@ -73,7 +74,7 @@ public class NotificationQueueService {
 						.customer_id(profile.getCustomerId().toString())
 						.attributes(MoengagePIIRequestDTO.Attributes.builder()
 								.email(profile.getEmail())
-								.mobile_number(profile.getMobileNumber())
+								.mobile_number(profile.getMobile())
 								.build())
 						.build()))
 				.build();
@@ -83,7 +84,7 @@ public class NotificationQueueService {
 		String credentials = moengageUsername + ":" + moengagePassword;
 		log.info("Sending transition request to MoEngage API asynchronously: {}", moengagePIIAPIURL);
 		// Make the API call using WebClient asynchronously
-		webClientObj.post()
+		String response = webClientBuilder.build().post()
 				.uri(externalRoutingUrl)
 				.header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
 				.header(HttpHeaders.AUTHORIZATION,
@@ -92,6 +93,7 @@ public class NotificationQueueService {
 				.bodyValue(moengagePIIRequestDTO)
 				.retrieve()
 				.bodyToMono(String.class).block();
+		log.info("Response from MoEngage API: {}", response);
 
 	}
 
