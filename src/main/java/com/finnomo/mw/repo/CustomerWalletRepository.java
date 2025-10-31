@@ -29,4 +29,19 @@ public class CustomerWalletRepository {
 		return webClient.getFirstInstance(responseDto, CustomerWallet.class);
 
 	}
+
+    public CustomerWallet findByCustomerWalletId(Long customerWalletId) {
+        List<SearchCriteria> criterias = Arrays
+                .asList(new SearchCriteria("customerWalletId", customerWalletId, SearchOperation.EQUAL));
+
+        ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreAPIConstants.CUSTOMER_WALLET, criterias,
+                null);
+
+        return webClient.getFirstInstance(responseDto, CustomerWallet.class);
+
+    }
+
+    // mobile no. : cust profile -> customer id -> search in wallet
+    // wallet id  : cust wallet -> customer id
+    // customer id, mobile no, cust wallet id, name
 }

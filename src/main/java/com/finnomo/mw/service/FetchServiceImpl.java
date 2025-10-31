@@ -7,6 +7,8 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import com.finnomo.mw.dto.*;
+import com.finnomo.mw.repo.CustomerWalletRepository;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,12 +21,6 @@ import org.springframework.util.CollectionUtils;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.CustomerProfileDTO;
-import com.finnomo.mw.dto.CustomerProfileListDataObject;
-import com.finnomo.mw.dto.FetchDto;
-import com.finnomo.mw.dto.FetchMasterDataObject;
-import com.finnomo.mw.dto.FetchOrgSubTypeDTO;
-import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.SearchUserEnum;
 import com.finnomo.mw.enums.UserSubType;
@@ -53,6 +49,9 @@ public class FetchServiceImpl implements FetchService {
 	
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
+
+    @Autowired
+    private CustomerWalletRepository customerWalletRepository;
 	
 
 	@Override
@@ -227,7 +226,51 @@ public class FetchServiceImpl implements FetchService {
 		}
 	}
 
-	private CustomerProfileDTO getCustomerProfileDTO(CustomerProfile profile) {
+    @Override
+    public ResponseDTO fetchAdjustmentUserDetails(AdjustmentUserDetailsDTO adjustmentUserDetailsDTO) {
+        CustomerProfile customerProfile = null;
+        CustomerWallet customerWallet = null;
+        if (StringUtils.isNotBlank(adjustmentUserDetailsDTO.getCustomerId()) && StringUtils.isNotEmpty(adjustmentUserDetailsDTO.getCustomerId())
+                && adjustmentUserDetailsDTO.getCustomerId() != null) {
+            log.info("adjustment details searching is based on customerId: {}", adjustmentUserDetailsDTO.getCustomerId());
+            customerProfile = customerProfileRepository
+                    .findByCustomerId(Long.valueOf(adjustmentUserDetailsDTO.getCustomerId()));
+            if (null != customerProfile) {
+                customerWallet = customerWalletRepository.findByCustomerId(customerProfile.getCustomerId());
+            }
+        }
+        else if (StringUtils.isNotBlank(adjustmentUserDetailsDTO.getMobileNumber())) {
+            log.info("searching is based on customer mobile: {}", adjustmentUserDetailsDTO.getMobileNumber());
+            customerProfile = customerProfileRepository
+                    .findFirstByMobileAndUserTypeAndUserSubType(adjustmentUserDetailsDTO.getMobileNumber(),
+                            UserType.CUSTOMER, UserSubType.SELF);
+            if (null != customerProfile) {
+                customerWallet = customerWalletRepository.findByCustomerId(customerProfile.getCustomerId());
+            }
+        } else if (StringUtils.isNotBlank(adjustmentUserDetailsDTO.getWalletId())) {
+            log.info("searching is based on wallet id: {}", adjustmentUserDetailsDTO.getWalletId());
+            customerWallet = customerWalletRepository.findByCustomerWalletId(Long
+                    .valueOf(adjustmentUserDetailsDTO.getWalletId()));
+            if (null != customerWallet) {
+                customerProfile = customerProfileRepository
+                        .findByCustomerId(customerWallet.getCustomerId());
+            }
+
+        }
+        if (customerProfile == null || customerWallet == null) {
+            return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+        }
+        AdjustmentUserDetailsDTO adjustmentUserDetailsResponse = AdjustmentUserDetailsDTO.builder()
+                .customerId(String.valueOf(customerProfile.getCustomerId()))
+                .mobileNumber(customerProfile.getMobileNumber())
+                .walletId(String.valueOf(customerWallet.getCustomerWalletId()))
+                .userName(customerProfile.getFullName())
+                .build();
+        return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, adjustmentUserDetailsResponse);
+    }
+
+
+    private CustomerProfileDTO getCustomerProfileDTO(CustomerProfile profile) {
 		return CustomerProfileDTO.builder().residentId(profile.getResidentId())
 				.residentIdType((profile.getResidentIdType() != null) ? profile.getResidentIdType().name() : null)
 				.email(profile.getEmail()).mobile(profile.getMobile())
