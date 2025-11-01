@@ -262,7 +262,7 @@ public class FetchServiceImpl implements FetchService {
         }
         AdjustmentUserDetailsDTO adjustmentUserDetailsResponse = AdjustmentUserDetailsDTO.builder()
                 .customerId(String.valueOf(customerProfile.getCustomerId()))
-                .mobileNumber(customerProfile.getMobileNumber())
+                .mobileNumber(customerProfile.getMobile())
                 .walletId(String.valueOf(customerWallet.getCustomerWalletId()))
                 .userName(customerProfile.getFullName())
                 .build();
