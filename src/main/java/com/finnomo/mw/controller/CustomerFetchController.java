@@ -6,6 +6,7 @@ package com.finnomo.mw.controller;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import com.finnomo.mw.dto.AdjustmentUserDetailsDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -83,5 +84,15 @@ public class CustomerFetchController {
 		log.info("fetchCustomerWallet completed-> request: {}", responseDto);
 		return new ResponseEntity<>(responseDto, HttpStatus.OK);
 	}
+
+    @PostMapping(value = APIConstants.ADJUSTMENT_USER_DETAILS, produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "This API is used to fetch adjustment user details")
+    public ResponseEntity<ResponseDTO> adjustmentUserDetails(HttpServletRequest request,
+                                                           @Valid @RequestBody(required = true) AdjustmentUserDetailsDTO adjustmentUserDetailsDTO) {
+        log.info("fetchCustomerWallet started-> request: {}", adjustmentUserDetailsDTO);
+        ResponseDTO responseDto = fetchService.fetchAdjustmentUserDetails(adjustmentUserDetailsDTO);
+        log.info("fetchCustomerWallet completed-> request: {}", responseDto);
+        return new ResponseEntity<>(responseDto, HttpStatus.OK);
+    }
 
 }
