@@ -314,11 +314,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			dto.setRidExpiryStatus(2);
 
 			long daysSinceExpiry = Math.abs(daysCount);
-			Timestamp expiryWithGracePeriod = DateUtility.addDaysToTimeStamp(gracePeriod, new Timestamp(customerKyc.getRidExpiryDate().getTime()));
-			log.info("expiryWithGracePeriod: {}", expiryWithGracePeriod);
-			args[2] = expiryWithGracePeriod.toString();
 			long daysUntilGraceEnds = gracePeriod - daysSinceExpiry;
-
 			log.info("idType: {}, daysSinceExpiry: {}, gracePeriod: {}, daysUntilGraceEnds: {}",
 					profile.getResidentIdType(), daysSinceExpiry, gracePeriod, daysUntilGraceEnds);
 
