@@ -6,6 +6,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -286,6 +287,15 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 	private void handleExpiryStatus(CustomerProfile profile, AdditionalFieldsDTO dto, Object[] args,
 			CustomerKyc customerKyc, Long daysCount) {
 
+		Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
+		Timestamp expiryWithGracePeriod = DateUtility.addDaysToTimeStamp(gracePeriod,
+				new Timestamp(customerKyc.getRidExpiryDate().getTime()));
+		String expiryWithGracePeriodString = expiryWithGracePeriod.toLocalDateTime()
+				.format(DateTimeFormatter.ofPattern("dd/MM/yy,ha")
+						.withLocale(Locale.ENGLISH));
+		log.info("expiryWithGracePeriod: {}", expiryWithGracePeriodString);
+		args[2] = expiryWithGracePeriodString;
+		log.info("args: {}", args);
 		if (daysCount >= kycPreExpiryPeriod) {
 			log.info("id is active.");
 			dto.setRidExpiryStatus(0);
@@ -309,12 +319,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			dto.setRidExpiryStatus(2);
 
 			long daysSinceExpiry = Math.abs(daysCount);
-			Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
-			Timestamp expiryWithGracePeriod = DateUtility.addDaysToTimeStamp(gracePeriod, new Timestamp(customerKyc.getRidExpiryDate().getTime()));
-			log.info("expiryWithGracePeriod: {}", expiryWithGracePeriod);
-			args[2] = expiryWithGracePeriod.toString();
 			long daysUntilGraceEnds = gracePeriod - daysSinceExpiry;
-
 			log.info("idType: {}, daysSinceExpiry: {}, gracePeriod: {}, daysUntilGraceEnds: {}",
 					profile.getResidentIdType(), daysSinceExpiry, gracePeriod, daysUntilGraceEnds);
 
