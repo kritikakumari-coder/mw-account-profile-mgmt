@@ -286,6 +286,11 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 	private void handleExpiryStatus(CustomerProfile profile, AdditionalFieldsDTO dto, Object[] args,
 			CustomerKyc customerKyc, Long daysCount) {
 
+		Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
+		Timestamp expiryWithGracePeriod = DateUtility.addDaysToTimeStamp(gracePeriod, new Timestamp(customerKyc.getRidExpiryDate().getTime()));
+		log.info("expiryWithGracePeriod: {}", expiryWithGracePeriod);
+		args[2] = expiryWithGracePeriod;
+		log.info("args: {}", args);
 		if (daysCount >= kycPreExpiryPeriod) {
 			log.info("id is active.");
 			dto.setRidExpiryStatus(0);
@@ -309,7 +314,6 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			dto.setRidExpiryStatus(2);
 
 			long daysSinceExpiry = Math.abs(daysCount);
-			Integer gracePeriod = getGracePeriod(profile.getResidentIdType());
 			Timestamp expiryWithGracePeriod = DateUtility.addDaysToTimeStamp(gracePeriod, new Timestamp(customerKyc.getRidExpiryDate().getTime()));
 			log.info("expiryWithGracePeriod: {}", expiryWithGracePeriod);
 			args[2] = expiryWithGracePeriod.toString();
