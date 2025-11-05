@@ -331,6 +331,11 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 				log.info("id is expired with grace period.");
 				dto.setExpiryStatusMessage(messageService.getMessage(
 						ResponseCodeConstant.ID_IS_EXPIRED_WITH_GRACE, args));
+			} else {
+				log.info("id is expired, but not in pregrace threshold yet.");
+				dto.setRidExpiryStatus(0);
+				dto.setExpiryStatusMessage(messageService.getMessage(
+						ResponseCodeConstant.KYC_STATUS, new Object[] { customerKyc.getKycStatus() }));
 			}
 		}
 	}
