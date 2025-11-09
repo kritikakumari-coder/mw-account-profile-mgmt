@@ -260,7 +260,9 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			idExpiryDate = profile.getPassPortExpiryDate();
 			additionalFieldsDTO.setIdExpiry(idExpiryDate);
 			daysCount = DateUtility.getidExpiringDays(idExpiryDate);
-
+			log.info("handleExpiryStatus for passport with additionalFieldsDTO: {} and daysCount: {}", additionalFieldsDTO, daysCount);
+			handleExpiryStatus(profile, additionalFieldsDTO, args, customerKyc, daysCount);
+			log.info("additionalFieldsDTO after handleExpiryStatus for passport: {}", additionalFieldsDTO);
 			// Passport-specific visa expiry check
 			if (DateUtility.getidExpiringDays(profile.getQatarVisaExpiryDate()) < 0) {
 				additionalFieldsDTO.setVisaExpiryStatus(2);
@@ -278,10 +280,9 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			idExpiryDate = customerKyc.getRidExpiryDate();
 			additionalFieldsDTO.setIdExpiry(idExpiryDate);
 			daysCount = DateUtility.getidExpiringDays(idExpiryDate);
+			log.info("handleExpiryStatus for qid/gccid with additionalFieldsDTO: {} and daysCount: {}", additionalFieldsDTO, daysCount);
+		    handleExpiryStatus(profile, additionalFieldsDTO, args, customerKyc, daysCount);
 		}
-
-		log.info("daysCount: {}", daysCount);
-		handleExpiryStatus(profile, additionalFieldsDTO, args, customerKyc, daysCount);
 	}
 
 	private void handleExpiryStatus(CustomerProfile profile, AdditionalFieldsDTO dto, Object[] args,
