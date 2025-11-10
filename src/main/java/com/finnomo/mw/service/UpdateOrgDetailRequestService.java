@@ -252,7 +252,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		log.info("going for m2p call.");
 		List<OrgCC> orgCCListToUpdate;
 		List<OrgCC> existingOrgCCList;
-		if(CollectionUtils.isNotEmpty(updateDetails.getCcList()))
+		if(updateDetails!=null && CollectionUtils.isNotEmpty(updateDetails.getCcList()))
 		{
 			orgCCListToUpdate=updateDetails.getCcList();
 			existingOrgCCList=updateDetails.getExistingCcList();
