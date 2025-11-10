@@ -92,12 +92,13 @@ public class UpdateOrgDetailRequestService extends BORequest {
 	public void validateBoRequest(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
 
 		OrgUpdateDetailDto orgUpdateDetailDto = getDTO(orgUpdateDto);
-		if (Utility.isAllNull(orgUpdateDetailDto.getUpdateDetails(), orgUpdateDetailDto.getAddressOfEst(),
-				orgUpdateDetailDto.getAddressOfHq(), orgUpdateDetailDto.getSignatories(),
-				orgUpdateDetailDto.getPowerOfAttorney())) {
-			log.info("all fields are null");
-			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
-		}
+		//cr 452
+		// if (Utility.isAllNull(orgUpdateDetailDto.getUpdateDetails(), orgUpdateDetailDto.getAddressOfEst(),
+		// 		orgUpdateDetailDto.getAddressOfHq(), orgUpdateDetailDto.getSignatories(),
+		// 		orgUpdateDetailDto.getPowerOfAttorney())) {
+		// 	log.info("all fields are null");
+		// 	throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+		// }
 
 		validateCustomerProfile(orgUpdateDto, UserType.ORGANIZATION);
 		orgUpdateDetailDto.setOrgDetails(validateOrganizationDetails(orgUpdateDto.getCustomerId()));
