@@ -249,7 +249,9 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 		Object[] args = new Object[3];
 		args[0] = profile.getResidentIdType();
-		args[1] = customerKyc.getRidExpiryDate();
+		args[1] = customerKyc.getRidExpiryDate().toLocalDate()
+                .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        log.info("printing argument : {} ", args[1]);
 		Date idExpiryDate;
 		Long daysCount;
 
@@ -292,7 +294,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 		Timestamp expiryWithGracePeriod = DateUtility.addDaysToTimeStamp(gracePeriod,
 				new Timestamp(customerKyc.getRidExpiryDate().getTime()));
 		String expiryWithGracePeriodString = expiryWithGracePeriod.toLocalDateTime()
-				.format(DateTimeFormatter.ofPattern("dd/MM/yy,ha")
+				.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")
 						.withLocale(Locale.ENGLISH));
 		log.info("expiryWithGracePeriod: {}", expiryWithGracePeriodString);
 		args[2] = expiryWithGracePeriodString;
