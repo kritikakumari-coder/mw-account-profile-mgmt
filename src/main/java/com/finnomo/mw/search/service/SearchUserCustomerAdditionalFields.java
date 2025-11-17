@@ -294,7 +294,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 		Timestamp expiryWithGracePeriod = DateUtility.addDaysToTimeStamp(gracePeriod,
 				new Timestamp(customerKyc.getRidExpiryDate().getTime()));
 		String expiryWithGracePeriodString = expiryWithGracePeriod.toLocalDateTime()
-				.format(DateTimeFormatter.ofPattern("dd/MM/yy")
+				.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")
 						.withLocale(Locale.ENGLISH));
 		log.info("expiryWithGracePeriod: {}", expiryWithGracePeriodString);
 		args[2] = expiryWithGracePeriodString;
