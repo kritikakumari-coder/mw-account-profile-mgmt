@@ -250,7 +250,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 		Object[] args = new Object[3];
 		args[0] = profile.getResidentIdType();
 		args[1] = customerKyc.getRidExpiryDate().toLocalDate()
-                .format(DateTimeFormatter.ofPattern("dd/MM/yy"));
+                .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         log.info("printing argument : {} ", args[1]);
 		Date idExpiryDate;
 		Long daysCount;
