@@ -10,7 +10,6 @@ import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
-import com.finnomo.mw.enums.*;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.ObjectUtils;
@@ -35,6 +34,11 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SignatoryModel;
 import com.finnomo.mw.dto.SignatoryModel.SignatoryUserType;
 import com.finnomo.mw.dto.SignatoryUpdateModel;
+import com.finnomo.mw.enums.ActionType;
+import com.finnomo.mw.enums.AddressUserType;
+import com.finnomo.mw.enums.ChargedOnType;
+import com.finnomo.mw.enums.KycStatus;
+import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.exception.OnboardException;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.Address;

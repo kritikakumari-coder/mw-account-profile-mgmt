@@ -3,6 +3,7 @@ package com.finnomo.mw.service;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import com.finnomo.mw.dto.AdjustmentUserDetailsDTO;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 
@@ -22,5 +23,7 @@ public interface FetchService {
 			Pageable pageable);
 
 	ResponseEntity<Object> fetchOrgSubType(HttpServletRequest request, @Valid FetchOrgSubTypeDTO fetchOrgSubTypeDTO);
+
+    ResponseDTO fetchAdjustmentUserDetails(@Valid AdjustmentUserDetailsDTO adjustmentUserDetailsDTO);
 
 }

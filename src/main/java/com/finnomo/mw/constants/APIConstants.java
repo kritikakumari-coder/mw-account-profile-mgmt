@@ -127,6 +127,7 @@ public final class APIConstants {
     public static final String MANUAL_WPS_SUBMIT = "/manualWpsSubmit";
     public static final String API_WEB_VERSIONING = "/bo";
     public static final String UPDATE_M2P_ENTITIES = "/checkAndUpdateM2PEntities";
+    public static final String ADJUSTMENT_USER_DETAILS = "adjustment-user-details";
 
     public static final String GENERATE_R2P_PAYMENT_LINK = "/generate-r2p-payment-link";
     public static final String UPDATE_R2P_PAYMENT_LINK_STATUS = "/update-r2p-payment-link-status";
