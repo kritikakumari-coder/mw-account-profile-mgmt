@@ -96,12 +96,12 @@ public class UpdateOrgDetailRequestService extends BORequest {
 	public void validateBoRequest(HttpServletRequest request, OrgUpdateDto orgUpdateDto) {
 
 		OrgUpdateDetailDto orgUpdateDetailDto = getDTO(orgUpdateDto);
-		if (Utility.isAllNull(orgUpdateDetailDto.getUpdateDetails(), orgUpdateDetailDto.getAddressOfEst(),
-				orgUpdateDetailDto.getAddressOfHq(), orgUpdateDetailDto.getSignatories(),
-				orgUpdateDetailDto.getPowerOfAttorney())) {
-			log.info("all fields are null");
-			throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
-		}
+		// if (Utility.isAllNull(orgUpdateDetailDto.getUpdateDetails(), orgUpdateDetailDto.getAddressOfEst(),
+		// 		orgUpdateDetailDto.getAddressOfHq(), orgUpdateDetailDto.getSignatories(),
+		// 		orgUpdateDetailDto.getPowerOfAttorney())) {
+		// 	log.info("all fields are null");
+		// 	throw new ValidationException(ResponseCodeConstant.INVALID_REQUEST_CODE);
+		// }
 
 		validateCustomerProfile(orgUpdateDto, UserType.ORGANIZATION);
 		orgUpdateDetailDto.setOrgDetails(validateOrganizationDetails(orgUpdateDto.getCustomerId()));
@@ -137,7 +137,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 			imageService.saveCustomerImages(orgUpdateDetailDto.getCustomerId(), orgUpdateDetailDto.getImageIds());
 		}
 
-		if (Boolean.TRUE.equals(updateDetails.getIsRfiRequired())) {
+		if (updateDetails!=null && Boolean.TRUE.equals(updateDetails.getIsRfiRequired())) {
 			log.info("updating rfi for org: {}", orgUpdateDetailDto.getCustomerId());
 			updateRfiForOrg(request, orgUpdateDetailDto);
 			log.info("updated rfi for org: {}", orgUpdateDetailDto.getCustomerId());
@@ -256,7 +256,7 @@ public class UpdateOrgDetailRequestService extends BORequest {
 		log.info("going for m2p call.");
 		List<OrgCC> orgCCListToUpdate;
 		List<OrgCC> existingOrgCCList;
-		if(CollectionUtils.isNotEmpty(updateDetails.getCcList()))
+		if(updateDetails!=null && CollectionUtils.isNotEmpty(updateDetails.getCcList()))
 		{
 			orgCCListToUpdate=updateDetails.getCcList();
 			existingOrgCCList=updateDetails.getExistingCcList();
