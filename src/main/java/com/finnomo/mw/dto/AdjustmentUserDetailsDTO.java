@@ -11,6 +11,7 @@ public class AdjustmentUserDetailsDTO {
     private String mobileNumber;
     private String walletId;
     private String userName;
+    private String userType;
 
 
 }
