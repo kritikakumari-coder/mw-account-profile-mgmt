@@ -172,4 +172,6 @@ public final class ResponseCodeConstant {
 	public static final String REKYC_MESSAGE = "9997";
 	public static final int MAX_CC_LIMIT_BREACHED = 1225;
     public static final int AGENT_DELETE_IN_PROCESS = 45001;
+	public static final String ID_IS_ABOUT_EXPIRE_WITH_GRACE = "16006";
+	public static final String ID_IS_EXPIRED_WITH_GRACE = "16007";
 }
