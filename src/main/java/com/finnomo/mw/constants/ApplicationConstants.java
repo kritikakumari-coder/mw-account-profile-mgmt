@@ -280,5 +280,7 @@ public class ApplicationConstants {
 	public static final String R2P_PAYMENT = "R2P_PAYMENT";
 	public static final String TRANSACTION_CONFIGURATION_NOT_FOUND = "Transaction configuration not found for type: {}";
 	public static final String TRANSACTION_TYPE = "transactionType";
+	public static final String MOENGAGE_PII_EVENT = "MOENGAGE_PII_EVENT";
+
 
 }
