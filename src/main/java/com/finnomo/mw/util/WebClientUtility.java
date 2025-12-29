@@ -620,14 +620,14 @@ public class WebClientUtility {
         }
     }
 
-    public List<OrgCC> checkForDuplicateCC(List<String> ccNos) {
+    public List<OrgCC> checkForDuplicateCC(List<String> ccNos, String userSubType) {
 
         try {
-            String uri = mwRegBaseUrl + "/v1/checkForDuplicateCC";
-            log.info("Inside checkForDuplicateCC, calling reg with url : {}", uri);
+            String uri = mwRegBaseUrl + "/v1/checkForDuplicateCC"+"?userSubType="+userSubType;
+            log.info("Inside checkForDuplicateCC, calling reg with url : {} and userSubType : {}", uri, userSubType);
             ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(ccNos).retrieve().bodyToMono(ResponseDTO.class).block();
             if (ResponseCodeConstant.SUCCESS_CODE != responseDTO.getStatusCode()) {
-                log.info("Inside checkForDuplicateCC, no active CC found.");
+                log.info("Inside checkForDuplicateCC, no duplicate CC found.");
                 return null;
             }
             List<OrgCC> orgCCList = objectMapper.convertValue(responseDTO.getData(), new TypeReference<List<OrgCC>>() {
