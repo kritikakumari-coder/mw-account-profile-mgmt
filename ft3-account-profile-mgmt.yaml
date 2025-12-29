@@ -48,18 +48,18 @@ spec:
         - name: keystore-mpc-pub
           mountPath: "/etc/cert/Keystore_mpc_pub.jks"
           subPath: "Keystore_mpc_pub.jks"
-        livenessProbe:
-          httpGet:
-            path: /account-profile-mgmt/actuator/health
-            port: 8081
-          initialDelaySeconds: 70
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /account-profile-mgmt/actuator/health
-            port: 8081
-          initialDelaySeconds: 90
-          periodSeconds: 5
+        # livenessProbe:
+        #   httpGet:
+        #     path: /account-profile-mgmt/actuator/health
+        #     port: 8081
+        #   initialDelaySeconds: 70
+        #   periodSeconds: 10
+        # readinessProbe:
+        #   httpGet:
+        #     path: /account-profile-mgmt/actuator/health
+        #     port: 8081
+        #   initialDelaySeconds: 90
+        #   periodSeconds: 5
 
       volumes:
 
