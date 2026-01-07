@@ -48,6 +48,7 @@ public class ActivateAgentServiceImpl implements ActivateAgentService {
 					CustomerAuth customerAuth = CustomerAuth.builder().customerId(profile.getCustomerId()).build();
 					Map<String, Object> updateParams = new HashMap<>();
 					updateParams.put(ApplicationConstants.IS_ENABLED, true);
+					updateParams.put(ApplicationConstants.ACCOUNT_LOCK_TYPE, null);
 					if (profile.getTechUserId() != null) {
 						log.info("Updated auth table for customer id : {}", profile.getCustomerId());
 						customerAuthRepo.update(updateParams, customerAuth);
