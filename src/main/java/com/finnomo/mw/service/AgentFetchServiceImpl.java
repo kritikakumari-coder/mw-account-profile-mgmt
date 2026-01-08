@@ -206,11 +206,8 @@ public class AgentFetchServiceImpl implements FetchUserService {
 
 	private String getAgentStatus(CustomerAuth auth) {
 		String agentStatus = null;
-		if (ApplicationConstants.TEMPORARY_LOCK_TYPE.equals(auth.getAccountLockType())) {
-			agentStatus = ApplicationConstants.INACTIVE;
-		} else {
-			agentStatus = Boolean.TRUE.equals(auth.getIsEnabled()) ? "ACTIVE" : "INACTIVE";
-		}
+		 
+		agentStatus = Boolean.TRUE.equals(auth.getIsEnabled()) ? "ACTIVE" : "INACTIVE";
 
 		return agentStatus;
 	}
