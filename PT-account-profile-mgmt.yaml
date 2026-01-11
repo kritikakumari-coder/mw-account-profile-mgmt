@@ -48,12 +48,12 @@ spec:
         
         volumeMounts:
         
-        - name: keystore-ipayprod
-          mountPath: /etc/cert/Keystore_iPayProd.jks
-          subPath: Keystore_iPayProd.jks
-        - name: keystore-mpc-pub
-          mountPath: /etc/cert/Keystore_mpc_pub.jks
-          subPath: Keystore_mpc_pub.jks
+        # - name: keystore-ipayprod
+        #   mountPath: /etc/cert/Keystore_iPayProd.jks
+        #   subPath: Keystore_iPayProd.jks
+        # - name: keystore-mpc-pub
+        #   mountPath: /etc/cert/Keystore_mpc_pub.jks
+        #   subPath: Keystore_mpc_pub.jks
         - name: "keystore-mw-pfx"
           mountPath: "/etc/cert/Keystore.jks"
           subPath: "Keystore.jks"
