@@ -150,6 +150,7 @@ public final class APIConstants {
 
    //used to update the latest transaction status
 	public static final String  UPDATE_TRANSACTION_STATUS_IN_R2P = "/r2p-update-transaction-status";
+    public static final String MERCHANT_FUNCTIONALITY = "/merchant-functionality";
 
 
 }
