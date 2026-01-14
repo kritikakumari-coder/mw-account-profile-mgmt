@@ -265,6 +265,7 @@ public class FetchServiceImpl implements FetchService {
                 .mobileNumber(customerProfile.getMobile())
                 .walletId(String.valueOf(customerWallet.getCustomerWalletId()))
                 .userName(customerProfile.getFullName())
+                .userType(customerProfile.getUserType().name())
                 .build();
         return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, adjustmentUserDetailsResponse);
     }
