@@ -626,6 +626,7 @@ public class WebClientUtility {
             String uri = mwRegBaseUrl + "/v1/checkForDuplicateCC"+"?userSubType="+userSubType;
             log.info("Inside checkForDuplicateCC, calling reg with url : {} and userSubType : {}", uri, userSubType);
             ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(ccNos).retrieve().bodyToMono(ResponseDTO.class).block();
+            log.info("response from reg's checkForDuplicateCC : {}", responseDTO);
             if (ResponseCodeConstant.SUCCESS_CODE != responseDTO.getStatusCode()) {
                 log.info("Inside checkForDuplicateCC, no duplicate CC found.");
                 return null;
