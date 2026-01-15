@@ -74,37 +74,37 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
         if (!CollectionUtils.isEmpty(tickets)) {
             log.info("Pending ticket already found in system with ticketId: {}", tickets.get(0).getTicketId());
             throw new ValidationException(ResponseCodeConstant.TICKET_ALREADY_PRESENT,
-                    new Object[] { BORequestType.MERCHANT_FUNCTIONALITY.name(), String.valueOf(tickets.get(0).getTicketId()) });
+                    new Object[] { BORequestType.MERCHANT_FUNCTIONALITY.name(),
+                            String.valueOf(tickets.get(0).getTicketId()) });
         }
         log.info("No pending ticket for {} for {}", orgId, BORequestType.MERCHANT_FUNCTIONALITY.name());
 
         log.info("creating ticket");
         AgentDetail agentDetail = null;
         if (Channel.WEB.equals(Utility.getChannel(request))) {
-        	Long webAgentId = Utility.getAgentId(request);
-        	if (webAgentId != null) {
-        		agentDetail = agentDetailRepository.findByAgentId(webAgentId);
-        	}
+            Long webAgentId = Utility.getAgentId(request);
+            if (webAgentId != null) {
+                agentDetail = agentDetailRepository.findByAgentId(webAgentId);
+            }
         }
         CreateTicketResponseDTO ticketResponse = ticketService.createTicket(
-        		request,
-        		agentDetail,
-        		"CUST",
-        		BORequestType.MERCHANT_FUNCTIONALITY,
-        		"QATARI",
-        		functionalities,
-        		null,
-        		ApplicationConstants.MERCHANT_FUN_MODIDICATION_MODULE,
-        		Boolean.FALSE,
-        		String.valueOf(orgId),
-        		"Organization Account"
-        );
+                request,
+                agentDetail,
+                "CUST",
+                BORequestType.MERCHANT_FUNCTIONALITY,
+                "QATARI",
+                functionalities,
+                null,
+                ApplicationConstants.MERCHANT_FUN_MODIDICATION_MODULE,
+                Boolean.FALSE,
+                String.valueOf(orgId),
+                "Organization Account");
         if (ticketResponse == null || ticketResponse.getTicketId() == null) {
-        	return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
+            return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
         }
         log.info("TicketId generated is: {}", ticketResponse.getTicketId());
         if (Boolean.TRUE.equals(ticketResponse.getIsAutoApproved())) {
-        	log.info("Auto-approved ticket, updating functionalities in DB for orgId: {}", orgId);
+            log.info("Auto-approved ticket, updating functionalities in DB for orgId: {}", orgId);
             merchantFunctionalityRepository.deleteByOrgId(orgId);
             Timestamp now = Timestamp.valueOf(LocalDateTime.now());
             List<MerchantFunctionality> toSaveList = new java.util.ArrayList<>(functionalities.size());
@@ -125,8 +125,10 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
             }
             merchantFunctionalityRepository.saveAll(toSaveList);
             log.info("Functionalities updated for orgId: {} due to auto-approval", orgId);
+            return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
         }
-        return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE, new Object[] { ticketResponse.getTicketId() });
+        return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE,
+                new Object[] { ticketResponse.getTicketId() });
     }
 
     @Override
