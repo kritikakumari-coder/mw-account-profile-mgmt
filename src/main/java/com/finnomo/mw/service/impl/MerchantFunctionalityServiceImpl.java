@@ -2,7 +2,6 @@ package com.finnomo.mw.service.impl;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,29 +15,23 @@ import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
-import com.finnomo.mw.dto.AgentLevelDataDTO;
-import com.finnomo.mw.dto.OrgUpdateDto;
+import com.finnomo.mw.dto.CreateTicketResponseDTO;
+import com.finnomo.mw.dto.MerchantFunctionalityMapDTO;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.SaveCistDTO;
-import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.exception.ValidationException;
-import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.model.AgentDetail;
-import com.finnomo.mw.model.CustomerProfile;
 import com.finnomo.mw.model.MerchantFunctionality;
 import com.finnomo.mw.model.TicketDetailsModel;
+import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.MerchantFunctionalityRepository;
 import com.finnomo.mw.repo.TicketDetailsRepository;
-import com.finnomo.mw.repo.AgentDetailRepository;
-import com.finnomo.mw.repo.AgentAccessRightsRepo;
-import com.finnomo.mw.repo.AgentLevelDataRepository;
 import com.finnomo.mw.service.MerchantFunctionalityService;
+import com.finnomo.mw.service.TicketService;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 import com.finnomo.mw.util.Utility;
-import com.finnomo.mw.util.ValidatorUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -58,11 +51,8 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
     @Autowired
     private AgentDetailRepository agentDetailRepository;
 
-    @Autowired
-    private AgentAccessRightsRepo agentAccessRightsRepository;
-
-    @Autowired
-    private AgentLevelDataRepository agentLevelDataRepository;
+	@Autowired
+	private TicketService ticketService;
 
     @Override
     @Transactional
@@ -89,47 +79,54 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
         log.info("No pending ticket for {} for {}", orgId, BORequestType.MERCHANT_FUNCTIONALITY.name());
 
         log.info("creating ticket");
-        SaveCistDTO cistDTO = createTicket(request,orgId, functionalities);
-        SaveTicketResponse saveTicketResponse = ticketDetailsRepository.saveTicket(cistDTO);
-        log.info("TicketId generated is:{},techUserId:{}", saveTicketResponse.getTicketId(),
-                saveTicketResponse.getTechUserId());
-        orgUpdateDto.setSaveTicketResponse(saveTicketResponse);
-        validateCRExpiryUpdateRequest(orgUpdateDto, saveTicketResponse);
-        if (Boolean.TRUE.equals(orgUpdateDto.getIsAutoApproved())) {
-            log.info("performing action due to autoapproved case");
-            return boRequest.performAction(request, orgUpdateDto);
+        AgentDetail agentDetail = null;
+        if (Channel.WEB.equals(Utility.getChannel(request))) {
+        	Long webAgentId = Utility.getAgentId(request);
+        	if (webAgentId != null) {
+        		agentDetail = agentDetailRepository.findByAgentId(webAgentId);
+        	}
         }
-
-        return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE,
-                new Object[] { String.valueOf(saveTicketResponse.getTicketId()) });
-
-        // Replace-all semantics: delete existing rows for this org and insert provided
-        // set
-        log.info("deleting existing rows for orgId: {}", orgId);
-        merchantFunctionalityRepository.deleteByOrgId(orgId);
-        log.info("existing rows deleted for orgId: {}", orgId);
-
-        Timestamp now = Timestamp.valueOf(LocalDateTime.now());
-        List<MerchantFunctionality> toSaveList = new ArrayList<>(functionalities.size());
-        for (Map.Entry<String, Boolean> entry : functionalities.entrySet()) {
-            String functionality = entry.getKey();
-            if (functionality == null) {
-                continue;
+        CreateTicketResponseDTO ticketResponse = ticketService.createTicket(
+        		request,
+        		agentDetail,
+        		"CUST",
+        		BORequestType.MERCHANT_FUNCTIONALITY,
+        		"QATARI",
+        		functionalities,
+        		null,
+        		ApplicationConstants.MERCHANT_FUN_MODIDICATION_MODULE,
+        		Boolean.FALSE,
+        		String.valueOf(orgId),
+        		"Organization Account"
+        );
+        if (ticketResponse == null || ticketResponse.getTicketId() == null) {
+        	return responseDTOBuilder.build(ResponseCodeConstant.ERROR_CREATION_AT_TICKETING_SYSTEM);
+        }
+        log.info("TicketId generated is: {}", ticketResponse.getTicketId());
+        if (Boolean.TRUE.equals(ticketResponse.getIsAutoApproved())) {
+        	log.info("Auto-approved ticket, updating functionalities in DB for orgId: {}", orgId);
+            merchantFunctionalityRepository.deleteByOrgId(orgId);
+            Timestamp now = Timestamp.valueOf(LocalDateTime.now());
+            List<MerchantFunctionality> toSaveList = new java.util.ArrayList<>(functionalities.size());
+            for (Map.Entry<String, Boolean> entry : functionalities.entrySet()) {
+                String functionality = entry.getKey();
+                if (functionality == null) {
+                    continue;
+                }
+                Boolean isEnabled = entry.getValue();
+                MerchantFunctionality toSave = MerchantFunctionality.builder()
+                        .orgId(orgId)
+                        .functionality(functionality)
+                        .isEnabled(isEnabled)
+                        .updatedBy(agentId == null ? null : agentId.toString())
+                        .updatedAt(now)
+                        .build();
+                toSaveList.add(toSave);
             }
-            Boolean isEnabled = entry.getValue();
-            MerchantFunctionality toSave = MerchantFunctionality.builder()
-                    .orgId(orgId)
-                    .functionality(functionality)
-                    .isEnabled(isEnabled)
-                    .updatedBy(agentId == null ? null : agentId.toString())
-                    .updatedAt(now)
-                    .build();
-            toSaveList.add(toSave);
+            merchantFunctionalityRepository.saveAll(toSaveList);
+            log.info("Functionalities updated for orgId: {} due to auto-approval", orgId);
         }
-        merchantFunctionalityRepository.saveAll(toSaveList);
-
-        log.info("updateMerchantFunctionality() completed at: {} for orgId: {}", LocalDateTime.now(), orgId);
-        return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
+        return responseDTOBuilder.build(ResponseCodeConstant.TICKET_SUCCESS_RESPONSE, new Object[] { ticketResponse.getTicketId() });
     }
 
     @Override
@@ -151,81 +148,9 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
             result.put(mf.getFunctionality(), mf.getIsEnabled() == null ? false : mf.getIsEnabled());
         }
         log.info("fetchMerchantFunctionality() completed at: {} for orgId: {}", LocalDateTime.now(), orgId);
-        return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, result);
+        MerchantFunctionalityMapDTO dto = MerchantFunctionalityMapDTO.builder()
+        		.functionalities(result)
+        		.build();
+        return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, dto);
     }
-
-    private SaveCistDTO createTicket(HttpServletRequest request, Long orgId, Map<String, Boolean> functionalities) {
-        SaveCistDTO cistDTO = new SaveCistDTO();
-        String module = ApplicationConstants.MERCHANT_FUN_MODIDICATION_MODULE;
-        cistDTO.setTicketCategory(BORequestType.MERCHANT_FUNCTIONALITY.name());
-        cistDTO.setRequestDescription("creating Merchant functionality update ticket");
-
-        cistDTO.setCustomerId(String.valueOf(orgId));
-        cistDTO.setRequesterUserType("CUST");
-        cistDTO.setRequestSubject("Organization Account");
-        cistDTO.setNationality("QATARI");
-        cistDTO.setTicketData(Utility.createTicketData(functionalities));
-
-        if (Channel.WEB.equals(Utility.getChannel(request))) {
-            AgentLevelDataDTO agentLevelData = AgentLevelDataDTO.builder().module(BORequestType.MERCHANT_FUNCTIONALITY)
-                    .customerId(orgId)
-                    .recordId(String.valueOf(orgId)).build();
-            log.info("updating Ticket as per Agent Role");
-            updateTicketAsPerAgent(request, functionalities, cistDTO, agentLevelData, module);
-            agentLevelData = agentLevelDataRepository.save(agentLevelData);
-            cistDTO.setAgentLevelDataId(Utility.valueOf(agentLevelData.getAgentLevelId()));
-        }
-
-        return cistDTO;
-    }
-
-    protected void updateTicketAsPerAgent(HttpServletRequest request, OrgUpdateDto orgUpdateDto, SaveCistDTO cistDTO,
-            AgentLevelDataDTO agentLevelData, String module) {
-        Long agentId = Utility.getAgentId(request);
-    ValidatorUtility.isNotNull(agentId, ResponseCodeConstant.INVALID_AGENT_ID);
-
-    AgentDetail agentDetail = agentDetailRepository.findByAgentId(agentId);
-    ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstant.INVALID_AGENT_DETAILS);
-
-    AgentAccessRights agentAccessRights = agentAccessRightsRepository
-            .findByUserIdAndModuleIgnoreCase(String.valueOf(agentId), module);
-    ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstant.INVALID_AGENT_ACCESS_RIGHTS,
-            new Object[] { agentId, module });
-    log.info("access rights : {}",agentAccessRights);
-    
-    if (ApplicationConstants.NO_MC.equalsIgnoreCase(agentAccessRights.getMakerChecker())) {
-        cistDTO.setRequesterUserType(ApplicationConstants.L2_USER_TYPE);
-        cistDTO.setL1Status(ApplicationConstants.APPROVED_STATUS);
-        cistDTO.setL2Status(ApplicationConstants.APPROVED_STATUS);
-        cistDTO.setTicketStatus(ApplicationConstants.APPROVED_STATUS);
-        orgUpdateDto.setIsAutoApproved(Boolean.TRUE);
-        agentLevelData.setL1AgentId(String.valueOf(agentId));
-        agentLevelData.setL1AgentName(agentDetail.getAgentName());
-        agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
-        agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
-        agentLevelData.setL1ApproveStatus(ApplicationConstants.APPROVED_STATUS);
-        agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
-
-        agentLevelData.setL2AgentId(String.valueOf(agentId));
-        agentLevelData.setL2AgentName(agentDetail.getAgentName());
-        agentLevelData.setL2ApproveComment(ApplicationConstants.AUTO_APPROVED);
-        agentLevelData.setL2ApproveReason(ApplicationConstants.AUTO_APPROVED);
-        agentLevelData.setL2ApproveStatus(ApplicationConstants.APPROVED_STATUS);
-        agentLevelData.setL2ApproveDateTime(new Timestamp(System.currentTimeMillis()));
-
-    } else {
-        cistDTO.setRequesterUserType(ApplicationConstants.L1_USER_TYPE);
-        cistDTO.setL1Status(ApplicationConstants.APPROVED_STATUS);
-        cistDTO.setL2Status(ApplicationConstants.PENDING_STATUS);
-        orgUpdateDto.setIsAutoApproved(Boolean.FALSE);
-        agentLevelData.setL1AgentId(String.valueOf(agentId));
-        agentLevelData.setL1AgentName(agentDetail.getAgentName());
-        agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
-        agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
-        agentLevelData.setL1ApproveStatus(ApplicationConstants.APPROVED_STATUS);
-        agentLevelData.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
-    }
-
-}
-
 }
