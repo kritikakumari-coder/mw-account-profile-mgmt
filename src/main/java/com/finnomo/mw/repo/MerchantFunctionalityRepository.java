@@ -13,5 +13,7 @@ public interface MerchantFunctionalityRepository extends JpaRepository<MerchantF
 	List<MerchantFunctionality> findByOrgId(Long orgId);
 
 	void deleteByOrgId(Long orgId);
+
+    List<MerchantFunctionality> findByOrgIdAndFunctionalityIn(Long orgId, List<String> enabledFunctionalityList);
 }
 

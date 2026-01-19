@@ -12,6 +12,8 @@ import javax.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -28,19 +30,20 @@ public class MerchantFunctionalityCatalogue {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
 	@SequenceGenerator(name = "id_Sequence", sequenceName = "ID_SEQ_SOAP")
 	@Column(name = "id")
+	@JsonIgnore
 	private Long id;
-
-	@Column(name = "org_type", nullable = false)
-	private String orgType;
-
-	@Column(name = "org_sub_type", nullable = false)
-	private String orgSubType;
 
 	@Column(name = "functionality", nullable = false)
 	private String functionality;
 
 	@Column(name = "is_enabled")
 	private Boolean isEnabled;
+
+	@Column(name = "channel")
+	private String channel;
+
+	@Column(name = "remarks")
+	private String remarks;
 
 	@CreationTimestamp
 	@Column(name = "created_at", updatable = false)

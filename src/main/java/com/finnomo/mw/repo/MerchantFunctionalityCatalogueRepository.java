@@ -14,4 +14,6 @@ public interface MerchantFunctionalityCatalogueRepository extends JpaRepository<
 	List<MerchantFunctionalityCatalogue> findByOrgTypeAndOrgSubType(String orgType, String orgSubType);
 
 	List<MerchantFunctionalityCatalogue> findByOrgTypeAndOrgSubTypeAndFunctionalityIn(String orgType, String orgSubType, Collection<String> functionality);
+
+    List<MerchantFunctionalityCatalogue> findAllByIsEnabledTrue();
 }

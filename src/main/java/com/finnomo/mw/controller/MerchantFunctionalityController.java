@@ -1,6 +1,7 @@
 package com.finnomo.mw.controller;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -15,8 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.constants.APIConstants;
-import com.finnomo.mw.dto.MerchantFunctionalityMapDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.model.MerchantFunctionality;
 import com.finnomo.mw.service.MerchantFunctionalityService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -32,9 +33,9 @@ public class MerchantFunctionalityController {
     @PostMapping(value = APIConstants.UPDATE + APIConstants.SLASH + "{orgId}")
     public ResponseEntity<ResponseDTO> updateMerchantFunctionality(HttpServletRequest request,
             @PathVariable Long orgId,
-            @RequestBody MerchantFunctionalityMapDTO functionalities) {
+            @RequestBody List<MerchantFunctionality> functionalities) {
         log.info("updateMerchantFunctionality() started at: {} for orgId: {}, request: {}", LocalDateTime.now(), orgId, functionalities);
-        ResponseDTO responseDTO = merchantFunctionalityService.updateMerchantFunctionality(request, orgId, functionalities.getFunctionalities());
+        ResponseDTO responseDTO = merchantFunctionalityService.updateMerchantFunctionality(request, orgId, functionalities);
         log.info("updateMerchantFunctionality() completed at: {} with response: {}", LocalDateTime.now(), responseDTO);
         return new ResponseEntity<>(responseDTO, HttpStatus.OK);
     }

@@ -1,14 +1,15 @@
 package com.finnomo.mw.service;
 
-import java.util.Map;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.model.MerchantFunctionality;
 
 public interface MerchantFunctionalityService {
 
-	ResponseDTO updateMerchantFunctionality(HttpServletRequest request, Long orgId, Map<String, Boolean> functionalities);
+	ResponseDTO updateMerchantFunctionality(HttpServletRequest request, Long orgId, List<MerchantFunctionality> functionalities);
 	ResponseDTO fetchMerchantFunctionality(HttpServletRequest request, Long orgId);
 
 }
