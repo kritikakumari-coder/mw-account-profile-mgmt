@@ -2,6 +2,7 @@ package com.finnomo.mw.service.impl;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -18,6 +19,7 @@ import org.springframework.util.CollectionUtils;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.CreateTicketResponseDTO;
+import com.finnomo.mw.dto.MerchantFunctionalityDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.enums.BORequestType;
@@ -216,8 +218,9 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
                 log.info("orgEnabledFunctionalityList: {}", orgEnabledFunctionalitySet);
             }
             catalogue.forEach(func -> func.setIsEnabled(orgEnabledFunctionalitySet.contains(func.getFunctionality())));
-
-            return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, catalogue);
+            HashMap<String, Object> responseMap = new HashMap<>();
+            responseMap.put("functionalities", catalogue);
+            return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap);
         } catch (Exception e) {
             log.error("Exception occurred while fetching merchant functionality for orgId: {} : EXCEPTION",
                     orgId, ExceptionUtils.getStackTrace(e));
