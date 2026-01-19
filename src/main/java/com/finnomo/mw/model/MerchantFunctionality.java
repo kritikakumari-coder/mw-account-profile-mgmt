@@ -36,7 +36,6 @@ public class MerchantFunctionality {
     @Column(name = "functionality")
     private String functionality;
 
-
     @Column(name = "updated_by")
     private String updatedBy;
 

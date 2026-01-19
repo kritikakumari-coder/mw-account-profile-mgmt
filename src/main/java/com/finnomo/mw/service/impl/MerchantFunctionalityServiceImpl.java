@@ -3,8 +3,10 @@ package com.finnomo.mw.service.impl;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -24,9 +26,13 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.MerchantFunctionality;
+import com.finnomo.mw.model.MerchantFunctionalityCatalogue;
 import com.finnomo.mw.model.TicketDetailsModel;
+import com.finnomo.mw.model.OrganizationDetails;
+import com.finnomo.mw.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.repo.AgentDetailRepository;
 import com.finnomo.mw.repo.MerchantFunctionalityRepository;
+import com.finnomo.mw.repo.MerchantFunctionalityCatalogueRepository;
 import com.finnomo.mw.repo.TicketDetailsRepository;
 import com.finnomo.mw.service.MerchantFunctionalityService;
 import com.finnomo.mw.service.TicketService;
@@ -50,6 +56,12 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
 
     @Autowired
     private AgentDetailRepository agentDetailRepository;
+
+    @Autowired
+    private OrganizationDetailsRepository organizationDetailsRepository;
+
+    @Autowired
+    private MerchantFunctionalityCatalogueRepository functionalityCatalogueRepository;
 
 	@Autowired
 	private TicketService ticketService;
@@ -78,6 +90,35 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
                             String.valueOf(tickets.get(0).getTicketId()) });
         }
         log.info("No pending ticket for {} for {}", orgId, BORequestType.MERCHANT_FUNCTIONALITY.name());
+
+        log.info("validating requested functionalities against catalogue");
+        OrganizationDetails orgDetails = organizationDetailsRepository.findByOrgId(orgId);
+        if (orgDetails == null || orgDetails.getOrgType() == null || orgDetails.getOrgSubType() == null) {
+        	return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+        }
+        String orgType = String.valueOf(orgDetails.getOrgType());
+        String orgSubType = String.valueOf(orgDetails.getOrgSubType());
+        Set<String> requestedKeys = functionalities.keySet();
+        if (!requestedKeys.isEmpty()) {
+        	List<MerchantFunctionalityCatalogue> allowed = functionalityCatalogueRepository
+        			.findByOrgTypeAndOrgSubTypeAndFunctionalityIn(orgType, orgSubType, requestedKeys);
+        	Map<String, MerchantFunctionalityCatalogue> byKey = new HashMap<>();
+        	for (MerchantFunctionalityCatalogue c : allowed) {
+        		byKey.put(c.getFunctionality(), c);
+        	}
+        	for (Map.Entry<String, Boolean> e : functionalities.entrySet()) {
+        		String key = e.getKey();
+        		Boolean desired = e.getValue();
+        		MerchantFunctionalityCatalogue cat = byKey.get(key);
+        		if (cat == null) {
+        			return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+        		}
+        		// If catalogue disables a functionality, do not allow enabling it
+        		if (Boolean.TRUE.equals(desired) && Boolean.FALSE.equals(cat.getIsEnabled())) {
+        			return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+        		}
+        	}
+        }
 
         log.info("creating ticket");
         AgentDetail agentDetail = null;
@@ -137,17 +178,70 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
         if (orgId == null) {
             return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
         }
+        OrganizationDetails orgDetails = organizationDetailsRepository.findByOrgId(orgId);
+        if (orgDetails == null || orgDetails.getOrgType() == null || orgDetails.getOrgSubType() == null) {
+        	return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+        }
+        String orgType = String.valueOf(orgDetails.getOrgType());
+        String orgSubType = String.valueOf(orgDetails.getOrgSubType());
         // existing for this org
         List<MerchantFunctionality> orgFunctionalityList = merchantFunctionalityRepository.findByOrgId(orgId);
         if (CollectionUtils.isEmpty(orgFunctionalityList)) {
-            log.info("no data found for orgId: {}", orgId);
-            return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+            log.info("no data found for orgId: {}, building from catalogue as false", orgId);
+            List<MerchantFunctionalityCatalogue> catalogue = functionalityCatalogueRepository
+            		.findByOrgTypeAndOrgSubType(orgType, orgSubType);
+            Map<String, Boolean> result = new HashMap<>();
+            List<MerchantFunctionality> toPersist = new ArrayList<>();
+            for (MerchantFunctionalityCatalogue c : catalogue) {
+            	boolean enabled = Boolean.TRUE.equals(c.getIsEnabled());
+            	result.put(c.getFunctionality(), enabled ? Boolean.FALSE : Boolean.FALSE);
+            	// Always persist an explicit row as false when starting empty, respecting catalogue disabled
+            	toPersist.add(MerchantFunctionality.builder()
+            			.orgId(orgId)
+            			.functionality(c.getFunctionality())
+            			.isEnabled(Boolean.FALSE)
+            			.build());
+            }
+            if (!toPersist.isEmpty()) {
+            	merchantFunctionalityRepository.saveAll(toPersist);
+            }
+            MerchantFunctionalityMapDTO dto = MerchantFunctionalityMapDTO.builder().functionalities(result).build();
+            return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, dto);
         }
         log.info("orgFunctionalityList found with id: {} and size: {}", orgId, orgFunctionalityList.size());
         Map<String, Boolean> result = new HashMap<>();
+        Map<String, MerchantFunctionality> existingByKey = new HashMap<>();
         // include existing ones
         for (MerchantFunctionality mf : orgFunctionalityList) {
             result.put(mf.getFunctionality(), mf.getIsEnabled() == null ? false : mf.getIsEnabled());
+            existingByKey.put(mf.getFunctionality(), mf);
+        }
+        // add missing catalogue functionalities as false
+        List<MerchantFunctionalityCatalogue> catalogue = functionalityCatalogueRepository
+        		.findByOrgTypeAndOrgSubType(orgType, orgSubType);
+        List<MerchantFunctionality> updates = new ArrayList<>();
+        for (MerchantFunctionalityCatalogue c : catalogue) {
+        	// If catalogue disables a functionality, force it to false in response and persistently
+        	if (Boolean.FALSE.equals(c.getIsEnabled())) {
+        		result.put(c.getFunctionality(), Boolean.FALSE);
+        		MerchantFunctionality existing = existingByKey.get(c.getFunctionality());
+        		if (existing == null) {
+        			updates.add(MerchantFunctionality.builder()
+        					.orgId(orgId)
+        					.functionality(c.getFunctionality())
+        					.isEnabled(Boolean.FALSE)
+        					.build());
+        		} else if (!Boolean.FALSE.equals(existing.getIsEnabled())) {
+        			existing.setIsEnabled(Boolean.FALSE);
+        			updates.add(existing);
+        		}
+        	} else {
+        		// enabled in catalogue: ensure at least a key exists in response
+        		result.putIfAbsent(c.getFunctionality(), Boolean.FALSE);
+        	}
+        }
+        if (!updates.isEmpty()) {
+        	merchantFunctionalityRepository.saveAll(updates);
         }
         log.info("fetchMerchantFunctionality() completed at: {} for orgId: {}", LocalDateTime.now(), orgId);
         MerchantFunctionalityMapDTO dto = MerchantFunctionalityMapDTO.builder()
