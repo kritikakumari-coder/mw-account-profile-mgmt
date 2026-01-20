@@ -11,9 +11,7 @@ import com.finnomo.mw.model.MerchantFunctionalityCatalogue;
 @Repository
 public interface MerchantFunctionalityCatalogueRepository extends JpaRepository<MerchantFunctionalityCatalogue, Long> {
 
-	List<MerchantFunctionalityCatalogue> findByOrgTypeAndOrgSubType(String orgType, String orgSubType);
-
-	List<MerchantFunctionalityCatalogue> findByOrgTypeAndOrgSubTypeAndFunctionalityIn(String orgType, String orgSubType, Collection<String> functionality);
+	List<MerchantFunctionalityCatalogue> findByFunctionalityIn(Collection<String> functionality);
 
     List<MerchantFunctionalityCatalogue> findAllByIsEnabledTrue();
 }
