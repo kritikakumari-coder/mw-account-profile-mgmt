@@ -6,6 +6,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +63,9 @@ public class NotificationQueueService {
 	@Value("${moengage.event.consumer}")
 	private String moengageEventConsumer;
 
+	@Value("${moengage.mobile.number.prefix}")
+	private String mobileNumberPrefix;
+
 	@Autowired
 	private WebClient.Builder webClientBuilder;
 
@@ -94,6 +98,13 @@ public class NotificationQueueService {
 	public void callMoengageCustomerPIIAPI(CustomerProfile profile, String correlationID) {
 		try {
 			log.info("calling moengage customer PII API for profile: {},correlationID: {}", profile, correlationID);
+			String mobileNumber = null;
+			if (StringUtils.isNotBlank(profile.getMobile()) && !profile.getMobile().startsWith(mobileNumberPrefix)) {
+				mobileNumber = mobileNumberPrefix + profile.getMobile();
+				log.info("Mobile number after adding prefix: {}", mobileNumber);
+			} else {
+				mobileNumber = profile.getMobile();
+			}
 			MoengagePIIRequestDTO moengagePIIRequestDTO = MoengagePIIRequestDTO.builder()
 					.type("transition")
 					.elements(Arrays.asList(MoengagePIIRequestDTO.Element.builder()
@@ -101,7 +112,7 @@ public class NotificationQueueService {
 							.customer_id(profile.getCustomerId().toString())
 							.attributes(MoengagePIIRequestDTO.Attributes.builder()
 									.email(profile.getEmail())
-									.mobile_number(profile.getMobile())
+									.mobile_number(mobileNumber)
 									.build())
 							.build()))
 					.build();
