@@ -98,9 +98,12 @@ public class NotificationQueueService {
 	public void callMoengageCustomerPIIAPI(CustomerProfile profile, String correlationID) {
 		try {
 			log.info("calling moengage customer PII API for profile: {},correlationID: {}", profile, correlationID);
-			String mobileNumber = profile.getMobile();
-			if(StringUtils.isNotBlank(mobileNumber) && !mobileNumber.startsWith(mobileNumberPrefix)) {
-				mobileNumber = mobileNumberPrefix + mobileNumber;
+			String mobileNumber = null;
+			if (StringUtils.isNotBlank(profile.getMobile()) && !profile.getMobile().startsWith(mobileNumberPrefix)) {
+				mobileNumber = mobileNumberPrefix + profile.getMobile();
+				log.info("Mobile number after adding prefix: {}", mobileNumber);
+			} else {
+				mobileNumber = profile.getMobile();
 			}
 			MoengagePIIRequestDTO moengagePIIRequestDTO = MoengagePIIRequestDTO.builder()
 					.type("transition")
