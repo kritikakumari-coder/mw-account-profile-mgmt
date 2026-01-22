@@ -116,7 +116,9 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
                 new Object[] { ticketResponse.getTicketId() });
     }
 
-    private ResponseDTO updateFunctionalities(Long orgId, List<MerchantFunctionality> functionalities, Long agentId) {
+    @Override
+    public ResponseDTO updateFunctionalities(Long orgId, List<MerchantFunctionality> functionalities, Long agentId) {
+        log.info("updateMerchantFunctionality() started at: {} for orgId: {}, agentId: {}, request: {}", LocalDateTime.now(), orgId, agentId, functionalities);
         try {
             log.info("deleting existing functionalities for orgId: {}", orgId);
             merchantFunctionalityRepository.deleteByOrgId(orgId);
@@ -230,4 +232,30 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
         }
     }
 
+    @Override
+    public ResponseDTO fetchMerchantFunctionality(HttpServletRequest request, Long orgId, String channel) {
+        log.info("fetchMerchantFunctionality() started at: {} with orgId: {} and channel: {}", LocalDateTime.now(), orgId, channel);
+        if (orgId == null || channel == null) {
+            return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+        }
+        try {
+            OrganizationDetails orgDetails = organizationDetailsRepository.findByOrgId(orgId);
+            log.info("orgDetails: {}", orgDetails);
+            if (orgDetails == null) {
+                return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+            }
+            List<MerchantFunctionality> merchantFunctionalities = merchantFunctionalityRepository.findByOrgIdAndChannel(orgId, channel);
+            log.info("merchantFunctionalities for orgId: {} and channel: {} found: {}", orgId, channel, merchantFunctionalities.size());
+            if (CollectionUtils.isEmpty(merchantFunctionalities)) {
+                return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+            }
+            HashMap<String, List<MerchantFunctionality>> responseMap = new HashMap<>();
+            responseMap.put("functionalities", merchantFunctionalities);
+            return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap);
+        } catch (Exception e) {
+            log.error("Exception occurred while fetching merchant functionality for orgId: {} and channel: {} : EXCEPTION",
+                    orgId, channel, ExceptionUtils.getStackTrace(e));
+            return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
+        }
+    }
 }

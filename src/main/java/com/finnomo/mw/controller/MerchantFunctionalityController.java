@@ -50,4 +50,28 @@ public class MerchantFunctionalityController {
         return new ResponseEntity<>(responseDTO, HttpStatus.OK);
     }
 
+    @GetMapping(value = APIConstants.FETCH + APIConstants.SLASH + "{orgId}" + APIConstants.SLASH + "{channel}")
+    public ResponseEntity<ResponseDTO> fetchMerchantFunctionality(HttpServletRequest request,
+            @PathVariable Long orgId,
+            @PathVariable String channel) {
+        log.info("fetchMerchantFunctionality() started at: {} with request: {}", LocalDateTime.now(), orgId);
+        ResponseDTO responseDTO = merchantFunctionalityService.fetchMerchantFunctionality(request,
+                orgId, channel);
+        log.info("fetchMerchantFunctionality() completed at: {} with response: {}", LocalDateTime.now(), responseDTO);
+        return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+    }
+
+    @PostMapping(value = APIConstants.UPDATE + APIConstants.SLASH + "{orgId}" + APIConstants.SLASH + "{agentId}")
+    public ResponseEntity<ResponseDTO> updateMerchantFunctionality(HttpServletRequest request,
+            @PathVariable Long orgId,
+            @PathVariable Long agentId,
+            @RequestBody List<MerchantFunctionality> functionalities) {
+        log.info("updateMerchantFunctionality() started at: {} for orgId: {}, agentId: {}, request: {}",
+                LocalDateTime.now(), orgId, agentId, functionalities);
+        ResponseDTO responseDTO = merchantFunctionalityService.updateFunctionalities(orgId,
+                functionalities, agentId);
+        log.info("updateMerchantFunctionality() completed at: {} with response: {}", LocalDateTime.now(), responseDTO);
+        return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+    }
+
 }

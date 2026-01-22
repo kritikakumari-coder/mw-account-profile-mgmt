@@ -11,5 +11,6 @@ public interface MerchantFunctionalityService {
 
 	ResponseDTO updateMerchantFunctionality(HttpServletRequest request, Long orgId, List<MerchantFunctionality> functionalities);
 	ResponseDTO fetchMerchantFunctionality(HttpServletRequest request, Long orgId);
-
+	ResponseDTO fetchMerchantFunctionality(HttpServletRequest request, Long orgId, String channel);
+	ResponseDTO updateFunctionalities(Long orgId, List<MerchantFunctionality> functionalities, Long agentId);
 }
