@@ -248,8 +248,8 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
             if (CollectionUtils.isEmpty(merchantFunctionalities)) {
                 return responseDTOBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
             }
-            HashMap<String, List<MerchantFunctionality>> responseMap = new HashMap<>();
-            responseMap.put("functionalities", merchantFunctionalities);
+            HashMap<String, List<String>> responseMap = new HashMap<>();
+            responseMap.put("functionalities", merchantFunctionalities. stream().map(MerchantFunctionality::getFunctionality).collect(Collectors.toList()));
             return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap);
         } catch (Exception e) {
             log.error("Exception occurred while fetching merchant functionality for orgId: {} and channel: {} : EXCEPTION : {}",
