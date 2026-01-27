@@ -23,7 +23,6 @@ import com.finnomo.mw.dto.CreateTicketResponseDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.enums.BORequestType;
-import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.AgentDetail;
 import com.finnomo.mw.model.MerchantFunctionality;
 import com.finnomo.mw.model.MerchantFunctionalityCatalogue;
@@ -121,8 +120,8 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
         log.info("updateMerchantFunctionality() started at: {} for orgId: {}, agentId: {}, request: {}", LocalDateTime.now(), orgId, agentId, functionalities);
         try {
             log.info("deleting existing functionalities for orgId: {}", orgId);
-            merchantFunctionalityRepository.deleteByOrgId(orgId);
-            log.info("deleting existing functionalities for orgId: {} completed", orgId);
+            int deleted = merchantFunctionalityRepository.deleteByOrgId(orgId);
+            log.info("deleting existing functionalities for orgId: {} completed, deleted: {}", orgId, deleted);
             functionalities.forEach(functionality -> {
                 functionality.setOrgId(orgId);
                 functionality.setUpdatedBy(agentId == null ? null : agentId.toString());
@@ -133,7 +132,7 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
             log.info("Functionalities updated for orgId: {} due to auto-approval", orgId);
             return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
         } catch (Exception e) {
-            log.error("Exception occurred while updating functionalities for orgId: {} : EXCEPTION",
+            log.error("Exception occurred while updating functionalities for orgId: {} : EXCEPTION : {}",
                     orgId, ExceptionUtils.getStackTrace(e));
             return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
         }
@@ -146,18 +145,18 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
                 log.error("orgDetails not found for orgId: {}", orgId);
                 return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
             }
-            log.info("checking for pending ticket");
-            SearchUserTicketDTO searchTicketDto = SearchUserTicketDTO.builder()
+        log.info("checking for pending ticket");
+        SearchUserTicketDTO searchTicketDto = SearchUserTicketDTO.builder()
                     .ticketCategory(BORequestType.MERCHANT_FUNCTIONALITY_MODIFICATION.name()).categoryType("ALL")
-                    .ticketStatus(ApplicationConstants.PENDING_STATUS).customerId(orgId).build();
-            List<TicketDetailsModel> tickets = ticketDetailsRepository.searchTickets(searchTicketDto);
-            if (!CollectionUtils.isEmpty(tickets)) {
-                log.info("Pending ticket already found in system with ticketId: {}", tickets.get(0).getTicketId());
+                .ticketStatus(ApplicationConstants.PENDING_STATUS).customerId(orgId).build();
+        List<TicketDetailsModel> tickets = ticketDetailsRepository.searchTickets(searchTicketDto);
+        if (!CollectionUtils.isEmpty(tickets)) {
+            log.info("Pending ticket already found in system with ticketId: {}", tickets.get(0).getTicketId());
                 return responseDTOBuilder.build(ResponseCodeConstant.TICKET_ALREADY_PRESENT,
                         new Object[] { BORequestType.MERCHANT_FUNCTIONALITY_MODIFICATION.name(),
                                 String.valueOf(tickets.get(0).getTicketId()) });
-            }
-            log.info("No pending ticket for {} for {}", orgId, BORequestType.MERCHANT_FUNCTIONALITY.name());
+        }
+        log.info("No pending ticket for {} for {}", orgId, BORequestType.MERCHANT_FUNCTIONALITY.name());
             List<MerchantFunctionalityCatalogue> catalogue = functionalityCatalogueRepository.findAllByIsEnabledTrue();
             if (CollectionUtils.isEmpty(catalogue)) {
                 return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
@@ -176,7 +175,7 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
             }
             return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE);
         } catch (Exception e) {
-            log.error("Exception occurred while validating request for orgId: {} : EXCEPTION",
+            log.error("Exception occurred while validating request for orgId: {} : EXCEPTION : {}",
                     orgId, ExceptionUtils.getStackTrace(e));
             return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
         }
@@ -226,7 +225,7 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
             responseMap.put("functionalities", catalogue);
             return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap);
         } catch (Exception e) {
-            log.error("Exception occurred while fetching merchant functionality for orgId: {} : EXCEPTION",
+            log.error("Exception occurred while fetching merchant functionality for orgId: {} : EXCEPTION : {}",
                     orgId, ExceptionUtils.getStackTrace(e));
             return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
         }
@@ -253,7 +252,7 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
             responseMap.put("functionalities", merchantFunctionalities);
             return responseDTOBuilder.build(ResponseCodeConstant.SUCCESS_CODE, responseMap);
         } catch (Exception e) {
-            log.error("Exception occurred while fetching merchant functionality for orgId: {} and channel: {} : EXCEPTION",
+            log.error("Exception occurred while fetching merchant functionality for orgId: {} and channel: {} : EXCEPTION : {}",
                     orgId, channel, ExceptionUtils.getStackTrace(e));
             return responseDTOBuilder.build(ResponseCodeConstant.EXCEPTION_CODE);
         }
