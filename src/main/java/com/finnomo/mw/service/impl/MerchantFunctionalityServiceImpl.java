@@ -148,13 +148,13 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
             }
             log.info("checking for pending ticket");
             SearchUserTicketDTO searchTicketDto = SearchUserTicketDTO.builder()
-                    .ticketCategory(BORequestType.MERCHANT_FUNCTIONALITY.name()).categoryType("ALL")
+                    .ticketCategory(BORequestType.MERCHANT_FUNCTIONALITY_MODIFICATION.name()).categoryType("ALL")
                     .ticketStatus(ApplicationConstants.PENDING_STATUS).customerId(orgId).build();
             List<TicketDetailsModel> tickets = ticketDetailsRepository.searchTickets(searchTicketDto);
             if (!CollectionUtils.isEmpty(tickets)) {
                 log.info("Pending ticket already found in system with ticketId: {}", tickets.get(0).getTicketId());
-                throw new ValidationException(ResponseCodeConstant.TICKET_ALREADY_PRESENT,
-                        new Object[] { BORequestType.MERCHANT_FUNCTIONALITY.name(),
+                return responseDTOBuilder.build(ResponseCodeConstant.TICKET_ALREADY_PRESENT,
+                        new Object[] { BORequestType.MERCHANT_FUNCTIONALITY_MODIFICATION.name(),
                                 String.valueOf(tickets.get(0).getTicketId()) });
             }
             log.info("No pending ticket for {} for {}", orgId, BORequestType.MERCHANT_FUNCTIONALITY.name());
