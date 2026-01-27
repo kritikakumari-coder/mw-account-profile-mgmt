@@ -96,7 +96,7 @@ public class MerchantFunctionalityServiceImpl implements MerchantFunctionalitySe
                 request,
                 agentDetail,
                 "CUST",
-                BORequestType.MERCHANT_FUNCTIONALITY,
+                BORequestType.MERCHANT_FUNCTIONALITY_MODIFICATION,
                 "QATARI",
                 functionalities,
                 null,
