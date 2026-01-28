@@ -183,6 +183,9 @@ public class AgentFetchServiceImpl implements FetchUserService {
 									.ifPresent(auth -> {
 										String agentStatus = getAgentStatus(auth);
 										agentdetail.setAgentStatus(agentStatus);
+										String lockType=getLockType(auth);
+										agentdetail.setLockType(lockType);
+										log.info("lockType : {}", lockType);
 										agentdetail.setLastLogin(auth.getCustomerLastLoginDateTime());
 									});
 						});
@@ -203,13 +206,18 @@ public class AgentFetchServiceImpl implements FetchUserService {
 
 	private String getAgentStatus(CustomerAuth auth) {
 		String agentStatus = null;
-		if (ApplicationConstants.TEMPORARY_LOCK_TYPE.equals(auth.getAccountLockType())) {
-			agentStatus = ApplicationConstants.INACTIVE_TEMP_LOCK;
-		} else {
-			agentStatus = Boolean.TRUE.equals(auth.getIsEnabled()) ? "ACTIVE" : "INACTIVE";
-		}
+		 
+		agentStatus = Boolean.TRUE.equals(auth.getIsEnabled()) ? "ACTIVE" : "INACTIVE";
 
 		return agentStatus;
+	}
+	private String getLockType(CustomerAuth auth) {
+		if(ApplicationConstants.TEMPORARY_LOCK_TYPE.equals(auth.getAccountLockType())) {
+			return "TEMP LOCK";
+		}if(ApplicationConstants.PERMANENT_LOCK_TYPE.equals(auth.getAccountLockType())) {
+			return "PERM LOCK";
+		}
+			return null;
 	}
 
 	public ResponseDTO getAgentData(HttpServletRequest request, FetchAgentDTO agentDTO, String api) {

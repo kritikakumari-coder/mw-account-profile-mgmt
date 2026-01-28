@@ -42,6 +42,7 @@ public class AgentDetail implements Serializable {
 	@JsonIgnore
 	private Timestamp updateTimestamp;
 	private String agentStatus;
+	private String lockType;
 	private Timestamp lastLogin;
 	private String storeName;
 	private ResidentIdType idType;

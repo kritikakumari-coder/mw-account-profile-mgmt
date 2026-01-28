@@ -210,14 +210,17 @@ public class OrgUpdateServiceImpl implements OrgUpdateService {
 					}
 				}
 				log.info("newCCList : {}", newCCList);
-				List<OrgCC> duplicateCCList = webClient.checkForDuplicateCC(newCCList);
-				if (duplicateCCList == null) {
-					log.info("could not fetch duplicateCCList.");
-					return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
-				}
-				if (!CollectionUtils.isEmpty(duplicateCCList)) {
-					log.info("duplicate CC found.");
-					return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+				if (!CollectionUtils.isEmpty(newCCList)) {
+					List<OrgCC> duplicateCCList = webClient.checkForDuplicateCC(newCCList,
+							orgUpdateDto.getCustomerProfile().getUserSubType().name());
+					if (duplicateCCList == null) {
+						log.info("could not fetch duplicateCCList.");
+						return responseDTOBuilder.build(ResponseCodeConstant.FAILURE_CODE);
+					}
+					if (!CollectionUtils.isEmpty(duplicateCCList)) {
+						log.info("duplicate CC found.");
+						return responseDTOBuilder.build(ResponseCodeConstant.INVALID_REQUEST_CODE);
+					}
 				}
 				log.info("request validated. no duplicate CC found.");
 				updateDetails.setCcList(orgCCList);
