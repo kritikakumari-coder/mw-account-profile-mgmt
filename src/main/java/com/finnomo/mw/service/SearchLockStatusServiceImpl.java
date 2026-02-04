@@ -1,12 +1,8 @@
 package com.finnomo.mw.service;
 
-import java.sql.Timestamp;
-
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
-import com.finnomo.mw.model.*;
-import com.finnomo.mw.repo.*;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.ModelMapper;
@@ -26,10 +22,28 @@ import com.finnomo.mw.enums.ThirdPartyStatus;
 import com.finnomo.mw.enums.UserSubType;
 import com.finnomo.mw.enums.UserType;
 import com.finnomo.mw.enums.WalletStatus;
+import com.finnomo.mw.model.AgentDetail;
+import com.finnomo.mw.model.CustomerAuth;
+import com.finnomo.mw.model.CustomerKyc;
+import com.finnomo.mw.model.CustomerProfile;
+import com.finnomo.mw.model.CustomerWallet;
+import com.finnomo.mw.model.LockStatusMapping;
 import com.finnomo.mw.model.LockStatusMapping.LockStatusMapType;
+import com.finnomo.mw.model.LockingGrid;
 import com.finnomo.mw.model.LockingGrid.KYCLock;
 import com.finnomo.mw.model.LockingGrid.ProfileLock;
 import com.finnomo.mw.model.LockingGrid.TransactionLock;
+import com.finnomo.mw.model.TransactionConfiguration;
+import com.finnomo.mw.model.UserDetail;
+import com.finnomo.mw.repo.AgentDetailRepository;
+import com.finnomo.mw.repo.CustomerAuthRepository;
+import com.finnomo.mw.repo.CustomerKycRepository;
+import com.finnomo.mw.repo.CustomerProfileRepository;
+import com.finnomo.mw.repo.CustomerWalletRepository;
+import com.finnomo.mw.repo.LockStatusMappingRespository;
+import com.finnomo.mw.repo.LockingGridRepository;
+import com.finnomo.mw.repo.TransactionConfigurationRepository;
+import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
 
@@ -341,10 +355,13 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 					return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
 				}
 
-				Timestamp dormiatLastLoginBeforeThis = DateUtility.getTimeStampFromDayCount(-dormantAccDayCount);
-				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, dormiatLastLoginBeforeThis);
-				if (userAuth.getCustomerLastLoginDateTime() != null
-						&& userAuth.getCustomerLastLoginDateTime().before(dormiatLastLoginBeforeThis)) {
+				// pdd69
+				// Timestamp dormiatLastLoginBeforeThis =
+				// DateUtility.getTimeStampFromDayCount(-dormantAccDayCount);
+				// log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG,
+				// dormiatLastLoginBeforeThis);
+				log.info("userAuth : {}", userAuth);
+				if ("DORMIAT".equalsIgnoreCase(userAuth.getAccountLockType())) {
 					lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE6);
 					if (lockStatusMap == null)
 						return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
