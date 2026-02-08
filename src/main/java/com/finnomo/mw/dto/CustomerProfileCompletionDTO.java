@@ -17,9 +17,10 @@ import lombok.ToString;
 @NoArgsConstructor
 public class CustomerProfileCompletionDTO {
 
-	private String fullName;
-	private String additionalName;
-	private String fatherName;
+	//cr549 Changes
+	// private String fullName;
+	// private String additionalName;
+	// private String fatherName;
 	private String mobile;
 	private String email;
 
