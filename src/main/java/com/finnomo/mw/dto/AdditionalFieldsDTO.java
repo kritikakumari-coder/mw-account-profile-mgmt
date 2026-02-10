@@ -37,4 +37,6 @@ public class AdditionalFieldsDTO {
 	private Boolean isBiometricPopUp;
 	
 	private String reKycMessage;
+
+	private String kycPendingMessage;
 }

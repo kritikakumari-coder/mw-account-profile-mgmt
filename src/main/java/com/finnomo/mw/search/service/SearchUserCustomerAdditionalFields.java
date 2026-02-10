@@ -246,12 +246,17 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
 		if (customerKyc == null)
 			return;
-
+		// pdd69
+		if (KycStatus.PENDING.equals(customerKyc.getKycStatus())) {
+			log.info("kyc is pending, setting kyc pending message.");
+			additionalFieldsDTO
+					.setKycPendingMessage(messageService.getMessage(ResponseCodeConstant.KYC_PENDING_MESSAGE));
+		}
 		Object[] args = new Object[3];
 		args[0] = profile.getResidentIdType();
 		args[1] = customerKyc.getRidExpiryDate().toLocalDate()
-                .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        log.info("printing argument : {} ", args[1]);
+				.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+		log.info("printing argument : {} ", args[1]);
 		Date idExpiryDate;
 		Long daysCount;
 
