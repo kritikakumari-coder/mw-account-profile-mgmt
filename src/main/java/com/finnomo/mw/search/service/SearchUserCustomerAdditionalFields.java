@@ -115,7 +115,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	@Value("${dormant.acct.day.count}")
 	private Integer dormantAccDayCount;
-	@Value("${dormancy.pre.notice.days}")
+	@Value("${pre.app.dormant.notification.days}")
 	private Integer dormancyPreNoticeDays;
 	@Value("${kyc.check.dormancy}")
 	private Boolean kycCheckForDormancy;
