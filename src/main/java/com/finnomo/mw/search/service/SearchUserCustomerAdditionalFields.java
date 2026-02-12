@@ -117,6 +117,8 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 	private Integer dormantAccDayCount;
 	@Value("${dormancy.pre.notice.days}")
 	private Integer dormancyPreNoticeDays;
+	@Value("${kyc.check.dormancy}")
+	private Boolean kycCheckForDormancy;
 
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
@@ -200,7 +202,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 					preWindow, dormantAccDayCount, dormancyPreNoticeDays);
 			// Ask core for this specific customer only
 			ResponseDTO resp = webClientUtility.getDataFromCoreWithCriteria("/v1/dormancy/check/customer",
-					Collections.emptyList(), Map.of("days", preWindow, "customerId", customerId));
+					Collections.emptyList(), Map.of("days", preWindow, "customerId", customerId, "kycCheckForDormancy", kycCheckForDormancy));
 			log.info("dormancy check response: {}", resp);
 			if (resp != null && resp.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE && resp.getData() != null) {
 				Boolean isPreDormant = objectMapper.convertValue(resp.getData(), Boolean.class);
