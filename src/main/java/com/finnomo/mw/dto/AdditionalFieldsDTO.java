@@ -39,4 +39,6 @@ public class AdditionalFieldsDTO {
 	private String reKycMessage;
 
 	private String kycPendingMessage;
+
+	private String dormancyMessage;
 }

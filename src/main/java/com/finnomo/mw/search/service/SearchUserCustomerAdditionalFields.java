@@ -5,8 +5,10 @@ import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -111,6 +113,11 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 	private static final ObjectMapper objectMapper = new ObjectMapper()
 			.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
+	@Value("${dormant.acct.day.count}")
+	private Integer dormantAccDayCount;
+	@Value("${dormancy.pre.notice.days}")
+	private Integer dormancyPreNoticeDays;
+
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 		try {
@@ -172,12 +179,41 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			checkForReKyc(profile, additionalFieldsDTO);
 			setExpiryStatus(profile, additionalFieldsDTO);
 			setKycRejectionParams(request, profile, additionalFieldsDTO);
+			// pdd69
+			if (customerAuth != null && !"DORMIAT".equalsIgnoreCase(customerAuth.getAccountLockType()))
+				setDormancyMessage(request, profile, additionalFieldsDTO);
 			CustomerSearchMasterDataObject customerSearchMasterDataObject = SearchMasterDataObject
 					.getCustomerMasterDataObject(masterData);
 
 			customerSearchMasterDataObject.setAdditionalFields(additionalFieldsDTO);
 		} catch (Exception e) {
 			log.error("Exception occured:{}", e);
+		}
+	}
+
+	private void setDormancyMessage(HttpServletRequest request, CustomerProfile profile,
+			AdditionalFieldsDTO additioalFieldsDTO) {
+		try {
+			Long customerId = profile.getCustomerId();
+			int preWindow = dormantAccDayCount - dormancyPreNoticeDays;
+			log.info("customerId: {}, preWindow: {},dormantAccDayCount: {},dormancyPreNoticeDays: {}", customerId,
+					preWindow, dormantAccDayCount, dormancyPreNoticeDays);
+			// Ask core for this specific customer only
+			ResponseDTO resp = webClientUtility.getDataFromCoreWithCriteria("/v1/dormancy/check/customer",
+					Collections.emptyList(), Map.of("days", preWindow, "customerId", customerId));
+			log.info("dormancy check response: {}", resp);
+			if (resp != null && resp.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE && resp.getData() != null) {
+				Boolean isPreDormant = objectMapper.convertValue(resp.getData(), Boolean.class);
+				if (Boolean.TRUE.equals(isPreDormant)) {
+					log.info("customer is pre dormant, setting dormancy message.");
+					additioalFieldsDTO.setDormancyMessage(
+							messageService.getMessage(
+									ResponseCodeConstant.PRE_DORMANCY_POPUP_MESSAGE,
+									new Object[] { String.valueOf(preWindow) }));
+				}
+			}
+		} catch (Exception e) {
+			log.info("Exception occurred in setDormancyMessage : {}", ExceptionUtils.getStackTrace(e));
 		}
 	}
 

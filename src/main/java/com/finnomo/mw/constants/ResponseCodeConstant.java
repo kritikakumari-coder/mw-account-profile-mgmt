@@ -175,4 +175,5 @@ public final class ResponseCodeConstant {
 	public static final String ID_IS_ABOUT_EXPIRE_WITH_GRACE = "16006";
 	public static final String ID_IS_EXPIRED_WITH_GRACE = "16007";
 	public static final String KYC_PENDING_MESSAGE = "16008";
+	public static final String PRE_DORMANCY_POPUP_MESSAGE = "16009";
 }
