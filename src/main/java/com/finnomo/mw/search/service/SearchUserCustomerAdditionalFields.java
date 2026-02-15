@@ -201,7 +201,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			log.info("customerId: {}, preWindow: {},dormantAccDayCount: {},dormancyPreNoticeDays: {}", customerId,
 					preWindow, dormantAccDayCount, dormancyPreNoticeDays);
 			// Ask core for this specific customer only
-			ResponseDTO resp = webClientUtility.getDataFromCoreWithCriteria("/v1/dormancy/check/customer",
+			ResponseDTO resp = webClientUtility.getDataFromCoreWithCriteria("/dormancy/check/customer",
 					Collections.emptyList(), Map.of("days", preWindow, "customerId", customerId, "kycCheckForDormancy", kycCheckForDormancy));
 			log.info("dormancy check response: {}", resp);
 			if (resp != null && resp.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE && resp.getData() != null) {
