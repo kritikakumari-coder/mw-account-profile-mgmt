@@ -376,7 +376,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 						}
 					} else if (AddressTypeEnum.SECONDARY.equals(customerAddress.getAddressType())) {
 						if(StringUtils.isEmpty(customerAddress.getHouseNo()) && StringUtils.isEmpty(customerAddress.getStreetNumber()) && StringUtils.isEmpty(customerAddress.getUnitNumber()) && StringUtils.isEmpty(customerAddress.getZoneNumber())) {
-							customerProfileCompletionDTO.setPermanentAddress(false);
+							customerProfileCompletionDTO.setCurrentAddress(false);
 						}else{
 							customerProfileCompletionDTO.setCurrentAddress(true);
 						}
