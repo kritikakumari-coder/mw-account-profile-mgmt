@@ -370,13 +370,13 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 				for (Address customerAddress : customerAddressLst) {
 					if (AddressTypeEnum.PRIMARY.equals(customerAddress.getAddressType())) {
 						if(StringUtils.isEmpty(customerAddress.getCity()) && StringUtils.isEmpty(customerAddress.getCountry()) && StringUtils.isEmpty(customerAddress.getPinCode()) && StringUtils.isEmpty(customerAddress.getStreetNumber())) {
-							customerProfileCompletionDTO.setPermanentAddress(false);
+							customerProfileCompletionDTO.setPermanentAddress(null);
 						} else {
 							customerProfileCompletionDTO.setPermanentAddress(true);
 						}
 					} else if (AddressTypeEnum.SECONDARY.equals(customerAddress.getAddressType())) {
 						if(StringUtils.isEmpty(customerAddress.getHouseNo()) && StringUtils.isEmpty(customerAddress.getStreetNumber()) && StringUtils.isEmpty(customerAddress.getUnitNumber()) && StringUtils.isEmpty(customerAddress.getZoneNumber())) {
-							customerProfileCompletionDTO.setCurrentAddress(false);
+							customerProfileCompletionDTO.setCurrentAddress(null);
 						}else{
 							customerProfileCompletionDTO.setCurrentAddress(true);
 						}
