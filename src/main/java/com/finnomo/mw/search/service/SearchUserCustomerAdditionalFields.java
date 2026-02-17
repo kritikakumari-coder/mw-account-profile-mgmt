@@ -197,12 +197,25 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			AdditionalFieldsDTO additioalFieldsDTO) {
 		try {
 			Long customerId = profile.getCustomerId();
-			int preWindow = dormantAccDayCount - dormancyPreNoticeDays;
+			int preWindow = Math.max(dormantAccDayCount - dormancyPreNoticeDays, 1);
+			int oneDayWindow = Math.max(dormantAccDayCount - 1, 1);
 			log.info("customerId: {}, preWindow: {},dormantAccDayCount: {},dormancyPreNoticeDays: {}", customerId,
 					preWindow, dormantAccDayCount, dormancyPreNoticeDays);
-			// Ask core for this specific customer only
-			ResponseDTO resp = webClientUtility.getDataFromCoreWithCriteria("/dormancy/check/customer",
-					Collections.emptyList(), Map.of("days", preWindow, "customerId", customerId, "kycCheckForDormancy", kycCheckForDormancy));
+			// 1-day remaining window only
+			ResponseDTO day1 = webClientUtility.getDataFromCoreWithCriteria("/v1/dormancy/check/customer",
+					Collections.emptyList(),
+					Map.of("days", oneDayWindow, "customerId", customerId, "kycCheckForDormancy", kycCheckForDormancy));
+			if (day1 != null && day1.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE
+					&& Boolean.TRUE.equals(objectMapper.convertValue(day1.getData(), Boolean.class))) {
+				log.info("customer is 1 day away from dormancy, setting one-day message.");
+				additioalFieldsDTO.setDormancyMessage(
+						messageService.getMessage(ResponseCodeConstant.PRE_DORMANCY_TOMORROW_MESSAGE));
+				return;
+			}
+			// Generic pre-window message
+			ResponseDTO resp = webClientUtility.getDataFromCoreWithCriteria("/v1/dormancy/check/customer",
+					Collections.emptyList(),
+					Map.of("days", preWindow, "customerId", customerId, "kycCheckForDormancy", kycCheckForDormancy));
 			log.info("dormancy check response: {}", resp);
 			if (resp != null && resp.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE && resp.getData() != null) {
 				Boolean isPreDormant = objectMapper.convertValue(resp.getData(), Boolean.class);
