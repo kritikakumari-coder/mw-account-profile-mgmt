@@ -10,6 +10,7 @@ import java.util.Locale;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -368,9 +369,17 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			if (!CollectionUtils.isEmpty(customerAddressLst)) {
 				for (Address customerAddress : customerAddressLst) {
 					if (AddressTypeEnum.PRIMARY.equals(customerAddress.getAddressType())) {
-						customerProfileCompletionDTO.setPermanentAddress(true);
+						if(StringUtils.isEmpty(customerAddress.getCity()) && StringUtils.isEmpty(customerAddress.getCountry()) && StringUtils.isEmpty(customerAddress.getPinCode()) && StringUtils.isEmpty(customerAddress.getStreetNumber())) {
+							customerProfileCompletionDTO.setPermanentAddress(false);
+						} else {
+							customerProfileCompletionDTO.setPermanentAddress(true);
+						}
 					} else if (AddressTypeEnum.SECONDARY.equals(customerAddress.getAddressType())) {
-						customerProfileCompletionDTO.setCurrentAddress(true);
+						if(StringUtils.isEmpty(customerAddress.getHouseNo()) && StringUtils.isEmpty(customerAddress.getStreetNumber()) && StringUtils.isEmpty(customerAddress.getUnitNumber()) && StringUtils.isEmpty(customerAddress.getZoneNumber())) {
+							customerProfileCompletionDTO.setCurrentAddress(false);
+						}else{
+							customerProfileCompletionDTO.setCurrentAddress(true);
+						}
 					}
 				}
 			}
