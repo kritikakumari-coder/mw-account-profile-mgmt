@@ -112,9 +112,10 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	private static final ObjectMapper objectMapper = new ObjectMapper()
 			.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-
-	@Value("${dormant.acct.day.count}")
-	private Integer dormantAccDayCount;
+	@Value("${txn.dormant.acct.day.count}")
+	private Integer txnDormantAccDayCount;
+	@Value("${kyc.dormant.acct.day.count}")
+	private Integer kycDormantAccDayCount;
 	@Value("${pre.app.dormant.notification.days}")
 	private Integer dormancyPreNoticeDays;
 	@Value("${kyc.check.dormancy}")
@@ -197,14 +198,20 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			AdditionalFieldsDTO additioalFieldsDTO) {
 		try {
 			Long customerId = profile.getCustomerId();
-			int preWindow = Math.max(dormantAccDayCount - dormancyPreNoticeDays, 1);
-			int oneDayWindow = Math.max(dormantAccDayCount - 1, 1);
-			log.info("customerId: {}, preWindow: {},dormantAccDayCount: {},dormancyPreNoticeDays: {}", customerId,
-					preWindow, dormantAccDayCount, dormancyPreNoticeDays);
+			int txnPreWindow = Math.max(txnDormantAccDayCount - dormancyPreNoticeDays, 1);
+			int kycPreWindow = Math.max(kycDormantAccDayCount - dormancyPreNoticeDays, 1);
+			int txnOneDayWindow = Math.max(txnDormantAccDayCount - 1, 1);
+			int kycOneDayWindow = Math.max(kycDormantAccDayCount - 1, 1);
+			log.info(
+					"customerId: {}, txnPreWindow: {},kycPreWindow: {},txnOneDayWindow: {},kycOneDayWindow: {},txnDormantAccDayCount: {},kycDormantAccDayCount: {},dormancyPreNoticeDays: {}",
+					customerId,
+					txnPreWindow, kycPreWindow, txnOneDayWindow, kycOneDayWindow, txnDormantAccDayCount,
+					kycDormantAccDayCount, dormancyPreNoticeDays);
 			// 1-day remaining window only
 			ResponseDTO day1 = webClientUtility.getDataFromCoreWithCriteria("/v1/dormancy/check/customer",
 					Collections.emptyList(),
-					Map.of("days", oneDayWindow, "customerId", customerId, "kycCheckForDormancy", kycCheckForDormancy));
+					Map.of("txnDays", txnOneDayWindow, "kycDays", kycOneDayWindow, "customerId", customerId,
+							"kycCheckForDormancy", kycCheckForDormancy));
 			if (day1 != null && day1.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE
 					&& Boolean.TRUE.equals(objectMapper.convertValue(day1.getData(), Boolean.class))) {
 				log.info("customer is 1 day away from dormancy, setting one-day message.");
@@ -215,16 +222,15 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			// Generic pre-window message
 			ResponseDTO resp = webClientUtility.getDataFromCoreWithCriteria("/v1/dormancy/check/customer",
 					Collections.emptyList(),
-					Map.of("days", preWindow, "customerId", customerId, "kycCheckForDormancy", kycCheckForDormancy));
+					Map.of("txnDays", txnPreWindow, "kycDays", kycPreWindow, "customerId", customerId,
+							"kycCheckForDormancy", kycCheckForDormancy));
 			log.info("dormancy check response: {}", resp);
 			if (resp != null && resp.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE && resp.getData() != null) {
 				Boolean isPreDormant = objectMapper.convertValue(resp.getData(), Boolean.class);
 				if (Boolean.TRUE.equals(isPreDormant)) {
 					log.info("customer is pre dormant, setting dormancy message.");
 					additioalFieldsDTO.setDormancyMessage(
-							messageService.getMessage(
-									ResponseCodeConstant.PRE_DORMANCY_POPUP_MESSAGE,
-									new Object[] { String.valueOf(preWindow) }));
+							messageService.getMessage(ResponseCodeConstant.PRE_DORMANCY_POPUP_MESSAGE));
 				}
 			}
 		} catch (Exception e) {
@@ -318,7 +324,8 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			idExpiryDate = profile.getPassPortExpiryDate();
 			additionalFieldsDTO.setIdExpiry(idExpiryDate);
 			daysCount = DateUtility.getidExpiringDays(idExpiryDate);
-			log.info("handleExpiryStatus for passport with additionalFieldsDTO: {} and daysCount: {}", additionalFieldsDTO, daysCount);
+			log.info("handleExpiryStatus for passport with additionalFieldsDTO: {} and daysCount: {}",
+					additionalFieldsDTO, daysCount);
 			handleExpiryStatus(profile, additionalFieldsDTO, args, customerKyc, daysCount);
 			log.info("additionalFieldsDTO after handleExpiryStatus for passport: {}", additionalFieldsDTO);
 			// Passport-specific visa expiry check
@@ -338,8 +345,9 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			idExpiryDate = customerKyc.getRidExpiryDate();
 			additionalFieldsDTO.setIdExpiry(idExpiryDate);
 			daysCount = DateUtility.getidExpiringDays(idExpiryDate);
-			log.info("handleExpiryStatus for qid/gccid with additionalFieldsDTO: {} and daysCount: {}", additionalFieldsDTO, daysCount);
-		    handleExpiryStatus(profile, additionalFieldsDTO, args, customerKyc, daysCount);
+			log.info("handleExpiryStatus for qid/gccid with additionalFieldsDTO: {} and daysCount: {}",
+					additionalFieldsDTO, daysCount);
+			handleExpiryStatus(profile, additionalFieldsDTO, args, customerKyc, daysCount);
 		}
 	}
 
