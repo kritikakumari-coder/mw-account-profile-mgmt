@@ -5,8 +5,10 @@ import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -112,6 +114,13 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 	private static final ObjectMapper objectMapper = new ObjectMapper()
 			.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
+	@Value("${dormant.acct.day.count}")
+	private Integer dormantAccDayCount;
+	@Value("${pre.app.dormant.notification.days}")
+	private Integer dormancyPreNoticeDays;
+	@Value("${kyc.check.dormancy}")
+	private Boolean kycCheckForDormancy;
+
 	@Override
 	public void search(HttpServletRequest request, CustomerProfile profile, SearchMasterDataObject masterData) {
 		try {
@@ -173,12 +182,54 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			checkForReKyc(profile, additionalFieldsDTO);
 			setExpiryStatus(profile, additionalFieldsDTO);
 			setKycRejectionParams(request, profile, additionalFieldsDTO);
+			// pdd69
+			if (customerAuth != null && !"DORMIAT".equalsIgnoreCase(customerAuth.getAccountLockType()))
+				setDormancyMessage(request, profile, additionalFieldsDTO);
 			CustomerSearchMasterDataObject customerSearchMasterDataObject = SearchMasterDataObject
 					.getCustomerMasterDataObject(masterData);
 
 			customerSearchMasterDataObject.setAdditionalFields(additionalFieldsDTO);
 		} catch (Exception e) {
 			log.error("Exception occured:{}", e);
+		}
+	}
+
+	private void setDormancyMessage(HttpServletRequest request, CustomerProfile profile,
+			AdditionalFieldsDTO additioalFieldsDTO) {
+		try {
+			Long customerId = profile.getCustomerId();
+			int preWindow = Math.max(dormantAccDayCount - dormancyPreNoticeDays, 1);
+			int oneDayWindow = Math.max(dormantAccDayCount - 1, 1);
+			log.info("customerId: {}, preWindow: {},dormantAccDayCount: {},dormancyPreNoticeDays: {}", customerId,
+					preWindow, dormantAccDayCount, dormancyPreNoticeDays);
+			// 1-day remaining window only
+			ResponseDTO day1 = webClientUtility.getDataFromCoreWithCriteria("/v1/dormancy/check/customer",
+					Collections.emptyList(),
+					Map.of("days", oneDayWindow, "customerId", customerId, "kycCheckForDormancy", kycCheckForDormancy));
+			if (day1 != null && day1.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE
+					&& Boolean.TRUE.equals(objectMapper.convertValue(day1.getData(), Boolean.class))) {
+				log.info("customer is 1 day away from dormancy, setting one-day message.");
+				additioalFieldsDTO.setDormancyMessage(
+						messageService.getMessage(ResponseCodeConstant.PRE_DORMANCY_TOMORROW_MESSAGE));
+				return;
+			}
+			// Generic pre-window message
+			ResponseDTO resp = webClientUtility.getDataFromCoreWithCriteria("/v1/dormancy/check/customer",
+					Collections.emptyList(),
+					Map.of("days", preWindow, "customerId", customerId, "kycCheckForDormancy", kycCheckForDormancy));
+			log.info("dormancy check response: {}", resp);
+			if (resp != null && resp.getStatusCode() == ResponseCodeConstant.SUCCESS_CODE && resp.getData() != null) {
+				Boolean isPreDormant = objectMapper.convertValue(resp.getData(), Boolean.class);
+				if (Boolean.TRUE.equals(isPreDormant)) {
+					log.info("customer is pre dormant, setting dormancy message.");
+					additioalFieldsDTO.setDormancyMessage(
+							messageService.getMessage(
+									ResponseCodeConstant.PRE_DORMANCY_POPUP_MESSAGE,
+									new Object[] { String.valueOf(preWindow) }));
+				}
+			}
+		} catch (Exception e) {
+			log.info("Exception occurred in setDormancyMessage : {}", ExceptionUtils.getStackTrace(e));
 		}
 	}
 
@@ -247,12 +298,17 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
 		if (customerKyc == null)
 			return;
-
+		// pdd69
+		if (KycStatus.PENDING.equals(customerKyc.getKycStatus())) {
+			log.info("kyc is pending, setting kyc pending message.");
+			additionalFieldsDTO
+					.setKycPendingMessage(messageService.getMessage(ResponseCodeConstant.KYC_PENDING_MESSAGE));
+		}
 		Object[] args = new Object[3];
 		args[0] = profile.getResidentIdType();
 		args[1] = customerKyc.getRidExpiryDate().toLocalDate()
-                .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        log.info("printing argument : {} ", args[1]);
+				.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+		log.info("printing argument : {} ", args[1]);
 		Date idExpiryDate;
 		Long daysCount;
 
