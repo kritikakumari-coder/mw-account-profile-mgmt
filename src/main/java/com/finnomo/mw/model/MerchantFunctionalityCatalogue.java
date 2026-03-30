@@ -24,7 +24,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "mw_merchant_functionality_catelogue")
+@Table(name = "mw_merchant_functionality_catalogue")
 @Builder(toBuilder = true)
 public class MerchantFunctionalityCatalogue {
 
