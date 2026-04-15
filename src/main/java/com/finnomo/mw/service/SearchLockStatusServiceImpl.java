@@ -8,13 +8,19 @@ import javax.validation.Valid;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.EcrRegistration;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchLockStatusDTO;
 import com.finnomo.mw.enums.AmlDisplayStatus;
@@ -66,6 +72,8 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 	private Integer gccidKycGracePeriod;
 	@Value("${qid.kyc.grace.period}")
 	private Integer qidKycGracePeriod;
+	@Value("${mw.registration.url}")
+	private String registrationUrl;
 
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
@@ -90,6 +98,11 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 
 	@Autowired
 	private TransactionConfigurationRepository transactionConfigurationRepository;
+	@Autowired
+	private RestTemplate restTemplate;
+
+	@Autowired
+	private ObjectMapper objectMapper;
 
 	@Override
 	public ResponseDTO searchUserLockStatus(HttpServletRequest request,
@@ -164,6 +177,20 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 
 			if (profile.getIsDeleted() != null && Boolean.TRUE.equals(profile.getIsDeleted())) {
 				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE8);
+				if (lockStatusMap == null)
+					return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+				lockStatusDetails.setMobile(profile.getMobile());
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getIsDeleted());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
+
+			// pdd 76
+			EcrRegistration ecrRegistration = fetchEcrRegistration(profile.getCustomerId());
+			if ("PROV_KYC_PENDING".equals(ecrRegistration.getStatus())) {
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE50);
 				if (lockStatusMap == null)
 					return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
@@ -514,6 +541,30 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 		lockStatusDetails.setTransactionStatus(
 				skipKycExpiry ? TransactionLock.TEMP_UNLOCK.name() : TransactionLock.UNLOCK.toString());
 		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+	}
+
+	public EcrRegistration fetchEcrRegistration(Long customerId) {
+		try {
+
+			String url = registrationUrl + APIConstants.ECR_REGISTRATION + "?customerId=" + customerId;
+			log.info("URL: {}", url);
+
+			ResponseEntity<ResponseDTO> fetchEcrRegistrationResponse = restTemplate.getForEntity(url,
+					ResponseDTO.class);
+			log.info("fetchEcrRegistrationResponse response: {}", fetchEcrRegistrationResponse);
+			if (fetchEcrRegistrationResponse == null || fetchEcrRegistrationResponse.getBody() == null
+					|| fetchEcrRegistrationResponse.getBody().getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
+				return null;
+			}
+			EcrRegistration ecrRegistration = objectMapper
+					.convertValue(fetchEcrRegistrationResponse.getBody().getData(), EcrRegistration.class);
+			log.info("ecrRegistration: {}", ecrRegistration);
+			return ecrRegistration;
+
+		} catch (Exception e) {
+			log.error("Exception in getting ECR registration: {}", ExceptionUtils.getStackTrace(e));
+			return null;
+		}
 	}
 
 	private ResponseDTO searchLockStatusForOrg(CustomerProfile profile,
