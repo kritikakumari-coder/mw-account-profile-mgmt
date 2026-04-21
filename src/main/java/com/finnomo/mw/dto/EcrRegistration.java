@@ -2,6 +2,8 @@ package com.finnomo.mw.dto;
 
 import java.sql.Timestamp;
 
+import com.finnomo.mw.enums.EcrStatus;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,7 +27,7 @@ public class EcrRegistration {
 
     private String externalSystemRefId;
 
-    private String status;
+    private EcrStatus status;
 
     private String remarks;
 
