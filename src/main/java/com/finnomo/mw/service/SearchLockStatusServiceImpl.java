@@ -24,6 +24,7 @@ import com.finnomo.mw.dto.EcrRegistration;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchLockStatusDTO;
 import com.finnomo.mw.enums.AmlDisplayStatus;
+import com.finnomo.mw.enums.EcrStatus;
 import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.ResidentIdType;
@@ -160,7 +161,6 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 		}
 	}
 
-	@SuppressWarnings("unlikely-arg-type")
 	private ResponseDTO searchLockStatus(CustomerProfile profile, @Valid SearchLockStatusDTO searchLockStatusDto) {
 
 		LockStatusMapping lockStatusMap = null;
@@ -190,7 +190,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 
 			// pdd 76
 			EcrRegistration ecrRegistration = fetchEcrRegistration(profile.getCustomerId());
-			if (ecrRegistration != null && "PROV_KYC_PENDING".equals(ecrRegistration.getStatus())) {
+			if (ecrRegistration != null && EcrStatus.PROV_KYC_PENDING.equals(ecrRegistration.getStatus())) {
 				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE50);
 				if (lockStatusMap == null)
 					return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
