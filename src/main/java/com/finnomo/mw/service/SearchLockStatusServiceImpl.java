@@ -72,7 +72,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 	private Integer gccidKycGracePeriod;
 	@Value("${qid.kyc.grace.period}")
 	private Integer qidKycGracePeriod;
-	@Value("${mw.registration.url}")
+	@Value("${registration.url}")
 	private String registrationUrl;
 
 	@Autowired
