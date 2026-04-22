@@ -160,6 +160,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 		}
 	}
 
+	@SuppressWarnings("unlikely-arg-type")
 	private ResponseDTO searchLockStatus(CustomerProfile profile, @Valid SearchLockStatusDTO searchLockStatusDto) {
 
 		LockStatusMapping lockStatusMap = null;
@@ -189,7 +190,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 
 			// pdd 76
 			EcrRegistration ecrRegistration = fetchEcrRegistration(profile.getCustomerId());
-			if ("PROV_KYC_PENDING".equals(ecrRegistration.getStatus())) {
+			if (ecrRegistration != null && "PROV_KYC_PENDING".equals(ecrRegistration.getStatus())) {
 				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE50);
 				if (lockStatusMap == null)
 					return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
