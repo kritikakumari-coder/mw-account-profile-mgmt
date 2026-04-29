@@ -8,16 +8,11 @@ import javax.validation.Valid;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.EcrRegistration;
@@ -56,6 +51,7 @@ import com.finnomo.mw.repo.TransactionConfigurationRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
+import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -99,11 +95,9 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 
 	@Autowired
 	private TransactionConfigurationRepository transactionConfigurationRepository;
-	@Autowired
-	private RestTemplate restTemplate;
 
 	@Autowired
-	private ObjectMapper objectMapper;
+	private Utility utility;
 
 	@Override
 	public ResponseDTO searchUserLockStatus(HttpServletRequest request,
@@ -189,7 +183,7 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 			}
 
 			// pdd 76
-			EcrRegistration ecrRegistration = fetchEcrRegistration(profile.getCustomerId());
+			EcrRegistration ecrRegistration = utility.fetchEcrRegistration(profile.getCustomerId());
 			if (ecrRegistration != null && EcrStatus.PROV_KYC_PENDING.equals(ecrRegistration.getStatus())) {
 				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE50);
 				if (lockStatusMap == null)
@@ -542,30 +536,6 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 		lockStatusDetails.setTransactionStatus(
 				skipKycExpiry ? TransactionLock.TEMP_UNLOCK.name() : TransactionLock.UNLOCK.toString());
 		return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
-	}
-
-	public EcrRegistration fetchEcrRegistration(Long customerId) {
-		try {
-
-			String url = registrationUrl + APIConstants.ECR_REGISTRATION + "?customerId=" + customerId;
-			log.info("URL: {}", url);
-
-			ResponseEntity<ResponseDTO> fetchEcrRegistrationResponse = restTemplate.getForEntity(url,
-					ResponseDTO.class);
-			log.info("fetchEcrRegistrationResponse response: {}", fetchEcrRegistrationResponse);
-			if (fetchEcrRegistrationResponse == null || fetchEcrRegistrationResponse.getBody() == null
-					|| fetchEcrRegistrationResponse.getBody().getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
-				return null;
-			}
-			EcrRegistration ecrRegistration = objectMapper
-					.convertValue(fetchEcrRegistrationResponse.getBody().getData(), EcrRegistration.class);
-			log.info("ecrRegistration: {}", ecrRegistration);
-			return ecrRegistration;
-
-		} catch (Exception e) {
-			log.error("Exception in getting ECR registration: {}", ExceptionUtils.getStackTrace(e));
-			return null;
-		}
 	}
 
 	private ResponseDTO searchLockStatusForOrg(CustomerProfile profile,
