@@ -15,9 +15,11 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstant;
+import com.finnomo.mw.dto.EcrRegistration;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchLockStatusDTO;
 import com.finnomo.mw.enums.AmlDisplayStatus;
+import com.finnomo.mw.enums.EcrStatus;
 import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.ResidentIdType;
@@ -49,6 +51,7 @@ import com.finnomo.mw.repo.TransactionConfigurationRepository;
 import com.finnomo.mw.repo.UserDetailRepository;
 import com.finnomo.mw.util.DateUtility;
 import com.finnomo.mw.util.ResponseDTOBuilder;
+import com.finnomo.mw.util.Utility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -66,6 +69,8 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 	private Integer gccidKycGracePeriod;
 	@Value("${qid.kyc.grace.period}")
 	private Integer qidKycGracePeriod;
+	@Value("${registration.url}")
+	private String registrationUrl;
 
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
@@ -90,6 +95,9 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 
 	@Autowired
 	private TransactionConfigurationRepository transactionConfigurationRepository;
+
+	@Autowired
+	private Utility utility;
 
 	@Override
 	public ResponseDTO searchUserLockStatus(HttpServletRequest request,
@@ -164,6 +172,20 @@ public class SearchLockStatusServiceImpl implements SearchLockStatusService {
 
 			if (profile.getIsDeleted() != null && Boolean.TRUE.equals(profile.getIsDeleted())) {
 				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE8);
+				if (lockStatusMap == null)
+					return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
+				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
+				lockStatusDetails.setCustomerId(profile.getCustomerId().toString());
+				lockStatusDetails.setMobile(profile.getMobile());
+
+				log.info(ApplicationConstants.LOCK_STATUS_MAPPING_LOG, lockStatusDetails, profile.getIsDeleted());
+				return responseDtoBuilder.build(ResponseCodeConstant.SUCCESS_CODE, lockStatusDetails);
+			}
+
+			// pdd 76
+			EcrRegistration ecrRegistration = utility.fetchEcrRegistration(profile.getCustomerId());
+			if (ecrRegistration != null && EcrStatus.PROV_KYC_PENDING.equals(ecrRegistration.getStatus())) {
+				lockStatusMap = lockStatusMappingRespository.findByTypeStatus(LockStatusMapType.TYPE50);
 				if (lockStatusMap == null)
 					return responseDtoBuilder.build(ResponseCodeConstant.NO_DATA_FOUND_CODE);
 				lockStatusDetails = modelmapper.map(lockStatusMap, SearchLockStatusDTO.class);
