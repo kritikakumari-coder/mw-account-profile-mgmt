@@ -41,4 +41,6 @@ public class AdditionalFieldsDTO {
 	private String kycPendingMessage;
 
 	private String dormancyMessage;
+
+	private Boolean isEcrCustomer;
 }

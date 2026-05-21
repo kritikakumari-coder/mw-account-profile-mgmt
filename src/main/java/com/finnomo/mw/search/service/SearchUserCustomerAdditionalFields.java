@@ -31,10 +31,12 @@ import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AdditionalFieldsDTO;
 import com.finnomo.mw.dto.CustomerProfileCompletionDTO;
 import com.finnomo.mw.dto.CustomerSearchMasterDataObject;
+import com.finnomo.mw.dto.EcrRegistration;
 import com.finnomo.mw.dto.RekycCheckDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchMasterDataObject;
 import com.finnomo.mw.dto.WalletVelocityDto;
+import com.finnomo.mw.enums.EcrStatus;
 import com.finnomo.mw.enums.KycStatus;
 import com.finnomo.mw.enums.MWBaseUrlType;
 import com.finnomo.mw.enums.ResidentIdType;
@@ -84,6 +86,9 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 
 	@Autowired
 	private WebClientUtility webClientUtility;
+
+	@Autowired
+	private Utility utility;
 
 	@Value("${brand.name}")
 	private String brandName;
@@ -183,6 +188,7 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			checkForReKyc(profile, additionalFieldsDTO);
 			setExpiryStatus(profile, additionalFieldsDTO);
 			setKycRejectionParams(request, profile, additionalFieldsDTO);
+			setECRParams(profile, additionalFieldsDTO);
 			// pdd69
 			if (customerAuth != null && !"DORMIAT".equalsIgnoreCase(customerAuth.getAccountLockType()))
 				setDormancyMessage(request, profile, additionalFieldsDTO);
@@ -192,6 +198,14 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			customerSearchMasterDataObject.setAdditionalFields(additionalFieldsDTO);
 		} catch (Exception e) {
 			log.error("Exception occured:{}", e);
+		}
+	}
+
+	private void setECRParams(CustomerProfile profile, AdditionalFieldsDTO additionalFieldsDTO) {
+		log.info("setECRParams method started for customerId: {}", profile.getCustomerId());
+		EcrRegistration ecrRegistration = utility.fetchEcrRegistration(profile.getCustomerId());
+		if (ecrRegistration != null && EcrStatus.PROV_KYC_PENDING.equals(ecrRegistration.getStatus())) {
+			additionalFieldsDTO.setIsEcrCustomer(true);
 		}
 	}
 
@@ -433,15 +447,21 @@ public class SearchUserCustomerAdditionalFields implements SearchUserService {
 			if (!CollectionUtils.isEmpty(customerAddressLst)) {
 				for (Address customerAddress : customerAddressLst) {
 					if (AddressTypeEnum.PRIMARY.equals(customerAddress.getAddressType())) {
-						if(StringUtils.isEmpty(customerAddress.getCity()) && StringUtils.isEmpty(customerAddress.getCountry()) && StringUtils.isEmpty(customerAddress.getPinCode()) && StringUtils.isEmpty(customerAddress.getStreetNumber())) {
+						if (StringUtils.isEmpty(customerAddress.getCity())
+								&& StringUtils.isEmpty(customerAddress.getCountry())
+								&& StringUtils.isEmpty(customerAddress.getPinCode())
+								&& StringUtils.isEmpty(customerAddress.getStreetNumber())) {
 							customerProfileCompletionDTO.setPermanentAddress(null);
 						} else {
 							customerProfileCompletionDTO.setPermanentAddress(true);
 						}
 					} else if (AddressTypeEnum.SECONDARY.equals(customerAddress.getAddressType())) {
-						if(StringUtils.isEmpty(customerAddress.getHouseNo()) && StringUtils.isEmpty(customerAddress.getStreetNumber()) && StringUtils.isEmpty(customerAddress.getUnitNumber()) && StringUtils.isEmpty(customerAddress.getZoneNumber())) {
+						if (StringUtils.isEmpty(customerAddress.getHouseNo())
+								&& StringUtils.isEmpty(customerAddress.getStreetNumber())
+								&& StringUtils.isEmpty(customerAddress.getUnitNumber())
+								&& StringUtils.isEmpty(customerAddress.getZoneNumber())) {
 							customerProfileCompletionDTO.setCurrentAddress(null);
-						}else{
+						} else {
 							customerProfileCompletionDTO.setCurrentAddress(true);
 						}
 					}

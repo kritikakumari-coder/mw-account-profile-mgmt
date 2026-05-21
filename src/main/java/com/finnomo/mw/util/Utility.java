@@ -17,22 +17,31 @@ import java.util.UUID;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Order;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.ResponseCodeConstant;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.EcrRegistration;
 import com.finnomo.mw.dto.OrgBankUpdateDTO;
 import com.finnomo.mw.dto.OrgDetailUpdateDTO;
 import com.finnomo.mw.dto.OrgFunctionalityUpdateDTO;
+import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LanguagesEnum;
 import com.finnomo.mw.enums.UserSubType;
@@ -45,6 +54,12 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Component
 public class Utility {
+
+	@Value("${registration.url}")
+	private String registrationUrl;
+
+	@Autowired
+	private RestTemplate restTemplate;
 
 	private Utility() {
 	}
@@ -139,12 +154,11 @@ public class Utility {
 	public static String fetchUserName(HttpServletRequest request) {
 		String username = "";
 		try {
-			if(request.getAttribute(ApplicationConstants.USERNAME) != null) {
-				username= String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
+			if (request.getAttribute(ApplicationConstants.USERNAME) != null) {
+				username = String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
 			}
-			if (StringUtils.isEmpty(username))
-			{
-				username=request.getHeader(ApplicationConstants.USERNAME);
+			if (StringUtils.isEmpty(username)) {
+				username = request.getHeader(ApplicationConstants.USERNAME);
 			}
 		} catch (Exception e) {
 			log.error("Error while retreiving username from Request  attribute {}", e.getMessage());
@@ -171,19 +185,17 @@ public class Utility {
 	public static void setCustomerId(HttpServletRequest request, Long customerId) {
 		request.setAttribute(ApplicationConstants.CUSTOMER_ID, customerId);
 	}
-	
 
 	public static String fetchUserNameFromCurrentReqSession() {
 		String username = "";
 		try {
 			HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())
 					.getRequest();
-			if(request.getAttribute(ApplicationConstants.USERNAME) != null) {
-				username= String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
+			if (request.getAttribute(ApplicationConstants.USERNAME) != null) {
+				username = String.valueOf(request.getAttribute(ApplicationConstants.USERNAME));
 			}
-			if (StringUtils.isEmpty(username))
-			{
-				username=request.getHeader(ApplicationConstants.USERNAME);
+			if (StringUtils.isEmpty(username)) {
+				username = request.getHeader(ApplicationConstants.USERNAME);
 			}
 		} catch (Exception e) {
 			log.error("Error while retreiving username from Request  attribute {}", e.getMessage());
@@ -330,7 +342,7 @@ public class Utility {
 		return (OrgFunctionalityUpdateDTO) agentActionDto;
 	}
 
-//	ticket data will be Web Encrypted by Core:
+	// ticket data will be Web Encrypted by Core:
 	public static String createTicketData(Object o) {
 		try {
 			return objectMapper.writeValueAsString(o);
@@ -370,11 +382,11 @@ public class Utility {
 	public static String valueOf(Object o) {
 		return o == null ? null : String.valueOf(o);
 	}
-	
+
 	public static String getCorrelationId() {
 		return UUID.randomUUID().toString().toUpperCase();
 	}
-	
+
 	public static String getSystemHostName() {
 		InetAddress ip;
 		String hostname = null;
@@ -386,7 +398,7 @@ public class Utility {
 		}
 		return hostname;
 	}
-	
+
 	public String getCorrelationIdForNextCall(String microServiceName) {
 		String token = MDC.get(ApplicationConstants.CORRELATION_ID);
 		if (token == null) {
@@ -397,18 +409,41 @@ public class Utility {
 				token);
 		return token;
 	}
-//	password should be plain text
+
+	// password should be plain text
 	public static String getEncodedPassword(HttpServletRequest request, String password) {
 		if (StringUtils.isBlank(password))
 			return null;
 		Channel channel = getChannel(request);
-		if (Channel.WEB.equals(channel) || Channel.ECR.equals(channel)) {
+		if (Channel.APP.equals(channel)) {
+			return password;
+		} else {
 			String tempPass = One97PayWalletWebEncription.decrypt(password);
 			return One97PayWalletEncription.encrypt(tempPass);
 		}
-		if (Channel.APP.equals(channel)) {
-			return password;
+	}
+
+	public EcrRegistration fetchEcrRegistration(Long customerId) {
+		try {
+
+			String url = registrationUrl + APIConstants.ECR_REGISTRATION + "?customerId=" + customerId;
+			log.info("URL: {}", url);
+
+			ResponseEntity<ResponseDTO> fetchEcrRegistrationResponse = restTemplate.getForEntity(url,
+					ResponseDTO.class);
+			log.info("fetchEcrRegistrationResponse response: {}", fetchEcrRegistrationResponse);
+			if (fetchEcrRegistrationResponse == null || fetchEcrRegistrationResponse.getBody() == null
+					|| fetchEcrRegistrationResponse.getBody().getStatusCode() != ResponseCodeConstant.SUCCESS_CODE) {
+				return null;
+			}
+			EcrRegistration ecrRegistration = objectMapper
+					.convertValue(fetchEcrRegistrationResponse.getBody().getData(), EcrRegistration.class);
+			log.info("ecrRegistration: {}", ecrRegistration);
+			return ecrRegistration;
+
+		} catch (Exception e) {
+			log.error("Exception in getting ECR registration: {}", ExceptionUtils.getStackTrace(e));
+			return null;
 		}
-		return null;
 	}
 }
